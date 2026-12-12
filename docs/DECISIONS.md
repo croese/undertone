@@ -4,6 +4,12 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-12 · Dependabot skips TypeScript major versions
+- **`.github/dependabot.yml` ignores semver-major updates of `typescript`.** Dependabot opened a TS 7 bump right
+  after M0 merged; it would break linting, because typescript-eslint supports `<6.1` only (see the M0 entry on
+  pinning TS 6.0). Minor and patch updates still come through. *Alt:* close each TS 7 PR by hand (it reopens on
+  every new 7.x release). **Undo when** typescript-eslint supports TS 7: delete the `ignore` block.
+
 ## 2026-12-12 · Audio unlocking fixes (M0 review)
 Requested by the user before merging M0.
 - **Visible "turn on sound" prompt for MIDI-only use.** MIDI messages aren't user gestures, so audio can't start
