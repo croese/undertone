@@ -21,8 +21,9 @@ export function HomePage() {
             in <Link to="/settings">Settings</Link>.
           </li>
           <li>
-            Turn on <strong>Latch</strong> to build a chord one click at a time, then press{' '}
-            <kbd>Enter</kbd>.
+            No MIDI keyboard? Turn on <strong>Latch</strong> to build a chord one click (or computer
+            key) at a time, then press <kbd>Enter</kbd>. With a MIDI keyboard, just hold the chord;
+            latch doesn’t affect it.
           </li>
           <li>
             Watch chords and melodies being captured in the <Link to="/sandbox">Sandbox</Link>.

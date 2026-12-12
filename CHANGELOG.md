@@ -15,7 +15,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   monitor, "press middle C" check, and a banner when MIDI is unavailable or blocked.
 - Note handling shared by every input: held notes, sustain pedal (CC64), chord capture (on release / on
   hold), melody (sequence) capture.
-- On-screen piano (88 keys, scrollable, multi-touch, glide) with latch mode for chords.
+- On-screen piano (88 keys, scrollable, multi-touch, glide) with latch mode for chords (for mouse and computer keys; MIDI keyboards play normally).
 - Computer keyboard as piano (A–; and W–P rows, Z/X octave) with key labels.
 - Audio: bundled Salamander Grand piano samples (CC BY 3.0) with a synth fallback. Sound starts on the
   first click or key press, and that first note plays (Tone.js is preloaded). With only a MIDI keyboard, the

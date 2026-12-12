@@ -151,6 +151,7 @@ describe('App shell', () => {
       fireEvent.pointerDown(el, { pointerId: 1, button: 0 });
     }
     expect(container.querySelector('[data-midi="64"]')).toHaveAttribute('data-state', 'latched');
+    expect(screen.getByText(/A MIDI keyboard plays normally/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Submit/ }));
     expect(screen.getByTestId('last-chord')).toHaveTextContent('C4 E4 G4');
     expect(container.querySelector('[data-midi="64"]')).toHaveAttribute('data-state', 'idle');

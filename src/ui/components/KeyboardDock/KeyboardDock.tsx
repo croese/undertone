@@ -48,7 +48,7 @@ export function KeyboardDock() {
           onClick={() => {
             midi.setLatch(!latch);
           }}
-          title="Latch mode: click keys to toggle them on, then Submit (Enter)"
+          title="Latch mode, for the on-screen piano and computer keys: click or type keys to toggle them on, then Submit (Enter). A MIDI keyboard plays normally; just hold the chord."
         >
           Latch {latch ? 'on' : 'off'}
         </Button>
@@ -71,6 +71,9 @@ export function KeyboardDock() {
             >
               Clear <kbd>Esc</kbd>
             </Button>
+            <span className={styles.hint}>
+              Latch works with the on-screen and computer keys. A MIDI keyboard plays normally.
+            </span>
           </>
         ) : null}
         <SoundPrompt />

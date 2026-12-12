@@ -34,7 +34,8 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
   change octave. The first click or key press turns sound on.
 - **Plug in a MIDI keyboard** (e.g. Arturia KeyStep 37) in Chrome/Edge: keys light up and play. Pick the
   device, watch the live MIDI monitor and run the "press middle C" check in **Settings**.
-- **Latch mode:** turn on _Latch_, click keys to build a chord, press <kbd>Enter</kbd> (or Submit).
+- **Latch mode** (on-screen piano and computer keys): turn on _Latch_, click or type keys to build a chord, press
+  <kbd>Enter</kbd> (or Submit). A MIDI keyboard isn't affected by latch: just hold the chord.
 - **Sandbox:** see held notes and what chord and melody capture recorded. Switch chord capture between
   _on release_ and _on hold_ in Settings.
 - **Sustain pedal:** released notes stay lit (lighter) while the pedal is down.
