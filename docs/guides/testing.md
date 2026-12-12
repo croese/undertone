@@ -14,9 +14,17 @@ gates (engine ≥ 90%, overall ≥ 70%). Playwright e2e tests arrive in M2.
   - [`manualTimers.ts`](../../src/test/manualTimers.ts): time only moves on `advance(ms)`, so hold-mode capture is
     tested exactly.
   - AudioService takes a `loadTone` function; tests pass a fake Tone module.
+  - [`fakeStaffRenderer.ts`](../../src/test/fakeStaffRenderer.ts): VexFlow needs real font metrics, which jsdom
+    doesn't have, so `setup.ts` mocks `loadStaffRenderer` with a fake that draws an empty `<svg>` and reports a fixed
+    layout (middle line at y = 50, columns at x = 100, 160 …). Click-to-enter tests use those coordinates. Real
+    drawing is checked in a browser (and by Playwright from M2).
+- **Book fixtures** ([`tests/fixtures/book/`](../../tests/fixtures/book/)): answers from the book's practice
+  exercises, run by [`src/engine/book.test.ts`](../../src/engine/book.test.ts). See [engine.md](engine.md).
 - **App-level tests** ([`src/ui/App.test.tsx`](../../src/ui/App.test.tsx)) render the real router with
   [`renderApp`](../../src/test/renderApp.tsx) and test the M0 acceptance criteria: a fake KeyStep lights the
   keyboard; mouse and computer keyboard play without MIDI; latch builds and submits a chord.
+  [`SandboxPage.test.tsx`](../../src/pages/SandboxPage.test.tsx) tests M1's: E♭–G–B♭ in B♭ shows "E♭ — IV", and
+  g♯ minor spells D♯.
 - **Coverage** (`npm test`): v8 coverage, thresholds in `vite.config.ts`. The HTML report is in `coverage/`
   (and uploaded by CI).
 

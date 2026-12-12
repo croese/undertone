@@ -1,0 +1,88 @@
+# Notation: Staff and StaffEntry
+
+## 1. What it does
+Draws music on a staff and lets you write on one. `Staff` displays notes (treble, bass, alto, tenor or grand staff,
+with a key signature). `StaffEntry` is the input: click lines and spaces, type note names, or play notes, and edit
+accidentals and spelling. Every "write" drill from M2 on will use StaffEntry. See
+[ARCHITECTURE §3 UI](../ARCHITECTURE.md#ui-srcui-srcpages). Code: [`src/ui/components/Staff/`](../../src/ui/components/Staff/),
+[`src/ui/components/StaffEntry/`](../../src/ui/components/StaffEntry/), rules in [`src/engine/notation.ts`](../../src/engine/notation.ts).
+
+## 2. How it works
+
+### The key idea: the engine decides, VexFlow draws
+Which accidentals to print, which staff of a grand staff a note goes on, and which note a click means are
+notation *rules*, so they're in the engine ([`notation.ts`](../../src/engine/notation.ts), see [engine.md](engine.md)).
+[`renderStaff.ts`](../../src/ui/components/Staff/renderStaff.ts) only turns the answers into VexFlow objects.
+
+### Drawing (Staff)
+1. [`Staff.tsx`](../../src/ui/components/Staff/Staff.tsx) measures its width (`ResizeObserver`) and calls
+   `loadStaffRenderer()`, which does `import('./renderStaff')` once. Vite puts that module and VexFlow in a separate
+   chunk, downloaded the first time a staff is shown.
+2. `renderStaff(container, model, colours)` builds the picture with VexFlow's low-level API:
+   - a `Renderer` with the SVG backend, one `Stave` per clef (two for a grand staff, joined by a brace
+     `StaveConnector`), `addClef`, and `addKeySignature('flats_2')` (we pass the count, so spelling never depends on
+     VexFlow's key names);
+   - one `StaveNote` per column, a whole note (`duration: 'w'`) holding all its pitches (`keys: ['e/4', 'g/4']`; the
+     letter decides the line). An empty column is a `GhostNote`, which takes space but draws nothing;
+   - an `Accidental` modifier wherever `displayedAccidentals` says so; per-note colours with `setKeyStyle`;
+   - a `Voice` per staff, and one `Formatter` for all voices, so a chord's treble and bass parts line up.
+3. It returns a **layout**: each staff's middle-line y and line spacing, and each column's x. StaffEntry needs this
+   to turn a click into a note.
+
+VexFlow terms: a **Stave** is one five-line staff; a **StaveNote** is a note or chord on it; a **Voice** is a
+sequence of notes that must add up to a time signature (we use 4/4 per whole note); the **Formatter** spaces notes
+horizontally; **modifiers** (accidentals, dots, articulations) attach to a note's individual keys by index.
+
+The drawing is hidden from screen readers. The `<figure role="img">` around it has a description from
+[`describeStaff`](../../src/ui/components/Staff/describeStaff.ts), e.g. "Treble staff, B♭ major: E♭4 G4 (selected)".
+Note ink is `currentColor`, so light/dark themes work without redrawing.
+
+### Writing (StaffEntry)
+The value is a list of **columns**: each a note or a chord. All editing is a reducer,
+[`entryModel.ts`](../../src/ui/components/StaffEntry/entryModel.ts): `(state, action, context) → state`, with an undo
+stack. [`StaffEntry.tsx`](../../src/ui/components/StaffEntry/StaffEntry.tsx) only turns events into actions:
+- **Click:** [`hitTest`](../../src/ui/components/StaffEntry/entryInput.ts) picks the nearest staff and column from the
+  layout. Position = (middle-line y − click y) ÷ half a line spacing, rounded. `toggleAt` turns that into a pitch
+  with `pitchAtPosition`, which applies the key signature (the B line in F major is B♭). Clicking a note selects it;
+  clicking it again removes it. There's always a free column after the last note to click into.
+- **Keys** ([`keyToAction`](../../src/ui/components/StaffEntry/entryInput.ts)): A–G add the nearest such note to the
+  last one; ↑/↓ move by step (Shift: octave); #, = or + sharpen, - flattens (b is the note B), N naturals,
+  R respells (D♯ → E♭ → F𝄫 …), Space starts the next column, Backspace deletes, Cmd/Ctrl+Z undoes.
+- **Playing:** while focused (or while focus is in the piano dock), it listens to MidiService `chord` events and adds
+  each as a new column, spelled by `spellNotes` for the key (PLAN §5). R fixes the spelling if needed.
+- While it has focus, the computer-keyboard piano is paused (see [midi-and-input.md](midi-and-input.md)).
+
+### The Live Namer (Sandbox)
+[`SandboxPage.tsx`](../../src/pages/SandboxPage.tsx) takes the sounding (and latched) notes, asks the engine's
+`nameNotes(midis, key)`, and shows the result on a grand `Staff` and in
+[`NamerReadout`](../../src/ui/components/LiveNamer/NamerReadout.tsx). Roman numerals are drawn by
+[`RomanNumeral`](../../src/ui/components/RomanNumeral/RomanNumeral.tsx) with stacked figures (V⁶₅). The key is the
+[`KeySelect`](../../src/ui/components/KeySelect/KeySelect.tsx) choice, or "Auto", which uses `KeyTracker`.
+
+## 3. Why it's built this way
+- **Lazy VexFlow** (DECISIONS.md, M1): it's twice the size of the rest of the app. `vexflow/bravura` registers one
+  music font instead of six.
+- **Rules in the engine, drawing in the UI**: the rules get unit tests without a browser; VexFlow could be swapped.
+- **A reducer for editing**: every edit (and its undo) is one tested function; components stay thin.
+- **Whole notes only**: rhythm arrives in M5 (durations per column), and multiple voices in M7.
+
+## 4. Tools
+- **VexFlow 5** (`vexflow/bravura`): music engraving to SVG. Low-level API (Stave, StaveNote, Voice, Formatter),
+  rather than its `EasyScore` text format, because we build notes from data.
+- **ResizeObserver**: tells the staff when its box changes width.
+- **useReducer** with a context argument (clef, key, limits) closed over in the reducer function.
+
+## 5. Changing it safely
+- **New clef:** add it to `Clef` and `MIDDLE_LINE` in `engine/notation.ts`; VexFlow knows most clef names.
+- **New mark colour:** add to `NoteMark` in `Staff/types.ts`, `readColours` in `Staff.tsx` and `MARK_WORDS` in
+  `describeStaff.ts` (it must be named in text too).
+- **New editing key:** `keyToAction` (+ a test in `entryInput.test.ts`) and, if it's a new action, `entryReducer`
+  (+ `entryModel.test.ts`). Update the help line in `StaffEntry.tsx`.
+- **Pitfalls:** VexFlow `keys` give the *line* (letter + octave); accidentals are separate modifiers, so
+  `'e/4'` with a ♭ modifier is E♭4. Keys passed to a StaveNote should be lowest first, or modifier indexes won't
+  match. Tests use a fake renderer, so check real drawing in the browser after renderer changes.
+
+## 6. Try it yourself
+1. Let <kbd>0</kbd> type a natural too, as some notation programs do. (Only `entryInput.ts` and its test change.)
+2. Make the Live Namer's staff show the alternative reading's spelling when you hover an alternative. (Hint: the
+   readout already has each reading's `chord.pitches`; lift the hovered one into `SandboxPage` state.)

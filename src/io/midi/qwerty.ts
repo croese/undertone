@@ -82,6 +82,8 @@ export function isTextEntryTarget(target: EventTarget | null): boolean {
   if (!target || typeof (target as Partial<HTMLElement>).tagName !== 'string') return false;
   const el = target as HTMLElement;
   if (el.isContentEditable) return true;
+  // StaffEntry: letters type note names there, so the piano pauses (DECISIONS.md, M1).
+  if (typeof el.closest === 'function' && el.closest('[data-note-entry]')) return true;
   const tag = el.tagName;
   if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
   if (tag === 'INPUT') {

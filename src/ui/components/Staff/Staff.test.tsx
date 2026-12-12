@@ -1,0 +1,93 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { key } from '../../../engine/key';
+import { parsePitch } from '../../../engine/pitch';
+import { renderedModels } from '../../../test/fakeStaffRenderer';
+import { Staff } from './Staff';
+import { describeStaff } from './describeStaff';
+import { loadStaffRenderer } from './loadStaffRenderer';
+
+describe('Staff', () => {
+  it('describes the notes for screen readers and hands the model to the renderer', async () => {
+    const onLayout = vi.fn();
+    const columns = [
+      {
+        notes: [
+          { pitch: parsePitch('E♭4') },
+          { pitch: parsePitch('G4'), mark: 'selected' as const },
+        ],
+      },
+    ];
+    render(
+      <Staff
+        clef="treble"
+        keySignature={key('B♭', 'major')}
+        columns={columns}
+        width={300}
+        onLayout={onLayout}
+      />,
+    );
+    expect(
+      screen.getByRole('img', { name: 'Treble staff, B♭ major: E♭4 G4 (selected)' }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(onLayout).toHaveBeenCalled();
+    });
+    const canvas = screen.getByRole('img').querySelector('div') as HTMLElement;
+    expect(renderedModels.get(canvas)).toMatchObject({ clef: 'treble', width: 300 });
+  });
+
+  it('shows an error with the description if drawing fails', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fake = await loadStaffRenderer();
+    vi.spyOn(fake, 'renderStaff').mockImplementation(() => {
+      throw new Error('boom');
+    });
+    render(<Staff clef="bass" columns={[]} width={200} />);
+    expect(await screen.findByText(/couldn't be drawn/)).toBeInTheDocument();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('follows the container width when none is given', async () => {
+    let callback: ResizeObserverCallback = () => undefined;
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          callback = cb;
+        }
+        observe = observe;
+        disconnect = vi.fn();
+      },
+    );
+    const onLayout = vi.fn();
+    render(<Staff clef="alto" columns={[]} onLayout={onLayout} />);
+    expect(observe).toHaveBeenCalled();
+    const canvas = screen.getByRole('img').querySelector('div') as HTMLElement;
+    Object.defineProperty(canvas, 'clientWidth', { value: 500 });
+    act(() => {
+      callback([], {} as ResizeObserver);
+    });
+    await waitFor(() => {
+      expect(onLayout).toHaveBeenCalled();
+    });
+    expect(renderedModels.get(canvas)).toMatchObject({ width: 500 });
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('describeStaff', () => {
+  it('handles empty staffs and several columns', () => {
+    expect(describeStaff({ clef: 'grand', columns: [] })).toBe('Grand staff, empty');
+    expect(
+      describeStaff({
+        clef: 'tenor',
+        columns: [
+          { notes: [{ pitch: parsePitch('A3'), mark: 'wrong' }] },
+          { notes: [] },
+          { notes: [{ pitch: parsePitch('C4') }] },
+        ],
+      }),
+    ).toBe('Tenor staff: A3 (wrong); then C4');
+  });
+});

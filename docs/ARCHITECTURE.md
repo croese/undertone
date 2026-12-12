@@ -177,7 +177,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - *Built (M0):* `AppShell` (header, nav, MIDI indicator, banner, piano dock), `PianoKeyboard`
   (presentational; pointer events per pointer id → multi-touch and glide; latch toggles), `KeyboardDock`
   (piano connected to MidiService, latch controls, sound prompt), `SoundPrompt`, `MidiBanner`, `MidiMonitor`, `Button`.
-- *Planned:* `Staff` (VexFlow, display), `StaffEntry` (input), `CircleOfFifths`, `Metronome`, feedback panel, …
+- *Built (M1):* `Staff` (VexFlow drawing of treble/bass/alto/tenor/grand staffs with key signatures; VexFlow is
+  loaded on demand by `loadStaffRenderer.ts`, and only `renderStaff.ts` imports it), `StaffEntry` (write notes by
+  click, keys or playing; editing rules in the pure reducer `entryModel.ts`, input mapping in `entryInput.ts`),
+  `RomanNumeral` (stacked figured bass), `KeySelect`, `LiveNamer/NamerReadout`. Guide: [guides/notation.md](guides/notation.md).
+- *Planned:* `CircleOfFifths`, `Metronome`, feedback panel, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 
@@ -204,8 +208,15 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 3. `check()` compares by pitch where spelling isn't the skill; displays the expected spelling.
 4. Result → feedback panel (notated answer, audio), SRS update, mistake log if wrong.
 
-**Live Namer (sandbox):** held notes → `identifyChord(midis, key)` → spelled pitches + symbol + Roman
-numeral + alternative readings → staff, keyboard and labels update.
+**Live Namer (sandbox, M1):** `inputStore.sounding` (+ latched notes) → `nameNotes(midis, key)` (engine/namer.ts:
+`identifyChord` → spelled pitches, symbol, inversion, Roman numeral, other readings) → `Staff` (grand staff) and
+`NamerReadout`. The key is the user's choice or `KeyTracker`'s guess from recent `noteOn` events (page-local state,
+not persisted).
+
+**Writing on the staff (StaffEntry, M1):** click → `hitTest` against the layout the renderer reported → `toggleAt`
+action → `entryReducer` (pitch from `pitchAtPosition`, using the key signature) → `onChange(columns)`. Keys map to
+actions in `entryInput.ts`; played chords arrive as MidiService `chord` events and are spelled with `spellNotes`.
+While a StaffEntry has focus, the QWERTY adapter ignores keys from inside it (`data-note-entry`).
 
 **MIDI export:** any notated state → engine note list → `@tonejs/midi` → .mid download.
 
@@ -256,7 +267,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Area | Status |
 |---|---|
 | Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (latency calibration → M5, MIDI out → M3) |
-| Engine core, Staff, StaffEntry, Live Namer (M1) | planned |
+| Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (chromatic Roman numerals → M6; rhythm in StaffEntry → M5; multi-voice → M7) |
 | Exercise framework, drill data, SRS, mistakes, Practice today, fundamentals drills (M2) | planned |
 | Chords, functional ear training, Weak Spots, MIDI export/out (M3) | planned |
 | Lessons, course map, placement test, custom sets (M4) | planned |

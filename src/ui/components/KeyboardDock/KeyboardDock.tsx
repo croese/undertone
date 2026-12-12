@@ -6,12 +6,15 @@ import { useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useServices } from '../../../app/useServices';
 import { midiToSharpName, PIANO_HIGHEST, PIANO_LOWEST } from '../../../engine/midi';
+import { formatPitch } from '../../../engine/pitch';
+import { spellNotes } from '../../../engine/spelling';
 import { qwertyLabelFor, QWERTY_NOTE_OFFSETS } from '../../../io/midi/qwerty';
 import { useInputStore } from '../../../state/inputStore';
 import { useSettingsStore } from '../../../state/settingsStore';
 import { Button } from '../Button';
 import { PianoKeyboard } from '../PianoKeyboard/PianoKeyboard';
 import { SoundPrompt } from '../SoundPrompt/SoundPrompt';
+import { useFocusWithin } from '../../useFocusWithin';
 import styles from './KeyboardDock.module.css';
 
 /** The KeyStep 37's default range, C3–C6. */
@@ -31,6 +34,7 @@ export function KeyboardDock() {
     })),
   );
   const qwertyEnabled = useSettingsStore((s) => s.qwertyEnabled);
+  const writingOnStaff = useFocusWithin('[data-note-entry]');
   const showLabels = useSettingsStore((s) => s.showQwertyLabels);
 
   const keyLabel = useCallback(
@@ -41,7 +45,7 @@ export function KeyboardDock() {
   const keepInView = qwertyEnabled ? [qwertyBase, qwertyBase + QWERTY_SPAN] : [];
 
   return (
-    <section className={styles.dock} aria-label="Piano">
+    <section className={styles.dock} aria-label="Piano" data-keyboard-dock="">
       <div className={styles.toolbar}>
         <Button
           pressed={latch}
@@ -78,10 +82,17 @@ export function KeyboardDock() {
         ) : null}
         <SoundPrompt />
         <span className={styles.status} aria-live="polite">
-          {sounding.length > 0 ? `Playing: ${sounding.map(midiToSharpName).join(' ')}` : ' '}
+          {sounding.length > 0
+            ? `Playing: ${spellNotes(sounding).map(formatPitch).join(' ')}`
+            : ' '}
           {sustain ? ' · Pedal down' : ''}
         </span>
-        {qwertyEnabled ? (
+        {qwertyEnabled && writingOnStaff ? (
+          <span className={styles.hint} data-testid="qwerty-paused">
+            Computer keys paused while you write on the staff (letters type note names).
+          </span>
+        ) : null}
+        {qwertyEnabled && !writingOnStaff ? (
           <span className={styles.hint}>
             Computer keys: <kbd>A</kbd>–<kbd>;</kbd> play from {midiToSharpName(qwertyBase)} ·{' '}
             <kbd>Z</kbd>/<kbd>X</kbd> octave

@@ -42,6 +42,36 @@ Agent decisions (conventions, flagged in the M1 PR):
 - **Fixtures live in `tests/fixtures/book/chNN.json`** (PLAN path) and run from `src/engine/book.test.ts` via
   `import.meta.glob`, so they're part of the normal test run and the engine coverage gate.
 
+Agent decisions for notation and the Sandbox (small; flagged in the M1 PR):
+- **VexFlow 5 via `vexflow/bravura`, loaded on demand.** That entry registers one music font (Bravura) instead of
+  all six. `Staff` imports the renderer with a dynamic `import()`, so VexFlow (~475 KB gzipped) is a separate chunk
+  fetched when a staff first appears. `build.chunkSizeWarningLimit` is raised to 1,100 KB for that chunk only being
+  large; the main bundle is unchanged. *Alt:* the default `vexflow` entry (all fonts); importing it eagerly.
+- **Notation decisions live in the engine** (`notation.ts`: positions, accidentals to print, grand-staff split);
+  `renderStaff.ts` only translates them into VexFlow objects. Consistent with "no theory in components".
+- **Staff accessibility:** the SVG is hidden from assistive tech; the wrapper is `role="img"` with a text
+  description ("Treble staff, B♭ major: E♭4 G4 (selected)"). Marks (selected/correct/wrong) are coloured *and* named
+  in that text, so colour isn't the only signal (PLAN §10).
+- **Notes ink uses `currentColor`**, so the staff follows light/dark without redrawing; mark colours are read from
+  the CSS tokens at draw time (and redrawn on theme change).
+- **StaffEntry model:** a sequence of columns (a note or chord each), whole notes until rhythm arrives in M5.
+  Clicking a line enters the key signature's note there; a letter key enters the *nearest* note with that letter
+  (like LilyPond's relative mode); played notes come in as chord-capture events and fill a new column. Keys:
+  # / = sharpen, - flatten (b is the note B), N natural, R respell, Space next column, Alt+↑/↓ pick a note in a
+  chord, Cmd/Ctrl+Z undo. Editing is a pure reducer, so the rules are unit-tested.
+- **StaffEntry receives played notes while it's focused, or while focus is in the piano dock and it was the
+  last entry focused** (clicking dock buttons would otherwise disconnect it). The on-screen piano already doesn't
+  take focus.
+- **The Sandbox's key choice is page state, not persisted.** *Alt:* a persisted setting (would touch the
+  settings schema; easy to add later if wanted).
+- **The M0 Sandbox readouts (held / last chord / last melody) were replaced by the Live Namer.** Chord and
+  melody capture are still visible in the MIDI monitor on the Settings page.
+- **The dock's "Playing:" line uses the engine's spelling** (`spellNotes`, C major conventions, chord-aware)
+  instead of M0's sharps-only names, so it no longer says D♯ while the staff shows E♭.
+- **Tests use a fake staff renderer** (`src/test/fakeStaffRenderer.ts`, mocked in `setup.ts`): jsdom can't measure
+  music fonts. It reports a fixed layout, so click-to-enter is tested; real drawing is checked in a browser
+  (screenshots in the PR) and will get Playwright coverage in M2.
+
 ## 2026-12-12 · Dependabot skips TypeScript major versions
 - **`.github/dependabot.yml` ignores semver-major updates of `typescript`.** Dependabot opened a TS 7 bump right
   after M0 merged; it would break linting, because typescript-eslint supports `<6.1` only (see the M0 entry on

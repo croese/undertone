@@ -59,5 +59,12 @@ describe('ignoring key events', () => {
     expect(isTextEntryTarget(document.createElement('select'))).toBe(true);
     expect(isTextEntryTarget(null)).toBe(false);
     expect(isTextEntryTarget(window)).toBe(false);
+    // Inside a StaffEntry, letters type note names instead of playing.
+    const entry = document.createElement('div');
+    entry.setAttribute('data-note-entry', '');
+    const inner = document.createElement('span');
+    entry.append(inner);
+    expect(isTextEntryTarget(entry)).toBe(true);
+    expect(isTextEntryTarget(inner)).toBe(true);
   });
 });

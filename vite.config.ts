@@ -9,6 +9,11 @@ export default defineConfig({
     // Web MIDI needs a secure context; http://localhost qualifies.
     host: 'localhost',
   },
+  build: {
+    // VexFlow (notation) is ~1 MB minified and lives in its own lazily loaded chunk (Staff loads it on
+    // first use), so it doesn't slow the first page load. Raise the warning limit for that chunk.
+    chunkSizeWarningLimit: 1100,
+  },
   test: {
     globals: true,
     environment: 'jsdom',
