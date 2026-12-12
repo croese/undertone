@@ -1,0 +1,33 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// One config for the dev server, the production build and Vitest.
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    // Web MIDI needs a secure context; http://localhost qualifies.
+    host: 'localhost',
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'html', 'json-summary'],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/**/*.d.ts'],
+      // PLAN §10a: engine >= 90%, overall >= 70%. Don't lower these without asking.
+      thresholds: {
+        lines: 70,
+        statements: 70,
+        functions: 70,
+        branches: 70,
+        'src/engine/**': { lines: 90, statements: 90, functions: 90, branches: 90 },
+      },
+    },
+  },
+});

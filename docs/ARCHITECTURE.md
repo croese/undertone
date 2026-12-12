@@ -5,7 +5,7 @@ marked *planned*. The coding agent keeps this file current (see `docs/PLAN.md` �
 For *what* to build and *when*, see `docs/PLAN.md`. For *why* things changed, see `docs/DECISIONS.md`.
 For a guided, plain-language walkthrough of each area, see `docs/guides/` (one per area; linked below as they're written).
 
-_Last checked against code: — (not yet built)_
+_Last checked against code: 2026-12-12 (end of M0)_
 
 ---
 
@@ -69,37 +69,57 @@ flowchart TB
 | Exercises | `src/exercises/` | engine | io directly (gets input via events/props) |
 | SRS & state | `src/srs/`, `src/state/` | engine types | UI |
 | UI | `src/ui/`, `src/pages/` | everything above | — (but no theory logic in components) |
+| App (composition root) | `src/app/` | everything | — (creates services, wires them to stores, defines routes) |
 | Content | `src/content/` | (data only; MDX may import widgets) | — |
+
+State may import **types** from `io/` (e.g. `CaptureMode`, `MidiDeviceInfo`): type-only imports, no runtime
+dependency. The engine rule is enforced by ESLint (`no-restricted-imports` on `src/engine/**`).
 
 Rules:
 - **Engine is pure and deterministic.** Generators receive an injected RNG so tests are repeatable.
 - **All note input goes through one event stream.** MIDI, on-screen piano and computer keyboard all
   produce the same `NoteEvent`s; nothing downstream knows which device was used.
 - **UI never calls `tonal` directly**; it uses the engine's types and functions.
+- **Services don't know about stores.** `src/app/wiring.ts` subscribes to MidiService/AudioService and
+  writes to the stores, and pushes settings changes back into the services. Components read state from
+  stores and call service *actions* through `useServices()` (React context).
 
 ---
 
 ## 3. Modules
 
 ### Engine (`src/engine/`)
-Core types: `Pitch` (letter + accidental + octave; middle C = C4 = MIDI 60), `SpelledInterval`,
+*Built (M0):* `midi.ts`: MIDI number helpers (pitch class, octave, black/white key, sharp-spelled display
+name, the middle-C check). Middle C = C4 = 60.
+
+*Planned (M1):* core types `Pitch` (letter + accidental + octave; middle C = C4 = MIDI 60), `SpelledInterval`,
 `KeyContext`, `ChordId`. Modules: pitch, spelling, interval, scale, key, chord, roman, rhythm;
 *planned:* voiceLeading (rule checker), postTonal (set theory, twelve-tone).
 - `spelling.ts` resolves MIDI numbers to spelled pitches using: the expected answer (in drills), else the
   key context + chord structure + fewest accidentals. See PLAN §5.
 
 ### IO (`src/io/`)
-- **MidiService** — device list/selection, hot-plug, held-note tracking, sustain (CC64), chord capture
-  (on release / on hold), sequence capture with timestamps, latency offset, optional MIDI output.
-  Also hosts the on-screen-piano and computer-keyboard adapters, which emit the same events.
-- **AudioService** — Tone.js sampler (bundled piano samples) with synth fallback; audio unlock on first
-  gesture; routes playback to MIDI out when enabled.
+- **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing
+  remembered device falls back to all inputs), hot-plug (stuck notes released on unplug), message decoding
+  (`midiMessage.ts`: note on/off, velocity-0 = off, CC64 sustain, all-notes-off, any channel). Accepts the
+  same `press`/`release` calls from the on-screen piano and the computer keyboard. Tracks held vs. sounding
+  notes (`noteTracker.ts`), runs chord capture (`chordCapture.ts`: on release / on hold) and sequence
+  capture (`sequenceCapture.ts`), and owns **latch mode** (toggle keys, then Submit). A note held by two
+  sources is released only when both let go. *Planned:* latency calibration (M5), MIDI output (M3).
+- **Computer keyboard** — `qwerty.ts` (pure mapping by `KeyboardEvent.code`) and `qwertyAdapter.ts`
+  (window listeners → MidiService; Z/X octave, Enter/Escape for latch, release-all on window blur).
+- **AudioService** (`io/audio/AudioService.ts`) — lazy-loads Tone.js; `PolySynth` while loading or if
+  samples fail, then a `Sampler` with the bundled Salamander samples (`public/samples/piano/`, A0–C8 in
+  minor thirds). `unlock()` must run in a user gesture; `installUnlockOnFirstGesture` does it on the first
+  pointer/key press. Never rejects: status becomes `unavailable` and a later call retries.
+  *Planned:* route playback to MIDI out (M3).
 
 ```ts
 type NoteEvent =
   | { type: 'noteOn'; midi: number; velocity: number; time: number; source: InputSource }
   | { type: 'noteOff'; midi: number; time: number; source: InputSource }
-  | { type: 'chord'; midis: number[]; time: number; source: InputSource }      // from chord capture
+  | { type: 'sustain'; down: boolean; time: number; source: InputSource }      // CC64 pedal
+  | { type: 'chord'; midis: number[]; time: number; source: InputSource }      // chord capture or latch Submit
   | { type: 'sequence'; notes: { midi: number; time: number }[]; source: InputSource };
 type InputSource = 'midi' | 'onscreen' | 'qwerty';
 ```
@@ -114,13 +134,15 @@ type InputSource = 'midi' | 'onscreen' | 'qwerty';
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
 |---|---|---|
-| `settingsStore` | devices, sound, capture mode, display options, latency | yes (IndexedDB) |
-| `inputStore` | held notes, connected devices, MIDI availability; updated by MidiService | no |
+| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme; *planned:* latency | yes (IndexedDB) |
+| `inputStore` | MIDI status, devices, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `sessionStore` | current drill session: question, answer in progress, results | no |
 | `progressStore` | thin cache over IndexedDB for SRS, attempts, mistakes | yes |
 
-Components read stores via selectors (`useInputStore(s => s.held)`) to avoid needless re-renders.
-Services (MidiService, AudioService) write to stores; the engine never touches them.
+Components read stores via selectors (`useInputStore(s => s.held)`, or `useShallow` for several fields) to
+avoid needless re-renders. Services feed the stores through `app/wiring.ts`; the engine never touches them.
+Persisted stores use Zustand's `persist` middleware with a Dexie adapter (`state/dexieStorage.ts`); they
+start with defaults and hydrate asynchronously.
 Local component UI state uses `useState`.
 
 ### Styling
@@ -134,8 +156,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - Practice-today builder mixes due reviews, weak spots and new material.
 
 ### UI (`src/ui/`, `src/pages/`)
-- Components: `Staff` (VexFlow, display), `StaffEntry` (input), `PianoKeyboard`, `CircleOfFifths`,
-  `Metronome`, feedback panel, …
+- *Built (M0):* `AppShell` (header, nav, MIDI indicator, banner, piano dock), `PianoKeyboard`
+  (presentational; pointer events per pointer id → multi-touch and glide; latch toggles), `KeyboardDock`
+  (piano connected to MidiService, latch controls), `MidiBanner`, `MidiMonitor`, `Button`.
+- *Planned:* `Staff` (VexFlow, display), `StaffEntry` (input), `CircleOfFifths`, `Metronome`, feedback panel, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 
@@ -148,6 +172,13 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 ---
 
 ## 4. Key flows
+
+**Pressing a key (M0):**
+1. KeyStep sends `[0x90, 60, 100]` → `MIDIInput.onmidimessage` → `parseMidiMessage` → `MidiService.press(60, 'midi')`.
+   (The on-screen piano and computer keyboard call `press(…, 'onscreen' | 'qwerty')` directly.)
+2. MidiService updates its `NoteTracker`, emits `noteOn`, feeds sequence + chord capture, and notifies state listeners.
+3. `app/wiring.ts`: logs the event in `inputStore`, plays it via AudioService (if "play sound" is on), and patches
+   `held`/`sounding` → `PianoKeyboard` re-renders the key. On release, notes that stop sounding get `audio.noteOff`.
 
 **Answering a drill (play mode):**
 1. Runner asks the generator for a question (seeded RNG) and renders it (staff + keyboard).
@@ -166,14 +197,16 @@ numeral + alternative readings → staff, keyboard and labels update.
 
 | Store | Key | Contents |
 |---|---|---|
-| `settings` | singleton | MIDI devices, latency offset, sound, capture mode, display options |
+| `settings` | store name (`"settings"`) | `{ id, state, version }`: the settingsStore data and its schema version (built, Dexie schema v1) |
 | `srsItems` | drillId + tier | FSRS card state |
 | `attempts` | auto | drillId, mode, correct, time taken, date |
 | `mistakes` | auto | drillId, expected, given, confusion key, date |
 | `placement` | chapter/skill | placed-out flags |
 | `customDrills` | id | user-made drill sets (same JSON format) |
 
-Schema changes need a version bump and a migration.
+The database is `undertone`, defined in `src/state/db.ts` with Dexie. Only `settings` exists so far (v1); the other
+tables arrive with M2. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
+A persisted store's own shape changes bump its `persist` `version` and add a `migrate`.
 
 ---
 
@@ -204,7 +237,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 
 | Area | Status |
 |---|---|
-| Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | planned |
+| Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (latency calibration → M5, MIDI out → M3) |
 | Engine core, Staff, StaffEntry, Live Namer (M1) | planned |
 | Exercise framework, drill data, SRS, mistakes, Practice today, fundamentals drills (M2) | planned |
 | Chords, functional ear training, Weak Spots, MIDI export/out (M3) | planned |

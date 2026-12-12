@@ -1,0 +1,11 @@
+dist
+coverage
+playwright-report
+test-results
+package-lock.json
+public/samples
+docs/assets
+*.svg
+
+# Hand-written docs (plan, architecture, decisions, guides): keep authors' formatting and compact tables
+docs/**/*.md

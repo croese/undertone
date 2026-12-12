@@ -1,0 +1,53 @@
+.monitor {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--color-surface-2);
+}
+
+.row[data-type='chord'],
+.row[data-type='sequence'] {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.source {
+  width: 6ch;
+  color: var(--color-text-muted);
+}
