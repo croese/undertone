@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Binary assets
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.flac binary
+*.mid binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
