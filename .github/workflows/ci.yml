@@ -1,9 +1,11 @@
 # CI: the same npm scripts the local hooks run (PLAN §10a). All jobs are required checks for main.
 name: CI
 
+# Pushes to main, plus every PR into main (which covers PR branches, so they don't run twice).
+# Branches without a PR can be checked with "Run workflow" (workflow_dispatch).
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:

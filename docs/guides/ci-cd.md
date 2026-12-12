@@ -13,7 +13,9 @@ Releases with a runnable zip. Rules: PLAN §10a. Pipeline diagram: [ARCHITECTURE
 - `commit-msg`: commitlint enforces Conventional Commits (`feat(midi): …`, `fix: …`, `docs: …`).
 - `pre-push`: the full `npm run check`.
 
-**CI** ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) on every push, PRs to main, and manual runs.
+**CI** ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) on pushes to `main`, every PR into `main`
+(new pushes to a PR branch re-run it), and manual runs (Actions → CI → Run workflow, for a branch without a PR).
+PR branches aren't also triggered by `push`, so each commit runs CI once.
 Three parallel jobs (e2e joins in M2): **quality** (lint, format, typecheck), **unit** (tests + coverage
 artifact), **build** (`dist/` artifact: download it from the run page to try any branch). Node comes from
 `.nvmrc`; `npm ci` with npm caching; older runs on the same branch are cancelled.
