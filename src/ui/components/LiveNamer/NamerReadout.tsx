@@ -6,6 +6,11 @@ import type { ChordReading, NamerResult } from '../../../engine/namer';
 import { RomanNumeral } from '../RomanNumeral/RomanNumeral';
 import styles from './LiveNamer.module.css';
 
+/** ", 5th omitted" when a reading needs a member that wasn't played. */
+function omitted(reading: ChordReading): string {
+  return reading.chord.missing.length > 0 ? `, ${reading.chord.missing.join(' and ')} omitted` : '';
+}
+
 function Reading({ reading, keyName }: { reading: ChordReading; keyName: string }) {
   return (
     <>
@@ -73,7 +78,7 @@ export function NamerReadout({ result, keyName }: { result: NamerResult; keyName
           </p>
           <p className={styles.detail}>
             {formatPitchName(best.chord.root)} {best.qualityName}, {best.inversionName}
-            {best.chord.missing.length > 0 ? `, no ${best.chord.missing.join(' or ')}` : ''}.
+            {omitted(best)}.
           </p>
           {alternatives.length > 0 ? (
             <div className={styles.alternatives}>
@@ -84,6 +89,7 @@ export function NamerReadout({ result, keyName }: { result: NamerResult; keyName
                     <Reading reading={a} keyName={keyName} />
                     <span className={styles.altDetail}>
                       {a.qualityName}, {a.inversionName}
+                      {omitted(a)}
                     </span>
                   </li>
                 ))}

@@ -154,6 +154,7 @@ type InputSource = 'midi' | 'onscreen' | 'qwerty';
 |---|---|---|
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme; *planned:* latency | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
+| `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
 | `sessionStore` | current drill session: question, answer in progress, results | no |
 | `progressStore` | thin cache over IndexedDB for SRS, attempts, mistakes | yes |
 
@@ -210,8 +211,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 
 **Live Namer (sandbox, M1):** `inputStore.sounding` (+ latched notes) → `nameNotes(midis, key)` (engine/namer.ts:
 `identifyChord` → spelled pitches, symbol, inversion, Roman numeral, other readings) → `Staff` (grand staff) and
-`NamerReadout`. The key is the user's choice or `KeyTracker`'s guess from recent `noteOn` events (page-local state,
-not persisted).
+`NamerReadout`. The key comes from `keyStore`: the user's choice, or `KeyTracker`'s guess from recent `noteOn`
+events (run in `app/wiring.ts`). The dock's "Playing:" line spells with the same key.
 
 **Writing on the staff (StaffEntry, M1):** click → `hitTest` against the layout the renderer reported → `toggleAt`
 action → `entryReducer` (pitch from `pitchAtPosition`, using the key signature) → `onChange(columns)`. Keys map to

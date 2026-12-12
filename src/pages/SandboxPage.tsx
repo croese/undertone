@@ -3,15 +3,14 @@
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
  * inversion, Roman numeral and other readings. Below it, a StaffEntry to write notes and have them named.
  *
- * The key is chosen by hand or auto-detected from recent notes (KeyTracker). All naming comes from
- * `engine/namer.ts`; this page only wires input and display.
+ * The key is chosen by hand or auto-detected from recent notes (keyStore; detection runs in
+ * app/wiring.ts, so the dock spells with the same key). All naming comes from `engine/namer.ts`; this
+ * page only wires input and display.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useServices } from '../app/useServices';
 import { identifyChord } from '../engine/chord';
-import { C_MAJOR, formatKey, type KeyContext } from '../engine/key';
-import { KeyTracker } from '../engine/keyTracker';
+import { formatKey, type KeyContext } from '../engine/key';
 import { nameNotes } from '../engine/namer';
 import { formatPitch, type Pitch } from '../engine/pitch';
 import { romanNumeral } from '../engine/roman';
@@ -22,26 +21,11 @@ import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
 import { Staff } from '../ui/components/Staff/Staff';
 import { StaffEntry } from '../ui/components/StaffEntry/StaffEntry';
 import { useInputStore } from '../state/inputStore';
+import { selectCurrentKey, useKeyStore } from '../state/keyStore';
 import styles from './Page.module.css';
 
 /** One chord at a time: a narrow staff keeps it next to its name. */
 const NAMER_STAFF_WIDTH = 340;
-
-function useDetectedKey(): KeyContext | null {
-  const { midi } = useServices();
-  const tracker = useRef(new KeyTracker());
-  const [detected, setDetected] = useState<KeyContext | null>(null);
-  useEffect(
-    () =>
-      midi.subscribe((event) => {
-        if (event.type !== 'noteOn') return;
-        const next = tracker.current.add(event.midi, event.time);
-        setDetected((prev) => (prev && next && formatKey(prev) === formatKey(next) ? prev : next));
-      }),
-    [midi],
-  );
-  return detected;
-}
 
 function WrittenName({ pitches, keyContext }: { pitches: Pitch[]; keyContext: KeyContext }) {
   if (pitches.length === 0) return <p className={styles.muted}>Write a chord to have it named.</p>;
@@ -71,9 +55,10 @@ export function SandboxPage() {
   const { sounding, latched } = useInputStore(
     useShallow((s) => ({ sounding: s.sounding, latched: s.latched })),
   );
-  const [chosenKey, setChosenKey] = useState<KeyContext | null>(null);
-  const detected = useDetectedKey();
-  const keyContext = chosenKey ?? detected ?? C_MAJOR;
+  const { chosenKey, detected, setChosenKey } = useKeyStore(
+    useShallow((s) => ({ chosenKey: s.chosen, detected: s.detected, setChosenKey: s.setChosen })),
+  );
+  const keyContext = useKeyStore(selectCurrentKey);
   const [written, setWritten] = useState<Pitch[][]>([]);
 
   const notes = useMemo(

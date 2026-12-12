@@ -52,12 +52,16 @@ Rotating the profile to each of the 12 tonics and correlating it with what was p
 `identifyChord(notes, key?)` returns every reading of a set of notes, best first:
 1. Collect the pitch classes. Try each as the root against each **template** (major triad = P1 M3 P5, dominant
    7th = P1 M3 P5 m7, …). A template matches if the notes are exactly its pitch classes (a seventh chord may
-   leave out its 5th).
+   leave out a *perfect* 5th: G–B–F is G7 with the 5th omitted, but nothing is "+7 without its 5th").
 2. **Spell** each match by stacking the template's intervals on a spelled root, trying every spelling of the
    root and keeping the one that fits the key best. The same keys 63-67-70 come out as E♭–G–B♭ in B♭ major
    but D♯–F𝄪–A♯ (V) in g♯ minor.
 3. **Rank** the readings: exact spelling (written input) → complete before missing a 5th → triads/sevenths
-   before sus → most notes in the key → root in the bass → fewest accidentals.
+   before sus and added-sixth chords → most notes in the key → root in the bass → fewest accidentals.
+4. **Drop unhelpful readings** (`usefulReadings`): if the notes form a complete chord, no reading that needs an
+   omitted 5th (B–D–F is B°, not "D°7/C♭ without its 5th"); and for symmetric chords (°7, +), only the roots that
+   fit the key as well as the best one (B–D–F–A♭ in C major: B°7 and G♯°7/B; in c minor: just B°7). Written
+   notes always keep the reading their spelling spells.
 
 Inversion = which chord member is lowest; `figuredBass` turns that into "6", "6/4", "6/5", "4/3", "4/2".
 
@@ -111,6 +115,6 @@ Drills don't need this: they know the expected answer, compare MIDI numbers, and
   can quietly change what the Live Namer shows, so `book.test.ts` checks both written and played (MIDI) input.
 
 ## 6. Try it yourself
-1. Add a `maj6` chord (P1 M3 P5 M6, suffix "6"). Which existing test breaks, and why? (Hint: C–E–G–A is also Am7/C.)
-   Decide how it should rank against the minor seventh.
+1. Add a `dom9` chord (P1 M3 P5 m7 M9, suffix "9"). `matchTemplate` compares pitch classes, so the 9th works as
+   a 2nd. Which existing readings would it compete with, and what `rank` should it get?
 2. In `spelling.test.ts`, check what `spellNotes([61, 65, 68])` gives with no key, then in `key('f♯', 'minor')`.

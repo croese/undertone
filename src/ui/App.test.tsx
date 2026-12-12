@@ -4,6 +4,7 @@ import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
 import { renderApp, testServices } from '../test/renderApp';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
+import { useKeyStore } from '../state/keyStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
 
 async function setup(
@@ -23,6 +24,7 @@ describe('App shell', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useKeyStore.setState({ chosen: null, detected: null });
     useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 
@@ -167,6 +169,7 @@ describe('Settings page', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useKeyStore.setState({ chosen: null, detected: null });
     useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 

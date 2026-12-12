@@ -66,6 +66,8 @@ describe('chord words', () => {
     expect(inversionName(parseChordSymbol('C/E'))).toBe('first inversion (3rd in the bass)');
     expect(inversionName(parseChordSymbol('Csus4/F'))).toBe('first inversion (4th in the bass)');
     expect(inversionName(parseChordSymbol('Csus2/D'))).toBe('first inversion (2nd in the bass)');
+    expect(inversionName(parseChordSymbol('C6/A'))).toBe('third inversion (6th in the bass)');
+    expect(chordQualityName('maj6')).toBe('major sixth (added sixth)');
   });
 });
 

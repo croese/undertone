@@ -4,6 +4,22 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-12 · Chord readings and shared key (M1 review)
+Requested by the user before merging M1.
+- **No omitted-5th readings when the notes form a complete chord.** B–D–F was also offered as "D°7/C♭ (5th
+  omitted)". An omitted 5th is also only allowed when that 5th is perfect (dom7, maj7, m7, m(maj7)): in +7, ø7 and
+  °7 the altered 5th defines the chord. When a reading does omit the 5th, the namer says "5th omitted" (for
+  alternatives too).
+- **Symmetric chords (°7, +) list only the roots that fit the key as well as the best one.** B–D–F–A♭: in C major
+  B°7 and G♯°7/B (vii°7 of vi); in c minor just B°7. Written notes keep the reading that matches their spelling
+  (E–G♯–B♯ stays E+). *Alt:* keep only the best root (would hide G♯°7/B, a real function in C).
+- **Added-sixth chords (C6, Cm6)** are chord types, ranked after triads and sevenths, so C–E–G–A is Am7/C with C6
+  as an alternative. No figured bass or Roman numeral (like sus chords). *Alt:* C6 first (the jazz reading).
+- **New `keyStore`** (not persisted) holds the chosen and detected key; key detection moved from the Sandbox page
+  into `app/wiring.ts`, so the dock's "Playing:" line spells with the same key as the Live Namer, on every page.
+  Supersedes the M1 entries "the Sandbox's key choice is page state" and "the dock spells with C major
+  conventions". *Alt:* pass the key down only within the Sandbox (the dock lives outside the page).
+
 ## 2026-12-12 · M1 decisions
 
 Asked and decided by the user (§10b):

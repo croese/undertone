@@ -10,7 +10,7 @@
  * (book ch. 7.3).
  */
 
-import { type ChordId, type ChordQuality, figuredBassFor, isSusChord } from './chord';
+import { type ChordId, type ChordQuality, figuredBassFor, isLeadSheetOnly } from './chord';
 import { degreeNote, degreeOfLetter, isInKey, type KeyContext } from './key';
 import { samePitchName } from './pitch';
 
@@ -50,14 +50,14 @@ const QUALITY_MARK: Partial<Record<ChordQuality, string>> = {
 };
 
 /**
- * The Roman numeral for a chord in a key, or null when the chord isn't diatonic there (or is a sus
- * chord, which has no Roman-numeral convention in the book).
+ * The Roman numeral for a chord in a key, or null when the chord isn't diatonic there (or is a sus or
+ * added-sixth chord, which have no Roman-numeral convention in the book).
  */
 export function romanNumeral(
   chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
   key: KeyContext,
 ): RomanAnalysis | null {
-  if (isSusChord(chord.quality)) return null;
+  if (isLeadSheetOnly(chord.quality)) return null;
   if (!chord.tones.every((tone) => isInKey(tone, key))) return null;
   const degree = degreeOfLetter(key, chord.root.letter);
   // The raised 6̂ in minor as a root is chromatic-looking enough to mark (♯vi°); the raised 7̂ is the

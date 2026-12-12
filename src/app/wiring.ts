@@ -6,6 +6,7 @@
  *
  *   KeyStep / mouse / keyboard → MidiService ──NoteEvents──▶ inputStore (UI re-renders)
  *                                     │                └────▶ AudioService (if "play sound" is on)
+ *                                     └────▶ KeyTracker ──▶ keyStore.detected (auto-detected key)
  *   settingsStore ──changes──▶ MidiService (device, capture mode) and the QWERTY adapter
  */
 import {
@@ -15,7 +16,10 @@ import {
 } from '../io/audio/AudioService';
 import { MidiService, type MidiServiceState } from '../io/midi/MidiService';
 import { attachQwertyPiano } from '../io/midi/qwertyAdapter';
+import { sameKey } from '../engine/key';
+import { KeyTracker } from '../engine/keyTracker';
 import { useInputStore } from '../state/inputStore';
+import { useKeyStore } from '../state/keyStore';
 import { useSettingsStore, type SettingsState } from '../state/settingsStore';
 
 export interface Services {
@@ -88,6 +92,17 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
           input.patch({ soundBlocked: true });
         }
       }
+    }),
+  );
+
+  // --- Note-ons → key detection (shared by the Live Namer and the dock's spelling)
+  const tracker = new KeyTracker();
+  cleanups.push(
+    midi.subscribe((event) => {
+      if (event.type !== 'noteOn') return;
+      const next = tracker.add(event.midi, event.time);
+      const { detected, setDetected } = useKeyStore.getState();
+      if (next && !(detected && sameKey(detected, next))) setDetected(next);
     }),
   );
 

@@ -3,6 +3,7 @@ import {
   chordTones,
   identifyChord,
   isSeventhChord,
+  isSixthChord,
   makeChord,
   parseChordSymbol,
   voiceChord,
@@ -127,7 +128,48 @@ describe('identifyChord', () => {
     expect(c?.missing).toEqual(['5th']);
   });
 
-  it('lists a dim7 under all four roots', () => {
-    expect(identifyChord(midi('B3', 'D4', 'F4', 'A♭4'))).toHaveLength(4);
+  it('lists only the °7 readings that fit the key', () => {
+    // C major: B°7 (vii°7 with a borrowed A♭) and G♯°7/B (vii°7 of vi); not D°7/C♭ or E♯°7/B.
+    expect(identifyChord(midi('B3', 'D4', 'F4', 'A♭4')).map((c) => c.symbol)).toEqual([
+      'B°7',
+      'G♯°7/B',
+    ]);
+    expect(
+      identifyChord(midi('B3', 'D4', 'F4', 'A♭4'), key('c', 'minor')).map((c) => c.symbol),
+    ).toEqual(['B°7']);
+    // Augmented triads too: in a minor only III+ (C+).
+    expect(identifyChord(midi('C4', 'E4', 'G♯4'), key('a', 'minor')).map((c) => c.symbol)).toEqual([
+      'C+',
+    ]);
+  });
+
+  it('keeps the written spelling of a symmetric chord even when another root fits the key better', () => {
+    const written = ['E4', 'G♯4', 'B♯4'].map(parsePitch);
+    // A♭+ and C+ fit C major better than E+; they stay as alternatives.
+    expect(identifyChord(written).map((c) => c.symbol)).toEqual(['E+', 'A♭+/E', 'C+/E']);
+  });
+
+  it("doesn't offer a missing-5th seventh when the notes are a complete chord", () => {
+    // B–D–F is B°, not also "D°7/C♭ without its 5th".
+    expect(identifyChord(midi('B3', 'D4', 'F4')).map((c) => c.symbol)).toEqual(['B°']);
+    // Without a complete reading, the incomplete seventh is still named (and marked).
+    expect(identifyChord(midi('G3', 'B3', 'F4')).map((c) => [c.symbol, c.missing])).toEqual([
+      ['G7', ['5th']],
+    ]);
+  });
+
+  it('names added-sixth chords, after the seventh chord with the same notes', () => {
+    expect(identifyChord(midi('C4', 'E4', 'G4', 'A4')).map((c) => c.symbol)).toEqual([
+      'Am7/C',
+      'C6',
+    ]);
+    expect(identifyChord(midi('C4', 'E♭4', 'G4', 'A4')).map((c) => c.symbol)).toEqual([
+      'Aø7/C',
+      'Cm6',
+    ]);
+    expect(parseChordSymbol('Cm6').tones.map(formatPitchName)).toEqual(['C', 'E♭', 'G', 'A']);
+    expect(parseChordSymbol('F6/D').inversion).toBe(3);
+    expect(isSeventhChord('maj6')).toBe(false);
+    expect(isSixthChord('min6')).toBe(true);
   });
 });

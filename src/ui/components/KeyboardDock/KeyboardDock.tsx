@@ -10,6 +10,7 @@ import { formatPitch } from '../../../engine/pitch';
 import { spellNotes } from '../../../engine/spelling';
 import { qwertyLabelFor, QWERTY_NOTE_OFFSETS } from '../../../io/midi/qwerty';
 import { useInputStore } from '../../../state/inputStore';
+import { selectCurrentKey, useKeyStore } from '../../../state/keyStore';
 import { useSettingsStore } from '../../../state/settingsStore';
 import { Button } from '../Button';
 import { PianoKeyboard } from '../PianoKeyboard/PianoKeyboard';
@@ -35,6 +36,8 @@ export function KeyboardDock() {
   );
   const qwertyEnabled = useSettingsStore((s) => s.qwertyEnabled);
   const writingOnStaff = useFocusWithin('[data-note-entry]');
+  // Spell with the same key as the Live Namer, so both show the same note names.
+  const currentKey = useKeyStore(selectCurrentKey);
   const showLabels = useSettingsStore((s) => s.showQwertyLabels);
 
   const keyLabel = useCallback(
@@ -83,7 +86,7 @@ export function KeyboardDock() {
         <SoundPrompt />
         <span className={styles.status} aria-live="polite">
           {sounding.length > 0
-            ? `Playing: ${spellNotes(sounding).map(formatPitch).join(' ')}`
+            ? `Playing: ${spellNotes(sounding, currentKey).map(formatPitch).join(' ')}`
             : ' '}
           {sustain ? ' · Pedal down' : ''}
         </span>

@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
+import { useKeyStore } from '../state/keyStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
 import { renderApp, testServices } from '../test/renderApp';
 
@@ -29,6 +30,7 @@ describe('Sandbox Live Namer', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useKeyStore.setState({ chosen: null, detected: null });
   });
 
   it('M1 acceptance: holding E♭–G–B♭ in B♭ major shows "E♭ — IV"', async () => {
@@ -42,6 +44,17 @@ describe('Sandbox Live Namer', () => {
     expect(
       screen.getByRole('img', { name: /Grand staff, B♭ major: E♭4 G4 B♭4/ }),
     ).toBeInTheDocument();
+    disconnect();
+  });
+
+  it('the dock spells with the same key as the Live Namer', async () => {
+    const user = userEvent.setup();
+    const { hold, disconnect } = await setup();
+    await user.selectOptions(screen.getByLabelText('Key'), 'G♯-minor');
+    hold(63, 67, 70);
+    expect(screen.getByText(/Playing: D♯4 F𝄪4 A♯4/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Key'), 'B♭-major');
+    expect(screen.getByText(/Playing: E♭4 G4 B♭4/)).toBeInTheDocument();
     disconnect();
   });
 
@@ -82,7 +95,7 @@ describe('Sandbox Live Namer', () => {
     expect(screen.getByText("Not in C major's scale.")).toBeInTheDocument();
     release(66);
     hold(55, 59, 65);
-    expect(screen.getByText(/no 5th/)).toBeInTheDocument();
+    expect(screen.getByText(/5th omitted/)).toBeInTheDocument();
     disconnect();
   });
 

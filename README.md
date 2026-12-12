@@ -31,7 +31,7 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 - **Live Namer** (_Sandbox_): hold notes (MIDI keyboard, on-screen piano, computer keys or latch). They appear on
   a grand staff, spelled for the key, with their name: one note and its scale degree, an interval, or a chord
   symbol with its inversion and Roman numeral (figured bass, e.g. V⁶₅). Ambiguous chords list other readings
-  (try C–D–G: Csus2 or Gsus4/C).
+  (try C–D–G: Csus2 or Gsus4/C; C–E–G–A: Am7/C or C6). The dock's "Playing:" line spells with the same key.
 - **Spelling follows the key.** Choose _B♭ major_ and hold E♭–G–B♭: "E♭ — IV". Choose _g♯ minor_ and hold the
   same keys: D♯–F𝄪–A♯, "D♯ — V". Leave the key on _Auto_ and play a few phrases: it detects the key.
 - **Write on the staff** (_Sandbox_, below the namer): click lines and spaces, or focus it and type

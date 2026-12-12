@@ -19,9 +19,13 @@ wiring in [`src/app/wiring.ts`](../../src/app/wiring.ts).
 
 Data flow, one key press: `KeyStep → MidiService → wiring → inputStore.patch({held, sounding}) → PianoKeyboard`.
 
-**Not everything is a store.** The Sandbox's key choice and detected key, and StaffEntry's notes and undo history,
-are component state (`useState`/`useReducer`): nothing else needs them yet, and they don't need saving. They can
-move into a store when a second consumer appears (e.g. drills reading the Sandbox key).
+[`keyStore`](../../src/state/keyStore.ts) (M1 review) holds the key in use: `chosen` (set by the Sandbox's key
+selector) and `detected` (written by `wiring.ts`, which feeds every note-on to a `KeyTracker`). Read it with the
+`selectCurrentKey` selector. It became a store when a second component needed it: the dock spells "Playing:"
+with the same key as the Live Namer.
+
+**Not everything is a store.** StaffEntry's notes and undo history are component state (`useReducer`): nothing
+else needs them, and they don't need saving.
 
 ## 3. Why it's built this way
 - Zustand over React context: a context update re-renders every consumer; a store with selectors re-renders only

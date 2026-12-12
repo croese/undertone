@@ -41,14 +41,19 @@ export type ChordQuality =
   | 'minMaj7'
   | 'aug7'
   | 'augMaj7'
-  | 'dom7sus4';
+  | 'dom7sus4'
+  | 'maj6'
+  | 'min6';
 
 interface ChordTemplate {
   quality: ChordQuality;
   intervals: readonly string[];
   /** Lead-sheet suffix after the root (book ch. 6.2 and 8). */
   suffix: string;
-  /** 0 for the triads and sevenths of the book's ch. 6–8; 1 for sus chords (named after them on ties). */
+  /**
+   * 0 for the triads and sevenths of the book's ch. 6–8; 1 for sus and sixth chords, which are named
+   * after them when the same notes fit both (C–E–G–A is Am7/C first, then C6).
+   */
   rank: number;
 }
 
@@ -68,6 +73,9 @@ const TEMPLATES: readonly ChordTemplate[] = [
   { quality: 'sus2', intervals: ['P1', 'M2', 'P5'], suffix: 'sus2', rank: 1 },
   { quality: 'sus4', intervals: ['P1', 'P4', 'P5'], suffix: 'sus4', rank: 1 },
   { quality: 'dom7sus4', intervals: ['P1', 'P4', 'P5', 'm7'], suffix: '7sus4', rank: 1 },
+  // Added-sixth chords (lead-sheet "C6", "Cm6"): same notes as a seventh chord on the 6th.
+  { quality: 'maj6', intervals: ['P1', 'M3', 'P5', 'M6'], suffix: '6', rank: 1 },
+  { quality: 'min6', intervals: ['P1', 'm3', 'P5', 'M6'], suffix: 'm6', rank: 1 },
 ];
 
 const TEMPLATE_BY_QUALITY = new Map(TEMPLATES.map((t) => [t.quality, t]));
@@ -80,8 +88,12 @@ export function chordIntervals(quality: ChordQuality): SpelledInterval[] {
   return template(quality).intervals.map(parseInterval);
 }
 
+export function isSixthChord(quality: ChordQuality): boolean {
+  return quality === 'maj6' || quality === 'min6';
+}
+
 export function isSeventhChord(quality: ChordQuality): boolean {
-  return template(quality).intervals.length === 4;
+  return template(quality).intervals.length === 4 && !isSixthChord(quality);
 }
 
 export function isSusChord(quality: ChordQuality): boolean {
@@ -120,8 +132,13 @@ export function chordTones(root: PitchName, quality: ChordQuality): PitchName[] 
   });
 }
 
+/** Sus and sixth chords are lead-sheet chords: no figured bass or Roman numeral in the book's system. */
+export function isLeadSheetOnly(quality: ChordQuality): boolean {
+  return isSusChord(quality) || isSixthChord(quality);
+}
+
 export function figuredBassFor(quality: ChordQuality, inversion: number): string {
-  if (isSusChord(quality)) return '';
+  if (isLeadSheetOnly(quality)) return '';
   if (isSeventhChord(quality)) return ['7', '6/5', '4/3', '4/2'][inversion] ?? '';
   return ['', '6', '6/4'][inversion] ?? '';
 }
@@ -190,6 +207,9 @@ const SUFFIX_ALIASES: Record<string, ChordQuality> = {
   sus: 'sus4',
   '7sus4': 'dom7sus4',
   '7sus': 'dom7sus4',
+  '6': 'maj6',
+  m6: 'min6',
+  min6: 'min6',
 };
 
 /**
@@ -271,7 +291,8 @@ export function identifyChord(
     for (const t of TEMPLATES) {
       const offsets = t.intervals.map((i) => mod(intervalSemitones(parseInterval(i)), 12));
       const relative = new Set(pcs.map((pc) => mod(pc - rootPc, 12)));
-      const missing = matchTemplate(offsets, relative, t.rank === 0);
+      // Only a *perfect* 5th can be left out: in +7, ø7 or °7 the altered 5th is what defines the chord.
+      const missing = matchTemplate(offsets, relative, t.rank === 0 && t.intervals[2] === 'P5');
       if (missing === null) continue;
       for (const root of rootSpellings(rootPc)) {
         const candidate = buildCandidate(root, t, missing, midis, bassMidi, spelled, context);
@@ -280,11 +301,11 @@ export function identifyChord(
     }
   }
 
-  // Keep the best-spelled version of each (root pitch class, quality) reading.
   candidates.sort(compareCandidates);
   const seen = new Set<string>();
   const out: ChordId[] = [];
-  for (const c of candidates) {
+  for (const c of usefulReadings(candidates, spelled !== null)) {
+    // Keep the best-spelled version of each (root pitch class, quality) reading.
     const id = `${String(pitchClass(c.chord.root))}:${c.chord.quality}`;
     if (seen.has(id)) continue;
     seen.add(id);
@@ -293,10 +314,41 @@ export function identifyChord(
   return out;
 }
 
+/** Chords whose notes divide the octave evenly, so any of them can be the root (book ch. 6, 8). */
+const SYMMETRIC: ReadonlySet<ChordQuality> = new Set<ChordQuality>(['aug', 'dim7']);
+
+/**
+ * Drop readings that are technically possible but not useful (sorted candidates in, same order out):
+ * - If the notes form a complete chord, no reading that needs an omitted 5th (B–D–F is B°, not
+ *   "D°7 without its 5th", which would also respell B as C♭).
+ * - A symmetric chord (°7, +) can be named from any of its notes. Keep only the roots whose spelling
+ *   fits the key as well as the best one: in C major B–D–F–A♭ gives B°7 and G♯°7/B (vii°7 of vi), not
+ *   D°7/C♭ or E♯°7/B. Written notes always keep the reading that matches their spelling (E–G♯–B♯ is E+
+ *   even in C major).
+ */
+function usefulReadings(sorted: readonly Candidate[], written: boolean): Candidate[] {
+  const complete = sorted.some((c) => c.chord.missing.length === 0);
+  const bestFit = new Map<ChordQuality, number>();
+  for (const c of sorted) {
+    if (SYMMETRIC.has(c.chord.quality)) {
+      bestFit.set(c.chord.quality, Math.max(bestFit.get(c.chord.quality) ?? 0, c.keyFit));
+    }
+  }
+  return sorted.filter(
+    (c) =>
+      !(complete && c.chord.missing.length > 0) &&
+      !(
+        SYMMETRIC.has(c.chord.quality) &&
+        !(written && c.spellingMatches) &&
+        c.keyFit < (bestFit.get(c.chord.quality) ?? 0)
+      ),
+  );
+}
+
 /**
  * Does the played set of pitch classes (relative to a root) match the template? Returns the missing
- * members, or null for no match. Only a seventh chord's 5th may be left out, as in common keyboard and
- * four-part voicings; not for sus chords, where a missing 5th leaves too little to name.
+ * members, or null for no match. Only a seventh chord's perfect 5th may be left out, as in common keyboard
+ * and four-part voicings; not for sus chords, where a missing 5th leaves too little to name.
  */
 function matchTemplate(
   offsets: readonly number[],
@@ -384,6 +436,8 @@ const QUALITY_NAMES: Record<ChordQuality, string> = {
   aug7: 'augmented seventh',
   augMaj7: 'augmented major seventh',
   dom7sus4: 'dominant seventh sus4',
+  maj6: 'major sixth (added sixth)',
+  min6: 'minor sixth (added sixth)',
 };
 
 export function chordQualityName(quality: ChordQuality): string {
@@ -394,11 +448,9 @@ export function chordQualityName(quality: ChordQuality): string {
 export function inversionName(chord: Pick<ChordId, 'quality' | 'inversion'>): string {
   if (chord.inversion === 0) return 'root position';
   const ordinals = ['', 'first', 'second', 'third'];
-  const member =
-    isSusChord(chord.quality) && chord.inversion === 1
-      ? chord.quality === 'sus2'
-        ? '2nd'
-        : '4th'
-      : MEMBER_NAMES[chord.inversion];
+  let member: string | undefined = MEMBER_NAMES[chord.inversion];
+  if (isSusChord(chord.quality) && chord.inversion === 1)
+    member = chord.quality === 'sus2' ? '2nd' : '4th';
+  if (isSixthChord(chord.quality) && chord.inversion === 3) member = '6th';
   return `${ordinals[chord.inversion] ?? ''} inversion (${member ?? ''} in the bass)`;
 }

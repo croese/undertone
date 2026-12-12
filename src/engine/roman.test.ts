@@ -50,6 +50,7 @@ describe('romanNumeral (diatonic, book ch. 7–8)', () => {
   it('returns null for chromatic and sus chords', () => {
     expect(rn('D', 'C', 'major')).toBeNull();
     expect(rn('Csus4', 'C', 'major')).toBeNull();
+    expect(rn('C6', 'C', 'major')).toBeNull();
     expect(romanNumeral(makeChord(parsePitchName('E♭'), 'maj'), key('C', 'major'))).toBeNull();
     const [chord] = withRomanNumerals([makeChord(parsePitchName('D'), 'maj')], key('C', 'major'));
     expect(chord?.roman).toBeUndefined();
