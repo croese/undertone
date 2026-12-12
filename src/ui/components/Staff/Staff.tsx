@@ -20,7 +20,7 @@ export interface StaffProps {
   columns: StaffColumn[];
   /** Fixed width in px; by default the staff fills its container. */
   width?: number;
-  /** Replaces the generated description (e.g. to add context like "your answer"). */
+  /** Context put before the generated description, e.g. "Your answer" → "Your answer. Treble staff: …". */
   label?: string;
   onLayout?: (layout: StaffLayout) => void;
 }
@@ -89,7 +89,8 @@ export function Staff({ clef, keySignature, columns, width, label, onLayout }: S
     };
   }, [clef, keySignature, columns, effectiveWidth, theme]);
 
-  const description = label ?? describeStaff({ clef, keySignature, columns });
+  const notes = describeStaff({ clef, keySignature, columns });
+  const description = label ? `${label}. ${notes}` : notes;
   return (
     <figure className={styles.staff} role="img" aria-label={description}>
       <div

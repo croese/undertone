@@ -70,6 +70,8 @@ function makeNote(
   const sorted = sortForStaff(notes.map((n) => n.pitch));
   const ordered = sorted.map((p) => notes.find((n) => n.pitch === p) as StaffNote);
   const note = new StaveNote({ keys: sorted.map(vexKey), duration: 'w', clef });
+  // VexFlow draws ledger lines grey by default, which disappears on the dark theme.
+  note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
   displayedAccidentals(sorted, model.keySignature).forEach((symbol, index) => {
     if (symbol) note.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), index);
   });

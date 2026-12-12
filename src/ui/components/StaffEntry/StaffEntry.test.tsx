@@ -22,12 +22,15 @@ function setup(props: Partial<Parameters<typeof StaffEntry>[0]> = {}) {
   return { ...utils, services, entry, onChange, last };
 }
 
-/** Wait for the (fake) staff to draw so clicks can be hit-tested. */
+/**
+ * Wait for the (fake) staff to draw, and return what a click on it hits: the drawing's container, since
+ * VexFlow's svg has pointer-events: none.
+ */
 async function drawn(entry: HTMLElement) {
   await waitFor(() => {
     expect(entry.querySelector('svg')).not.toBeNull();
   });
-  return entry.querySelector('svg') as SVGSVGElement;
+  return (entry.querySelector('svg') as SVGSVGElement).parentElement as HTMLElement;
 }
 
 describe('StaffEntry', () => {

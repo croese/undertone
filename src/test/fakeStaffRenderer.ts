@@ -24,7 +24,10 @@ export function fakeLayout(model: StaffModel): StaffLayout {
 }
 
 export function renderStaff(container: HTMLElement, model: StaffModel): StaffLayout {
-  container.replaceChildren(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+  // Like VexFlow's, the svg ignores the pointer: clicks land on the container.
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('pointer-events', 'none');
+  container.replaceChildren(svg);
   renderedModels.set(container, model);
   return fakeLayout(model);
 }

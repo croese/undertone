@@ -123,8 +123,9 @@ export function StaffEntry({
   }, [state, focused, maxColumns]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Only clicks on the drawing itself; the buttons below handle their own.
-    const svg = (e.target as Element).closest('svg');
+    // Only clicks on the staff drawing; the buttons below handle their own. VexFlow's <svg> has
+    // pointer-events: none, so the click lands on the staff's <figure>; measure from the svg inside it.
+    const svg = (e.target as Element).closest('figure')?.querySelector('svg');
     if (!svg || !layout.current) return;
     const rect = svg.getBoundingClientRect();
     const hit = hitTest(
@@ -174,7 +175,7 @@ export function StaffEntry({
         clef={clef}
         keySignature={keySignature}
         columns={columns}
-        label={`${label}. ${value.length === 0 ? 'Empty.' : ''}`}
+        label={label}
         onLayout={(l) => {
           layout.current = l;
         }}
