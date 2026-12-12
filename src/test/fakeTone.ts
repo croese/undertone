@@ -1,0 +1,68 @@
+/**
+ * A stand-in for the parts of Tone.js that AudioService uses. Records calls as strings like
+ * "synth:on:n60" ("n60" is the fake note name for MIDI 60). `finishLoading()` fires the sampler's
+ * onload (or onerror with `samplerFails`).
+ */
+import { vi } from 'vitest';
+import { AudioService } from '../io/audio/AudioService';
+
+export function fakeTone(opts: { samplerFails?: boolean } = {}) {
+  const calls: string[] = [];
+  class Voice {
+    constructor(public kind: string) {}
+    toDestination() {
+      return this;
+    }
+    triggerAttack(note: string) {
+      calls.push(`${this.kind}:on:${note}`);
+    }
+    triggerRelease(note: string) {
+      calls.push(`${this.kind}:off:${note}`);
+    }
+    releaseAll() {
+      calls.push(`${this.kind}:releaseAll`);
+    }
+  }
+  let samplerOpts: { onload: () => void; onerror: () => void } | null = null;
+  const Tone = {
+    start: vi.fn(() => Promise.resolve()),
+    Synth: { name: 'Synth' },
+    PolySynth: class extends Voice {
+      constructor() {
+        super('synth');
+      }
+    },
+    Sampler: class extends Voice {
+      constructor(o: { onload: () => void; onerror: () => void }) {
+        super('sampler');
+        samplerOpts = o;
+      }
+    },
+    Frequency: (midi: number) => ({ toNote: () => `n${midi}` }),
+  };
+  return {
+    Tone,
+    calls,
+    finishLoading: () => {
+      if (opts.samplerFails) samplerOpts?.onerror();
+      else samplerOpts?.onload();
+    },
+  };
+}
+
+export type FakeTone = ReturnType<typeof fakeTone>;
+
+/** An AudioService backed by a fake Tone module. `loads` counts how often Tone.js was imported. */
+export function fakeAudio(fake: FakeTone = fakeTone(), opts: { failLoads?: number } = {}) {
+  let failures = opts.failLoads ?? 0;
+  const counter = { loads: 0 };
+  const audio = new AudioService(() => {
+    counter.loads++;
+    if (failures > 0) {
+      failures--;
+      return Promise.reject(new Error('import failed'));
+    }
+    return Promise.resolve(fake.Tone as unknown as typeof import('tone'));
+  }, '/samples/');
+  return { audio, fake, counter };
+}

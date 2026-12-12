@@ -1,0 +1,2 @@
+# The full gate: the same `npm run check` CI runs (PLAN §10a).
+npm run check

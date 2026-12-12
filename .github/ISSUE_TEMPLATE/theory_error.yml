@@ -1,0 +1,42 @@
+name: Theory error
+description: The app labelled, spelled or marked something wrong ("it said X but it should be Y")
+labels: [theory]
+body:
+  - type: markdown
+    attributes:
+      value: Theory mistakes are the most important bugs. Thank you for reporting one!
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Page, lesson or drill (and mode).
+      placeholder: Sandbox → Live Namer / Drill "intervals.m6-M6-treble" (hear)
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: What was played or shown
+      description: Notes (with octaves if you can), key, clef.
+      placeholder: Held E♭4–G4–B♭4 with key set to B♭ major
+    validations:
+      required: true
+  - type: input
+    id: app-said
+    attributes:
+      label: The app said
+      placeholder: D♯ – IV
+    validations:
+      required: true
+  - type: input
+    id: should-be
+    attributes:
+      label: It should be
+      placeholder: E♭ – IV
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source (optional)
+      description: A book section or reference that supports the correct answer.

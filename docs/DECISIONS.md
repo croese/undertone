@@ -4,6 +4,86 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-12 · Audio unlocking fixes (M0 review)
+Requested by the user before merging M0.
+- **Visible "turn on sound" prompt for MIDI-only use.** MIDI messages aren't user gestures, so audio can't start
+  from them. When a MIDI note arrives while audio is locked (or failed to start) and "Play sound" is on,
+  `wiring.ts` sets `inputStore.soundBlocked` and the piano dock shows `SoundPrompt` ("click anywhere or press any
+  key", plus a button). It's in the dock because the dock is on every page. *Alt:* header badge (less visible),
+  modal (blocks the page). It hides as soon as audio starts.
+- **Preload Tone.js after the first render** (`requestIdleCallback`, 200 ms timeout fallback for Safari) without
+  starting the context; `unlock()` is a non-async function that calls `Tone.start()` synchronously when the module
+  is loaded. *Alt:* import Tone eagerly in the main bundle (+~80 KB gzip on first load); rely on Chrome's
+  transient-activation window after an `await` (not guaranteed in other browsers).
+- **Queue notes played before audio is ready**; play them once ready if still held, drop them if released. This
+  makes the unlocking click or key press audible without playing stale notes late.
+- **Load the piano samples at preload time, and wait up to 1 s for them instead of playing the synth at once.**
+  After the first fix, the first note after a reload played on the triangle-wave synth (samples only started
+  loading at unlock), and the user heard it as a different note. Measured in Chrome it was the right pitch (C4,
+  261 Hz) but a different timbre. Now the `Sampler` is created in `preload()` (decoding works while the
+  `AudioContext` is suspended), so the first note is piano, which was verified by its 2nd harmonic in Chrome.
+  Notes wait up to `SAMPLE_WAIT_MS` (1 s) after audio starts. After that, or if the samples fail, the synth plays.
+  *Alt:* synth immediately (timbre jump), no synth at all (silence if samples fail).
+- **The gesture listener stays installed until audio has started**, so a failed start retries on the next click.
+- **CI `push` trigger limited to `main`.** PR branches run CI via `pull_request` only (once per commit instead of
+  twice). Branches without a PR can be checked with `workflow_dispatch`. *Trade-off:* pushing a branch no longer
+  runs CI until a PR is opened.
+
+## 2026-12-12 · M0 decisions
+
+Asked and decided by the user (§10b):
+- **Node 26 LTS** in `.nvmrc` (CI reads it). *Alt:* Node 24 LTS. *Why:* current LTS, longest support. Installed
+  locally with asdf (`asdf set nodejs 26.15.0`, which writes a `.tool-versions` that is git-ignored; `.nvmrc` is the source of truth).
+- **Dexie** for IndexedDB (PLAN §2 left `idb-keyval` or `dexie` open). *Alt:* idb-keyval (too thin for M2's
+  queries), `idb` (hand-written migrations). *Why:* indexes, queries and versioned migrations built in.
+- **Test dependencies beyond §2:** `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`
+  (DOM matchers), `jsdom`, `fake-indexeddb`, `@vitest/coverage-v8`. All dev-only. *Alt:* happy-dom; pure-logic tests
+  only. *Why:* M0 is mostly IO/UI code; the 70% overall coverage gate needs component tests.
+- **React Router in data mode** (`createBrowserRouter`). *Alt:* framework mode (Vite plugin, file routes, SSR).
+  *Why:* plain SPA, no extra build plugin, fits the static zip release.
+- **Piano samples:** the Tone.js redistribution of Salamander Grand Piano (CC BY 3.0, Alexander Holm): 30 MP3s,
+  A0–C8 every minor third, 2.0 MB, committed under `public/samples/piano/` with `ATTRIBUTION.md`.
+  *Alt:* reduced range; synth only.
+- **Licenses confirmed:** MIT for code, CC BY-SA 4.0 for lesson content; copyright holder "Undertone contributors".
+- **M0 scope of MidiService (deviation from §5):** devices, hot-plug, held notes, sustain, chord capture (both
+  modes) and sequence capture are built. **Latency calibration moves to M5** (rhythm) and **MIDI output to M3**
+  (with MIDI export), where they're first used. *Alt:* everything now; minimal now.
+
+Agent decisions (small or forced; flagged in the M0 PR):
+- **TypeScript pinned to `~6.0`, not 7.** TS 7 (the native compiler) is npm `latest`, but typescript-eslint 8.75
+  supports `<6.1`. Upgrade when typescript-eslint supports 7.
+- **Event model: added a `sustain` NoteEvent** (additive). The pedal changes what's sounding, so the monitor and
+  audio need to see it.
+- **Composition root `src/app/`** (`wiring.ts`, `router.tsx`, services context). ARCHITECTURE said "services write to
+  stores"; instead services expose events/state and `wiring.ts` writes the stores. *Why:* MidiService and
+  AudioService stay free of Zustand and are tested with fakes; one place shows the whole data flow.
+- **`state/` imports type-only definitions from `io/`** (`CaptureMode`, `MidiDeviceInfo`, `AudioStatus`). No runtime
+  dependency.
+- **Held vs. sounding notes.** `held` = keys physically down; `sounding` = held + pedal-sustained. Chord capture uses
+  `held`, so the pedal doesn't merge chords; the keyboard and audio follow `sounding`.
+- **Hold-mode chord capture only fires after a note is added**, never while lifting fingers off (otherwise
+  releasing C–E–G would submit C–E, then C). The same chord can be submitted again after a full release.
+- **Latch mode** applies to the on-screen piano and computer keyboard; MIDI hardware keeps normal chord capture.
+  Submit emits a `chord` event and releases the keys.
+- **Notes held by two sources** (e.g. KeyStep + mouse on the same key) are tracked per source and released only
+  when all sources let go.
+- **Remembered MIDI device missing → listen to all inputs** (and say so in Settings), rather than hearing nothing.
+  Default selection is "All connected devices".
+- **Computer keyboard:** matched by `KeyboardEvent.code` (layout-independent); extended the plan's A–K mapping with
+  O, L, P, ; (DAW convention). Ignored in text fields, with Cmd/Ctrl/Alt, and on key repeat. Toggle in Settings.
+- **On-screen keyboard:** full 88 keys, scrollable, opening at C3 (KeyStep 37 default range); follows played notes and
+  the computer-keyboard octave.
+- **"Play sound for my keyboard" defaults to on** (the KeyStep has no speaker) and applies to all input sources.
+- **`src/engine/midi.ts` added in M0** (sharp-spelled names, middle-C check) so components don't hold theory logic.
+  Proper spelling comes in M1 (`pitch.ts`, `spelling.ts`).
+- **Unit tests sit next to the code** (`*.test.ts`); `tests/` is reserved for book fixtures (M1) and e2e (M2).
+  Test helpers live in `src/test/`.
+- **Prettier ignores `docs/**/*.md`** to keep hand-written docs' formatting (it would re-pad every table and restyle
+  emphasis). README and CHANGELOG are still formatted.
+- **Audio `unlock()` never rejects**: if Tone.js can't start, the status becomes `unavailable` and a later click retries.
+- **Release zip uses `npx serve -s`** (SPA fallback, so reloading `/settings` works). Tags with a hyphen
+  (e.g. `v0.0.1-test`) are published as pre-releases.
+
 ## 2026-12-12 · Initial plan agreed
 - Web app (Vite + React + TypeScript), run locally; hosting is a roadmap item.
 - Styling: CSS Modules (Tailwind rejected: gets messy as apps grow). State: Zustand (vs. React context: fast MIDI updates).

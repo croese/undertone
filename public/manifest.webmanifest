@@ -1,0 +1,13 @@
+{
+  "name": "Undertone",
+  "short_name": "Undertone",
+  "description": "Learn music theory by reading, writing, hearing and playing it.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#6C8CFF",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

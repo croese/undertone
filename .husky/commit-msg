@@ -1,0 +1,2 @@
+# Conventional Commits (feat:, fix:, docs:, ...): see commitlint.config.js.
+npx --no -- commitlint --edit "$1"

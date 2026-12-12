@@ -1,0 +1,52 @@
+# CI/CD and the Git workflow
+
+## 1. What it does
+The same checks run on your machine (git hooks) and on GitHub (Actions), and tagged versions become GitHub
+Releases with a runnable zip. Rules: PLAN §10a. Pipeline diagram: [ARCHITECTURE §7](../ARCHITECTURE.md#7-build--delivery-pipeline).
+
+## 2. How it works
+**One gate, `npm run check`** = `lint` → `format:check` → `typecheck` → `test` (with coverage thresholds) → `build`.
+
+**Local hooks** ([`.husky/`](../../.husky/), installed by `npm install` through the `prepare` script):
+- `pre-commit`: lint-staged (ESLint --fix + Prettier on staged files, config in `.lintstagedrc.json`), then
+  `typecheck`, then `vitest related` for staged source files. A few seconds.
+- `commit-msg`: commitlint enforces Conventional Commits (`feat(midi): …`, `fix: …`, `docs: …`).
+- `pre-push`: the full `npm run check`.
+
+**CI** ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) on pushes to `main`, every PR into `main`
+(new pushes to a PR branch re-run it), and manual runs (Actions → CI → Run workflow, for a branch without a PR).
+PR branches aren't also triggered by `push`, so each commit runs CI once.
+Three parallel jobs (e2e joins in M2): **quality** (lint, format, typecheck), **unit** (tests + coverage
+artifact), **build** (`dist/` artifact: download it from the run page to try any branch). Node comes from
+`.nvmrc`; `npm ci` with npm caching; older runs on the same branch are cancelled.
+
+**Release** ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) on a `v*` tag: `npm run check`
+→ zip `dist/` + `HOW-TO-RUN.txt` + licenses → `gh release create` with notes from the matching CHANGELOG section.
+Tags with a hyphen (`v0.0.1-test`) become pre-releases. Only this job gets `contents: write`.
+
+To release a merged milestone:
+```sh
+git switch main && git pull
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+## 3. Why it's built this way
+Same scripts everywhere means "passes locally" equals "passes in CI". Releases rebuild from a clean checkout
+with checks, so nothing ships that skipped tests.
+
+## 4. Tools
+- **husky** (git hooks in the repo), **lint-staged** (run tools on staged files only), **commitlint**.
+- **GitHub Actions**: `concurrency` (cancel superseded runs), `permissions` (least privilege per job),
+  `actions/upload-artifact`.
+- Hooks run in a plain shell: if Node is managed by asdf/nvm and a GUI git client can't find `npx`, add the
+  version-manager setup to `~/.config/husky/init.sh`.
+
+## 5. Changing it safely
+- Add a check: add an npm script, call it from `check`, and add a CI step. Keep them in sync.
+- Never commit with `--no-verify` (PLAN §10a).
+- **Recommended:** protect `main` in GitHub → Settings → Branches: require a PR and the `quality`, `unit` and
+  `build` checks (add `e2e` in M2).
+
+## 6. Try it yourself
+- Add a bundle-size report: a CI step after `build` that prints `du -sh dist/assets/*` to the job summary
+  (`>> $GITHUB_STEP_SUMMARY`).

@@ -1,0 +1,19 @@
+Undertone: how to run this build
+================================
+
+Undertone is a web app that runs entirely in your browser. No account, no server.
+
+1. Install Node.js (https://nodejs.org) if you don't have it.
+2. Open a terminal in this folder and run:
+
+       npx serve -s .
+
+   (-s makes page reloads work on every screen.)
+3. Open the address it prints (usually http://localhost:3000) in Chrome or Edge.
+
+MIDI keyboards need Chrome or Edge (Web MIDI). In other browsers, play with the on-screen piano
+or your computer keyboard. Opening index.html directly (file://) won't work: browsers block the
+app's scripts there, and MIDI needs http://localhost.
+
+Licenses: code MIT (LICENSE); lesson content CC BY-SA 4.0 (LICENSE-content.txt);
+piano samples CC BY 3.0 (ATTRIBUTION-piano-samples.md).

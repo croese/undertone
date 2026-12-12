@@ -108,14 +108,16 @@ undertone/
     exercises/
       framework/             # Exercise interface, runner, scoring, feedback
       generators/            # one file per drill type (code)
-    content/drills/          # drill definitions as data (JSON) — see §6
     srs/                     # scheduler wrapper, review queue
     content/
+      drills/                # drill definitions as data (JSON) — see §6
       lessons/               # MDX, one folder per chapter: ch01/, ch02/...
       curriculum.ts          # chapter/section/lesson/drill map
     pages/                   # Home, CourseMap, Lesson, Drill, Sandbox, Settings
     state/                   # Zustand stores: settingsStore, inputStore (held notes, devices),
                              # sessionStore (current drill), progressStore (IndexedDB-backed)
+    app/                     # composition root: services ↔ stores wiring, router (added in M0)
+    test/                    # test helpers (fake Web MIDI, manual timers); unit tests sit next to code
   tests/
   docs/
     PLAN.md                  # this file: what to build, in what order

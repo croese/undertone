@@ -1,0 +1,8 @@
+# Fast checks on what's being committed (PLAN §10a). The full gate runs on pre-push and in CI.
+npx lint-staged
+npm run typecheck
+# Run only the tests related to staged source files.
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR -- 'src/*.ts' 'src/*.tsx')
+if [ -n "$STAGED" ]; then
+  npx vitest related --run --passWithNoTests $STAGED
+fi

@@ -1,0 +1,100 @@
+.scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  padding: var(--space-1);
+  scrollbar-width: thin;
+}
+
+.keys {
+  --white-w: 34px;
+  --white-h: 150px;
+  --black-w: 22px;
+  --black-h: 92px;
+
+  position: relative;
+  display: flex;
+  height: var(--white-h);
+  width: max-content;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Allow horizontal scrolling by swipe; taps and presses still play. */
+  touch-action: pan-x;
+}
+
+.white,
+.black {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition:
+    background-color 40ms linear,
+    transform 40ms linear;
+}
+
+.white {
+  width: var(--white-w);
+  height: 100%;
+  background: var(--key-white);
+  border: 1px solid var(--key-white-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  color: var(--key-label);
+}
+
+.black {
+  position: absolute;
+  top: 0;
+  width: var(--black-w);
+  height: var(--black-h);
+  margin-left: calc(var(--black-w) / -2);
+  background: var(--key-black);
+  border-radius: 0 0 3px 3px;
+  color: var(--key-label-on-black);
+  z-index: 1;
+}
+
+.sounding {
+  background: var(--key-sounding);
+}
+
+.held {
+  background: var(--key-held);
+  transform: translateY(1px);
+}
+
+.latched {
+  background: var(--key-latched);
+}
+
+/* Non-colour cue for pressed keys (accessibility): a small dot. */
+.held::before,
+.latched::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-bottom: auto;
+  margin-top: var(--space-2);
+}
+
+.held,
+.latched {
+  color: var(--color-accent-contrast);
+}
+
+.noteName {
+  font-weight: 600;
+}
+
+.qwertyLabel {
+  font-family: var(--font-mono);
+  opacity: 0.8;
+}

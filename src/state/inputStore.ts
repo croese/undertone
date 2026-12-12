@@ -1,0 +1,76 @@
+/**
+ * Live input state: what's held, connected devices, MIDI availability, recent events
+ * (ARCHITECTURE §3 "App state"). Not persisted. Written only by `src/app/wiring.ts` from MidiService.
+ *
+ * MIDI can fire dozens of events a second, so components subscribe with narrow selectors,
+ * e.g. `useInputStore(s => s.sounding)`, and only re-render when that slice changes.
+ */
+import { create } from 'zustand';
+import type { MidiDeviceInfo, MidiStatus, NoteEvent } from '../io/midi/types';
+import type { AudioStatus } from '../io/audio/AudioService';
+import { QWERTY_DEFAULT_BASE } from '../io/midi/qwerty';
+
+export interface LoggedEvent {
+  id: number;
+  event: NoteEvent;
+}
+
+export const EVENT_LOG_SIZE = 40;
+
+export interface InputState {
+  midiStatus: MidiStatus;
+  devices: MidiDeviceInfo[];
+  /** Listening to every input (chosen, or because the remembered device isn't connected). */
+  listeningToAll: boolean;
+  held: number[];
+  sounding: number[];
+  latched: number[];
+  sustain: boolean;
+  latch: boolean;
+  qwertyBase: number;
+  audioStatus: AudioStatus;
+  /** A MIDI note arrived while audio was still locked: show the "click to turn on sound" prompt. */
+  soundBlocked: boolean;
+  /** Newest first. */
+  log: LoggedEvent[];
+  lastChord: number[] | null;
+  lastSequence: number[] | null;
+}
+
+export interface InputActions {
+  patch: (p: Partial<InputState>) => void;
+  logEvent: (event: NoteEvent) => void;
+  clearLog: () => void;
+}
+
+let nextId = 1;
+
+export const useInputStore = create<InputState & InputActions>()((set) => ({
+  midiStatus: 'pending',
+  devices: [],
+  listeningToAll: true,
+  held: [],
+  sounding: [],
+  latched: [],
+  sustain: false,
+  latch: false,
+  qwertyBase: QWERTY_DEFAULT_BASE,
+  audioStatus: 'locked',
+  soundBlocked: false,
+  log: [],
+  lastChord: null,
+  lastSequence: null,
+  patch: (p) => {
+    set(p);
+  },
+  logEvent: (event) => {
+    set((s) => ({
+      log: [{ id: nextId++, event }, ...s.log].slice(0, EVENT_LOG_SIZE),
+      ...(event.type === 'chord' ? { lastChord: event.midis } : {}),
+      ...(event.type === 'sequence' ? { lastSequence: event.notes.map((n) => n.midi) } : {}),
+    }));
+  },
+  clearLog: () => {
+    set({ log: [], lastChord: null, lastSequence: null });
+  },
+}));

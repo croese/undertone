@@ -1,0 +1,61 @@
+# CD: push a v* tag → full checks, build, zip, GitHub Release (PLAN §10a).
+# Only the user pushes release tags (or asks the agent to).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release; this job only
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      # 1. Never release a build that skipped checks. (`check` ends with the production build.)
+      - run: npm run check
+
+      # 2. Zip dist/ with run instructions and license/attribution files.
+      - name: Package
+        id: package
+        run: |
+          set -euo pipefail
+          name="undertone-${GITHUB_REF_NAME}"
+          mkdir -p "release/$name"
+          cp -R dist/. "release/$name/"
+          cp .github/release/HOW-TO-RUN.txt LICENSE "release/$name/"
+          cp src/content/LICENSE "release/$name/LICENSE-content.txt"
+          cp public/samples/piano/ATTRIBUTION.md "release/$name/ATTRIBUTION-piano-samples.md"
+          (cd release && zip -qr "$name.zip" "$name")
+          echo "zip=release/$name.zip" >> "$GITHUB_OUTPUT"
+
+      # 3. Release notes = the matching CHANGELOG section ("## [x.y.z]"), else a default line.
+      - name: Release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "Release ${GITHUB_REF_NAME}." > notes.md; fi
+          cat notes.md
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "${{ steps.package.outputs.zip }}" \
+            --title "Undertone ${GITHUB_REF_NAME}" --notes-file notes.md $prerelease
