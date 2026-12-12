@@ -111,7 +111,11 @@ name, the middle-C check). Middle C = C4 = 60.
 - **AudioService** (`io/audio/AudioService.ts`) — lazy-loads Tone.js; `PolySynth` while loading or if
   samples fail, then a `Sampler` with the bundled Salamander samples (`public/samples/piano/`, A0–C8 in
   minor thirds). `unlock()` must run in a user gesture; `installUnlockOnFirstGesture` does it on the first
-  pointer/key press. Never rejects: status becomes `unavailable` and a later call retries.
+  pointer/key press (and keeps listening until audio has started). `preload()` imports Tone.js after the first
+  render, so `unlock()` can call `Tone.start()` synchronously inside the gesture. Notes played before audio is
+  ready are queued and start once it is, if still held. Never rejects: status becomes `unavailable` and a later
+  call retries. MIDI input isn't a user gesture: a MIDI note while audio is locked sets `inputStore.soundBlocked`
+  and the dock shows a "click anywhere to turn on sound" prompt.
   *Planned:* route playback to MIDI out (M3).
 
 ```ts
@@ -135,7 +139,7 @@ type InputSource = 'midi' | 'onscreen' | 'qwerty';
 | Store | Holds | Persisted |
 |---|---|---|
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme; *planned:* latency | yes (IndexedDB) |
-| `inputStore` | MIDI status, devices, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
+| `inputStore` | MIDI status, devices, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `sessionStore` | current drill session: question, answer in progress, results | no |
 | `progressStore` | thin cache over IndexedDB for SRS, attempts, mistakes | yes |
 
@@ -158,7 +162,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 ### UI (`src/ui/`, `src/pages/`)
 - *Built (M0):* `AppShell` (header, nav, MIDI indicator, banner, piano dock), `PianoKeyboard`
   (presentational; pointer events per pointer id → multi-touch and glide; latch toggles), `KeyboardDock`
-  (piano connected to MidiService, latch controls), `MidiBanner`, `MidiMonitor`, `Button`.
+  (piano connected to MidiService, latch controls, sound prompt), `SoundPrompt`, `MidiBanner`, `MidiMonitor`, `Button`.
 - *Planned:* `Staff` (VexFlow, display), `StaffEntry` (input), `CircleOfFifths`, `Metronome`, feedback panel, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.

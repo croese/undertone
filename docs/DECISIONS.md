@@ -4,6 +4,24 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-12 · Audio unlocking fixes (M0 review)
+Requested by the user before merging M0.
+- **Visible "turn on sound" prompt for MIDI-only use.** MIDI messages aren't user gestures, so audio can't start
+  from them. When a MIDI note arrives while audio is locked (or failed to start) and "Play sound" is on,
+  `wiring.ts` sets `inputStore.soundBlocked` and the piano dock shows `SoundPrompt` ("click anywhere or press any
+  key", plus a button). It's in the dock because the dock is on every page. *Alt:* header badge (less visible),
+  modal (blocks the page). It hides as soon as audio starts.
+- **Preload Tone.js after the first render** (`requestIdleCallback`, 200 ms timeout fallback for Safari) without
+  starting the context; `unlock()` is a non-async function that calls `Tone.start()` synchronously when the module
+  is loaded. *Alt:* import Tone eagerly in the main bundle (+~80 KB gzip on first load); rely on Chrome's
+  transient-activation window after an `await` (not guaranteed in other browsers).
+- **Queue notes played before audio is ready**; play them once ready if still held, drop them if released. This
+  makes the unlocking click or key press audible without playing stale notes late.
+- **The gesture listener stays installed until audio has started**, so a failed start retries on the next click.
+- **CI `push` trigger limited to `main`.** PR branches run CI via `pull_request` only (once per commit instead of
+  twice). Branches without a PR can be checked with `workflow_dispatch`. *Trade-off:* pushing a branch no longer
+  runs CI until a PR is opened.
+
 ## 2026-12-12 · M0 decisions
 
 Asked and decided by the user (§10b):

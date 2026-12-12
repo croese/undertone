@@ -15,7 +15,8 @@ import { MidiMonitor } from '../ui/components/MidiMonitor/MidiMonitor';
 import styles from './Page.module.css';
 
 const AUDIO_STATUS_TEXT: Record<AudioStatus, string> = {
-  locked: 'Waiting for your first click or key press (browsers require one before playing sound).',
+  locked:
+    'Off until your first click or key press: browsers require one, and playing a MIDI keyboard doesn’t count.',
   loading: 'Loading piano samples… (a simple synth plays meanwhile)',
   sampler: 'Piano samples loaded.',
   'synth-fallback': 'Piano samples failed to load; using the built-in synth.',

@@ -6,9 +6,13 @@
  * - A `PolySynth` fallback that plays while the samples are still loading or if they fail to load.
  * - Browsers keep audio suspended until a user gesture (autoplay policy), so `unlock()` must be
  *   called from a click/keypress. `installUnlockOnFirstGesture()` does that once, globally.
+ *   MIDI input is *not* a user gesture: with only a MIDI keyboard, audio stays locked until the user
+ *   clicks or presses a key (the UI shows a prompt for that).
  *
  * Tone.js is imported lazily so the (large) audio code isn't in the first page load and unit tests
- * can swap it for a fake.
+ * can swap it for a fake. `preload()` fetches it right after the first render (without starting the
+ * audio context), so that `unlock()` can call `Tone.start()` synchronously inside the gesture.
+ * Notes played before audio is ready are queued and start as soon as it is, if still held.
  */
 
 export type AudioStatus = 'locked' | 'loading' | 'sampler' | 'synth-fallback' | 'unavailable';
@@ -41,7 +45,13 @@ export function sampleUrlMap(): Record<string, string> {
 type StatusListener = (status: AudioStatus) => void;
 
 export class AudioService {
+  /** Set once audio is ready to play (context started, synth created). */
   private tone: ToneModule | null = null;
+  /** The loaded Tone.js module (from `preload`), before or after the context is started. */
+  private toneModule: ToneModule | null = null;
+  private preloading: Promise<ToneModule | null> | null = null;
+  /** Notes pressed (and not yet released) before audio was ready: midi → velocity. */
+  private readonly pending = new Map<number, number>();
   private sampler: Voice | null = null;
   private synth: Voice | null = null;
   private status: AudioStatus = 'locked';
@@ -63,21 +73,52 @@ export class AudioService {
   }
 
   /**
+   * Fetch the Tone.js module without starting audio (no gesture needed). Call it early, e.g. right
+   * after the first render. Idempotent; never rejects (resolves `null` on failure, retried later).
+   */
+  preload(): Promise<ToneModule | null> {
+    this.preloading ??= this.loadTone().then(
+      (Tone) => (this.toneModule = Tone),
+      () => {
+        this.preloading = null;
+        return null;
+      },
+    );
+    return this.preloading;
+  }
+
+  /**
    * Start the audio context (needs a user gesture) and begin loading samples. Idempotent.
    * Never rejects: if audio can't start, the status becomes 'unavailable' and a later call retries.
    */
   unlock(): Promise<void> {
-    this.unlocking ??= this.doUnlock().catch(() => {
+    this.unlocking ??= this.startAudio().catch(() => {
       this.unlocking = null;
       this.setStatus('unavailable');
     });
     return this.unlocking;
   }
 
-  private async doUnlock(): Promise<void> {
-    const Tone = await this.loadTone();
-    this.tone = Tone;
-    await Tone.start();
+  /**
+   * Deliberately not `async`: when Tone.js is already preloaded, `Tone.start()` is called
+   * synchronously, i.e. still inside the click/keypress handler, which is what browsers require.
+   * Only if preloading hasn't finished do we have to wait for the import first.
+   */
+  private startAudio(): Promise<void> {
+    if (this.toneModule) return this.startWith(this.toneModule);
+    return this.preload().then((Tone) => {
+      if (!Tone) throw new Error('Tone.js failed to load');
+      return this.startWith(Tone);
+    });
+  }
+
+  private startWith(Tone: ToneModule): Promise<void> {
+    return Tone.start().then(() => {
+      this.becomeReady(Tone);
+    });
+  }
+
+  private becomeReady(Tone: ToneModule): void {
     this.synth = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'triangle' },
       envelope: { attack: 0.005, decay: 0.3, sustain: 0.4, release: 0.8 },
@@ -95,16 +136,25 @@ export class AudioService {
         this.setStatus('synth-fallback');
       },
     }).toDestination();
+    this.tone = Tone;
+    // Notes pressed while audio was starting (e.g. the click that unlocked it) and still held.
+    const held = [...this.pending];
+    this.pending.clear();
+    for (const [midi, velocity] of held) this.noteOn(midi, velocity);
   }
 
-  /** Start a note. Before the audio is unlocked this is silently ignored. */
+  /** Start a note. Before audio is ready it's queued, and plays once ready if not released by then. */
   noteOn(midi: number, velocity = 96): void {
     const voice = this.voice();
-    if (!voice || !this.tone) return;
+    if (!voice || !this.tone) {
+      this.pending.set(midi, velocity);
+      return;
+    }
     voice.triggerAttack(this.tone.Frequency(midi, 'midi').toNote(), undefined, velocity / 127);
   }
 
   noteOff(midi: number): void {
+    this.pending.delete(midi);
     if (!this.tone) return;
     const note = this.tone.Frequency(midi, 'midi').toNote();
     // Release on both: a note started on the synth may finish after the sampler has loaded.
@@ -121,6 +171,7 @@ export class AudioService {
   }
 
   releaseAll(): void {
+    this.pending.clear();
     this.sampler?.releaseAll();
     this.synth?.releaseAll();
   }
@@ -137,12 +188,15 @@ export class AudioService {
 
 /**
  * Unlock audio on the first pointer or key press anywhere on the page. Returns an uninstaller.
- * (Browsers only allow `AudioContext.resume()` inside a user-gesture handler.)
+ * (Browsers only allow `AudioContext.resume()` inside a user-gesture handler.) Listeners use the
+ * capture phase, so they run before the piano's own handlers for the same click or key press. They
+ * stay installed until audio has started, so a failed attempt is retried on the next gesture.
  */
 export function installUnlockOnFirstGesture(audio: AudioService, target: EventTarget = window) {
   const handler = () => {
-    void audio.unlock();
-    remove();
+    void audio.unlock().then(() => {
+      if (audio.currentStatus !== 'unavailable') remove();
+    });
   };
   const remove = () => {
     target.removeEventListener('pointerdown', handler, true);

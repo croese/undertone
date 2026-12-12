@@ -17,8 +17,9 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   hold), melody (sequence) capture.
 - On-screen piano (88 keys, scrollable, multi-touch, glide) with latch mode for chords.
 - Computer keyboard as piano (A–; and W–P rows, Z/X octave) with key labels.
-- Audio: bundled Salamander Grand piano samples (CC BY 3.0) with a synth fallback; sound starts on the
-  first click or key press.
+- Audio: bundled Salamander Grand piano samples (CC BY 3.0) with a synth fallback. Sound starts on the
+  first click or key press, and that first note plays (Tone.js is preloaded). With only a MIDI keyboard, the
+  piano dock asks you to click once to turn sound on (browsers don't let MIDI start audio).
 - Settings saved in IndexedDB.
 - Quality gate: ESLint, Prettier, strict TypeScript, Vitest with coverage thresholds, husky + lint-staged +
   commitlint hooks, GitHub Actions CI, and a release workflow that publishes a zip for `v*` tags.

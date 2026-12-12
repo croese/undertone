@@ -11,6 +11,7 @@ import { useInputStore } from '../../../state/inputStore';
 import { useSettingsStore } from '../../../state/settingsStore';
 import { Button } from '../Button';
 import { PianoKeyboard } from '../PianoKeyboard/PianoKeyboard';
+import { SoundPrompt } from '../SoundPrompt/SoundPrompt';
 import styles from './KeyboardDock.module.css';
 
 /** The KeyStep 37's default range, C3–C6. */
@@ -72,6 +73,7 @@ export function KeyboardDock() {
             </Button>
           </>
         ) : null}
+        <SoundPrompt />
         <span className={styles.status} aria-live="polite">
           {sounding.length > 0 ? `Playing: ${sounding.map(midiToSharpName).join(' ')}` : ' '}
           {sustain ? ' · Pedal down' : ''}

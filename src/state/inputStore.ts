@@ -29,6 +29,8 @@ export interface InputState {
   latch: boolean;
   qwertyBase: number;
   audioStatus: AudioStatus;
+  /** A MIDI note arrived while audio was still locked: show the "click to turn on sound" prompt. */
+  soundBlocked: boolean;
   /** Newest first. */
   log: LoggedEvent[];
   lastChord: number[] | null;
@@ -54,6 +56,7 @@ export const useInputStore = create<InputState & InputActions>()((set) => ({
   latch: false,
   qwertyBase: QWERTY_DEFAULT_BASE,
   audioStatus: 'locked',
+  soundBlocked: false,
   log: [],
   lastChord: null,
   lastSequence: null,

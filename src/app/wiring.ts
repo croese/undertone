@@ -8,7 +8,11 @@
  *                                     │                └────▶ AudioService (if "play sound" is on)
  *   settingsStore ──changes──▶ MidiService (device, capture mode) and the QWERTY adapter
  */
-import { AudioService, installUnlockOnFirstGesture } from '../io/audio/AudioService';
+import {
+  AudioService,
+  installUnlockOnFirstGesture,
+  type AudioStatus,
+} from '../io/audio/AudioService';
 import { MidiService, type MidiServiceState } from '../io/midi/MidiService';
 import { attachQwertyPiano } from '../io/midi/qwertyAdapter';
 import { useInputStore } from '../state/inputStore';
@@ -21,6 +25,31 @@ export interface Services {
 
 export function createServices(): Services {
   return { midi: new MidiService(), audio: new AudioService() };
+}
+
+/** Audio can't play until a click or key press starts it (or retries after a failure). */
+export function audioNeedsGesture(status: AudioStatus): boolean {
+  return status === 'locked' || status === 'unavailable';
+}
+
+/**
+ * Fetch Tone.js once the page is idle after the first render, so the first click can start audio
+ * immediately instead of waiting for the download. Returns a canceller.
+ */
+export function preloadAudioWhenIdle(audio: AudioService, win: Window = window): () => void {
+  const run = () => {
+    void audio.preload();
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    const id = win.requestIdleCallback(run, { timeout: 2000 });
+    return () => {
+      win.cancelIdleCallback(id);
+    };
+  }
+  const id = win.setTimeout(run, 200);
+  return () => {
+    win.clearTimeout(id);
+  };
 }
 
 /** Wire everything up. Returns a disposer (used by tests and hot module reload). */
@@ -54,6 +83,10 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
       input.logEvent(event);
       if (event.type === 'noteOn' && useSettingsStore.getState().playInputSound) {
         audio.noteOn(event.midi, event.velocity);
+        // MIDI input isn't a user gesture, so it can't start audio by itself: ask for a click.
+        if (event.source === 'midi' && audioNeedsGesture(audio.currentStatus)) {
+          input.patch({ soundBlocked: true });
+        }
       }
     }),
   );
@@ -75,10 +108,14 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
   // --- Audio status → inputStore; unlock audio on the first click or key press
   cleanups.push(
     audio.onStatusChange((audioStatus) => {
-      input.patch({ audioStatus });
+      input.patch({
+        audioStatus,
+        ...(audioNeedsGesture(audioStatus) ? {} : { soundBlocked: false }),
+      });
     }),
   );
   cleanups.push(installUnlockOnFirstGesture(audio, win));
+  cleanups.push(preloadAudioWhenIdle(audio, win));
 
   // --- Computer keyboard as piano
   cleanups.push(

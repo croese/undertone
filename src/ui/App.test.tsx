@@ -23,6 +23,7 @@ describe('App shell', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 
   it('shows the logo, nav and the piano dock', async () => {
@@ -90,6 +91,39 @@ describe('App shell', () => {
     disconnect();
   });
 
+  it('prompts to turn on sound when a MIDI note arrives while audio is locked', async () => {
+    const user = userEvent.setup();
+    const access = new FakeMidiAccess();
+    const { services, disconnect } = await setup('/', access);
+    const unlock = vi.spyOn(services.audio, 'unlock').mockResolvedValue();
+    expect(screen.queryByText(/click anywhere/i)).not.toBeInTheDocument();
+    const ks = new FakeMidiInput('ks', 'KeyStep 37');
+    act(() => {
+      access.plug(ks);
+      ks.noteOn(60);
+    });
+    expect(screen.getByText(/Sound is off: click anywhere/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Turn on sound' }));
+    expect(unlock).toHaveBeenCalled();
+    act(() => {
+      useInputStore.getState().patch({ soundBlocked: false });
+    });
+    expect(screen.queryByText(/click anywhere/i)).not.toBeInTheDocument();
+    disconnect();
+  });
+
+  it('the sound prompt offers a retry when audio could not start', async () => {
+    const { disconnect } = await setup('/', 'none');
+    act(() => {
+      useInputStore.getState().patch({ soundBlocked: true, audioStatus: 'unavailable' });
+    });
+    expect(screen.getByText(/Sound couldn’t start/)).toBeInTheDocument();
+    act(() => {
+      useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
+    });
+    disconnect();
+  });
+
   it('works without MIDI: mouse and computer keyboard play the same notes', async () => {
     const { container, disconnect } = await setup('/sandbox', 'none');
     const c4 = container.querySelector<HTMLElement>('[data-midi="60"]');
@@ -128,6 +162,7 @@ describe('Settings page', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 
   it('lists devices and remembers the chosen one', async () => {

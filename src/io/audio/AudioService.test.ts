@@ -1,49 +1,5 @@
+import { fakeAudio, fakeTone } from '../../test/fakeTone';
 import { AudioService, installUnlockOnFirstGesture, sampleUrlMap } from './AudioService';
-
-/** Minimal stand-in for the parts of Tone.js AudioService uses. */
-function fakeTone(opts: { samplerFails?: boolean } = {}) {
-  const calls: string[] = [];
-  class Voice {
-    constructor(public kind: string) {}
-    toDestination() {
-      return this;
-    }
-    triggerAttack(note: string) {
-      calls.push(`${this.kind}:on:${note}`);
-    }
-    triggerRelease(note: string) {
-      calls.push(`${this.kind}:off:${note}`);
-    }
-    releaseAll() {
-      calls.push(`${this.kind}:releaseAll`);
-    }
-  }
-  let samplerOpts: { onload: () => void; onerror: () => void } | null = null;
-  const Tone = {
-    start: vi.fn(() => Promise.resolve()),
-    Synth: { name: 'Synth' },
-    PolySynth: class extends Voice {
-      constructor() {
-        super('synth');
-      }
-    },
-    Sampler: class extends Voice {
-      constructor(o: { onload: () => void; onerror: () => void }) {
-        super('sampler');
-        samplerOpts = o;
-      }
-    },
-    Frequency: (midi: number) => ({ toNote: () => `n${midi}` }),
-  };
-  return {
-    Tone,
-    calls,
-    finishLoading: () => {
-      if (opts.samplerFails) samplerOpts?.onerror();
-      else samplerOpts?.onload();
-    },
-  };
-}
 
 function makeService(fake: ReturnType<typeof fakeTone>) {
   return new AudioService(
@@ -138,14 +94,91 @@ describe('AudioService', () => {
     vi.useRealTimers();
   });
 
-  it('installUnlockOnFirstGesture unlocks once on the first pointer or key press', () => {
+  it('installUnlockOnFirstGesture unlocks once on the first pointer or key press', async () => {
     const fake = fakeTone();
     const audio = makeService(fake);
     const spy = vi.spyOn(audio, 'unlock').mockResolvedValue();
     const target = new EventTarget();
     installUnlockOnFirstGesture(audio, target);
     target.dispatchEvent(new Event('keydown'));
+    await vi.waitFor(() => {
+      expect(spy).toHaveBeenCalledOnce();
+    });
+    await Promise.resolve();
     target.dispatchEvent(new Event('pointerdown'));
     expect(spy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AudioService: preload and the first note', () => {
+  it('preload imports Tone.js once, without starting audio', async () => {
+    const { audio, fake, counter } = fakeAudio();
+    await Promise.all([audio.preload(), audio.preload()]);
+    expect(counter.loads).toBe(1);
+    expect(fake.Tone.start).not.toHaveBeenCalled();
+    expect(audio.currentStatus).toBe('locked');
+  });
+
+  it('after preload, unlock calls Tone.start synchronously (inside the user gesture)', async () => {
+    const { audio, fake } = fakeAudio();
+    await audio.preload();
+    const unlocking = audio.unlock(); // no await yet: this is "inside the click handler"
+    expect(fake.Tone.start).toHaveBeenCalledOnce();
+    await unlocking;
+    expect(audio.currentStatus).toBe('loading');
+  });
+
+  it('without preload, unlock still works (it imports first)', async () => {
+    const { audio, fake } = fakeAudio();
+    await audio.unlock();
+    expect(fake.Tone.start).toHaveBeenCalledOnce();
+  });
+
+  it('plays notes pressed before audio was ready, if they are still held', async () => {
+    const { audio, fake } = fakeAudio();
+    await audio.preload();
+    const unlocking = audio.unlock();
+    audio.noteOn(60); // the click that unlocked audio also pressed a piano key
+    audio.noteOn(62);
+    audio.noteOff(62); // released before audio was ready: stays silent
+    expect(fake.calls).toEqual([]);
+    await unlocking;
+    expect(fake.calls).toEqual(['synth:on:n60']);
+    audio.noteOff(60);
+    expect(fake.calls).toContain('synth:off:n60');
+  });
+
+  it('queued notes are dropped by releaseAll', async () => {
+    const { audio, fake } = fakeAudio();
+    audio.noteOn(60);
+    audio.releaseAll();
+    await audio.unlock();
+    expect(fake.calls).not.toContain('synth:on:n60');
+  });
+
+  it('a failed preload resolves null; unlock then retries the import', async () => {
+    const { audio, counter } = fakeAudio(undefined, { failLoads: 1 });
+    expect(await audio.preload()).toBeNull();
+    await audio.unlock();
+    expect(counter.loads).toBe(2);
+    expect(audio.currentStatus).toBe('loading');
+  });
+
+  it('the gesture listener stays installed until audio actually starts', async () => {
+    const { audio, counter } = fakeAudio(undefined, { failLoads: 1 });
+    const target = new EventTarget();
+    installUnlockOnFirstGesture(audio, target);
+    target.dispatchEvent(new Event('pointerdown')); // import fails
+    await vi.waitFor(() => {
+      expect(audio.currentStatus).toBe('unavailable');
+    });
+    target.dispatchEvent(new Event('keydown')); // retried, succeeds
+    await vi.waitFor(() => {
+      expect(audio.currentStatus).toBe('loading');
+    });
+    const loads = counter.loads;
+    target.dispatchEvent(new Event('pointerdown'));
+    await Promise.resolve();
+    expect(counter.loads).toBe(loads); // removed after success
   });
 });

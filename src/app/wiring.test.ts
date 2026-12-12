@@ -3,12 +3,16 @@ import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
 import { testServices } from '../test/renderApp';
 import { useInputStore } from '../state/inputStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
-import { connectServices } from './wiring';
+import { fakeAudio } from '../test/fakeTone';
+import { MidiService } from '../io/midi/MidiService';
+import { manualTimers } from '../test/manualTimers';
+import { audioNeedsGesture, connectServices, preloadAudioWhenIdle } from './wiring';
 
 describe('connectServices', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 
   it('pushes MIDI state and events into the input store', async () => {
@@ -67,5 +71,82 @@ describe('connectServices', () => {
     useSettingsStore.getState().set({ qwertyEnabled: false });
     expect(useInputStore.getState().held).toEqual([]);
     disconnect();
+  });
+
+  it('asks for a click when a MIDI note arrives while sound is locked, and clears once it starts', async () => {
+    const { audio } = fakeAudio();
+    const midi = new MidiService(manualTimers(), undefined);
+    const disconnect = connectServices({ midi, audio }, window);
+    expect(useInputStore.getState().soundBlocked).toBe(false);
+
+    midi.press(60, 'onscreen'); // on-screen/computer keys are gestures themselves: no prompt
+    expect(useInputStore.getState().soundBlocked).toBe(false);
+    midi.release(60, 'onscreen');
+
+    midi.press(62, 'midi');
+    expect(useInputStore.getState().soundBlocked).toBe(true);
+
+    await audio.unlock();
+    expect(useInputStore.getState()).toMatchObject({ soundBlocked: false, audioStatus: 'loading' });
+    disconnect();
+  });
+
+  it('no prompt when "play sound" is off', () => {
+    useSettingsStore.getState().set({ playInputSound: false });
+    const { audio } = fakeAudio();
+    const midi = new MidiService(manualTimers(), undefined);
+    const disconnect = connectServices({ midi, audio }, window);
+    midi.press(62, 'midi');
+    expect(useInputStore.getState().soundBlocked).toBe(false);
+    disconnect();
+  });
+
+  it('audioNeedsGesture: locked and unavailable need a click', () => {
+    expect(audioNeedsGesture('locked')).toBe(true);
+    expect(audioNeedsGesture('unavailable')).toBe(true);
+    expect(audioNeedsGesture('loading')).toBe(false);
+    expect(audioNeedsGesture('sampler')).toBe(false);
+  });
+});
+
+describe('preloadAudioWhenIdle', () => {
+  it('uses requestIdleCallback when available, and can be cancelled', () => {
+    const { audio } = fakeAudio();
+    const preload = vi.spyOn(audio, 'preload');
+    let idle: (() => void) | undefined;
+    const cancelIdle = vi.fn();
+    const win = {
+      requestIdleCallback: (cb: () => void) => {
+        idle = cb;
+        return 7;
+      },
+      cancelIdleCallback: cancelIdle,
+    } as unknown as Window;
+    const cancel = preloadAudioWhenIdle(audio, win);
+    expect(preload).not.toHaveBeenCalled();
+    idle?.();
+    expect(preload).toHaveBeenCalledOnce();
+    cancel();
+    expect(cancelIdle).toHaveBeenCalledWith(7);
+  });
+
+  it('falls back to a short timeout (Safari has no requestIdleCallback)', () => {
+    vi.useFakeTimers();
+    const { audio } = fakeAudio();
+    const preload = vi.spyOn(audio, 'preload');
+    const win = {
+      setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
+      clearTimeout: (id: number) => {
+        clearTimeout(id);
+      },
+    } as unknown as Window;
+    preloadAudioWhenIdle(audio, win);
+    vi.advanceTimersByTime(200);
+    expect(preload).toHaveBeenCalledOnce();
+    const cancel = preloadAudioWhenIdle(audio, win);
+    cancel();
+    vi.advanceTimersByTime(1000);
+    expect(preload).toHaveBeenCalledOnce();
+    vi.useRealTimers();
   });
 });
