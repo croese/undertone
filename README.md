@@ -3,7 +3,61 @@
   <img alt="Undertone" src="docs/assets/logo-light.svg" width="400">
 </picture>
 
-An interactive, locally-run app for learning music theory, through reading, writing, hearing and playing,
-with MIDI keyboard support.
+[![CI](https://github.com/croese/undertone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/croese/undertone/actions/workflows/ci.yml)
 
-> 🚧 Not built yet. See [`docs/PLAN.md`](docs/PLAN.md) for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
+An interactive, locally-run app for learning music theory, through reading, writing, hearing and playing,
+with MIDI keyboard support. It follows the curriculum of
+[_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
+by Robert Hutchinson.
+
+> 🚧 Early days: milestone 0 (scaffold and input/output) is in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
+
+## Run it
+
+Requires Node.js 26 (see `.nvmrc`). Chrome or Edge for MIDI keyboards; everything else works in any modern
+browser.
+
+```sh
+npm install
+npm run dev          # http://localhost:5173
+```
+
+Production build: `npm run build && npm run preview`. Or download a release zip from
+[Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 0)
+
+- **Play without any hardware.** Click or tap the piano at the bottom of every page, or use the computer
+  keyboard: <kbd>A</kbd> is middle C, the row <kbd>A</kbd>–<kbd>;</kbd> plays white keys, <kbd>W</kbd>
+  <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> play black keys, <kbd>Z</kbd>/<kbd>X</kbd>
+  change octave. The first click or key press turns sound on.
+- **Plug in a MIDI keyboard** (e.g. Arturia KeyStep 37) in Chrome/Edge: keys light up and play. Pick the
+  device, watch the live MIDI monitor and run the "press middle C" check in **Settings**.
+- **Latch mode:** turn on _Latch_, click keys to build a chord, press <kbd>Enter</kbd> (or Submit).
+- **Sandbox:** see held notes and what chord and melody capture recorded. Switch chord capture between
+  _on release_ and _on hold_ in Settings.
+- **Sustain pedal:** released notes stay lit (lighter) while the pedal is down.
+
+## Development
+
+| Command                           | What it does                                                             |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                     | Dev server with hot reload                                               |
+| `npm run check`                   | The full gate: lint, format check, typecheck, tests with coverage, build |
+| `npm test` / `npm run test:watch` | Unit tests (Vitest)                                                      |
+| `npm run lint` / `npm run format` | ESLint / Prettier (write)                                                |
+
+Git hooks (husky) run fast checks on commit and the full gate on push; commits follow
+[Conventional Commits](https://www.conventionalcommits.org/). CI runs the same scripts on every push.
+Details: [`docs/guides/ci-cd.md`](docs/guides/ci-cd.md) and [`docs/guides/testing.md`](docs/guides/testing.md).
+Coding agents start at [`AGENTS.md`](AGENTS.md).
+
+## Licenses
+
+- **Code:** [MIT](LICENSE).
+- **Lesson content** (`src/content/`): [CC BY-SA 4.0](src/content/LICENSE). ShareAlike is required
+  because lessons adapt material from _Open Music Theory_ and Wikipedia (both CC BY-SA). Sources and
+  what each license allows: [`docs/SOURCES.md`](docs/SOURCES.md).
+- **Piano samples:** Salamander Grand Piano by Alexander Holm, CC BY 3.0. See
+  [`public/samples/piano/ATTRIBUTION.md`](public/samples/piano/ATTRIBUTION.md).
