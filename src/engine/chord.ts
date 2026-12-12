@@ -271,7 +271,7 @@ export function identifyChord(
     for (const t of TEMPLATES) {
       const offsets = t.intervals.map((i) => mod(intervalSemitones(parseInterval(i)), 12));
       const relative = new Set(pcs.map((pc) => mod(pc - rootPc, 12)));
-      const missing = matchTemplate(offsets, relative);
+      const missing = matchTemplate(offsets, relative, t.rank === 0);
       if (missing === null) continue;
       for (const root of rootSpellings(rootPc)) {
         const candidate = buildCandidate(root, t, missing, midis, bassMidi, spelled, context);
@@ -295,16 +295,22 @@ export function identifyChord(
 
 /**
  * Does the played set of pitch classes (relative to a root) match the template? Returns the missing
- * members (only a seventh chord's 5th may be left out), or null for no match.
+ * members, or null for no match. Only a seventh chord's 5th may be left out, as in common keyboard and
+ * four-part voicings; not for sus chords, where a missing 5th leaves too little to name.
  */
-function matchTemplate(offsets: readonly number[], relative: ReadonlySet<number>): string[] | null {
+function matchTemplate(
+  offsets: readonly number[],
+  relative: ReadonlySet<number>,
+  allowMissingFifth: boolean,
+): string[] | null {
   const templateSet = new Set(offsets);
   for (const pc of relative) if (!templateSet.has(pc)) return null;
   const missing = offsets.flatMap((o, index) =>
     relative.has(o) ? [] : [MEMBER_NAMES[index] as string],
   );
   if (missing.length === 0) return missing;
-  if (offsets.length === 4 && missing.length === 1 && missing[0] === '5th') return missing;
+  if (allowMissingFifth && offsets.length === 4 && missing.length === 1 && missing[0] === '5th')
+    return missing;
   return null;
 }
 
@@ -358,4 +364,41 @@ function compareCandidates(a: Candidate, b: Candidate): number {
     Number(a.chord.inversion !== 0) - Number(b.chord.inversion !== 0) ||
     a.accidentals - b.accidentals
   );
+}
+
+// ── Words ─────────────────────────────────────────────────────────────────────────────────────────
+
+const QUALITY_NAMES: Record<ChordQuality, string> = {
+  maj: 'major triad',
+  min: 'minor triad',
+  dim: 'diminished triad',
+  aug: 'augmented triad',
+  sus2: 'suspended 2nd (sus2)',
+  sus4: 'suspended 4th (sus4)',
+  dom7: 'dominant seventh (major-minor)',
+  maj7: 'major seventh',
+  min7: 'minor seventh',
+  hdim7: 'half-diminished seventh',
+  dim7: 'fully diminished seventh',
+  minMaj7: 'minor-major seventh',
+  aug7: 'augmented seventh',
+  augMaj7: 'augmented major seventh',
+  dom7sus4: 'dominant seventh sus4',
+};
+
+export function chordQualityName(quality: ChordQuality): string {
+  return QUALITY_NAMES[quality];
+}
+
+/** "root position", "first inversion (3rd in the bass)" … (book ch. 6.3, 8.2). */
+export function inversionName(chord: Pick<ChordId, 'quality' | 'inversion'>): string {
+  if (chord.inversion === 0) return 'root position';
+  const ordinals = ['', 'first', 'second', 'third'];
+  const member =
+    isSusChord(chord.quality) && chord.inversion === 1
+      ? chord.quality === 'sus2'
+        ? '2nd'
+        : '4th'
+      : MEMBER_NAMES[chord.inversion];
+  return `${ordinals[chord.inversion] ?? ''} inversion (${member ?? ''} in the bass)`;
 }

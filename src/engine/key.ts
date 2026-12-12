@@ -229,3 +229,21 @@ export function isInKey(note: PitchName, k: KeyContext): boolean {
 }
 
 export const C_MAJOR: KeyContext = { tonic: { letter: 'C', accidental: 0 }, mode: 'major' };
+
+/** Every key with at most seven sharps or flats, ordered by signature (7 flats → 7 sharps). */
+export function allKeys(mode: Mode): KeyContext[] {
+  const out: KeyContext[] = [];
+  for (let count = -7; count <= 7; count++) out.push(keyFromSignature(count, mode));
+  return out;
+}
+
+/** A stable string id for a key, e.g. "B♭-major" (for select boxes and storage). */
+export function keyId(k: KeyContext): string {
+  return `${formatPitchName(k.tonic)}-${k.mode}`;
+}
+
+export function parseKeyId(id: string): KeyContext {
+  const [tonic, mode] = id.split('-');
+  if (!tonic || (mode !== 'major' && mode !== 'minor')) throw new Error(`Not a key id: "${id}"`);
+  return key(tonic, mode);
+}

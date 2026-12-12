@@ -1,4 +1,5 @@
 import {
+  allKeys,
   conventionalTonic,
   degreeNameOf,
   degreeNote,
@@ -10,8 +11,11 @@ import {
   keyCollection,
   keyFromDegree,
   keyFromSignature,
+  keyId,
   keySignature,
+  type KeyContext,
   parallelKey,
+  parseKeyId,
   relativeKey,
   sameKey,
   signatureAccidental,
@@ -115,5 +119,17 @@ describe('key finding', () => {
     expect(formatPitchName(conventionalTonic(8, 'minor'))).toBe('G♯');
     expect(formatPitchName(conventionalTonic(6, 'major'))).toBe('F♯');
     expect(formatPitchName(conventionalTonic(10, 'minor'))).toBe('B♭');
+  });
+});
+
+describe('key lists and ids', () => {
+  it('lists the 15 keys per mode and round-trips ids', () => {
+    expect(allKeys('major')).toHaveLength(15);
+    expect(formatKey(allKeys('minor')[0] as KeyContext)).toBe('a♭ minor');
+    for (const k of [...allKeys('major'), ...allKeys('minor')])
+      expect(sameKey(parseKeyId(keyId(k)), k)).toBe(true);
+    expect(keyId(key('B♭', 'major'))).toBe('B♭-major');
+    expect(() => parseKeyId('H-major')).toThrow();
+    expect(() => parseKeyId('C-lydian')).toThrow();
   });
 });

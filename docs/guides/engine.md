@@ -75,6 +75,17 @@ PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI e
 
 Drills don't need this: they know the expected answer, compare MIDI numbers, and show the expected spelling.
 
+### Notation, naming and key detection
+- [`notation.ts`](../../src/engine/notation.ts): staff geometry as theory. A *position* counts steps from the middle
+  line (0), so `pitchAtPosition(0, 'treble', F major)` is B♭4: the key signature decides the accidental when you click
+  a line. `displayedAccidentals` prints an accidental only where the note differs from the signature (a ♮ if the
+  signature would alter it). The renderer in `ui/` asks these questions and draws; it makes no notation decisions.
+- [`namer.ts`](../../src/engine/namer.ts): what the Sandbox shows for held notes: a note with its degree name, an
+  interval (and its simple form if compound), or the ranked chord readings with Roman numerals.
+- [`keyTracker.ts`](../../src/engine/keyTracker.ts): each note adds 1 to its pitch class; weights halve every 20 s,
+  so old music fades. After 5 notes it asks `estimateKey`, and it only switches keys when the new one correlates at
+  least 0.05 better, so a single chromatic note doesn't flip the display. Time is passed in, which keeps it pure.
+
 ## 3. Why it's built this way
 - **Own code instead of `tonal`** (DECISIONS.md, M1): tonal's notes are strings without our letter/accidental/octave
   model, and its chord detection isn't ranked the way the Live Namer needs. ~1,300 lines we test against the book
