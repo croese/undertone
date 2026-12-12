@@ -5,6 +5,27 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.2.0] - Milestone 1: theory engine, staff and Live Namer
+
+### Added
+
+- Theory engine (our own, fully tested): spelled pitches, intervals, scales and modes, keys and key
+  signatures, chord identification with ranked readings, diatonic Roman numerals with figured-bass inversions,
+  spelling of played notes from the key and chord, and key detection from recent notes.
+- Tests from the book's practice-exercise answers (chapters 1–3 and 5–8) in `tests/fixtures/book/`.
+- Staff (VexFlow): treble, bass, alto, tenor and grand staff with key signatures; loaded only when needed.
+- Staff entry: write notes by clicking, typing note names, or playing; accidentals, respelling, chords, undo.
+  The computer-keyboard piano pauses while you type on the staff.
+- Sandbox Live Namer: held notes on a grand staff with chord symbol, inversion, Roman numeral and other
+  readings, interval names, and a key selector with auto-detect. Added-sixth chords (C6, Cm6) are listed as
+  alternative readings.
+
+### Changed
+
+- The Sandbox's M0 capture readouts are replaced by the Live Namer (capture is still shown in the Settings MIDI
+  monitor).
+- The piano dock spells played notes with the current key, the same as the Live Namer (D♯–F𝄪–A♯ in g♯ minor).
+
 ## [0.1.0] - Milestone 0: scaffold and input/output
 
 ### Added

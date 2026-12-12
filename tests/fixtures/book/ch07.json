@@ -1,0 +1,121 @@
+{
+  "chapter": 7,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/RomanNumeralPracticeExercises.html",
+  "notes": "7.5.1: the key is in the image, so it's inferred from the book's symbol + numeral (keyInferred). The book writes inversions as \"/3rd\"; we use figured bass (DECISIONS.md), so bookRoman keeps the original. 7.5.3: keys from the excerpts' tonic.",
+  "cases": [
+    {
+      "ref": "7.5.1.1",
+      "kind": "roman",
+      "symbol": "F♯m",
+      "key": "E",
+      "mode": "major",
+      "roman": "ii",
+      "keyInferred": true
+    },
+    {
+      "ref": "7.5.1.2",
+      "kind": "roman",
+      "symbol": "D♯°/F♯",
+      "key": "E",
+      "mode": "major",
+      "roman": "vii°6",
+      "bookRoman": "vii°/3rd",
+      "keyInferred": true
+    },
+    {
+      "ref": "7.5.1.3",
+      "kind": "roman",
+      "symbol": "A",
+      "key": "b",
+      "mode": "minor",
+      "roman": "VII",
+      "keyInferred": true
+    },
+    {
+      "ref": "7.5.1.4",
+      "kind": "roman",
+      "symbol": "G",
+      "key": "C",
+      "mode": "major",
+      "roman": "V",
+      "keyInferred": true
+    },
+    {
+      "ref": "7.5.1.5",
+      "kind": "roman",
+      "symbol": "Bm/F♯",
+      "key": "A",
+      "mode": "major",
+      "roman": "ii6/4",
+      "bookRoman": "ii/5th",
+      "keyInferred": true
+    },
+    {
+      "ref": "7.5.2.1",
+      "kind": "notesToSymbol",
+      "notes": ["C", "E", "G"],
+      "symbol": "C"
+    },
+    {
+      "ref": "7.5.2.2",
+      "kind": "notesToSymbol",
+      "notes": ["D", "G", "B"],
+      "symbol": "G/D"
+    },
+    {
+      "ref": "7.5.2.3",
+      "kind": "notesToSymbol",
+      "notes": ["A", "C", "E♭"],
+      "symbol": "A°"
+    },
+    {
+      "ref": "7.5.3a.1",
+      "kind": "roman",
+      "symbol": "G",
+      "key": "G",
+      "mode": "major",
+      "roman": "I"
+    },
+    {
+      "ref": "7.5.3a.2",
+      "kind": "roman",
+      "symbol": "D",
+      "key": "G",
+      "mode": "major",
+      "roman": "V"
+    },
+    {
+      "ref": "7.5.3a.3",
+      "kind": "roman",
+      "symbol": "C",
+      "key": "G",
+      "mode": "major",
+      "roman": "IV"
+    },
+    {
+      "ref": "7.5.3b.1",
+      "kind": "roman",
+      "symbol": "D",
+      "key": "D",
+      "mode": "major",
+      "roman": "I"
+    },
+    {
+      "ref": "7.5.3b.2",
+      "kind": "roman",
+      "symbol": "Bm",
+      "key": "D",
+      "mode": "major",
+      "roman": "vi"
+    },
+    {
+      "ref": "7.5.3b.3",
+      "kind": "roman",
+      "symbol": "G",
+      "key": "D",
+      "mode": "major",
+      "roman": "IV"
+    }
+  ]
+}

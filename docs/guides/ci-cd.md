@@ -40,6 +40,9 @@ with checks, so nothing ships that skipped tests.
   `actions/upload-artifact`.
 - Hooks run in a plain shell: if Node is managed by asdf/nvm and a GUI git client can't find `npx`, add the
   version-manager setup to `~/.config/husky/init.sh`.
+- **Dependabot** (`.github/dependabot.yml`) opens weekly update PRs for npm packages and Actions, with minor and
+  patch updates grouped into one PR. It skips TypeScript major versions until typescript-eslint supports them;
+  to block another package, add an entry under `ignore` and log why in DECISIONS.md.
 
 ## 5. Changing it safely
 - Add a check: add an npm script, call it from `check`, and add a CI step. Keep them in sync.

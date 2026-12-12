@@ -1,0 +1,106 @@
+{
+  "chapter": 2,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/MajorKeysPracticeExercises.html",
+  "notes": "2.4.1: the answer is the whole scale, so the question (its tonic) is known. 2.4.2: answers only; each key must round-trip through its signature.",
+  "cases": [
+    {
+      "ref": "2.4.1.1",
+      "kind": "scale",
+      "tonic": "D♭",
+      "type": "major",
+      "notes": ["D♭", "E♭", "F", "G♭", "A♭", "B♭", "C"]
+    },
+    {
+      "ref": "2.4.1.2",
+      "kind": "scale",
+      "tonic": "A",
+      "type": "major",
+      "notes": ["A", "B", "C♯", "D", "E", "F♯", "G♯"]
+    },
+    {
+      "ref": "2.4.2.1",
+      "kind": "keyRoundTrip",
+      "key": "A♭",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.2",
+      "kind": "keyRoundTrip",
+      "key": "A",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.3",
+      "kind": "keyRoundTrip",
+      "key": "G",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.4",
+      "kind": "keyRoundTrip",
+      "key": "E♭",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.5",
+      "kind": "keyRoundTrip",
+      "key": "F",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.6",
+      "kind": "keyRoundTrip",
+      "key": "D",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.7",
+      "kind": "keyRoundTrip",
+      "key": "C♯",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.8",
+      "kind": "keyRoundTrip",
+      "key": "E",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.9",
+      "kind": "keyRoundTrip",
+      "key": "B♭",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.10",
+      "kind": "keyRoundTrip",
+      "key": "D♭",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.11",
+      "kind": "keyRoundTrip",
+      "key": "F♯",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.12",
+      "kind": "keyRoundTrip",
+      "key": "B",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.13",
+      "kind": "keyRoundTrip",
+      "key": "C♭",
+      "mode": "major"
+    },
+    {
+      "ref": "2.4.2.14",
+      "kind": "keyRoundTrip",
+      "key": "G♭",
+      "mode": "major"
+    }
+  ]
+}

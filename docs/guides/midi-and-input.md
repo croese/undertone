@@ -50,6 +50,12 @@ pointer-event handler on the container; each `pointerId` holds one note, so mult
 Touch pointers are implicitly captured by the first element they touch; we release capture so `pointerover`
 fires on the next key.
 
+**Writing on the staff pauses the computer piano** (M1). A `StaffEntry` needs letter keys for note names, so its root
+element carries `data-note-entry`, and `isTextEntryTarget` in `qwerty.ts` treats anything inside it like a text
+field. The dock watches focus (`useFocusWithin`) and says "Computer keys paused…". StaffEntry itself listens for
+`chord` events (from chord capture or latch Submit) while focused, so the MIDI keyboard and on-screen piano still
+enter notes. See [notation.md](notation.md).
+
 ## 3. Why it's built this way
 - One event stream: drills never care what you played on (PLAN §1, ARCHITECTURE §2).
 - MidiService knows nothing about React or Zustand; tests drive it with a fake `MIDIAccess`

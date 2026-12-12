@@ -4,6 +4,7 @@ import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
 import { renderApp, testServices } from '../test/renderApp';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
+import { useKeyStore } from '../state/keyStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
 
 async function setup(
@@ -23,6 +24,7 @@ describe('App shell', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useKeyStore.setState({ chosen: null, detected: null });
     useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 
@@ -44,7 +46,9 @@ describe('App shell', () => {
     await user.click(within(nav).getByRole('link', { name: 'Course' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Course' })).toBeInTheDocument();
     await user.click(within(nav).getByRole('link', { name: 'Sandbox' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Sandbox' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Sandbox: Live Namer' }),
+    ).toBeInTheDocument();
     disconnect();
   });
 
@@ -81,13 +85,14 @@ describe('App shell', () => {
       ks.noteOn(64);
     });
     expect(container.querySelector('[data-midi="60"]')).toHaveAttribute('data-state', 'held');
-    expect(screen.getByTestId('held')).toHaveTextContent('C4 E4');
+    // The Live Namer names what's held: C–E is a major 3rd.
+    expect(screen.getByTestId('interval')).toHaveTextContent('M3');
     expect(screen.getByText('● MIDI: 1 device')).toBeInTheDocument();
     act(() => {
       ks.noteOff(60);
       ks.noteOff(64);
     });
-    expect(screen.getByTestId('last-chord')).toHaveTextContent('C4 E4');
+    expect(screen.getByText(/Hold some notes/)).toBeInTheDocument();
     disconnect();
   });
 
@@ -152,8 +157,9 @@ describe('App shell', () => {
     }
     expect(container.querySelector('[data-midi="64"]')).toHaveAttribute('data-state', 'latched');
     expect(screen.getByText(/A MIDI keyboard plays normally/)).toBeInTheDocument();
+    expect(screen.getByTestId('chord-symbol')).toHaveTextContent('C');
     await user.click(screen.getByRole('button', { name: /Submit/ }));
-    expect(screen.getByTestId('last-chord')).toHaveTextContent('C4 E4 G4');
+    expect(screen.getByText(/Hold some notes/)).toBeInTheDocument();
     expect(container.querySelector('[data-midi="64"]')).toHaveAttribute('data-state', 'idle');
     disconnect();
   });
@@ -163,6 +169,7 @@ describe('Settings page', () => {
   beforeEach(() => {
     useSettingsStore.setState(DEFAULT_SETTINGS);
     useInputStore.getState().clearLog();
+    useKeyStore.setState({ chosen: null, detected: null });
     useInputStore.getState().patch({ soundBlocked: false, audioStatus: 'locked' });
   });
 

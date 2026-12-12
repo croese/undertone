@@ -26,6 +26,19 @@ npm run dev          # http://localhost:5173
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 1)
+
+- **Live Namer** (_Sandbox_): hold notes (MIDI keyboard, on-screen piano, computer keys or latch). They appear on
+  a grand staff, spelled for the key, with their name: one note and its scale degree, an interval, or a chord
+  symbol with its inversion and Roman numeral (figured bass, e.g. V⁶₅). Ambiguous chords list other readings
+  (try C–D–G: Csus2 or Gsus4/C; C–E–G–A: Am7/C or C6). The dock's "Playing:" line spells with the same key.
+- **Spelling follows the key.** Choose _B♭ major_ and hold E♭–G–B♭: "E♭ — IV". Choose _g♯ minor_ and hold the
+  same keys: D♯–F𝄪–A♯, "D♯ — V". Leave the key on _Auto_ and play a few phrases: it detects the key.
+- **Write on the staff** (_Sandbox_, below the namer): click lines and spaces, or focus it and type
+  <kbd>A</kbd>–<kbd>G</kbd>; <kbd>↑</kbd>/<kbd>↓</kbd> move the selected note, <kbd>#</kbd> and <kbd>-</kbd> add
+  accidentals, <kbd>R</kbd> respells, <kbd>Space</kbd> starts the next chord, <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Z</kbd>
+  undoes. Play a chord while it's focused to write it. The last chord you write is named.
+
 ## What to try (milestone 0)
 
 - **Play without any hardware.** Click or tap the piano at the bottom of every page, or use the computer
@@ -36,8 +49,8 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
   device, watch the live MIDI monitor and run the "press middle C" check in **Settings**.
 - **Latch mode** (on-screen piano and computer keys): turn on _Latch_, click or type keys to build a chord, press
   <kbd>Enter</kbd> (or Submit). A MIDI keyboard isn't affected by latch: just hold the chord.
-- **Sandbox:** see held notes and what chord and melody capture recorded. Switch chord capture between
-  _on release_ and _on hold_ in Settings.
+- **MIDI monitor** (_Settings_): see each event, including what chord and melody capture recorded. Switch chord
+  capture between _on release_ and _on hold_ there.
 - **Sustain pedal:** released notes stay lit (lighter) while the pedal is down.
 
 ## Development

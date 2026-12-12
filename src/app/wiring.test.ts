@@ -1,7 +1,9 @@
 import { act } from '@testing-library/react';
 import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
 import { testServices } from '../test/renderApp';
+import { formatKey } from '../engine/key';
 import { useInputStore } from '../state/inputStore';
+import { useKeyStore } from '../state/keyStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
 import { fakeAudio } from '../test/fakeTone';
 import { MidiService } from '../io/midi/MidiService';
@@ -98,6 +100,22 @@ describe('connectServices', () => {
     const disconnect = connectServices({ midi, audio }, window);
     midi.press(62, 'midi');
     expect(useInputStore.getState().soundBlocked).toBe(false);
+    disconnect();
+  });
+
+  it('detects the key from played notes into keyStore', () => {
+    useKeyStore.setState({ chosen: null, detected: null });
+    const services = testServices('none');
+    const disconnect = connectServices(services, window);
+    for (const m of [70, 72, 74, 75, 77, 79, 81, 82, 77, 70]) {
+      services.midi.press(m, 'onscreen');
+      services.midi.release(m, 'onscreen');
+    }
+    const detected = useKeyStore.getState().detected;
+    expect(detected && formatKey(detected)).toBe('B♭ major');
+    // Another confirming note keeps the same object (no needless re-renders).
+    services.midi.press(74, 'onscreen');
+    expect(useKeyStore.getState().detected).toBe(detected);
     disconnect();
   });
 

@@ -1,0 +1,107 @@
+/**
+ * Staff: draws notes on a treble, bass, alto, tenor or grand staff with a key signature (VexFlow).
+ *
+ * VexFlow is imported on first use (`renderStaff.ts`), so pages without a staff don't load it. Until it
+ * has loaded, the box keeps its height so the page doesn't jump. The drawing is decorative for screen
+ * readers; the wrapper carries a text description instead (`describeStaff`).
+ */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { KeyContext } from '../../../engine/key';
+import { useTheme } from '../../useTheme';
+import { describeStaff } from './describeStaff';
+import { loadStaffRenderer } from './loadStaffRenderer';
+import type { Colours } from './renderStaff';
+import type { StaffClef, StaffColumn, StaffLayout } from './types';
+import styles from './Staff.module.css';
+
+export interface StaffProps {
+  clef: StaffClef;
+  keySignature?: KeyContext;
+  columns: StaffColumn[];
+  /** Fixed width in px; by default the staff fills its container. */
+  width?: number;
+  /** Context put before the generated description, e.g. "Your answer" → "Your answer. Treble staff: …". */
+  label?: string;
+  onLayout?: (layout: StaffLayout) => void;
+}
+
+function readColours(el: HTMLElement): Colours {
+  const css = getComputedStyle(el);
+  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  return {
+    ink: 'currentColor',
+    marks: {
+      selected: v('--color-accent', '#4f6ff0'),
+      correct: v('--color-success', '#1a7f37'),
+      wrong: v('--color-danger', '#cf222e'),
+      expected: v('--color-text-muted', '#59636e'),
+    },
+  };
+}
+
+const MIN_HEIGHT = { grand: 270, single: 180 };
+
+export function Staff({ clef, keySignature, columns, width, label, onLayout }: StaffProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState(0);
+  const effectiveWidth = width ?? measured;
+  const [error, setError] = useState(false);
+  const theme = useTheme();
+  const onLayoutRef = useRef(onLayout);
+  useLayoutEffect(() => {
+    onLayoutRef.current = onLayout;
+  });
+
+  // Follow the container's width unless a width was given. ResizeObserver reports the first size
+  // as soon as it starts observing.
+  useEffect(() => {
+    const el = box.current;
+    if (width !== undefined || !el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      setMeasured(el.clientWidth);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, [width]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || effectiveWidth <= 0) return;
+    let cancelled = false;
+    loadStaffRenderer()
+      .then(({ renderStaff }) => {
+        if (cancelled) return;
+        const layout = renderStaff(
+          el,
+          { clef, keySignature, columns, width: effectiveWidth },
+          readColours(el),
+        );
+        onLayoutRef.current?.(layout);
+      })
+      .catch((e: unknown) => {
+        console.error('Staff rendering failed', e);
+        if (!cancelled) setError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [clef, keySignature, columns, effectiveWidth, theme]);
+
+  const notes = describeStaff({ clef, keySignature, columns });
+  const description = label ? `${label}. ${notes}` : notes;
+  return (
+    <figure className={styles.staff} role="img" aria-label={description}>
+      <div
+        ref={box}
+        className={styles.canvas}
+        aria-hidden="true"
+        style={{ minHeight: clef === 'grand' ? MIN_HEIGHT.grand : MIN_HEIGHT.single }}
+      />
+      {error ? (
+        <figcaption className={styles.error}>The staff couldn't be drawn. {description}</figcaption>
+      ) : null}
+    </figure>
+  );
+}

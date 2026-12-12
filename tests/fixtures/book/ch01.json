@@ -1,0 +1,78 @@
+{
+  "chapter": 1,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/BasicConceptsPracticeExercises.html",
+  "notes": "1.6.1/1.6.2: answers only (questions are notation images), used as register-name round trips. 1.6.3: the two answers for each given note must be enharmonic.",
+  "cases": [
+    {
+      "ref": "1.6.1.1",
+      "kind": "register",
+      "pitch": "A0"
+    },
+    {
+      "ref": "1.6.1.2",
+      "kind": "register",
+      "pitch": "F1"
+    },
+    {
+      "ref": "1.6.1.3",
+      "kind": "register",
+      "pitch": "D2"
+    },
+    {
+      "ref": "1.6.1.4",
+      "kind": "register",
+      "pitch": "G2"
+    },
+    {
+      "ref": "1.6.1.5",
+      "kind": "register",
+      "pitch": "B3"
+    },
+    {
+      "ref": "1.6.1.6",
+      "kind": "register",
+      "pitch": "E4"
+    },
+    {
+      "ref": "1.6.1.7",
+      "kind": "register",
+      "pitch": "A4"
+    },
+    {
+      "ref": "1.6.1.8",
+      "kind": "register",
+      "pitch": "G5"
+    },
+    {
+      "ref": "1.6.1.9",
+      "kind": "register",
+      "pitch": "A6"
+    },
+    {
+      "ref": "1.6.1.10",
+      "kind": "register",
+      "pitch": "B7"
+    },
+    {
+      "ref": "1.6.3.1",
+      "kind": "enharmonicPair",
+      "notes": ["G𝄫", "E♯"]
+    },
+    {
+      "ref": "1.6.3.2",
+      "kind": "enharmonicPair",
+      "notes": ["D♯", "F𝄫"]
+    },
+    {
+      "ref": "1.6.3.3",
+      "kind": "enharmonicPair",
+      "notes": ["G𝄪", "B𝄫"]
+    },
+    {
+      "ref": "1.6.3.4",
+      "kind": "enharmonicPair",
+      "notes": ["G♭", "E𝄪"]
+    }
+  ]
+}

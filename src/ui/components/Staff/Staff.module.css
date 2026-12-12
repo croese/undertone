@@ -1,0 +1,18 @@
+.staff {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.canvas {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.canvas svg {
+  display: block;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}

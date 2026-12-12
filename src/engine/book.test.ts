@@ -1,0 +1,111 @@
+/**
+ * Runs the book fixtures in tests/fixtures/book/ (PLAN §9 M1: tests first, from the book's practice
+ * exercises and Appendix A answers). Each fixture file says where its cases come from; cases marked
+ * `derived` or `keyInferred` have one part worked out by us because the book shows it only as notation.
+ */
+import { identifyChord, parseChordSymbol, voiceChord } from './chord';
+import { formatInterval, parseInterval } from './interval';
+import { formatKey, key, keyFromDegree, keyFromSignature, signatureCount, type Mode } from './key';
+import { PIANO_HIGHEST, PIANO_LOWEST } from './midi';
+import {
+  formatPitch,
+  parsePitch,
+  parsePitchName,
+  pitchClass,
+  pitchToMidi,
+  type Pitch,
+} from './pitch';
+import { romanNumeral } from './roman';
+import { scale, type ScaleType } from './scale';
+
+interface Case {
+  ref: string;
+  kind: string;
+  [field: string]: unknown;
+}
+interface Fixture {
+  chapter: number;
+  url: string;
+  cases: Case[];
+}
+
+const fixtures = Object.values(
+  import.meta.glob<Fixture>('../../tests/fixtures/book/*.json', { eager: true, import: 'default' }),
+);
+
+const str = (c: Case, field: string) => c[field] as string;
+const strs = (c: Case, field: string) => c[field] as string[];
+
+/** Stack note names upward from octave 4 ("lowest to highest", as the book lists them). */
+function stack(names: readonly string[]): Pitch[] {
+  const out: Pitch[] = [];
+  for (const name of names) {
+    const previous = out[out.length - 1];
+    let p: Pitch = { ...parsePitchName(name), octave: previous ? previous.octave : 4 };
+    while (previous && pitchToMidi(p) <= pitchToMidi(previous)) p = { ...p, octave: p.octave + 1 };
+    out.push(p);
+  }
+  return out;
+}
+
+const checks: Record<string, (c: Case) => void> = {
+  register(c) {
+    const p = parsePitch(str(c, 'pitch'));
+    expect(formatPitch(p)).toBe(str(c, 'pitch'));
+    expect(pitchToMidi(p)).toBeGreaterThanOrEqual(PIANO_LOWEST);
+    expect(pitchToMidi(p)).toBeLessThanOrEqual(PIANO_HIGHEST);
+  },
+  enharmonicPair(c) {
+    const [a, b] = strs(c, 'notes').map(parsePitchName);
+    expect(a && b && pitchClass(a)).toBe(b && pitchClass(b));
+  },
+  scale(c) {
+    const notes = scale(parsePitchName(str(c, 'tonic')), str(c, 'type') as ScaleType).map((p) =>
+      formatPitch(p).replace(/-?\d+$/, ''),
+    );
+    expect(notes).toEqual(strs(c, 'notes'));
+  },
+  keyRoundTrip(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const count = signatureCount(k);
+    expect(Math.abs(count)).toBeLessThanOrEqual(7);
+    expect(formatKey(keyFromSignature(count, k.mode))).toBe(formatKey(k));
+  },
+  keyFromDegree(c) {
+    const mode = str(c, 'mode') as Mode;
+    const found = keyFromDegree(parsePitchName(str(c, 'note')), str(c, 'degree'), mode);
+    expect(formatKey(found)).toBe(formatKey(key(str(c, 'answer'), mode)));
+  },
+  intervalName(c) {
+    expect(formatInterval(parseInterval(str(c, 'name')))).toBe(str(c, 'name'));
+  },
+  symbolRoundTrip(c) {
+    const chord = parseChordSymbol(str(c, 'symbol'));
+    const [best] = identifyChord(voiceChord(chord, 4));
+    expect(best?.symbol).toBe(chord.symbol);
+  },
+  notesToSymbol(c) {
+    const [best] = identifyChord(stack(strs(c, 'notes')));
+    expect(best?.symbol).toBe(parseChordSymbol(str(c, 'symbol')).symbol);
+  },
+  roman(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const chord = parseChordSymbol(str(c, 'symbol'));
+    expect(romanNumeral(chord, k)?.text).toBe(str(c, 'roman'));
+    // The Live Namer path: the same chord played on a keyboard (MIDI, no spelling) in that key.
+    const [played] = identifyChord(voiceChord(chord, 3).map(pitchToMidi), k);
+    expect(played?.symbol).toBe(chord.symbol);
+    expect(played && romanNumeral(played, k)?.text).toBe(str(c, 'roman'));
+  },
+};
+
+describe.each(fixtures.map((f) => [f.chapter, f] as const))(
+  'book chapter %i',
+  (_chapter, fixture) => {
+    it.each(fixture.cases.map((c) => [`${c.ref} ${c.kind}`, c] as const))('%s', (_name, c) => {
+      const check = checks[c.kind];
+      if (!check) throw new Error(`Unknown fixture kind ${c.kind} in ${fixture.url}`);
+      check(c);
+    });
+  },
+);

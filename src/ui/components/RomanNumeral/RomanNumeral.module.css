@@ -1,0 +1,24 @@
+.rn {
+  display: inline-flex;
+  align-items: flex-start;
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1;
+}
+
+.mark {
+  font-size: 0.7em;
+  vertical-align: super;
+}
+
+.single {
+  font-size: 0.55em;
+  margin-left: 0.05em;
+}
+
+.stack {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 0.5em;
+  line-height: 1;
+  margin-left: 0.08em;
+}

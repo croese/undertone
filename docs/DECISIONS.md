@@ -4,6 +4,96 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-12 · Chord readings and shared key (M1 review)
+Requested by the user before merging M1.
+- **No omitted-5th readings when the notes form a complete chord.** B–D–F was also offered as "D°7/C♭ (5th
+  omitted)". An omitted 5th is also only allowed when that 5th is perfect (dom7, maj7, m7, m(maj7)): in +7, ø7 and
+  °7 the altered 5th defines the chord. When a reading does omit the 5th, the namer says "5th omitted" (for
+  alternatives too).
+- **Symmetric chords (°7, +) list only the roots that fit the key as well as the best one.** B–D–F–A♭: in C major
+  B°7 and G♯°7/B (vii°7 of vi); in c minor just B°7. Written notes keep the reading that matches their spelling
+  (E–G♯–B♯ stays E+). *Alt:* keep only the best root (would hide G♯°7/B, a real function in C).
+- **Added-sixth chords (C6, Cm6)** are chord types, ranked after triads and sevenths, so C–E–G–A is Am7/C with C6
+  as an alternative. No figured bass or Roman numeral (like sus chords). *Alt:* C6 first (the jazz reading).
+- **New `keyStore`** (not persisted) holds the chosen and detected key; key detection moved from the Sandbox page
+  into `app/wiring.ts`, so the dock's "Playing:" line spells with the same key as the Live Namer, on every page.
+  Supersedes the M1 entries "the Sandbox's key choice is page state" and "the dock spells with C major
+  conventions". *Alt:* pass the key down only within the Sandbox (the dock lives outside the page).
+
+## 2026-12-12 · M1 decisions
+
+Asked and decided by the user (§10b):
+- **The engine is our own code; `tonal` is not added** (departs from PLAN §2/§4). *Alt:* tonal for scale/chord
+  dictionaries only; wrap tonal broadly. *Why:* tonal's types don't carry our `Pitch` (letter + accidental +
+  octave), and its chord detection isn't ranked the way the Live Namer needs. Spelling edge cases (double sharps,
+  D♯ vs E♭ by key) are easier to get right in ~1,300 lines we control and test against the book.
+- **Roman numerals: diatonic only in M1**, major and minor (minor includes the raised 6̂ and 7̂, so v/V and
+  VII/vii° both work). Secondary functions, mixture, N6 and augmented sixths come in M6 with their chapters.
+  Departs from the PLAN §4 function list for now. *Alt:* add secondary dominants now; everything now.
+- **Inversions shown in figured bass** (V⁶₅, I⁶, IV⁶₄), not the book's early "V7/3rd" style (ch. 7–8 use that until
+  figured bass in ch. 16). *Alt:* a setting; show both. Book fixtures keep the book's label as `bookRoman`.
+- **StaffEntry and the computer-keyboard piano share letter keys by focus:** while a StaffEntry has focus, letters
+  type note names and the QWERTY piano pauses. *Alt:* piano always wins; Shift+letter for note names.
+
+Agent decisions (conventions, flagged in the M1 PR):
+- **Book fixtures from answers only.** The book's practice questions are notation images (SVG outlines, not
+  readable); the answers in Appendix A are text. Fixtures use answers that define their own question (a chord
+  symbol's notes, a scale, ex. 3.4.4's text questions), or mark the part we derived (`derived`, `keyInferred`).
+  Chapter 5's interval questions can't be reconstructed, so interval identification is covered by authored tests.
+  Facts only; no book text is copied (GFDL, see SOURCES.md).
+- **Chord symbols follow the book** (ch. 6.2, 8.4): F, Gm, D°, C+, Fsus4, Dm/F, G7, Bm7, Dø7, C♯°7. The book uses
+  both "GΔ7" and "Emaj7" for major sevenths; we print **maj7** (clearer for beginners) and accept Δ7, M7 and maj7.
+- **Roman numerals follow the book's ch. 7.1/8.3 marks** (° + ø, "M7" for major sevenths: IM7). With figured bass,
+  the M stays on inverted major sevenths (IVM⁶₅) so the quality is never hidden, the same as ° and ø.
+  *Alt:* drop the M when inverted (IV⁶₅), as some texts do.
+- **Interval display in the book's style: "+4", "°5"**; code and drill data use "A4"/"d5". The book's answers use
+  "+4"; it doesn't show a diminished abbreviation, so "°" matches its triad symbols.
+- **Minor keys displayed in lower case** ("g♯ minor"), as the book does (ch. 3).
+- **Chord ranking** (when notes fit several chords): exact spelling (staff input) → complete chords before ones
+  missing a 5th → triads/sevenths before sus chords → most tones in the key → root in the bass → fewest
+  accidentals. This makes symmetric chords (C+, dim7) and sus2/sus4 pairs come out as a theory teacher would name
+  them in context. Only a seventh chord's 5th may be missing.
+- **No key → C major's conventions** for spelling (PLAN §5 "or default to C"); the Sandbox supplies an auto-detected
+  key (Krumhansl–Kessler profiles, `estimateKey`).
+- **Fixtures live in `tests/fixtures/book/chNN.json`** (PLAN path) and run from `src/engine/book.test.ts` via
+  `import.meta.glob`, so they're part of the normal test run and the engine coverage gate.
+
+Agent decisions for notation and the Sandbox (small; flagged in the M1 PR):
+- **VexFlow 5 via `vexflow/bravura`, loaded on demand.** That entry registers one music font (Bravura) instead of
+  all six. `Staff` imports the renderer with a dynamic `import()`, so VexFlow (~475 KB gzipped) is a separate chunk
+  fetched when a staff first appears. `build.chunkSizeWarningLimit` is raised to 1,100 KB for that chunk only being
+  large; the main bundle is unchanged. *Alt:* the default `vexflow` entry (all fonts); importing it eagerly.
+- **Notation decisions live in the engine** (`notation.ts`: positions, accidentals to print, grand-staff split);
+  `renderStaff.ts` only translates them into VexFlow objects. Consistent with "no theory in components".
+- **Staff accessibility:** the SVG is hidden from assistive tech; the wrapper is `role="img"` with a text
+  description ("Treble staff, B♭ major: E♭4 G4 (selected)"). Marks (selected/correct/wrong) are coloured *and* named
+  in that text, so colour isn't the only signal (PLAN §10).
+- **Notes ink uses `currentColor`**, so the staff follows light/dark without redrawing; mark colours are read from
+  the CSS tokens at draw time (and redrawn on theme change).
+- **StaffEntry model:** a sequence of columns (a note or chord each), whole notes until rhythm arrives in M5.
+  Clicking a line enters the key signature's note there; a letter key enters the *nearest* note with that letter
+  (like LilyPond's relative mode); played notes come in as chord-capture events and fill a new column. Keys:
+  # / = sharpen, - flatten (b is the note B), N natural, R respell, Space next column, Alt+↑/↓ pick a note in a
+  chord, Cmd/Ctrl+Z undo. Editing is a pure reducer, so the rules are unit-tested.
+- **StaffEntry receives played notes while it's focused, or while focus is in the piano dock and it was the
+  last entry focused** (clicking dock buttons would otherwise disconnect it). The on-screen piano already doesn't
+  take focus.
+- **The Sandbox's key choice is page state, not persisted.** *Alt:* a persisted setting (would touch the
+  settings schema; easy to add later if wanted).
+- **The M0 Sandbox readouts (held / last chord / last melody) were replaced by the Live Namer.** Chord and
+  melody capture are still visible in the MIDI monitor on the Settings page.
+- **The dock's "Playing:" line uses the engine's spelling** (`spellNotes`, C major conventions, chord-aware)
+  instead of M0's sharps-only names, so it no longer says D♯ while the staff shows E♭.
+- **Tests use a fake staff renderer** (`src/test/fakeStaffRenderer.ts`, mocked in `setup.ts`): jsdom can't measure
+  music fonts. It reports a fixed layout, so click-to-enter is tested; real drawing is checked in a browser
+  (screenshots in the PR) and will get Playwright coverage in M2.
+
+## 2026-12-12 · Dependabot skips TypeScript major versions
+- **`.github/dependabot.yml` ignores semver-major updates of `typescript`.** Dependabot opened a TS 7 bump right
+  after M0 merged; it would break linting, because typescript-eslint supports `<6.1` only (see the M0 entry on
+  pinning TS 6.0). Minor and patch updates still come through. *Alt:* close each TS 7 PR by hand (it reopens on
+  every new 7.x release). **Undo when** typescript-eslint supports TS 7: delete the `ignore` block.
+
 ## 2026-12-12 · Audio unlocking fixes (M0 review)
 Requested by the user before merging M0.
 - **Visible "turn on sound" prompt for MIDI-only use.** MIDI messages aren't user gestures, so audio can't start
