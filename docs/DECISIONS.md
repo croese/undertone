@@ -17,6 +17,13 @@ Requested by the user before merging M0.
   transient-activation window after an `await` (not guaranteed in other browsers).
 - **Queue notes played before audio is ready**; play them once ready if still held, drop them if released. This
   makes the unlocking click or key press audible without playing stale notes late.
+- **Load the piano samples at preload time, and wait up to 1 s for them instead of playing the synth at once.**
+  After the first fix, the first note after a reload played on the triangle-wave synth (samples only started
+  loading at unlock), and the user heard it as a different note. Measured in Chrome it was the right pitch (C4,
+  261 Hz) but a different timbre. Now the `Sampler` is created in `preload()` (decoding works while the
+  `AudioContext` is suspended), so the first note is piano, which was verified by its 2nd harmonic in Chrome.
+  Notes wait up to `SAMPLE_WAIT_MS` (1 s) after audio starts. After that, or if the samples fail, the synth plays.
+  *Alt:* synth immediately (timbre jump), no synth at all (silence if samples fail).
 - **The gesture listener stays installed until audio has started**, so a failed start retries on the next click.
 - **CI `push` trigger limited to `main`.** PR branches run CI via `pull_request` only (once per commit instead of
   twice). Branches without a PR can be checked with `workflow_dispatch`. *Trade-off:* pushing a branch no longer

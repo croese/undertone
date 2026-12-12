@@ -1,5 +1,10 @@
 import { fakeAudio, fakeTone } from '../../test/fakeTone';
-import { AudioService, installUnlockOnFirstGesture, sampleUrlMap } from './AudioService';
+import {
+  AudioService,
+  installUnlockOnFirstGesture,
+  SAMPLE_WAIT_MS,
+  sampleUrlMap,
+} from './AudioService';
 
 function makeService(fake: ReturnType<typeof fakeTone>) {
   return new AudioService(
@@ -26,33 +31,68 @@ describe('AudioService', () => {
     expect(audio.currentStatus).toBe('locked');
   });
 
-  it('plays the synth while loading, then the sampler', async () => {
+  it('samples load during preload, so the first note after unlock is piano (not the synth)', async () => {
     const fake = fakeTone();
     const audio = makeService(fake);
     const statuses: string[] = [];
     audio.onStatusChange((s) => statuses.push(s));
+    await audio.preload();
+    fake.finishLoading(); // decoded while audio is still locked
+    expect(audio.currentStatus).toBe('locked');
     await audio.unlock();
     expect(fake.Tone.start).toHaveBeenCalledOnce();
     audio.noteOn(60);
+    audio.noteOff(60);
+    expect(fake.calls).toEqual(['sampler:on:n60', 'sampler:off:n60', 'synth:off:n60']);
+    expect(statuses).toEqual(['sampler']);
+  });
+
+  it('notes wait for samples still loading, then play on the piano', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    expect(audio.currentStatus).toBe('loading');
+    audio.noteOn(60);
+    expect(fake.calls).toEqual([]);
     fake.finishLoading();
+    expect(fake.calls).toEqual(['sampler:on:n60']);
+    expect(audio.currentStatus).toBe('sampler');
+    vi.advanceTimersByTime(SAMPLE_WAIT_MS); // the fallback timer no longer matters
     audio.noteOn(64);
+    expect(fake.calls).toEqual(['sampler:on:n60', 'sampler:on:n64']);
+    vi.useRealTimers();
+  });
+
+  it('if samples take too long, waiting notes fall back to the synth', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    audio.noteOn(60);
+    vi.advanceTimersByTime(SAMPLE_WAIT_MS - 1);
+    expect(fake.calls).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(fake.calls).toEqual(['synth:on:n60']);
+    fake.finishLoading();
+    audio.noteOn(62);
     audio.noteOff(60);
     expect(fake.calls).toEqual([
       'synth:on:n60',
-      'sampler:on:n64',
+      'sampler:on:n62',
       'sampler:off:n60',
       'synth:off:n60',
     ]);
-    expect(statuses).toEqual(['loading', 'sampler']);
+    vi.useRealTimers();
   });
 
   it('falls back to the synth if samples fail to load', async () => {
     const fake = fakeTone({ samplerFails: true });
     const audio = makeService(fake);
     await audio.unlock();
-    fake.finishLoading();
+    audio.noteOn(60); // waiting for samples…
+    fake.finishLoading(); // …which fail: play on the synth right away
     expect(audio.currentStatus).toBe('synth-fallback');
-    audio.noteOn(60);
     expect(fake.calls).toEqual(['synth:on:n60']);
   });
 
@@ -85,12 +125,13 @@ describe('AudioService', () => {
     const fake = fakeTone();
     const audio = makeService(fake);
     await audio.unlock();
+    fake.finishLoading();
     audio.playChord([60, 64], 1);
-    expect(fake.calls).toEqual(['synth:on:n60', 'synth:on:n64']);
+    expect(fake.calls).toEqual(['sampler:on:n60', 'sampler:on:n64']);
     vi.advanceTimersByTime(1000);
-    expect(fake.calls).toContain('synth:off:n64');
+    expect(fake.calls).toContain('sampler:off:n64');
     audio.releaseAll();
-    expect(fake.calls).toContain('synth:releaseAll');
+    expect(fake.calls).toContain('sampler:releaseAll');
     vi.useRealTimers();
   });
 
@@ -137,15 +178,16 @@ describe('AudioService: preload and the first note', () => {
   it('plays notes pressed before audio was ready, if they are still held', async () => {
     const { audio, fake } = fakeAudio();
     await audio.preload();
+    fake.finishLoading();
     const unlocking = audio.unlock();
     audio.noteOn(60); // the click that unlocked audio also pressed a piano key
     audio.noteOn(62);
     audio.noteOff(62); // released before audio was ready: stays silent
     expect(fake.calls).toEqual([]);
     await unlocking;
-    expect(fake.calls).toEqual(['synth:on:n60']);
+    expect(fake.calls).toEqual(['sampler:on:n60']);
     audio.noteOff(60);
-    expect(fake.calls).toContain('synth:off:n60');
+    expect(fake.calls).toContain('sampler:off:n60');
   });
 
   it('queued notes are dropped by releaseAll', async () => {

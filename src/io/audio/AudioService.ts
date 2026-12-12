@@ -3,16 +3,18 @@
  *
  * - A Tone.js `Sampler` with the bundled Salamander Grand piano samples (every minor third, A0–C8;
  *   the sampler repitches the nearest sample to fill the gaps).
- * - A `PolySynth` fallback that plays while the samples are still loading or if they fail to load.
+ * - A `PolySynth` fallback for when the samples fail to load, or are still loading more than
+ *   SAMPLE_WAIT_MS after audio started (notes wait that long rather than switch instruments).
  * - Browsers keep audio suspended until a user gesture (autoplay policy), so `unlock()` must be
  *   called from a click/keypress. `installUnlockOnFirstGesture()` does that once, globally.
  *   MIDI input is *not* a user gesture: with only a MIDI keyboard, audio stays locked until the user
  *   clicks or presses a key (the UI shows a prompt for that).
  *
  * Tone.js is imported lazily so the (large) audio code isn't in the first page load and unit tests
- * can swap it for a fake. `preload()` fetches it right after the first render (without starting the
- * audio context), so that `unlock()` can call `Tone.start()` synchronously inside the gesture.
- * Notes played before audio is ready are queued and start as soon as it is, if still held.
+ * can swap it for a fake. `preload()` fetches it right after the first render and starts loading the
+ * samples (without starting the audio context), so that `unlock()` can call `Tone.start()`
+ * synchronously inside the gesture and the first note is already piano. Notes played before audio
+ * is ready are queued and start as soon as it is, if still held.
  */
 
 export type AudioStatus = 'locked' | 'loading' | 'sampler' | 'synth-fallback' | 'unavailable';
@@ -44,16 +46,28 @@ export function sampleUrlMap(): Record<string, string> {
 
 type StatusListener = (status: AudioStatus) => void;
 
+/**
+ * After audio starts, how long notes wait for the piano samples before falling back to the synth.
+ * Locally the samples are usually decoded long before the first key press (they load during
+ * preload), so this only matters on a slow first load. Switching timbre mid-phrase sounds like a
+ * wrong note, so a short wait is better than an instant synth note.
+ */
+export const SAMPLE_WAIT_MS = 1000;
+
 export class AudioService {
-  /** Set once audio is ready to play (context started, synth created). */
-  private tone: ToneModule | null = null;
   /** The loaded Tone.js module (from `preload`), before or after the context is started. */
   private toneModule: ToneModule | null = null;
   private preloading: Promise<ToneModule | null> | null = null;
-  /** Notes pressed (and not yet released) before audio was ready: midi → velocity. */
-  private readonly pending = new Map<number, number>();
   private sampler: Voice | null = null;
   private synth: Voice | null = null;
+  private samplesLoaded = false;
+  private samplesFailed = false;
+  /** Audio context running (after a user gesture). */
+  private started = false;
+  /** SAMPLE_WAIT_MS has passed since start: play on the synth if samples still aren't ready. */
+  private synthAllowed = false;
+  /** Notes pressed (and not yet released) while no voice could play them: midi → velocity. */
+  private readonly pending = new Map<number, number>();
   private status: AudioStatus = 'locked';
   private unlocking: Promise<void> | null = null;
   private readonly listeners = new Set<StatusListener>();
@@ -73,12 +87,17 @@ export class AudioService {
   }
 
   /**
-   * Fetch the Tone.js module without starting audio (no gesture needed). Call it early, e.g. right
-   * after the first render. Idempotent; never rejects (resolves `null` on failure, retried later).
+   * Fetch Tone.js and start downloading and decoding the piano samples, without starting audio
+   * (no gesture needed: decoding works while the audio context is suspended). Call it early, e.g.
+   * right after the first render. Idempotent; never rejects (resolves `null` on failure, retried).
    */
   preload(): Promise<ToneModule | null> {
     this.preloading ??= this.loadTone().then(
-      (Tone) => (this.toneModule = Tone),
+      (Tone) => {
+        this.toneModule = Tone;
+        this.createVoices(Tone);
+        return Tone;
+      },
       () => {
         this.preloading = null;
         return null;
@@ -88,7 +107,7 @@ export class AudioService {
   }
 
   /**
-   * Start the audio context (needs a user gesture) and begin loading samples. Idempotent.
+   * Start the audio context (needs a user gesture). Idempotent.
    * Never rejects: if audio can't start, the status becomes 'unavailable' and a later call retries.
    */
   unlock(): Promise<void> {
@@ -114,49 +133,62 @@ export class AudioService {
 
   private startWith(Tone: ToneModule): Promise<void> {
     return Tone.start().then(() => {
-      this.becomeReady(Tone);
+      this.started = true;
+      globalThis.setTimeout(() => {
+        this.synthAllowed = true;
+        this.flushPending();
+      }, SAMPLE_WAIT_MS);
+      this.updateStatus();
+      this.flushPending();
     });
   }
 
-  private becomeReady(Tone: ToneModule): void {
+  /** Both voices are created at preload time, so the samples load before the first key press. */
+  private createVoices(Tone: ToneModule): void {
+    if (this.synth) return;
     this.synth = new Tone.PolySynth(Tone.Synth, {
       oscillator: { type: 'triangle' },
       envelope: { attack: 0.005, decay: 0.3, sustain: 0.4, release: 0.8 },
     }).toDestination();
-    this.setStatus('loading');
     const sampler = new Tone.Sampler({
       urls: sampleUrlMap(),
       baseUrl: this.baseUrl,
       release: 1,
       onload: () => {
         this.sampler = sampler;
-        this.setStatus('sampler');
+        this.samplesLoaded = true;
+        this.updateStatus();
+        this.flushPending();
       },
       onerror: () => {
-        this.setStatus('synth-fallback');
+        this.samplesFailed = true;
+        this.updateStatus();
+        this.flushPending();
       },
     }).toDestination();
-    this.tone = Tone;
-    // Notes pressed while audio was starting (e.g. the click that unlocked it) and still held.
-    const held = [...this.pending];
-    this.pending.clear();
-    for (const [midi, velocity] of held) this.noteOn(midi, velocity);
   }
 
-  /** Start a note. Before audio is ready it's queued, and plays once ready if not released by then. */
+  /**
+   * Start a note. If nothing can play it yet (audio not started, or samples still loading) it's
+   * queued, and plays as soon as possible if it hasn't been released by then.
+   */
   noteOn(midi: number, velocity = 96): void {
     const voice = this.voice();
-    if (!voice || !this.tone) {
+    if (!voice || !this.toneModule) {
       this.pending.set(midi, velocity);
       return;
     }
-    voice.triggerAttack(this.tone.Frequency(midi, 'midi').toNote(), undefined, velocity / 127);
+    voice.triggerAttack(
+      this.toneModule.Frequency(midi, 'midi').toNote(),
+      undefined,
+      velocity / 127,
+    );
   }
 
   noteOff(midi: number): void {
     this.pending.delete(midi);
-    if (!this.tone) return;
-    const note = this.tone.Frequency(midi, 'midi').toNote();
+    if (!this.started || !this.toneModule) return;
+    const note = this.toneModule.Frequency(midi, 'midi').toNote();
     // Release on both: a note started on the synth may finish after the sampler has loaded.
     this.sampler?.triggerRelease(note);
     this.synth?.triggerRelease(note);
@@ -172,15 +204,35 @@ export class AudioService {
 
   releaseAll(): void {
     this.pending.clear();
+    if (!this.started) return;
     this.sampler?.releaseAll();
     this.synth?.releaseAll();
   }
 
+  /** The piano once its samples are in; the synth only if they failed or are taking too long. */
   private voice(): Voice | null {
-    return this.sampler ?? this.synth;
+    if (!this.started) return null;
+    if (this.samplesLoaded) return this.sampler;
+    if (this.samplesFailed || this.synthAllowed) return this.synth;
+    return null;
+  }
+
+  private flushPending(): void {
+    if (!this.voice()) return;
+    const held = [...this.pending];
+    this.pending.clear();
+    for (const [midi, velocity] of held) this.noteOn(midi, velocity);
+  }
+
+  private updateStatus(): void {
+    if (!this.started) return; // stays 'locked' (or 'unavailable') until a gesture starts audio
+    this.setStatus(
+      this.samplesLoaded ? 'sampler' : this.samplesFailed ? 'synth-fallback' : 'loading',
+    );
   }
 
   private setStatus(status: AudioStatus): void {
+    if (status === this.status) return;
     this.status = status;
     for (const l of this.listeners) l(status);
   }

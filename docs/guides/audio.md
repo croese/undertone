@@ -7,24 +7,27 @@ See [ARCHITECTURE §3 IO](../ARCHITECTURE.md#io-srcio). Code: [`src/io/audio/Aud
 ## 2. How it works
 1. **Preload.** Right after the first render (when the browser is idle;
    [`preloadAudioWhenIdle`](../../src/app/wiring.ts)), `audio.preload()` downloads the Tone.js module (a separate
-   chunk). It does *not* start audio, so no gesture is needed.
+   chunk) and creates the `Sampler` and the fallback `PolySynth`, so the 30 piano samples download and decode
+   straight away. None of this starts audio (decoding works on a suspended `AudioContext`), so no gesture is
+   needed. Note that importing Tone.js creates its `AudioContext` immediately, in the suspended state.
 2. **Unlock.** Browsers keep the `AudioContext` suspended until a user gesture (autoplay policy).
    [`installUnlockOnFirstGesture`](../../src/io/audio/AudioService.ts) listens in the capture phase (before the
    piano's own handlers) for `pointerdown`/`keydown` anywhere and calls `audio.unlock()`. It stays installed until
    audio has actually started, so a failed attempt is retried on the next click.
 3. `unlock()` is deliberately not `async`: with Tone.js already preloaded it calls `Tone.start()` synchronously,
-   still inside the gesture handler. (If the preload hasn't finished, it waits for the import first.) Once the
-   context is running it creates a `PolySynth` (instant fallback) and a `Sampler` that starts downloading the 30
-   piano samples from `public/samples/piano/`.
-4. **The first note isn't lost.** `noteOn` before audio is ready queues the note; `noteOff` removes it. When
-   audio becomes ready, queued notes that are still held start playing. So the click that unlocks audio on a
-   piano key sounds, and a released note doesn't play late.
+   still inside the gesture handler. (If the preload hasn't finished, it waits for the import first.)
+4. **The first note isn't lost, and it's piano.** `noteOn` queues the note while nothing can play it yet: audio
+   not started, or samples still loading. `noteOff` removes it from the queue. As soon as audio is running and the
+   samples are in, queued notes that are still held start, on the piano. The synth is only used if the samples
+   fail, or are still loading `SAMPLE_WAIT_MS` (1 s) after audio started. An instant synth note followed by piano
+   notes sounds like a wrong note, which is why waiting briefly is better. So the click or key press that unlocks
+   audio sounds, and a note released while waiting doesn't play late.
 5. **MIDI can't unlock audio.** A MIDI message isn't a user gesture. If a MIDI note arrives while audio is locked
    (and "Play sound for my keyboard" is on), `wiring.ts` sets `inputStore.soundBlocked`, and the
    [`SoundPrompt`](../../src/ui/components/SoundPrompt/SoundPrompt.tsx) in the piano dock says "Sound is off: click
    anywhere (or press any key) to turn it on", with a button. It disappears once audio starts.
-6. Until the sampler's `onload`, notes play on the synth; afterwards on the piano. `noteOff` releases on both,
-   so a note started on the synth still stops.
+6. `noteOff` releases on both voices, so a note started on the synth (slow-load fallback) still stops after the
+   sampler loads.
 7. The `Sampler` maps each played note to the nearest sample and repitches it. Samples every minor third means
    at most ±1.5 semitones of stretch, which is inaudible for piano.
 8. If Tone.js can't start, status becomes `unavailable` and nothing throws; a later click retries.

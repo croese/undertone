@@ -112,8 +112,9 @@ name, the middle-C check). Middle C = C4 = 60.
   samples fail, then a `Sampler` with the bundled Salamander samples (`public/samples/piano/`, A0–C8 in
   minor thirds). `unlock()` must run in a user gesture; `installUnlockOnFirstGesture` does it on the first
   pointer/key press (and keeps listening until audio has started). `preload()` imports Tone.js after the first
-  render, so `unlock()` can call `Tone.start()` synchronously inside the gesture. Notes played before audio is
-  ready are queued and start once it is, if still held. Never rejects: status becomes `unavailable` and a later
+  render and starts loading the samples, so `unlock()` can call `Tone.start()` synchronously inside the gesture
+  and the first note is piano. Notes that can't play yet (audio locked or samples loading) are queued and start
+  once possible, if still held; the synth is used only if samples fail or take over 1 s after audio starts. Never rejects: status becomes `unavailable` and a later
   call retries. MIDI input isn't a user gesture: a MIDI note while audio is locked sets `inputStore.soundBlocked`
   and the dock shows a "click anywhere to turn on sound" prompt.
   *Planned:* route playback to MIDI out (M3).
