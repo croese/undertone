@@ -1,0 +1,38 @@
+{
+  "chapter": 5,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/IntervalsPracticeExercises.html",
+  "notes": "5.6.2: the questions are notation images, so only the answer names are usable: they must parse and print back in the book's style. Interval identification itself is covered by authored tests in src/engine/interval.test.ts.",
+  "cases": [
+    {
+      "ref": "5.6.2.1",
+      "kind": "intervalName",
+      "name": "M6"
+    },
+    {
+      "ref": "5.6.2.2",
+      "kind": "intervalName",
+      "name": "M3"
+    },
+    {
+      "ref": "5.6.2.3",
+      "kind": "intervalName",
+      "name": "M2"
+    },
+    {
+      "ref": "5.6.2.4",
+      "kind": "intervalName",
+      "name": "P5"
+    },
+    {
+      "ref": "5.6.2.5",
+      "kind": "intervalName",
+      "name": "P8"
+    },
+    {
+      "ref": "5.6.2.6",
+      "kind": "intervalName",
+      "name": "+4"
+    }
+  ]
+}

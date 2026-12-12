@@ -1,0 +1,144 @@
+{
+  "chapter": 8,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/SeventhChordsExercises.html",
+  "notes": "8.4.1: keys inferred from symbol + numeral. 8.4.2: answer notes → book symbol. 8.4.3: keys from the excerpts. Book inversions (\"/3rd\", \"/5th\") converted to figured bass; bookRoman keeps the original.",
+  "cases": [
+    {
+      "ref": "8.4.1.1",
+      "kind": "roman",
+      "symbol": "D7",
+      "key": "G",
+      "mode": "major",
+      "roman": "V7",
+      "keyInferred": true
+    },
+    {
+      "ref": "8.4.1.2",
+      "kind": "roman",
+      "symbol": "GΔ7",
+      "key": "D",
+      "mode": "major",
+      "roman": "IVM7",
+      "keyInferred": true
+    },
+    {
+      "ref": "8.4.1.3",
+      "kind": "roman",
+      "symbol": "D♯ø7",
+      "key": "c♯",
+      "mode": "minor",
+      "roman": "iiø7",
+      "keyInferred": true
+    },
+    {
+      "ref": "8.4.1.4",
+      "kind": "roman",
+      "symbol": "Bm7/D",
+      "key": "G",
+      "mode": "major",
+      "roman": "iii6/5",
+      "bookRoman": "iii7/3rd",
+      "keyInferred": true
+    },
+    {
+      "ref": "8.4.1.5",
+      "kind": "roman",
+      "symbol": "C♯°7/E",
+      "key": "d",
+      "mode": "minor",
+      "roman": "vii°6/5",
+      "bookRoman": "vii°7/3rd",
+      "keyInferred": true
+    },
+    {
+      "ref": "8.4.2.1",
+      "kind": "notesToSymbol",
+      "notes": ["B", "D", "F♯", "A"],
+      "symbol": "Bm7"
+    },
+    {
+      "ref": "8.4.2.2",
+      "kind": "notesToSymbol",
+      "notes": ["A", "C", "E♭", "G"],
+      "symbol": "Aø7"
+    },
+    {
+      "ref": "8.4.2.3",
+      "kind": "notesToSymbol",
+      "notes": ["C♯", "E", "G", "B"],
+      "symbol": "C♯ø7"
+    },
+    {
+      "ref": "8.4.2.4",
+      "kind": "notesToSymbol",
+      "notes": ["G", "B", "D", "F"],
+      "symbol": "G7"
+    },
+    {
+      "ref": "8.4.2.5",
+      "kind": "notesToSymbol",
+      "notes": ["G♯", "B", "D♯", "E"],
+      "symbol": "Emaj7/G♯"
+    },
+    {
+      "ref": "8.4.3a.1",
+      "kind": "roman",
+      "symbol": "D♭m7",
+      "key": "a♭",
+      "mode": "minor",
+      "roman": "iv7"
+    },
+    {
+      "ref": "8.4.3a.2",
+      "kind": "roman",
+      "symbol": "A♭m",
+      "key": "a♭",
+      "mode": "minor",
+      "roman": "i"
+    },
+    {
+      "ref": "8.4.3a.3",
+      "kind": "roman",
+      "symbol": "E♭7",
+      "key": "a♭",
+      "mode": "minor",
+      "roman": "V7"
+    },
+    {
+      "ref": "8.4.3b.1",
+      "kind": "roman",
+      "symbol": "C",
+      "key": "C",
+      "mode": "major",
+      "roman": "I"
+    },
+    {
+      "ref": "8.4.3b.2",
+      "kind": "roman",
+      "symbol": "G7/D",
+      "key": "C",
+      "mode": "major",
+      "roman": "V4/3",
+      "bookRoman": "V7/5th"
+    },
+    {
+      "ref": "8.4.3b.3",
+      "kind": "roman",
+      "symbol": "F/C",
+      "key": "C",
+      "mode": "major",
+      "roman": "IV6/4",
+      "bookRoman": "IV/5th"
+    },
+    {
+      "ref": "8.4.3b.4",
+      "kind": "roman",
+      "symbol": "G7/B",
+      "key": "C",
+      "mode": "major",
+      "roman": "V6/5",
+      "bookRoman": "V7/3rd"
+    }
+  ]
+}

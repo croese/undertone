@@ -64,7 +64,7 @@ flowchart TB
 
 | Layer | Folder | May depend on | Must not depend on |
 |---|---|---|---|
-| Engine | `src/engine/` | `tonal` only | React, DOM, browser APIs, anything else in `src/` |
+| Engine | `src/engine/` | nothing (pure TypeScript) | React, DOM, browser APIs, anything else in `src/` |
 | IO | `src/io/` | engine, Tone.js, Web MIDI | React components, exercises |
 | Exercises | `src/exercises/` | engine | io directly (gets input via events/props) |
 | SRS & state | `src/srs/`, `src/state/` | engine types | UI |
@@ -79,7 +79,7 @@ Rules:
 - **Engine is pure and deterministic.** Generators receive an injected RNG so tests are repeatable.
 - **All note input goes through one event stream.** MIDI, on-screen piano and computer keyboard all
   produce the same `NoteEvent`s; nothing downstream knows which device was used.
-- **UI never calls `tonal` directly**; it uses the engine's types and functions.
+- **All theory goes through the engine.** Components never compute intervals, spellings or chord names themselves.
 - **Services don't know about stores.** `src/app/wiring.ts` subscribes to MidiService/AudioService and
   writes to the stores, and pushes settings changes back into the services. Components read state from
   stores and call service *actions* through `useServices()` (React context).
@@ -89,14 +89,24 @@ Rules:
 ## 3. Modules
 
 ### Engine (`src/engine/`)
-*Built (M0):* `midi.ts`: MIDI number helpers (pitch class, octave, black/white key, sharp-spelled display
-name, the middle-C check). Middle C = C4 = 60.
+Pure TypeScript, no dependencies (`tonal` was dropped in M1, see DECISIONS.md). Middle C = C4 = MIDI 60.
+Guide: [guides/engine.md](guides/engine.md).
 
-*Planned (M1):* core types `Pitch` (letter + accidental + octave; middle C = C4 = MIDI 60), `SpelledInterval`,
-`KeyContext`, `ChordId`. Modules: pitch, spelling, interval, scale, key, chord, roman, rhythm;
-*planned:* voiceLeading (rule checker), postTonal (set theory, twelve-tone).
-- `spelling.ts` resolves MIDI numbers to spelled pitches using: the expected answer (in drills), else the
-  key context + chord structure + fewest accidentals. See PLAN §5.
+*Built (M0–M1):*
+| Module | What it does |
+|---|---|
+| `midi.ts` | MIDI number helpers (pitch class, octave, black keys, sharp-spelled names, middle-C check). |
+| `pitch.ts` | `Pitch` (letter + accidental + octave) and `PitchName` (no octave); pitch ↔ MIDI, staff steps, all spellings of a MIDI note, parsing/formatting (♯ ♭ 𝄪 𝄫), the line of fifths. |
+| `interval.ts` | `SpelledInterval` (number + quality); `intervalBetween` (by staff position, so C–D♯ = A2), `transpose`, inversion, names ("M3", book style "+4"). |
+| `scale.ts` | Scales as interval lists (major, three minors, modes, pentatonics, blues, bebop, whole-tone, octatonic); scale-degree names. |
+| `key.ts` | `KeyContext`; signatures by line-of-fifths arithmetic; relative/parallel keys; a key's note collection (minor includes raised 6̂/7̂); key from a degree name; Krumhansl–Kessler key finding. |
+| `chord.ts` | Chord templates, lead-sheet symbols (parse + print), close voicing, and `identifyChord`: every reading of a note set, spelled from the key and ranked. |
+| `roman.ts` | Diatonic Roman numerals with figured-bass inversions (chromatic functions in M6). |
+| `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
+
+Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
+
+*Planned:* rhythm (M5), voiceLeading (M7), postTonal (M9). Chromatic Roman numerals (M6).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing

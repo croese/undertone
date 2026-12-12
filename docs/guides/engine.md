@@ -1,0 +1,105 @@
+# The theory engine
+
+## 1. What it does
+`src/engine/` is the app's music theory: spelling notes, naming intervals, building scales and key
+signatures, naming chords and Roman numerals. It's pure TypeScript (no React, no browser APIs, no libraries),
+so everything is unit-tested and deterministic. Every other layer asks the engine; no component does theory
+itself. See [ARCHITECTURE §3 Engine](../ARCHITECTURE.md#engine-srcengine).
+
+## 2. How it works
+
+### The key idea: a note is a *letter* plus an accidental, not a number
+A MIDI keyboard sends numbers: 63 means "the black key between D and E". On paper that key is D♯ *or* E♭, and
+which one matters: C–D♯ is an augmented 2nd, C–E♭ a minor 3rd. So the engine's basic type is a spelled pitch
+([`pitch.ts`](../../src/engine/pitch.ts)):
+
+```ts
+interface Pitch { letter: 'C'|'D'|'E'|'F'|'G'|'A'|'B'; accidental: number; octave: number }
+// accidental: -2 = 𝄫, -1 = ♭, 0 = ♮, +1 = ♯, +2 = 𝄪.  E♭4 = { letter: 'E', accidental: -1, octave: 4 }
+```
+
+The octave belongs to the *letter* (scientific pitch notation, book §1.3): B♯3 sounds the same as C4 but is
+written in octave 3, a line lower on the staff. `pitchToMidi` goes from spelling to sound; going back is
+ambiguous, so `midiToPitchCandidates(63)` returns every spelling (D♯4, E♭4, F𝄫4).
+
+Two numbers do most of the work:
+- **Staff step** (`staffStep`): `octave × 7 + letter index`. It counts lines and spaces, so it ignores
+  accidentals. Interval *numbers* come from it.
+- **Line of fifths** (`fifthsOf`): C = 0, G = 1, D = 2 … F = −1, B♭ = −2 …; each sharp adds 7. Key
+  signatures, relative keys and "fewest accidentals" are all arithmetic on this number.
+
+### Intervals ([`interval.ts`](../../src/engine/interval.ts))
+`intervalBetween(a, b)`:
+1. Order the notes by staff step (not by sound, so B♯3–C4 is a diminished 2nd).
+2. **Number** = staff steps + 1 (C→E = 2 steps = a 3rd).
+3. **Quality** = actual semitones minus the major/perfect size for that number: 0 → M or P, −1 → m (or d
+   for perfect intervals), +1 → A, and so on.
+
+`transpose(p, interval, 'up'|'down')` runs this backwards: move the letter, then pick the accidental that
+gives the right number of semitones. That's why D♯ + M3 = F𝄪, not G.
+
+### Scales and keys ([`scale.ts`](../../src/engine/scale.ts), [`key.ts`](../../src/engine/key.ts))
+A scale is a list of intervals above the tonic (`major: P1 M2 M3 P4 P5 M6 M7`), so its spelling comes out right
+by construction. A key's signature is its tonic's line-of-fifths number (minor: 3 less, the relative major's
+signature). The **key collection** is the notes the key normally uses; in minor it's natural minor *plus*
+raised 6̂ and 7̂, because the book treats both v/V and VII/vii° as diatonic in minor (§7.3).
+
+`estimateKey(weights)` guesses a key from which pitch classes were played, using the Krumhansl–Kessler
+"probe-tone" profiles: one number per scale degree saying how strongly it belongs to a major or minor key.
+Rotating the profile to each of the 12 tonics and correlating it with what was played ranks all 24 keys.
+
+### Chords ([`chord.ts`](../../src/engine/chord.ts))
+`identifyChord(notes, key?)` returns every reading of a set of notes, best first:
+1. Collect the pitch classes. Try each as the root against each **template** (major triad = P1 M3 P5, dominant
+   7th = P1 M3 P5 m7, …). A template matches if the notes are exactly its pitch classes (a seventh chord may
+   leave out its 5th).
+2. **Spell** each match by stacking the template's intervals on a spelled root, trying every spelling of the
+   root and keeping the one that fits the key best. The same keys 63-67-70 come out as E♭–G–B♭ in B♭ major
+   but D♯–F𝄪–A♯ (V) in g♯ minor.
+3. **Rank** the readings: exact spelling (written input) → complete before missing a 5th → triads/sevenths
+   before sus → most notes in the key → root in the bass → fewest accidentals.
+
+Inversion = which chord member is lowest; `figuredBass` turns that into "6", "6/4", "6/5", "4/3", "4/2".
+
+### Roman numerals ([`roman.ts`](../../src/engine/roman.ts))
+For a chord whose notes are all in the key: the degree is the root's letter distance from the tonic, the case
+comes from the quality (upper = major/augmented, lower = minor/diminished), then the marks ° ø + M and the
+figures: `V6/5`, `viiø7`, `IVM7`. The UI stacks the figures (V⁶₅). Chromatic chords return `null` until M6.
+
+### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
+PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
+1. If the notes form a chord, spell them as that chord.
+2. Otherwise each note on its own: the key's own note if it has one; else the conventional chromatic spelling
+   (major: ♭2̂ ♭3̂ ♯4̂ ♭6̂ ♭7̂; minor: ♭2̂ ♮3̂ ♯4̂).
+3. No key → C major's conventions.
+
+Drills don't need this: they know the expected answer, compare MIDI numbers, and show the expected spelling.
+
+## 3. Why it's built this way
+- **Own code instead of `tonal`** (DECISIONS.md, M1): tonal's notes are strings without our letter/accidental/octave
+  model, and its chord detection isn't ranked the way the Live Namer needs. ~1,300 lines we test against the book
+  were easier than a translation layer.
+- **Intervals stored as data** (`'M3'` strings in scale and chord templates) so scales and chords are tables, not
+  code, and spelling is never a separate step.
+- **Ranking, not a single answer**: many note sets really are ambiguous (C–E–G♯ is C+, E+ or A♭+), and showing
+  the alternatives is part of the teaching (PLAN §5).
+
+## 4. Tools
+- **Vitest** with `describe.each`/`it.each` for table-driven tests.
+- **`import.meta.glob`** (a Vite feature that works in Vitest) loads every `tests/fixtures/book/*.json` file, so a new
+  chapter's fixtures run without touching the test code.
+- Coverage: the engine must stay at ≥ 90% (`vite.config.ts` thresholds); it's at about 100% lines.
+
+## 5. Changing it safely
+- **Add a chord type:** one line in `TEMPLATES` in `chord.ts` (intervals + suffix), aliases in `SUFFIX_ALIASES`, then
+  tests in `chord.test.ts`. If it has a Roman numeral, add its mark in `roman.ts`.
+- **Add a scale:** one entry in `SCALE_INTERVALS`.
+- **New chapter:** add `tests/fixtures/book/chNN.json` first (see the existing files' `notes` for how cases are
+  chosen), watch them fail, then implement.
+- **Pitfalls:** the octave belongs to the letter (C♭4 is MIDI 59); minor keys accept raised 6̂/7̂; ranking changes
+  can quietly change what the Live Namer shows, so `book.test.ts` checks both written and played (MIDI) input.
+
+## 6. Try it yourself
+1. Add a `maj6` chord (P1 M3 P5 M6, suffix "6"). Which existing test breaks, and why? (Hint: C–E–G–A is also Am7/C.)
+   Decide how it should rank against the minor seventh.
+2. In `spelling.test.ts`, check what `spellNotes([61, 65, 68])` gives with no key, then in `key('f♯', 'minor')`.

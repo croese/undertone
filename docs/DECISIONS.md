@@ -4,6 +4,44 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-12 · M1 decisions
+
+Asked and decided by the user (§10b):
+- **The engine is our own code; `tonal` is not added** (departs from PLAN §2/§4). *Alt:* tonal for scale/chord
+  dictionaries only; wrap tonal broadly. *Why:* tonal's types don't carry our `Pitch` (letter + accidental +
+  octave), and its chord detection isn't ranked the way the Live Namer needs. Spelling edge cases (double sharps,
+  D♯ vs E♭ by key) are easier to get right in ~1,300 lines we control and test against the book.
+- **Roman numerals: diatonic only in M1**, major and minor (minor includes the raised 6̂ and 7̂, so v/V and
+  VII/vii° both work). Secondary functions, mixture, N6 and augmented sixths come in M6 with their chapters.
+  Departs from the PLAN §4 function list for now. *Alt:* add secondary dominants now; everything now.
+- **Inversions shown in figured bass** (V⁶₅, I⁶, IV⁶₄), not the book's early "V7/3rd" style (ch. 7–8 use that until
+  figured bass in ch. 16). *Alt:* a setting; show both. Book fixtures keep the book's label as `bookRoman`.
+- **StaffEntry and the computer-keyboard piano share letter keys by focus:** while a StaffEntry has focus, letters
+  type note names and the QWERTY piano pauses. *Alt:* piano always wins; Shift+letter for note names.
+
+Agent decisions (conventions, flagged in the M1 PR):
+- **Book fixtures from answers only.** The book's practice questions are notation images (SVG outlines, not
+  readable); the answers in Appendix A are text. Fixtures use answers that define their own question (a chord
+  symbol's notes, a scale, ex. 3.4.4's text questions), or mark the part we derived (`derived`, `keyInferred`).
+  Chapter 5's interval questions can't be reconstructed, so interval identification is covered by authored tests.
+  Facts only; no book text is copied (GFDL, see SOURCES.md).
+- **Chord symbols follow the book** (ch. 6.2, 8.4): F, Gm, D°, C+, Fsus4, Dm/F, G7, Bm7, Dø7, C♯°7. The book uses
+  both "GΔ7" and "Emaj7" for major sevenths; we print **maj7** (clearer for beginners) and accept Δ7, M7 and maj7.
+- **Roman numerals follow the book's ch. 7.1/8.3 marks** (° + ø, "M7" for major sevenths: IM7). With figured bass,
+  the M stays on inverted major sevenths (IVM⁶₅) so the quality is never hidden, the same as ° and ø.
+  *Alt:* drop the M when inverted (IV⁶₅), as some texts do.
+- **Interval display in the book's style: "+4", "°5"**; code and drill data use "A4"/"d5". The book's answers use
+  "+4"; it doesn't show a diminished abbreviation, so "°" matches its triad symbols.
+- **Minor keys displayed in lower case** ("g♯ minor"), as the book does (ch. 3).
+- **Chord ranking** (when notes fit several chords): exact spelling (staff input) → complete chords before ones
+  missing a 5th → triads/sevenths before sus chords → most tones in the key → root in the bass → fewest
+  accidentals. This makes symmetric chords (C+, dim7) and sus2/sus4 pairs come out as a theory teacher would name
+  them in context. Only a seventh chord's 5th may be missing.
+- **No key → C major's conventions** for spelling (PLAN §5 "or default to C"); the Sandbox supplies an auto-detected
+  key (Krumhansl–Kessler profiles, `estimateKey`).
+- **Fixtures live in `tests/fixtures/book/chNN.json`** (PLAN path) and run from `src/engine/book.test.ts` via
+  `import.meta.glob`, so they're part of the normal test run and the engine coverage gate.
+
 ## 2026-12-12 · Dependabot skips TypeScript major versions
 - **`.github/dependabot.yml` ignores semver-major updates of `typescript`.** Dependabot opened a TS 7 bump right
   after M0 merged; it would break linting, because typescript-eslint supports `<6.1` only (see the M0 entry on

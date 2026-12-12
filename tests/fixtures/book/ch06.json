@@ -1,0 +1,154 @@
+{
+  "chapter": 6,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/TriadsPracticeExercises.html",
+  "notes": "6.7.1/6.7.3: the answer symbol defines the notes, so play them back and expect the same symbol. 6.7.2/6.7.4/6.7.5: the answer is the notes (lowest first); the expected symbol is derived by us (the question symbols are images).",
+  "cases": [
+    {
+      "ref": "6.7.1.1",
+      "kind": "symbolRoundTrip",
+      "symbol": "A♯°"
+    },
+    {
+      "ref": "6.7.1.2",
+      "kind": "symbolRoundTrip",
+      "symbol": "Fsus4"
+    },
+    {
+      "ref": "6.7.1.3",
+      "kind": "symbolRoundTrip",
+      "symbol": "B♭+"
+    },
+    {
+      "ref": "6.7.1.4",
+      "kind": "symbolRoundTrip",
+      "symbol": "D♭"
+    },
+    {
+      "ref": "6.7.1.5",
+      "kind": "symbolRoundTrip",
+      "symbol": "Esus2"
+    },
+    {
+      "ref": "6.7.2.1",
+      "kind": "notesToSymbol",
+      "notes": ["B", "D", "F♯"],
+      "symbol": "Bm",
+      "derived": true
+    },
+    {
+      "ref": "6.7.2.2",
+      "kind": "notesToSymbol",
+      "notes": ["E", "G♯", "B♯"],
+      "symbol": "E+",
+      "derived": true
+    },
+    {
+      "ref": "6.7.2.3",
+      "kind": "notesToSymbol",
+      "notes": ["A♭", "B♭", "E♭"],
+      "symbol": "A♭sus2",
+      "derived": true
+    },
+    {
+      "ref": "6.7.2.4",
+      "kind": "notesToSymbol",
+      "notes": ["C♯", "E♯", "G♯"],
+      "symbol": "C♯",
+      "derived": true
+    },
+    {
+      "ref": "6.7.2.5",
+      "kind": "notesToSymbol",
+      "notes": ["D", "G", "A"],
+      "symbol": "Dsus4",
+      "derived": true
+    },
+    {
+      "ref": "6.7.2.6",
+      "kind": "notesToSymbol",
+      "notes": ["F", "A♭", "C♭"],
+      "symbol": "F°",
+      "derived": true
+    },
+    {
+      "ref": "6.7.3.1",
+      "kind": "symbolRoundTrip",
+      "symbol": "Dm/F"
+    },
+    {
+      "ref": "6.7.3.2",
+      "kind": "symbolRoundTrip",
+      "symbol": "Gm/D"
+    },
+    {
+      "ref": "6.7.3.3",
+      "kind": "symbolRoundTrip",
+      "symbol": "A♯°/C♯"
+    },
+    {
+      "ref": "6.7.3.4",
+      "kind": "symbolRoundTrip",
+      "symbol": "F/A"
+    },
+    {
+      "ref": "6.7.3.5",
+      "kind": "symbolRoundTrip",
+      "symbol": "B♭/F"
+    },
+    {
+      "ref": "6.7.3.6",
+      "kind": "symbolRoundTrip",
+      "symbol": "Cm/G"
+    },
+    {
+      "ref": "6.7.4.1",
+      "kind": "notesToSymbol",
+      "notes": ["D", "G", "B"],
+      "symbol": "G/D",
+      "derived": true
+    },
+    {
+      "ref": "6.7.4.2",
+      "kind": "notesToSymbol",
+      "notes": ["D", "F♯", "B"],
+      "symbol": "Bm/D",
+      "derived": true
+    },
+    {
+      "ref": "6.7.4.3",
+      "kind": "notesToSymbol",
+      "notes": ["F", "A♭", "D♭"],
+      "symbol": "D♭/F",
+      "derived": true
+    },
+    {
+      "ref": "6.7.4.4",
+      "kind": "notesToSymbol",
+      "notes": ["B♭", "E", "G"],
+      "symbol": "E°/B♭",
+      "derived": true
+    },
+    {
+      "ref": "6.7.5.1",
+      "kind": "notesToSymbol",
+      "notes": ["F♯", "A♯", "C♯"],
+      "symbol": "F♯",
+      "derived": true
+    },
+    {
+      "ref": "6.7.5.2",
+      "kind": "notesToSymbol",
+      "notes": ["G", "B♭", "D♭"],
+      "symbol": "G°",
+      "derived": true
+    },
+    {
+      "ref": "6.7.5.3",
+      "kind": "notesToSymbol",
+      "notes": ["A♭", "C♭", "E♭"],
+      "symbol": "A♭m",
+      "derived": true
+    }
+  ]
+}
