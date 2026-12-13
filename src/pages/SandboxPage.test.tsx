@@ -146,4 +146,23 @@ describe('Sandbox Live Namer', () => {
     expect(screen.queryByTestId('written-name')).not.toBeInTheDocument();
     disconnect();
   });
+
+  it('has tabs for the circle of fifths and the chord ladder, sharing the key', async () => {
+    const user = userEvent.setup();
+    const { disconnect, router } = await setup();
+    await user.click(screen.getByRole('tab', { name: 'Circle of fifths' }));
+    expect(router.state.location.search).toBe('?tab=circle');
+    await user.click(screen.getByRole('button', { name: /^A major/ }));
+    expect(screen.getByLabelText('Key')).toHaveValue('A-major');
+    await user.click(screen.getByRole('tab', { name: 'Chord ladder' }));
+    expect(screen.getByRole('tab', { name: 'Chord ladder' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('list', { name: 'Chords in A major' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Live Namer' }));
+    expect(router.state.location.search).toBe('');
+    expect(screen.getByRole('heading', { name: 'Now playing' })).toBeInTheDocument();
+    disconnect();
+  });
 });

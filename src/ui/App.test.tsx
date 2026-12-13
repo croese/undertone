@@ -46,9 +46,7 @@ describe('App shell', () => {
     await user.click(within(nav).getByRole('link', { name: 'Course' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Course' })).toBeInTheDocument();
     await user.click(within(nav).getByRole('link', { name: 'Sandbox' }));
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Sandbox: Live Namer' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Sandbox' })).toBeInTheDocument();
     disconnect();
   });
 
