@@ -32,7 +32,7 @@ See [ARCHITECTURE §3 IO](../ARCHITECTURE.md#io-srcio). Code: [`src/io/audio/Aud
    (0.1 s by default, so sequenced events stay steady). For live playing that's audible lag: with a MIDI keyboard
    you hear the key's mechanical click, then the note. `noteOn`/`noteOff` pass `Tone.immediate()` instead.
    Scheduled playback (the M5 metronome) should keep using the lookAhead.
-8. **Drill sounds** (M2): `playSteps([[64], [68]])` plays steps one after another, each a chord (a melodic
+8. **Drill sounds** (M2; per-step lengths and rests in M3): `playSteps([[64], [68]])` plays steps one after another, each a chord (a melodic
    interval is two one-note steps, a harmonic one a single two-note step). Starting new steps stops the previous
    ones, so pressing "Play again" twice doesn't overlap. Hear-mode questions play automatically only once audio is
    running; before that the "Play again" button (a gesture) starts it.

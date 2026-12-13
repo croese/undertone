@@ -434,6 +434,12 @@ updated guides (§10b), and a pull request (§10a).
 - Author lessons for chapters 1–3, 5–8.
 - **Placement test** (§6) covering chapters 1–8; extend it as later chapters land.
 - Custom practice sets: create/edit/save/import/export drill sets from the UI.
+- **Backup and restore of progress:** export everything in IndexedDB (settings, SRS items, sessions, attempts,
+  mistakes) as one versioned JSON file, and import it with *Replace* or *Merge* (newer SRS card wins; histories
+  joined without duplicates), validated before anything is written. A "Last backup: …" reminder. Storage is
+  per origin, so this is also how progress moves between the dev server, preview and a release build.
+  (M3b asks the browser for persistent storage with `navigator.storage.persist()` and shows the result in
+  Settings.)
 
 ### M5 — Rhythm (Ch. 4)
 - Rhythm engine & notation; metronome; latency calibration; tap-back drills; meter ID; notation-error drills.

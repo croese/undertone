@@ -3,6 +3,24 @@
 All notable changes to Undertone. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one minor version per milestone).
 
+## [Unreleased]
+
+Milestone 3, part 1 (M3a). Released with part 2 as 0.4.0.
+
+### Added
+
+- Chord drills (chapters 6 and 8): triad and seventh-chord qualities, inversions and lead-sheet symbols, in all
+  four modes.
+- Roman numeral drills for triads and seventh chords in major and minor keys.
+- Functional ear training: chords and scale degrees heard after a cadence in a new key each time; scale-degree
+  names.
+- Cadence drills: perfect and imperfect authentic, half, plagal and deceptive, by sight and by ear.
+- Sandbox tabs: circle of fifths and diatonic chord ladder.
+
+### Fixed
+
+- Pressing Enter right after typing the last note on the staff now checks that note too.
+
 ## [0.3.0] - Milestone 2: exercise framework, spaced repetition and fundamentals drills
 
 ### Added

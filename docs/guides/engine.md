@@ -70,6 +70,16 @@ For a chord whose notes are all in the key: the degree is the root's letter dist
 comes from the quality (upper = major/augmented, lower = minor/diminished), then the marks ° ø + M and the
 figures: `V6/5`, `viiø7`, `IVM7`. The UI stacks the figures (V⁶₅). Chromatic chords return `null` until M6.
 
+The other way round (M3), `diatonicChord(key, degree, seventh, inversion)` builds the chord on a degree by
+stacking every other scale note. In minor it uses the raised leading tone for chords on 5̂ and 7̂ (V, vii°),
+natural minor otherwise, as the book does.
+
+### Voicing progressions ([`voicing.ts`](../../src/engine/voicing.ts))
+For examples that are heard or shown in four parts (the cadence before an ear-training question, cadence
+drills): the bass takes the chord's bass note low (E2–D♯3); the three upper voices are in close position. It
+picks the last chord first (so a PAC can have the tonic on top), then works backwards, choosing for each chord
+the voicing that moves least into the next. It's deliberately simple: the voice-leading checker is M7.
+
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
 1. If the notes form a chord, spell them as that chord.
