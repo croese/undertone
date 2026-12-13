@@ -26,6 +26,19 @@ npm run dev          # http://localhost:5173
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 2, part 1)
+
+- **Interval drills** (_Drills_): five drills from chapter 5, each in up to four modes: **Read** (name the interval
+  on the staff), **Write** (add the note on the staff), **Hear** (name what you hear) and **Play** (play both notes
+  on your keyboard, together or one after the other). Number keys pick answers; <kbd>Enter</kbd> checks a written
+  answer and moves on. Wrong answers explain why ("E F G = 3 letter names → a 3rd; 4 half steps → major") and show
+  the right notes on the staff.
+- **Spaced repetition.** Each drill, level and mode is scheduled on its own. Finish a session to see its rating and
+  next review date; do well (85%+) to unlock the next level. Four right in a row and the session stretches into
+  the next level for a while.
+- **Practice today** (_Home_ or _Practice_): a mixed session of reviews that are due plus new material, rotating
+  modes. **Review due** runs just the reviews.
+
 ## What to try (milestone 1)
 
 - **Live Namer** (_Sandbox_): hold notes (MIDI keyboard, on-screen piano, computer keys or latch). They appear on

@@ -2,8 +2,11 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { AppShell } from '../ui/components/AppShell/AppShell';
 import { CoursePage } from '../pages/CoursePage';
+import { DrillPage } from '../pages/DrillPage';
+import { DrillsPage } from '../pages/DrillsPage';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { PracticePage } from '../pages/PracticePage';
 import { SandboxPage } from '../pages/SandboxPage';
 import { SettingsPage } from '../pages/SettingsPage';
 
@@ -13,6 +16,9 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'practice', element: <PracticePage /> },
+      { path: 'drills', element: <DrillsPage /> },
+      { path: 'drills/:id', element: <DrillPage /> },
       { path: 'course', element: <CoursePage /> },
       { path: 'sandbox', element: <SandboxPage /> },
       { path: 'settings', element: <SettingsPage /> },

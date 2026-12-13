@@ -1,0 +1,159 @@
+.runner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.status progress {
+  flex: 1;
+  min-width: 120px;
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.promptText {
+  font-size: var(--text-lg);
+  margin: 0;
+}
+
+.staff {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: var(--space-2);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--space-2);
+}
+
+.choice {
+  justify-content: center;
+  font-size: var(--text-md);
+  padding: var(--space-2);
+}
+
+.shortcut {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.shortcutInline {
+  font-size: var(--text-xs);
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  opacity: 0.8;
+}
+
+.staffAnswer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.staffAnswer > div:first-child {
+  align-self: stretch;
+}
+
+.play {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.playStatus {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.feedback {
+  /* Room for the sticky piano dock when scrolled into view. */
+  scroll-margin-bottom: 260px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--color-surface);
+}
+
+.feedback[data-result='correct'] {
+  border-color: var(--color-success);
+}
+
+.feedback[data-result='wrong'] {
+  border-color: var(--color-danger);
+}
+
+.verdict {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  font-size: var(--text-lg);
+}
+
+.feedback[data-result='correct'] .verdict {
+  color: var(--color-success);
+}
+
+.feedback[data-result='wrong'] .verdict {
+  color: var(--color-danger);
+}
+
+.message {
+  margin: 0 0 var(--space-3);
+}
+
+.feedbackStaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.staffLabel {
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.summary {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  max-width: 760px;
+}
+
+.score {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin: 0 0 var(--space-2);
+}
+
+.facts {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+}

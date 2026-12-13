@@ -135,6 +135,34 @@ describe('AudioService', () => {
     vi.useRealTimers();
   });
 
+  it('playSteps plays chords one after another and can be cancelled', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    const sampler = () => fake.calls.filter((c) => c.startsWith('sampler:'));
+    audio.playSteps([[60], [64, 67]], 1);
+    vi.advanceTimersByTime(0);
+    expect(sampler()).toEqual(['sampler:on:n60']);
+    vi.advanceTimersByTime(1000);
+    expect(sampler()).toEqual([
+      'sampler:on:n60',
+      'sampler:off:n60',
+      'sampler:on:n64',
+      'sampler:on:n67',
+    ]);
+    // A new playSteps stops the old one, releasing what it was sounding.
+    fake.calls.length = 0;
+    const stop = audio.playSteps([[72]], 1);
+    expect(fake.calls).toEqual(expect.arrayContaining(['sampler:off:n64', 'sampler:off:n67']));
+    fake.calls.length = 0;
+    stop();
+    vi.advanceTimersByTime(5000);
+    expect(fake.calls.filter((c) => c.includes(':on:'))).toEqual([]);
+    vi.useRealTimers();
+  });
+
   it('installUnlockOnFirstGesture unlocks once on the first pointer or key press', async () => {
     const fake = fakeTone();
     const audio = makeService(fake);

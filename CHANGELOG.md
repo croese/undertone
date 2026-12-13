@@ -5,6 +5,20 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+Milestone 2, part 1 (M2a). Released with part 2 as 0.3.0.
+
+### Added
+
+- Exercise framework: drills defined as JSON (validated), questions generated from a seed, sessions with streaks,
+  answer times and difficulty that ramps with accuracy, and feedback that explains each wrong answer and notates
+  the correct one (and yours).
+- Interval drills (chapter 5) in four modes: read, write on the staff, hear, and play on a MIDI or on-screen
+  keyboard.
+- Spaced repetition (FSRS) per drill, level and mode; progress, every answer and mistakes saved in the browser
+  (IndexedDB).
+- Home: Practice today and Review due. New Practice and Drills pages.
+- End-to-end tests in Chromium (Playwright) with a fake MIDI keyboard, in CI and the pre-push hook.
+
 ## [0.2.0] - Milestone 1: theory engine, staff and Live Namer
 
 ### Added

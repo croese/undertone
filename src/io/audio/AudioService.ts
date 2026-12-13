@@ -202,6 +202,50 @@ export class AudioService {
     }, seconds * 1000);
   }
 
+  /**
+   * Play steps one after another, each a chord (one note = a melody step), e.g. a melodic interval
+   * `[[60], [64]]` or a harmonic one `[[60, 64]]`. Stops anything this method started before.
+   * Returns a canceller.
+   */
+  playSteps(steps: readonly (readonly number[])[], stepSeconds = 0.9, velocity = 90): () => void {
+    this.stopSteps();
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const sounding = new Set<number>();
+    const stop = () => {
+      for (const t of timers) globalThis.clearTimeout(t);
+      for (const m of sounding) this.noteOff(m);
+      sounding.clear();
+      if (this.stopSteps === stop) this.stopSteps = () => undefined;
+    };
+    steps.forEach((step, i) => {
+      timers.push(
+        globalThis.setTimeout(
+          () => {
+            for (const m of step) {
+              this.noteOn(m, velocity);
+              sounding.add(m);
+            }
+          },
+          i * stepSeconds * 1000,
+        ),
+        globalThis.setTimeout(
+          () => {
+            for (const m of step) {
+              this.noteOff(m);
+              sounding.delete(m);
+            }
+          },
+          (i + 1) * stepSeconds * 1000 - 50,
+        ),
+      );
+    });
+    this.stopSteps = stop;
+    return stop;
+  }
+
+  /** Cancels the current `playSteps`, if any. */
+  private stopSteps: () => void = () => undefined;
+
   releaseAll(): void {
     this.pending.clear();
     if (!this.started) return;
