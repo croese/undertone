@@ -5,7 +5,7 @@ marked *planned*. The coding agent keeps this file current (see `docs/PLAN.md` Â
 For *what* to build and *when*, see `docs/PLAN.md`. For *why* things changed, see `docs/DECISIONS.md`.
 For a guided, plain-language walkthrough of each area, see `docs/guides/` (one per area; linked below as they're written).
 
-_Last checked against code: 2026-12-13 (M2a)_
+_Last checked against code: 2026-12-13 (M3b)_
 
 ---
 
