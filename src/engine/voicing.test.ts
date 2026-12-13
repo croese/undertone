@@ -1,7 +1,7 @@
 import { allKeys, key } from './key';
-import { formatPitch, parsePitchName, pitchToMidi } from './pitch';
+import { formatPitch, parsePitch, parsePitchName, pitchToMidi } from './pitch';
 import { diatonicChord } from './roman';
-import { parallelPerfects, voiceProgression } from './voicing';
+import { augmentedSeconds, parallelPerfects, voiceProgression } from './voicing';
 
 const names = (chords: ReturnType<typeof voiceProgression>) =>
   chords.map((c) => c.map(formatPitch).join(' '));
@@ -49,7 +49,7 @@ describe('voiceProgression', () => {
     expect(chord).toHaveLength(4);
   });
 
-  it('avoids parallel 5ths and octaves in I–IV–V–I and the cadence patterns, in every key', () => {
+  it('avoids parallels and augmented 2nds in I–IV–V–I and the cadence patterns, in every key', () => {
     const patterns: [number, number][][] = [
       [
         [1, 0],
@@ -97,13 +97,26 @@ describe('voiceProgression', () => {
       for (const pattern of patterns) {
         const chords = pattern.map(([d, inv]) => diatonicChord(k, d, false, inv));
         for (const top of [undefined, ...(chords.at(-1)?.tones ?? [])]) {
-          const voiced = voiceProgression(chords, top).map((c) => c.map(pitchToMidi));
+          const spelled = voiceProgression(chords, top);
+          const voiced = spelled.map((c) => c.map(pitchToMidi));
           for (let i = 1; i < voiced.length; i++) {
             expect(parallelPerfects(voiced[i - 1] ?? [], voiced[i] ?? [])).toBe(0);
+            expect(augmentedSeconds(spelled[i - 1] ?? [], spelled[i] ?? [])).toBe(0);
           }
         }
       }
     }
+  });
+});
+
+describe('augmentedSeconds', () => {
+  const ps = (text: string) => text.split(' ').map(parsePitch);
+  it('counts voices moving one letter by three half steps', () => {
+    // A minor VI→V the bad way: F→G♯ in the tenor.
+    expect(augmentedSeconds(ps('F2 F3 A3 C4'), ps('E2 G#3 B3 E4'))).toBe(1);
+    expect(augmentedSeconds(ps('Bb3'), ps('C#4'))).toBe(1);
+    // F→A♭ is a minor 3rd, F→G a major 2nd, F→E a minor 2nd: fine.
+    expect(augmentedSeconds(ps('F4 F4 F4'), ps('Ab4 G4 E4'))).toBe(0);
   });
 });
 

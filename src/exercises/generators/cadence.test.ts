@@ -1,5 +1,5 @@
 import { pitchToMidi } from '../../engine/pitch';
-import { parallelPerfects } from '../../engine/voicing';
+import { augmentedSeconds, parallelPerfects } from '../../engine/voicing';
 import { keyCadence } from './harmony';
 import { allKeys } from '../../engine/key';
 import { createRng } from '../framework/rng';
@@ -75,7 +75,7 @@ describe('cadence questions', () => {
     }
   });
 
-  it('never has parallel 5ths or octaves, in any type, key or mode', () => {
+  it('never has parallel 5ths or octaves, or augmented 2nds, in any type, key or mode', () => {
     const rng = createRng(11);
     const p = params({ types: ALL, keyModes: ['major', 'minor'], maxKeyAccidentals: 7 });
     let checked = 0;
@@ -84,10 +84,12 @@ describe('cadence questions', () => {
         const { data } = gen.generate(rng, p, mode);
         const midis = data.voiced.map((c) => c.map(pitchToMidi));
         for (let i = 1; i < midis.length; i++) {
-          const found = parallelPerfects(midis[i - 1] ?? [], midis[i] ?? []);
+          const found =
+            parallelPerfects(midis[i - 1] ?? [], midis[i] ?? []) +
+            augmentedSeconds(data.voiced[i - 1] ?? [], data.voiced[i] ?? []);
           if (found > 0) {
             throw new Error(
-              `Parallels in ${data.type} ${JSON.stringify(data.key)}: ${JSON.stringify(midis)}`,
+              `Voice-leading fault in ${data.type} ${JSON.stringify(data.key)}: ${JSON.stringify(midis)}`,
             );
           }
           checked++;

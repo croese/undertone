@@ -79,7 +79,8 @@ For examples that are heard or shown in four parts (the cadence before an ear-tr
 drills): the bass takes the chord's bass note low (E2–G3); the three upper voices are in close position. Each
 chord gets a handful of candidate voicings, and a shortest-path search (Viterbi: for every candidate, the cheapest
 way to reach it from the previous chord's candidates) picks the whole sequence. Costs: a heavy penalty for any
-parallel or contrary perfect 5th or octave between two voices (`parallelPerfects`), then small ones for big moves
+parallel or contrary perfect 5th or octave between two voices (`parallelPerfects`) and for an augmented 2nd in
+a voice (`augmentedSeconds`, e.g. F→G♯ in a minor; it needs spellings, not MIDI numbers), then small ones for big moves
 and for everything moving with the bass, and a bonus for soprano and bass moving apart. The last chord can be
 required to have a note on top (a PAC needs the tonic). The full voice-leading checker is M7.
 

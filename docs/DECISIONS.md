@@ -35,6 +35,12 @@ Agent decisions (flagged in the PR):
   generated cadence questions across types, keys and modes, and every key's I–IV–V–I. *Alt:* fixed textbook
   voicings per progression (no variety, every key hand-checked); the full voice-leading checker (M7, too early).
   `parallelPerfects` is exported for the M7 checker to build on.
+- **No augmented 2nds in a voice** (from review, before merging M3a): in minor, 6̂ moving to the raised 7̂ (F→G♯ in
+  a minor, on iv→V, VI→V or ii°⁶→V) made a melodic augmented 2nd in 366 of 2,000 generated cadence phrases. The
+  voicing search now penalises it like a parallel (`augmentedSeconds`, from spelled pitches: one letter, three half
+  steps, so F→A♭ doesn't count), and 6̂ goes down to 5̂ instead (F→E, with the raised 7̂ reached from above). The
+  same tests now assert none. *Alt:* use melodic minor's raised 6̂ (F♯) before V (changes the chords the drills ask
+  about).
 - **Prompts can carry a `context`** (the key-setting cadence), and `playSteps` takes a length per step: cadence
   chords 0.75 s, a 0.5 s rest, then the question at its own pace. Feedback can carry it too, so "Hear the answer"
   replays it in the key.

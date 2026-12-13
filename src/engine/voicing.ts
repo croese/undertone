@@ -6,14 +6,15 @@
  * (or contrary) perfect 5ths or octaves between any two voices (book ch. 26). The bass takes the chord's
  * bass note in a low register; the three upper voices are in close position. Every chord has a few
  * candidate voicings (bass octave × which note is on top × octave); a shortest-path search (Viterbi)
- * picks the sequence with the lowest cost: a heavy penalty per parallel, then small costs for leaps
+ * picks the sequence with the lowest cost: a heavy penalty per parallel and per augmented 2nd in a
+ * voice (6̂ to the raised 7̂ in minor), then small costs for leaps
  * and for every voice moving the same way as the bass, and a small bonus for soprano and bass moving
  * in contrary motion (IV→V and ii⁶→V then come out the textbook way: upper voices down, bass up). The
  * final chord can be asked to have a given note on top (a perfect authentic cadence needs the tonic
  * in the soprano).
  */
 import type { ChordId } from './chord';
-import { type Pitch, type PitchName, pitchToMidi, samePitchName } from './pitch';
+import { type Pitch, type PitchName, pitchToMidi, samePitchName, staffStep } from './pitch';
 
 /** Bass between E2 and G3; sopranos between E4 and G5. */
 const BASS_RANGE = [40, 55] as const;
@@ -79,11 +80,32 @@ export function parallelPerfects(a: readonly number[], b: readonly number[]): nu
   return count;
 }
 
-const PARALLEL_PENALTY = 1000;
+/**
+ * Voices that move by an augmented 2nd (one letter, three half steps: F→G♯ in a minor). Melodic
+ * augmented 2nds are avoided in common-practice part writing (book ch. 26); in minor they appear
+ * whenever 6̂ moves to the raised 7̂, as in iv→V or VI→V. Needs spelled pitches: F→A♭ is a 3rd.
+ */
+export function augmentedSeconds(a: readonly Pitch[], b: readonly Pitch[]): number {
+  let count = 0;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const [p, q] = [a[i] as Pitch, b[i] as Pitch];
+    if (
+      Math.abs(staffStep(q) - staffStep(p)) === 1 &&
+      Math.abs(pitchToMidi(q) - pitchToMidi(p)) === 3
+    )
+      count++;
+  }
+  return count;
+}
+
+/** Each forbidden motion costs far more than any amount of ordinary movement. */
+const RULE_PENALTY = 1000;
 
 /** The cost of moving from one four-voice chord to the next (lower is better). */
-function transitionCost(a: readonly number[], b: readonly number[]): number {
-  let cost = PARALLEL_PENALTY * parallelPerfects(a, b);
+function transitionCost(pa: readonly Pitch[], pb: readonly Pitch[]): number {
+  const a = pa.map(pitchToMidi);
+  const b = pb.map(pitchToMidi);
+  let cost = RULE_PENALTY * (parallelPerfects(a, b) + augmentedSeconds(pa, pb));
   const moves = b.map((m, i) => m - (a[i] ?? m));
   const bassMove = moves[0] ?? 0;
   // Upper voices: move little; leaps beyond a major 3rd cost extra.
@@ -116,15 +138,15 @@ export function voiceProgression(chords: readonly ChordId[], topOfLast?: PitchNa
       uppers.filter((u) => pitchToMidi(u[0] as Pitch) > pitchToMidi(bass)).map((u) => [bass, ...u]),
     );
   });
-  const midis = candidates.map((list) => list.map((v) => v.map(pitchToMidi)));
+  const voicings = candidates;
   // Viterbi: best[i][k] = lowest cost of a path ending in candidate k of chord i.
-  const first = midis[0] ?? [];
-  let best = first.map((v) => 0.5 * Math.abs((v[v.length - 1] ?? 72) - 72));
+  const first = voicings[0] ?? [];
+  let best = first.map((v) => 0.5 * Math.abs(pitchToMidi(v[v.length - 1] as Pitch) - 72));
   const back: number[][] = [];
-  for (let i = 1; i < midis.length; i++) {
-    const prev = midis[i - 1] ?? [];
+  for (let i = 1; i < voicings.length; i++) {
+    const prev = voicings[i - 1] ?? [];
     const from: number[] = [];
-    best = (midis[i] ?? []).map((v) => {
+    best = (voicings[i] ?? []).map((v) => {
       let lowest = Infinity;
       let arg = 0;
       prev.forEach((u, k) => {
