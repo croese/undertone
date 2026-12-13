@@ -56,6 +56,11 @@ field. The dock watches focus (`useFocusWithin`) and says "Computer keys paused�
 `chord` events (from chord capture or latch Submit) while focused, so the MIDI keyboard and on-screen piano still
 enter notes. See [notation.md](notation.md).
 
+**Playing an answer in a drill** (M2). [`PlayAnswer`](../../src/ui/components/Drill/PlayAnswer.tsx) subscribes to
+`chord` events and adds up their notes until it has as many as the question needs, so an interval can be played as
+two notes together (one chord event) or one after the other (two). With chord capture "on release", each event
+comes when you let go of the keys. Number keys 1–9 pick multiple-choice answers; they aren't piano keys.
+
 ## 3. Why it's built this way
 - One event stream: drills never care what you played on (PLAN §1, ARCHITECTURE §2).
 - MidiService knows nothing about React or Zustand; tests drive it with a fake `MIDIAccess`

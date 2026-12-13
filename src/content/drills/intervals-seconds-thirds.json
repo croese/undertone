@@ -1,0 +1,30 @@
+{
+  "id": "intervals.seconds-thirds",
+  "title": "Seconds and thirds",
+  "description": "Major and minor 2nds and 3rds: count the letters for the number, the half steps for the quality.",
+  "chapter": 5,
+  "section": "5.2",
+  "order": 1,
+  "generator": "interval",
+  "modes": ["read", "write", "hear", "play"],
+  "params": { "intervals": ["m2", "M2", "m3", "M3"] },
+  "tiers": [
+    {
+      "label": "Treble clef, going up, natural starting notes",
+      "params": {
+        "clefs": ["treble"],
+        "directions": ["up"],
+        "startMaxAccidental": 0,
+        "range": ["C4", "A5"]
+      }
+    },
+    {
+      "label": "Treble and bass clef, up and down",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"] }
+    },
+    {
+      "label": "All four clefs",
+      "params": { "clefs": ["treble", "bass", "alto", "tenor"], "directions": ["up", "down"] }
+    }
+  ]
+}

@@ -8,16 +8,20 @@ import { AudioService } from '../io/audio/AudioService';
 
 export function fakeTone(opts: { samplerFails?: boolean } = {}) {
   const calls: string[] = [];
+  /** The `time` argument of each attack/release, in the same order as `calls`. */
+  const times: (number | undefined)[] = [];
   class Voice {
     constructor(public kind: string) {}
     toDestination() {
       return this;
     }
-    triggerAttack(note: string) {
+    triggerAttack(note: string, time?: number) {
       calls.push(`${this.kind}:on:${note}`);
+      times.push(time);
     }
-    triggerRelease(note: string) {
+    triggerRelease(note: string, time?: number) {
       calls.push(`${this.kind}:off:${note}`);
+      times.push(time);
     }
     releaseAll() {
       calls.push(`${this.kind}:releaseAll`);
@@ -39,10 +43,13 @@ export function fakeTone(opts: { samplerFails?: boolean } = {}) {
       }
     },
     Frequency: (midi: number) => ({ toNote: () => `n${midi}` }),
+    /** The audio clock right now, with no lookAhead (fake: always 42). */
+    immediate: () => 42,
   };
   return {
     Tone,
     calls,
+    times,
     finishLoading: () => {
       if (opts.samplerFails) samplerOpts?.onerror();
       else samplerOpts?.onload();

@@ -28,6 +28,14 @@ See [ARCHITECTURE §3 IO](../ARCHITECTURE.md#io-srcio). Code: [`src/io/audio/Aud
    anywhere (or press any key) to turn it on", with a button. It disappears once audio starts.
 6. `noteOff` releases on both voices, so a note started on the synth (slow-load fallback) still stops after the
    sampler loads.
+7. **No lookAhead for live notes.** Tone.js schedules anything without an explicit time at "now + lookAhead"
+   (0.1 s by default, so sequenced events stay steady). For live playing that's audible lag: with a MIDI keyboard
+   you hear the key's mechanical click, then the note. `noteOn`/`noteOff` pass `Tone.immediate()` instead.
+   Scheduled playback (the M5 metronome) should keep using the lookAhead.
+8. **Drill sounds** (M2): `playSteps([[64], [68]])` plays steps one after another, each a chord (a melodic
+   interval is two one-note steps, a harmonic one a single two-note step). Starting new steps stops the previous
+   ones, so pressing "Play again" twice doesn't overlap. Hear-mode questions play automatically only once audio is
+   running; before that the "Play again" button (a gesture) starts it.
 7. The `Sampler` maps each played note to the nearest sample and repitches it. Samples every minor third means
    at most ±1.5 semitones of stretch, which is inaudible for piano.
 8. If Tone.js can't start, status becomes `unavailable` and nothing throws; a later click retries.

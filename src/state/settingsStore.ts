@@ -22,6 +22,8 @@ export interface SettingsState {
   qwertyEnabled: boolean;
   showQwertyLabels: boolean;
   theme: ThemeSetting;
+  /** Length of a "Practice today" session (M2). */
+  practiceMinutes: number;
 }
 
 export interface SettingsActions {
@@ -37,6 +39,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   qwertyEnabled: true,
   showQwertyLabels: true,
   theme: 'system',
+  practiceMinutes: 15,
 };
 
 /** Bump when SettingsState changes shape, and handle the old shape in `migrate`. */
@@ -66,6 +69,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         qwertyEnabled: s.qwertyEnabled,
         showQwertyLabels: s.showQwertyLabels,
         theme: s.theme,
+        practiceMinutes: s.practiceMinutes,
       }),
       // Unknown or missing fields fall back to defaults, so adding a setting needs no migration.
       merge: (persisted, current) => ({ ...current, ...(persisted as Partial<SettingsState>) }),

@@ -4,6 +4,58 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · Live notes play without Tone's lookAhead (M2a review)
+Reported by the user: a click before each note when playing the MIDI keyboard. The samples start cleanly (no
+click; onset ~14 ms), but every note was scheduled at Tone.js's default "now + 0.1 s lookAhead", so the KeyStep's
+own key noise came well before the sound. `noteOn`/`noteOff` now use `Tone.immediate()`. *Alt:* set the context's
+`lookAhead` to 0 globally (would make the M5 metronome's scheduled clicks jittery).
+
+## 2026-12-13 · M2 decisions (M2a: framework, SRS, interval drills)
+
+Asked and decided by the user (§10b):
+- **Exercises are pure; the UI draws them.** A generator returns a `Question` as plain data (prompt text, staff,
+  sounds, answer kind) and checks an `Answer`; components in `ui/components/Drill/` draw prompts and inputs.
+  Departs from PLAN §6's `render(q, mode): ReactNode`. *Alt:* `render()` on each exercise (exercises/ would import
+  React). *Why:* generators and checking are tested without a DOM, and drill JSON only touches pure code.
+- **One SRS item = drill × tier × mode** (PLAN §6 said drill × tier). Each session practises one mode; Practice
+  today mixes modes by picking items. *Alt:* drill × tier with modes mixed in a session. *Why:* reading and hearing
+  the same interval are different skills; a weak ear shouldn't hide behind strong reading.
+- **M2 ships as two PRs.** M2a: framework, storage, SRS, Review due, Practice today, Playwright e2e, interval drills
+  in all four modes (covers the acceptance test). M2b: note naming/writing, key signatures, scales, sight-reading,
+  two-step spelling. v0.3.0 is tagged after M2b.
+
+Agent decisions (flagged in the PR):
+- **Sessions are pure state** (`exercises/framework/session.ts`): question *n* is generated from
+  `seed ⊕ n`, so a session replays exactly from its plan; a repeat of the previous question is re-rolled.
+- **Difficulty ramps within a session:** 4 right in a row → questions from the next tier; 2 misses in a row → back
+  down, never below the starting tier. The SRS grade uses only the starting tier's questions, so a hard stretch
+  doesn't count against the item being reviewed.
+- **Grading a session for FSRS:** accuracy < 60% Again, < 80% Hard, < 95% Good, else Easy. The next tier opens at
+  ≥ 85% accuracy, or ≥ 3 stretch questions at ≥ 75%. Tier 0 is always open; a locked tier can still be chosen on
+  the drill page (it's a guide, not a gate).
+- **FSRS setup:** ts-fsrs 6's `DefaultScheduler` with the **FSRS-6** model, short-term learning steps off, max
+  interval 365 days, fuzz on. One review is a whole session, so minute-scale steps make no sense; FSRS-7 (the
+  library default) brought a failed-then-passed session back the same day, FSRS-6 schedules whole days
+  (3 → 14 → 57 days for Good). The old `fsrs()` API is deprecated in v6.
+- **Practice today:** blocks of 8 questions, ~10 s per question (15 minutes ≈ 11 blocks); about 70% due reviews
+  and 30% new material until weak spots arrive (M3; the plan's 50/30/20). New material comes in course order,
+  rotating modes read → hear → write → play. The plan is fixed when practice starts.
+- **Course order of drills:** book section, then an `order` field in the drill JSON, then id.
+- **Interval drills:** augmented/diminished intervals are read and write only (by ear, A4 = d5 and A2 = m3).
+  Unisons are left out (a harmonic unison can't be entered on the staff by clicking). Play mode needs the exact
+  two notes (either order, together or one after the other); write mode checks spelling and says "right sound,
+  wrong letter" when the sound is right. Answer buttons use the book's labels (+4, °5).
+- **Storage, Dexie schema v2:** adds `srsItems`, `sessions` (one row per finished session; not in the original
+  ARCHITECTURE list, useful for history and the Weak Spots trends), `attempts` (one per question) and `mistakes`
+  (confusions). New tables only, so no upgrade code. A session is saved in one transaction.
+- **Layering:** `srs/` and `state/` import *types* from `exercises/framework` (Mode, SessionSummary), the same
+  type-only rule as for `io/` types.
+- **`useNow()`** supplies "now" to components (React's purity lint forbids `Date.now()` during render); it ticks
+  once a minute.
+- **e2e:** Playwright runs against `vite preview` of a fresh build, with a fake Web MIDI device injected by an init
+  script (`tests/e2e/fixtures.ts`). The pre-push hook runs it after `npm run check` (PLAN §10a), so contributors
+  need `npx playwright install chromium` once.
+
 ## 2026-12-12 · Chord readings and shared key (M1 review)
 Requested by the user before merging M1.
 - **No omitted-5th readings when the notes form a complete chord.** B–D–F was also offered as "D°7/C♭ (5th

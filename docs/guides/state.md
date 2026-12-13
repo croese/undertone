@@ -24,6 +24,12 @@ selector) and `detected` (written by `wiring.ts`, which feeds every note-on to a
 `selectCurrentKey` selector. It became a store when a second component needed it: the dock spells "Playing:"
 with the same key as the Live Namer.
 
+[`progressStore`](../../src/state/progressStore.ts) (M2) holds the SRS items in memory (a `Map` by item id),
+loaded from IndexedDB at startup by `wiring.ts`. It isn't a `persist` store: the IndexedDB tables are the source
+of truth, and `recordSession(state)` grades a finished session, saves it and replaces the map (a new `Map`, so
+selectors see the change). Home, the Drills page and Practice read `items`; the drill session itself is component
+state (see [exercises.md](exercises.md)).
+
 **Not everything is a store.** StaffEntry's notes and undo history are component state (`useReducer`): nothing
 else needs them, and they don't need saving.
 
@@ -42,7 +48,8 @@ else needs them, and they don't need saving.
 ## 5. Changing it safely
 - New live value: add it to `InputState`, set it in `wiring.ts`, select it in the component.
 - New setting: see [storage.md](storage.md).
-- Tests: `inputStore.test.ts`, `wiring.test.ts`, `App.test.tsx`. Tests reset stores in `beforeEach`.
+- Tests: `inputStore.test.ts`, `wiring.test.ts`, `progressStore.test.ts`, `App.test.tsx`. Tests reset stores in
+  `beforeEach` (`useProgressStore.setState({ loaded: true, items: new Map(), scheduler: … })`).
 
 ## 6. Try it yourself
 - Add a "notes played this session" counter: increment it in `wiring.ts` on `noteOn`, show it on the Sandbox page.

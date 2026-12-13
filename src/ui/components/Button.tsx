@@ -1,8 +1,9 @@
 /** Shared button. `pressed` makes it a toggle button (aria-pressed). */
-import type { ButtonHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 import styles from './Button.module.css';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** React 19: `ref` is an ordinary prop, so it passes through `rest` to the <button>. */
+interface ButtonProps extends ComponentProps<'button'> {
   variant?: 'default' | 'primary';
   pressed?: boolean;
 }

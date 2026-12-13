@@ -171,6 +171,10 @@ export class AudioService {
   /**
    * Start a note. If nothing can play it yet (audio not started, or samples still loading) it's
    * queued, and plays as soon as possible if it hasn't been released by then.
+   *
+   * Live notes use `Tone.immediate()`. Without a time, Tone.js schedules at "now + lookAhead" (0.1 s by
+   * default, meant for sequencing), which made every key sound late: you'd hear the keyboard's own key
+   * click first, then the note. The lookAhead itself stays, for scheduled playback (metronome, M5).
    */
   noteOn(midi: number, velocity = 96): void {
     const voice = this.voice();
@@ -180,7 +184,7 @@ export class AudioService {
     }
     voice.triggerAttack(
       this.toneModule.Frequency(midi, 'midi').toNote(),
-      undefined,
+      this.toneModule.immediate(),
       velocity / 127,
     );
   }
@@ -189,9 +193,10 @@ export class AudioService {
     this.pending.delete(midi);
     if (!this.started || !this.toneModule) return;
     const note = this.toneModule.Frequency(midi, 'midi').toNote();
+    const now = this.toneModule.immediate();
     // Release on both: a note started on the synth may finish after the sampler has loaded.
-    this.sampler?.triggerRelease(note);
-    this.synth?.triggerRelease(note);
+    this.sampler?.triggerRelease(note, now);
+    this.synth?.triggerRelease(note, now);
   }
 
   /** Play notes together for a duration in seconds (e.g. a "test sound" button). */
@@ -201,6 +206,50 @@ export class AudioService {
       for (const m of midis) this.noteOff(m);
     }, seconds * 1000);
   }
+
+  /**
+   * Play steps one after another, each a chord (one note = a melody step), e.g. a melodic interval
+   * `[[60], [64]]` or a harmonic one `[[60, 64]]`. Stops anything this method started before.
+   * Returns a canceller.
+   */
+  playSteps(steps: readonly (readonly number[])[], stepSeconds = 0.9, velocity = 90): () => void {
+    this.stopSteps();
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const sounding = new Set<number>();
+    const stop = () => {
+      for (const t of timers) globalThis.clearTimeout(t);
+      for (const m of sounding) this.noteOff(m);
+      sounding.clear();
+      if (this.stopSteps === stop) this.stopSteps = () => undefined;
+    };
+    steps.forEach((step, i) => {
+      timers.push(
+        globalThis.setTimeout(
+          () => {
+            for (const m of step) {
+              this.noteOn(m, velocity);
+              sounding.add(m);
+            }
+          },
+          i * stepSeconds * 1000,
+        ),
+        globalThis.setTimeout(
+          () => {
+            for (const m of step) {
+              this.noteOff(m);
+              sounding.delete(m);
+            }
+          },
+          (i + 1) * stepSeconds * 1000 - 50,
+        ),
+      );
+    });
+    this.stopSteps = stop;
+    return stop;
+  }
+
+  /** Cancels the current `playSteps`, if any. */
+  private stopSteps: () => void = () => undefined;
 
   releaseAll(): void {
     this.pending.clear();

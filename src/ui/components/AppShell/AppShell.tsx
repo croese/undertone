@@ -10,6 +10,8 @@ import styles from './AppShell.module.css';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
+  { to: '/practice', label: 'Practice', end: false },
+  { to: '/drills', label: 'Drills', end: false },
   { to: '/course', label: 'Course', end: false },
   { to: '/sandbox', label: 'Sandbox', end: false },
   { to: '/settings', label: 'Settings', end: false },

@@ -5,7 +5,7 @@ marked *planned*. The coding agent keeps this file current (see `docs/PLAN.md` �
 For *what* to build and *when*, see `docs/PLAN.md`. For *why* things changed, see `docs/DECISIONS.md`.
 For a guided, plain-language walkthrough of each area, see `docs/guides/` (one per area; linked below as they're written).
 
-_Last checked against code: 2026-12-12 (end of M0)_
+_Last checked against code: 2026-12-13 (M2a)_
 
 ---
 
@@ -51,8 +51,8 @@ flowchart TB
   Lessons --> UI
   Ex --> Engine
   UI --> Engine
-  Ex --> SRS
-  Ex --> Store
+  UI --> SRS
+  UI --> Store
   SRS --> Store
   UI --> AudioSvc
   AudioSvc -- optional MIDI out --> MidiOut[DAW / synth]
@@ -66,14 +66,14 @@ flowchart TB
 |---|---|---|---|
 | Engine | `src/engine/` | nothing (pure TypeScript) | React, DOM, browser APIs, anything else in `src/` |
 | IO | `src/io/` | engine, Tone.js, Web MIDI | React components, exercises |
-| Exercises | `src/exercises/` | engine | io directly (gets input via events/props) |
+| Exercises | `src/exercises/` | engine, zod | React, io, state (questions are plain data; the UI draws them) |
 | SRS & state | `src/srs/`, `src/state/` | engine types | UI |
 | UI | `src/ui/`, `src/pages/` | everything above | — (but no theory logic in components) |
 | App (composition root) | `src/app/` | everything | — (creates services, wires them to stores, defines routes) |
 | Content | `src/content/` | (data only; MDX may import widgets) | — |
 
-State may import **types** from `io/` (e.g. `CaptureMode`, `MidiDeviceInfo`): type-only imports, no runtime
-dependency. The engine rule is enforced by ESLint (`no-restricted-imports` on `src/engine/**`).
+State and SRS may import **types** from `io/` (e.g. `CaptureMode`) and `exercises/framework` (e.g. `Mode`,
+`SessionSummary`): type-only imports, no runtime dependency (`progressStore` also calls the pure `summarize`). The engine rule is enforced by ESLint (`no-restricted-imports` on `src/engine/**`).
 
 Rules:
 - **Engine is pure and deterministic.** Generators receive an injected RNG so tests are repeatable.
@@ -143,11 +143,20 @@ type InputSource = 'midi' | 'onscreen' | 'qwerty';
 ```
 
 ### Exercises (`src/exercises/`)
-- `framework/` — `Exercise<Q, A>` interface (generate / render / check), session runner, scoring,
-  feedback. Modes: read, write, hear, play.
-- `generators/` — one code module per question type (e.g. `interval.identify`).
-- Drills are **data**: JSON in `src/content/drills/` names a generator + parameters + difficulty tiers,
-  validated with zod at load time. User-made sets use the same format.
+Pure TypeScript (no React): questions are data, the UI draws them (DECISIONS.md, M2). Guide:
+[guides/exercises.md](guides/exercises.md).
+
+*Built (M2a):*
+| Module | What it does |
+|---|---|
+| `framework/types.ts` | `Generator` (parse / generate / check), `Question` (prompt: text, staff, sounds; input kind: choice, staff, notes), `Answer`, `CheckResult` with `Feedback` and `Confusion`. Modes: read, write, hear, play. |
+| `framework/rng.ts` | Seeded RNG (mulberry32), `pick`, `shuffle`. |
+| `framework/drill.ts` | Drill JSON schema (zod), validation against the generator, tier param merging, course order. |
+| `framework/session.ts` | A session as pure state: start, answer, next (with difficulty ramping), summary. |
+| `generators/interval.ts` | Interval questions in all four modes, with spelled feedback and confusions. |
+| `registry.ts`, `drills.ts` | Generators by id; the built-in drills from `src/content/drills/*.json`, validated at load. |
+
+User-made sets (M4) will use the same JSON format.
 
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
@@ -155,8 +164,9 @@ type InputSource = 'midi' | 'onscreen' | 'qwerty';
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme; *planned:* latency | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
-| `sessionStore` | current drill session: question, answer in progress, results | no |
-| `progressStore` | thin cache over IndexedDB for SRS, attempts, mistakes | yes |
+| `progressStore` | SRS items (Map by id), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2) | IndexedDB tables (not `persist`) |
+
+A running drill session is component state (`useDrillSession`), not a store: only the drill page needs it.
 
 Components read stores via selectors (`useInputStore(s => s.held)`, or `useShallow` for several fields) to
 avoid needless re-renders. Services feed the stores through `app/wiring.ts`; the engine never touches them.
@@ -170,9 +180,13 @@ CSS Modules (`Component.module.css` next to each component). Design tokens as CS
 limited to `src/ui/styles/` (reset, tokens, base typography).
 
 ### SRS, progress and mistakes (`src/srs/`, `src/state/`)
-- SRS item = drill id × difficulty tier, scheduled with `ts-fsrs` behind a `Scheduler` interface.
-- Mistakes logged as confusions (expected → given) for the Weak Spots page and targeted drills.
-- Practice-today builder mixes due reviews, weak spots and new material.
+- `srs/scheduler.ts`: `Scheduler` interface; ts-fsrs (FSRS-6 model, no short-term steps) is the only
+  implementation and the only importer of ts-fsrs. Cards are plain data (epoch ms).
+- `srs/items.ts`: SRS item = drill × tier × mode; session accuracy → rating; next-tier unlocking.
+- `srs/practice.ts`: Review due queue; Practice today (due reviews + new material in course order, rotating
+  modes; weak spots join in M3).
+- `state/progressRepo.ts` + `progressStore.ts`: load items; save a session (item, session, attempts, mistakes) in
+  one transaction. Mistakes are logged as confusions (expected → given) for the Weak Spots page (M3).
 
 ### UI (`src/ui/`, `src/pages/`)
 - *Built (M0):* `AppShell` (header, nav, MIDI indicator, banner, piano dock), `PianoKeyboard`
@@ -182,7 +196,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   loaded on demand by `loadStaffRenderer.ts`, and only `renderStaff.ts` imports it), `StaffEntry` (write notes by
   click, keys or playing; editing rules in the pure reducer `entryModel.ts`, input mapping in `entryInput.ts`),
   `RomanNumeral` (stacked figured bass), `KeySelect`, `LiveNamer/NamerReadout`. Guide: [guides/notation.md](guides/notation.md).
-- *Planned:* `CircleOfFifths`, `Metronome`, feedback panel, …
+- *Built (M2a):* `Drill/` — `DrillRunner` (progress, prompt, input, feedback), `PromptView`, `ChoiceAnswer`
+  (number keys), `StaffAnswer` (StaffEntry + Check), `PlayAnswer` (collects played notes), `FeedbackPanel`,
+  `SessionSummary`; pages `DrillsPage`, `DrillPage` (`/drills/:id?mode=&tier=&questions=`), `PracticePage`
+  (`/practice`, `?only=review`); Home shows Practice today and Review due.
+- *Planned:* `CircleOfFifths`, `Metronome`, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 
@@ -203,11 +221,14 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 3. `app/wiring.ts`: logs the event in `inputStore`, plays it via AudioService (if "play sound" is on), and patches
    `held`/`sounding` → `PianoKeyboard` re-renders the key. On release, notes that stop sounding get `audio.noteOff`.
 
-**Answering a drill (play mode):**
-1. Runner asks the generator for a question (seeded RNG) and renders it (staff + keyboard).
-2. User plays on KeyStep → MidiService → `chord`/`sequence` event → drill input handler.
-3. `check()` compares by pitch where spelling isn't the skill; displays the expected spelling.
-4. Result → feedback panel (notated answer, audio), SRS update, mistake log if wrong.
+**Answering a drill (play mode, M2):**
+1. `startSession` asks the generator for question 1 (seeded RNG); `DrillRunner` draws its prompt (staff) and a
+   `PlayAnswer` input.
+2. User plays on KeyStep → MidiService `chord` event(s) → `PlayAnswer` collects notes until it has enough.
+3. `answerQuestion` → `generator.check()` compares by pitch (spelling isn't the skill here) and builds feedback with
+   the expected spelling → `FeedbackPanel` (notated answer and yours, "Hear the answer").
+4. After the last question: `progressStore.recordSession` → rating → FSRS → next due date; the item, session,
+   attempts and mistakes are saved in one IndexedDB transaction → the summary shows the next review.
 
 **Live Namer (sandbox, M1):** `inputStore.sounding` (+ latched notes) → `nameNotes(midis, key)` (engine/namer.ts:
 `identifyChord` → spelled pitches, symbol, inversion, Roman numeral, other readings) → `Staff` (grand staff) and
@@ -228,14 +249,15 @@ While a StaffEntry has focus, the QWERTY adapter ignores keys from inside it (`d
 | Store | Key | Contents |
 |---|---|---|
 | `settings` | store name (`"settings"`) | `{ id, state, version }`: the settingsStore data and its schema version (built, Dexie schema v1) |
-| `srsItems` | drillId + tier | FSRS card state |
-| `attempts` | auto | drillId, mode, correct, time taken, date |
-| `mistakes` | auto | drillId, expected, given, confusion key, date |
+| `srsItems` | `drillId/tier/mode`; index drillId | SRS item: FSRS card (plain numbers), introduced, last accuracy, next tier unlocked (built, v2) |
+| `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2) |
+| `attempts` | auto; indexes sessionId, drillId, date | one answered question: question id, correct, ms (built, v2) |
+| `mistakes` | auto; indexes sessionId, drillId, topic, date | one wrong answer: topic, expected, given (built, v2) |
 | `placement` | chapter/skill | placed-out flags |
 | `customDrills` | id | user-made drill sets (same JSON format) |
 
-The database is `undertone`, defined in `src/state/db.ts` with Dexie. Only `settings` exists so far (v1); the other
-tables arrive with M2. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
+The database is `undertone`, defined in `src/state/db.ts` with Dexie: v1 `settings` (M0), v2 the progress tables
+(M2). `placement` and `customDrills` arrive in M4. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
 A persisted store's own shape changes bump its `persist` `version` and add a `migrate`.
 
 ---
@@ -269,7 +291,8 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 |---|---|
 | Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (latency calibration → M5, MIDI out → M3) |
 | Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (chromatic Roman numerals → M6; rhythm in StaffEntry → M5; multi-voice → M7) |
-| Exercise framework, drill data, SRS, mistakes, Practice today, fundamentals drills (M2) | planned |
+| Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
+| Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | planned |
 | Chords, functional ear training, Weak Spots, MIDI export/out (M3) | planned |
 | Lessons, course map, placement test, custom sets (M4) | planned |
 | Rhythm (M5) | planned |

@@ -11,16 +11,17 @@ Releases with a runnable zip. Rules: PLAN §10a. Pipeline diagram: [ARCHITECTURE
 - `pre-commit`: lint-staged (ESLint --fix + Prettier on staged files, config in `.lintstagedrc.json`), then
   `typecheck`, then `vitest related` for staged source files. A few seconds.
 - `commit-msg`: commitlint enforces Conventional Commits (`feat(midi): …`, `fix: …`, `docs: …`).
-- `pre-push`: the full `npm run check`.
+- `pre-push`: the full `npm run check`, then `npm run test:e2e` (needs `npx playwright install chromium` once).
 
 **CI** ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) on pushes to `main`, every PR into `main`
 (new pushes to a PR branch re-run it), and manual runs (Actions → CI → Run workflow, for a branch without a PR).
 PR branches aren't also triggered by `push`, so each commit runs CI once.
-Three parallel jobs (e2e joins in M2): **quality** (lint, format, typecheck), **unit** (tests + coverage
-artifact), **build** (`dist/` artifact: download it from the run page to try any branch). Node comes from
+Four parallel jobs: **quality** (lint, format, typecheck), **unit** (tests + coverage artifact), **build**
+(`dist/` artifact: download it from the run page to try any branch), and **e2e** (Playwright in Chromium; the
+browser is cached by Playwright version, and the report is uploaded when a test fails). Node comes from
 `.nvmrc`; `npm ci` with npm caching; older runs on the same branch are cancelled.
 
-**Release** ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) on a `v*` tag: `npm run check`
+**Release** ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) on a `v*` tag: `npm run check` and the e2e tests
 → zip `dist/` + `HOW-TO-RUN.txt` + licenses → `gh release create` with notes from the matching CHANGELOG section.
 Tags with a hyphen (`v0.0.1-test`) become pre-releases. Only this job gets `contents: write`.
 
@@ -48,7 +49,7 @@ with checks, so nothing ships that skipped tests.
 - Add a check: add an npm script, call it from `check`, and add a CI step. Keep them in sync.
 - Never commit with `--no-verify` (PLAN §10a).
 - **Recommended:** protect `main` in GitHub → Settings → Branches: require a PR and the `quality`, `unit` and
-  `build` checks (add `e2e` in M2).
+  `build` checks, and now `e2e` too.
 
 ## 6. Try it yourself
 - Add a bundle-size report: a CI step after `build` that prints `du -sh dist/assets/*` to the job summary
