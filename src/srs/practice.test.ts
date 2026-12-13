@@ -1,6 +1,15 @@
 import { DAY, T0, item } from '../test/srsFixtures';
 import type { SrsItem } from './items';
-import { BLOCK_QUESTIONS, buildPractice, dueItems, newMaterial, reviewQueue } from './practice';
+import {
+  BLOCK_QUESTIONS,
+  buildPractice,
+  dueItems,
+  newMaterial,
+  type PracticeBlock,
+  reviewQueue,
+  weakBlocks,
+} from './practice';
+import type { WeakSpot } from './weakSpots';
 
 const drills = [
   { id: 'a', modes: ['read', 'hear', 'write', 'play'] as const, tierCount: 2 },
@@ -80,14 +89,51 @@ describe('Practice today', () => {
     expect(plan.map((b) => b.mode)).toEqual(['read', 'hear', 'write', 'play']);
   });
 
-  it('mixes due reviews (about 70%) with new material', () => {
+  it('mixes due reviews with new material; reviews take the weak-spot share when there are none', () => {
     const due = ['read', 'hear', 'write', 'play'].map((m) =>
       item('a', 0, m as 'read', T0 - DAY, false),
     );
     const plan = buildPractice({ drills, items: map(...due), now: T0, minutes: 5 });
-    // 4 blocks: 3 reviews (70%, rounded up) with the new block spread in.
-    expect(plan.map((b) => b.reason)).toEqual(['review', 'review', 'review', 'new']);
+    // 4 blocks: 2 reviews (50%) + the weak share (no weak spots) → 3 reviews, and 1 new spread in.
+    expect(plan.map((b) => b.reason)).toEqual(['review', 'review', 'new', 'review']);
     expect(plan.filter((b) => b.reason === 'new').map((b) => b.drillId)).toEqual(['b']);
+  });
+
+  it('is about 50% reviews, 30% weak spots and 20% new material', () => {
+    const due = ['read', 'hear', 'write', 'play'].flatMap((m) => [
+      item('a', 0, m as 'read', T0 - DAY, true),
+      item('a', 1, m as 'read', T0 - 2 * DAY),
+    ]);
+    const weak: PracticeBlock[] = ['x', 'y', 'z', 'w'].map((k) => ({
+      drillId: 'a',
+      tier: 0,
+      mode: 'hear',
+      reason: 'weak',
+      questions: BLOCK_QUESTIONS,
+      focus: k,
+    }));
+    // 15 minutes ≈ 11 blocks: 6 reviews, 3 weak spots, 2 new.
+    const plan = buildPractice({ drills, items: map(...due), now: T0, minutes: 15, weak });
+    const count = (r: string) => plan.filter((b) => b.reason === r).length;
+    expect([count('review'), count('weak'), count('new')]).toEqual([6, 3, 2]);
+    expect(plan.filter((b) => b.reason === 'weak').map((b) => b.focus)).toEqual(['x', 'y', 'z']);
+    expect(plan[0]?.reason).toBe('review');
+    // Spread out: never three weak-spot or new blocks in a row.
+    const reasons = plan.map((b) => b.reason).join(' ');
+    expect(reasons).not.toMatch(/(weak|new) (weak|new) (weak|new)/);
+  });
+
+  it('gives weak spots more blocks when there is nothing due', () => {
+    const weak: PracticeBlock[] = ['x', 'y', 'z', 'w'].map((k) => ({
+      drillId: 'a',
+      tier: 0,
+      mode: 'hear',
+      reason: 'weak',
+      questions: BLOCK_QUESTIONS,
+      focus: k,
+    }));
+    const plan = buildPractice({ drills, items: new Map(), now: T0, minutes: 5, weak });
+    expect(plan.map((b) => b.reason).sort()).toEqual(['new', 'weak', 'weak', 'weak']);
   });
 
   it('gives spare blocks to reviews when there is no new material, and is empty when caught up', () => {
@@ -108,5 +154,43 @@ describe('Practice today', () => {
 
   it('always plans at least one block', () => {
     expect(buildPractice({ drills, items: new Map(), now: T0, minutes: 0 })).toHaveLength(1);
+  });
+});
+
+describe('weak-spot blocks', () => {
+  const spot = (key: string, drillId: string, tier: number, mode: 'read' | 'hear'): WeakSpot => ({
+    key,
+    topic: 'interval',
+    pair: ['M6', 'm6'],
+    directions: [],
+    weight: 1,
+    count: 1,
+    lastSeen: T0,
+    target: { drillId, tier, mode },
+    confusion: { topic: 'interval', expected: 'm6', given: 'M6' },
+    trend: [],
+  });
+
+  it('makes one block per weak spot on its target, skipping drills that are gone', () => {
+    expect(
+      weakBlocks(
+        [
+          spot('k1', 'a', 1, 'hear'),
+          spot('k2', 'gone', 0, 'read'),
+          spot('k3', 'b', 0, 'hear'),
+          spot('k4', 'a', 5, 'read'),
+        ],
+        drills,
+      ),
+    ).toEqual([
+      {
+        drillId: 'a',
+        tier: 1,
+        mode: 'hear',
+        reason: 'weak',
+        questions: BLOCK_QUESTIONS,
+        focus: 'k1',
+      },
+    ]);
   });
 });

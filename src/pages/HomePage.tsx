@@ -2,7 +2,9 @@ import { Link } from 'react-router';
 import { dueItems } from '../srs/practice';
 import { useProgressStore } from '../state/progressStore';
 import { formatDue } from '../ui/components/Drill/formatDue';
+import { pairLabel, topicLabel } from '../ui/components/WeakSpots/weakSpotText';
 import { useNow } from '../ui/useNow';
+import { useWeakSpots } from '../ui/useWeakSpots';
 import styles from './Page.module.css';
 
 export function HomePage() {
@@ -11,6 +13,7 @@ export function HomePage() {
   const now = useNow();
   const due = dueItems(items.values(), now).length;
   const nextDue = Math.min(...[...items.values()].map((i) => i.card.due));
+  const weak = useWeakSpots();
 
   return (
     <>
@@ -23,8 +26,8 @@ export function HomePage() {
         <section className={styles.card}>
           <h2>Practice today</h2>
           <p>
-            A short mixed session: reviews that are due, then something new, across reading,
-            writing, hearing and playing.
+            A short mixed session: reviews that are due, your weak spots and something new, across
+            reading, writing, hearing and playing.
           </p>
           <Link className={styles.cta} to="/practice">
             Start practice
@@ -51,10 +54,36 @@ export function HomePage() {
           )}
         </section>
         <section className={styles.card}>
+          <h2>Weak spots</h2>
+          {!loaded ? (
+            <p className={styles.muted}>Loading…</p>
+          ) : weak.length > 0 ? (
+            <>
+              <ul className={styles.list} data-testid="weak-spots">
+                {weak.slice(0, 3).map((s) => (
+                  <li key={s.key}>
+                    <strong>{pairLabel(s)}</strong>{' '}
+                    <span className={styles.muted}>({topicLabel(s.topic)})</span>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <Link className={styles.cta} to="/weak-spots">
+                  See weak spots
+                </Link>
+              </p>
+            </>
+          ) : (
+            <p data-testid="weak-spots">
+              None yet. Answers you mix up show up here, with drills to sort them out.
+            </p>
+          )}
+        </section>
+        <section className={styles.card}>
           <h2>Drills</h2>
           <p>
-            Pick one topic and mode yourself: intervals so far (chapter 5), with more chapters to
-            come.
+            Pick one topic and mode yourself: notes, scales, key signatures, intervals, chords,
+            Roman numerals and cadences so far (chapters 1–3 and 5–8).
           </p>
           <Link className={styles.cta} to="/drills">
             Browse drills

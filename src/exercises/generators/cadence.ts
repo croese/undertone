@@ -15,6 +15,7 @@ import { diatonicChord, romanNumeral } from '../../engine/roman';
 import { voiceProgression } from '../../engine/voicing';
 import { pick, type Rng } from '../framework/rng';
 import type { Answer, CheckResult, Generator, Mode, Notation, Question } from '../framework/types';
+import { confusedPair } from '../framework/types';
 import { randomKey, romanLabel } from './harmony';
 import { parseWith } from './shared';
 
@@ -266,6 +267,12 @@ export const cadenceGenerator: Generator<CadenceParams, CadenceData> = {
   id: 'cadence',
   modes: ['read', 'hear'],
   parse: (params) => parseWith(cadenceParamsSchema, params),
+  focus: (params, c) => {
+    if (c.topic !== 'cadence') return null;
+    const type = (label: string) => TYPES.find((t) => LABELS[t] === label);
+    const pair = confusedPair(type(c.expected), type(c.given));
+    return pair ? { ...params, types: pair } : null;
+  },
   generate,
   check,
   solve,

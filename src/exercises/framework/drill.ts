@@ -7,7 +7,7 @@
  * parser, so a typo in a drill file fails a unit test instead of a practice session.
  */
 import { z } from 'zod';
-import { MODES, type Generator, type Mode } from './types';
+import { type Confusion, MODES, type Generator, type Mode } from './types';
 
 const paramsSchema = z.record(z.string(), z.unknown());
 
@@ -108,6 +108,26 @@ export function loadDrill(
     generator,
     modes: def.modes,
     tiers,
+  };
+}
+
+/**
+ * A targeted drill for one confusion (M3b weak spots, practice-only): the drill cut off at `tier`, so the
+ * session can't stretch to harder tiers, with that tier's params narrowed by the generator's `focus`
+ * (e.g. just m6 and M6). Without a focus for this confusion, the tier is unchanged (`narrowed` false).
+ */
+export function focusDrill(
+  drill: Drill,
+  tier: number,
+  confusion: Confusion,
+): { drill: Drill; narrowed: boolean } {
+  const base = drill.tiers[tier];
+  if (!base) throw new Error(`Drill ${drill.id} has no tier ${String(tier)}`);
+  const focused = drill.generator.focus?.(base.params, confusion) ?? null;
+  const params = focused === null ? base.params : drill.generator.parse(focused);
+  return {
+    drill: { ...drill, tiers: [...drill.tiers.slice(0, tier), { ...base, params }] },
+    narrowed: focused !== null,
   };
 }
 

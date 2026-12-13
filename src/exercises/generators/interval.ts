@@ -45,6 +45,7 @@ import type {
   PlaySteps,
   Question,
 } from '../framework/types';
+import { confusedPair } from '../framework/types';
 
 const intervalText = z.string().refine((t) => {
   try {
@@ -443,6 +444,12 @@ export const intervalGenerator: Generator<IntervalParams, IntervalData> = {
   id: 'interval',
   modes: ['read', 'write', 'hear', 'play'],
   parse: (params) => parseWith(intervalParamsSchema, params),
+  focus: (params, c) => {
+    if (c.topic !== 'interval') return null;
+    const valid = (t: string) => (intervalText.safeParse(t).success ? t : undefined);
+    const pair = confusedPair(valid(c.expected), valid(c.given));
+    return pair ? { ...params, intervals: pair } : null;
+  },
   generate,
   check,
   solve,

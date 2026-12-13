@@ -15,7 +15,10 @@ finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITE
   | `mistakes` | `++id`, `sessionId`, `drillId`, `topic`, `date` | wrong answer as a confusion (`M3 → m3`) |
   (`++id` = auto-incremented key.)
 - [`progressRepo.ts`](../../src/state/progressRepo.ts) is the only code that touches those tables. `saveSession`
-  writes all four in **one transaction**, so a session is saved completely or not at all.
+  writes all four in **one transaction**, so a session is saved completely or not at all. `saveFocusSession` (M3b)
+  saves a targeted weak-spot session the same way but without an SRS item: its `itemId` is `weak:` plus the weak
+  spot's key, so `loadWeakSpotData` finds those sessions with the existing `itemId` index
+  (`where('itemId').startsWith('weak:')`), and the recent mistakes with the `date` index. No schema change.
   [`progressStore`](../../src/state/progressStore.ts) loads the items at startup and calls it.
 - [`dexieStorage.ts`](../../src/state/dexieStorage.ts) adapts a Dexie table to Zustand's `persist` storage
   interface. Each persisted store is one row: `{ id: 'settings', state: {...}, version: 1 }`.

@@ -9,6 +9,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { PracticePage } from '../pages/PracticePage';
 import { SandboxPage } from '../pages/SandboxPage';
 import { SettingsPage } from '../pages/SettingsPage';
+import { WeakSpotsPage } from '../pages/WeakSpotsPage';
 
 export const routes: RouteObject[] = [
   {
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
       { path: 'practice', element: <PracticePage /> },
       { path: 'drills', element: <DrillsPage /> },
       { path: 'drills/:id', element: <DrillPage /> },
+      { path: 'weak-spots', element: <WeakSpotsPage /> },
       { path: 'course', element: <CoursePage /> },
       { path: 'sandbox', element: <SandboxPage /> },
       { path: 'settings', element: <SettingsPage /> },

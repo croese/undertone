@@ -185,6 +185,10 @@ Pure TypeScript (no React): questions are data, the UI draws them (DECISIONS.md,
 
 Prompts and feedback can carry a `context` (the cadence that sets up the key), played before the sound.
 
+*Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
+(interval, chord, cadence, scale, roman, scaleDegree); `framework/drill.ts` `focusDrill` builds the targeted drill
+(that tier, narrowed, no harder tiers).
+
 Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (placed accidentals). Every generator
 also has `solve(question)`, the right answer, used by tests that answer every drill. Drill tiers can set
 `targetMs` (timed drills: slow right answers count half).
@@ -197,7 +201,7 @@ User-made sets (M4) will use the same JSON format.
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); *planned:* latency | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices and outputs, output connected, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
-| `progressStore` | SRS items (Map by id), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2) | IndexedDB tables (not `persist`) |
+| `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` saves a targeted one without grading (M3b) | IndexedDB tables (not `persist`) |
 
 A running drill session is component state (`useDrillSession`), not a store: only the drill page needs it.
 
@@ -216,10 +220,13 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - `srs/scheduler.ts`: `Scheduler` interface; ts-fsrs (FSRS-6 model, no short-term steps) is the only
   implementation and the only importer of ts-fsrs. Cards are plain data (epoch ms).
 - `srs/items.ts`: SRS item = drill × tier × mode; session accuracy → rating; next-tier unlocking.
-- `srs/practice.ts`: Review due queue; Practice today (due reviews + new material in course order, rotating
-  modes within a two-chapter window; weak spots join in M3).
-- `state/progressRepo.ts` + `progressStore.ts`: load items; save a session (item, session, attempts, mistakes) in
-  one transaction. Mistakes are logged as confusions (expected → given) for the Weak Spots page (M3).
+- `srs/practice.ts`: Review due queue; Practice today (about 50% due reviews, 30% weak spots, 20% new material in
+  course order, rotating modes within a two-chapter window).
+- `srs/weakSpots.ts` (M3b): ranks confusions (topic + pair, both ways round) by age-weighted mistakes (half-life two
+  weeks); a targeted session at 90% or better clears one; six-week trend. Pure.
+- `state/progressRepo.ts` + `progressStore.ts`: load items and the last eight weeks of mistakes and every targeted
+  session; save a session (item, session, attempts, mistakes) in one transaction. A targeted (weak-spot) session
+  is saved without an SRS item, as item id `weak:<key>` (`recordFocusSession`): practice-only, no schema change.
 
 ### UI (`src/ui/`, `src/pages/`)
 - *Built (M0):* `AppShell` (header, nav, MIDI indicator, banner, piano dock), `PianoKeyboard`
@@ -242,6 +249,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
   all seven); `Recorder` (Sandbox: Record / Stop / save the take).
+- *Built (M3b), weak spots:* `WeakSpotsPage` (`/weak-spots`: by topic, trend bars, Practise links), `WeakSpots/`
+  (`Trend`, labels, `targeted.ts`), `useWeakSpots`; targeted runs on `DrillPage` (`?focus=`) and in Practice today;
+  a weak-spots card on Home.
 - *Planned:* `Metronome`, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
@@ -294,7 +304,7 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 |---|---|---|
 | `settings` | store name (`"settings"`) | `{ id, state, version }`: the settingsStore data and its schema version (built, Dexie schema v1) |
 | `srsItems` | `drillId/tier/mode`; index drillId | SRS item: FSRS card (plain numbers), introduced, last accuracy, next tier unlocked (built, v2) |
-| `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2) |
+| `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2); targeted weak-spot sessions use item id `weak:<key>` (M3b) |
 | `attempts` | auto; indexes sessionId, drillId, date | one answered question: question id, correct, ms (built, v2) |
 | `mistakes` | auto; indexes sessionId, drillId, topic, date | one wrong answer: topic, expected, given (built, v2) |
 | `placement` | chapter/skill | placed-out flags |
@@ -338,7 +348,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
-| Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | planned |
+| Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | **built** |
 | Lessons, course map, placement test, custom sets (M4) | planned |
 | Rhythm (M5) | planned |
 | Harmony (M6) | planned |

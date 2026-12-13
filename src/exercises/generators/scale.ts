@@ -32,6 +32,7 @@ import type {
   Notation,
   Question,
 } from '../framework/types';
+import { confusedPair } from '../framework/types';
 import { parseWith, spellLike, withOctaveHint } from './shared';
 
 const TYPES = ['major', 'naturalMinor', 'harmonicMinor', 'melodicMinor'] as const;
@@ -323,6 +324,12 @@ export const scaleGenerator: Generator<ScaleParams, ScaleData> = {
   id: 'scale',
   modes: ['read', 'write', 'hear', 'play'],
   parse: (params) => parseWith(scaleParamsSchema, params),
+  focus: (params, c) => {
+    if (c.topic !== 'scale') return null;
+    const type = (label: string) => TYPES.find((t) => TYPE_NAMES[t] === label);
+    const pair = confusedPair(type(c.expected), type(c.given));
+    return pair ? { ...params, types: pair } : null;
+  },
   generate,
   check,
   solve,

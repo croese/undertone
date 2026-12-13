@@ -14,3 +14,12 @@ export function formatDue(due: number, now: number): string {
 export function formatSeconds(ms: number): string {
   return `${(ms / 1000).toLocaleString('en', { maximumFractionDigits: 1 })} s`;
 }
+
+/** "today", "yesterday", "3 days ago", "2 weeks ago". */
+export function formatAgo(when: number, now: number): string {
+  const days = Math.floor((now - when) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return `${String(days)} days ago`;
+  return `${String(Math.floor(days / 7))} weeks ago`;
+}

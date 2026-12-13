@@ -1,5 +1,5 @@
 import { intervalGenerator } from '../generators/interval';
-import { compareSections, DrillError, loadDrill, loadDrills } from './drill';
+import { compareSections, DrillError, focusDrill, loadDrill, loadDrills } from './drill';
 import type { Generator } from './types';
 
 const generators = new Map<string, Generator>([['interval', intervalGenerator]]);
@@ -101,5 +101,41 @@ describe('loadDrills', () => {
     expect(compareSections('5.2', '5.10')).toBeLessThan(0);
     expect(compareSections('5', '5.1')).toBeLessThan(0);
     expect(compareSections('6.1', '6.1')).toBe(0);
+  });
+});
+
+describe('focusDrill', () => {
+  const drill = loadDrill(
+    {
+      ...valid,
+      params: { intervals: ['M3', 'm3', 'P4', 'P5'] },
+      tiers: [...valid.tiers, { label: 'Top', params: {} }],
+    },
+    generators,
+  );
+
+  it('narrows the tier to the confused pair and drops harder tiers', () => {
+    const { drill: focused, narrowed } = focusDrill(drill, 0, {
+      topic: 'interval',
+      expected: 'P4',
+      given: 'P5',
+    });
+    expect(narrowed).toBe(true);
+    expect(focused.tiers).toHaveLength(1);
+    expect(focused.tiers[0]?.params).toMatchObject({ intervals: ['P4', 'P5'], clefs: ['treble'] });
+    expect(focused.id).toBe(drill.id);
+    expect(drill.tiers[0]?.params).toMatchObject({ intervals: ['M3', 'm3', 'P4', 'P5'] });
+  });
+
+  it('keeps the tier as it is when the confusion cannot be narrowed', () => {
+    const { drill: focused, narrowed } = focusDrill(drill, 1, {
+      topic: 'interval',
+      expected: 'M6',
+      given: 'not an interval',
+    });
+    expect(narrowed).toBe(false);
+    expect(focused.tiers).toHaveLength(2);
+    expect(focused.tiers[1]?.params).toBe(drill.tiers[1]?.params);
+    expect(() => focusDrill(drill, 9, { topic: 'interval', expected: 'a', given: 'b' })).toThrow();
   });
 });

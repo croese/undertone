@@ -139,4 +139,15 @@ export interface Generator<P = unknown, D = unknown> {
   check(question: Question<D>, answer: Answer): CheckResult;
   /** A correct answer (for tests, and to check that every generated question can be answered). */
   solve(question: Question<D>): Answer;
+  /**
+   * Narrow the params to practise one confusion (M3b targeted drills): e.g. just m6 and M6, or PAC and
+   * IAC. Returns null when the confusion doesn't map onto the params (the targeted drill is then the
+   * same drill and tier). Labels are as the generator logged them in `Confusion`.
+   */
+  focus?(params: P, confusion: Confusion): P | null;
+}
+
+/** Two different values, or null (a targeted drill needs both sides of the confusion). */
+export function confusedPair<T>(a: T | undefined, b: T | undefined): [T, T] | null {
+  return a !== undefined && b !== undefined && a !== b ? [a, b] : null;
 }
