@@ -1,0 +1,54 @@
+{
+  "id": "sight-reading.notes",
+  "title": "Sight-reading",
+  "description": "Read a short pattern and play it on the keyboard, left to right. Starts with single notes and works up to melodies in a key and chords.",
+  "chapter": 1,
+  "section": "1.1",
+  "order": 5,
+  "generator": "sightReading",
+  "modes": ["play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Single notes, treble clef",
+      "params": {
+        "clefs": ["treble"]
+      }
+    },
+    {
+      "label": "Three-note steps, treble and bass",
+      "params": {
+        "clefs": ["treble", "bass"],
+        "length": [3, 3],
+        "maxLeap": 1
+      }
+    },
+    {
+      "label": "Short melodies with leaps",
+      "params": {
+        "clefs": ["treble", "bass"],
+        "length": [4, 5],
+        "maxLeap": 4,
+        "ledgerLines": 1
+      }
+    },
+    {
+      "label": "Melodies in keys up to 3 sharps or flats",
+      "params": {
+        "clefs": ["treble", "bass"],
+        "length": [4, 6],
+        "maxLeap": 4,
+        "maxKeyAccidentals": 3
+      }
+    },
+    {
+      "label": "Triads",
+      "params": {
+        "clefs": ["treble", "bass"],
+        "length": [1, 3],
+        "chordSize": 3,
+        "maxLeap": 3
+      }
+    }
+  ]
+}

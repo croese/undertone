@@ -2,7 +2,7 @@
 import type { SessionSummary as Summary } from '../../../exercises/framework/session';
 import type { SessionOutcome } from '../../../srs/items';
 import { useNow } from '../../useNow';
-import { formatDue } from './formatDue';
+import { formatDue, formatSeconds } from './formatDue';
 import styles from './Drill.module.css';
 
 const RATING_WORDS = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' } as const;
@@ -28,7 +28,11 @@ export function SessionSummary({
       </p>
       <ul className={styles.facts}>
         <li>Best streak: {summary.bestStreak}</li>
-        <li>Typical answer time: {(summary.medianMs / 1000).toFixed(1)} s</li>
+        <li>
+          Typical answer time: {formatSeconds(summary.medianMs)}
+          {summary.targetMs !== undefined && ` (target ${formatSeconds(summary.targetMs)})`}
+        </li>
+        {summary.slow > 0 && <li>Right but slow (half credit): {summary.slow}</li>}
         {summary.stretch.asked > 0 && (
           <li>
             Stretch questions (next tier): {summary.stretch.correct} / {summary.stretch.asked}

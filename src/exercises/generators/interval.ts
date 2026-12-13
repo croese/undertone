@@ -26,8 +26,6 @@ import { CLEFS, type Clef, clefRange } from '../../engine/notation';
 import {
   formatPitch,
   LETTERS,
-  letterIndex,
-  midiToPitchCandidates,
   parsePitch,
   type Pitch,
   pitchToMidi,
@@ -35,6 +33,7 @@ import {
   staffStep,
 } from '../../engine/pitch';
 import { pick, type Rng } from '../framework/rng';
+import { capitalise, isPitchText, parseWith, spellLike, withOctaveHint } from './shared';
 import type {
   Answer,
   CheckResult,
@@ -56,14 +55,7 @@ const intervalText = z.string().refine((t) => {
   }
 }, 'a simple interval name such as "M3", "P5", "A4" (up to an octave)');
 
-const pitchText = z.string().refine((t) => {
-  try {
-    parsePitch(t);
-    return true;
-  } catch {
-    return false;
-  }
-}, 'a note with octave such as "C4"');
+const pitchText = z.string().refine(isPitchText, 'a note with octave such as "C4"');
 
 export const intervalParamsSchema = z.strictObject({
   /** Intervals to ask about; also the answer buttons in read and hear modes. */
@@ -361,17 +353,6 @@ function checkStaff(d: IntervalData, columns: Pitch[][]): CheckResult {
   );
 }
 
-/** Spell a played note like the expected one where possible (so G♯ shows as G♯, not A♭). */
-function spellLike(midi: number, like: Pitch[]): Pitch {
-  const exact = like.find((p) => pitchToMidi(p) === midi);
-  if (exact) return exact;
-  const candidates = midiToPitchCandidates(midi);
-  const nearLetter = candidates.find((c) =>
-    like.some((p) => Math.abs(letterIndex(c.letter) - letterIndex(p.letter)) <= 1),
-  );
-  return nearLetter ?? (candidates[0] as Pitch);
-}
-
 function checkNotes(d: IntervalData, midis: number[]): CheckResult {
   const played = [...new Set(midis)].sort((a, b) => a - b);
   const startMidi = pitchToMidi(d.start);
@@ -428,10 +409,6 @@ function checkNotes(d: IntervalData, midis: number[]): CheckResult {
   );
 }
 
-function capitalise(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
 function check(q: Question<IntervalData>, answer: Answer): CheckResult {
   const d = q.data;
   switch (answer.kind) {
@@ -440,18 +417,33 @@ function check(q: Question<IntervalData>, answer: Answer): CheckResult {
     case 'staff':
       return checkStaff(d, answer.columns);
     case 'notes':
-      return checkNotes(d, answer.midis);
+      return withOctaveHint(
+        checkNotes(d, answer.midis),
+        [pitchToMidi(d.start), pitchToMidi(d.end)].sort((a, b) => a - b),
+        [...new Set(answer.midis)].sort((a, b) => a - b),
+      );
+    default:
+      throw new Error(`Interval questions don't take ${answer.kind} answers`);
+  }
+}
+
+function solve(q: Question<IntervalData>): Answer {
+  const d = q.data;
+  switch (q.input.kind) {
+    case 'choice':
+      return { kind: 'choice', id: intervalName(d.interval) };
+    case 'staff':
+      return { kind: 'staff', columns: [[d.start], [d.end]] };
+    default:
+      return { kind: 'notes', midis: [pitchToMidi(d.start), pitchToMidi(d.end)] };
   }
 }
 
 export const intervalGenerator: Generator<IntervalParams, IntervalData> = {
   id: 'interval',
   modes: ['read', 'write', 'hear', 'play'],
-  parse: (params) => {
-    const parsed = intervalParamsSchema.safeParse(params);
-    if (!parsed.success) throw new Error(z.prettifyError(parsed.error));
-    return parsed.data;
-  },
+  parse: (params) => parseWith(intervalParamsSchema, params),
   generate,
   check,
+  solve,
 };

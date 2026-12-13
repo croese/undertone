@@ -280,4 +280,11 @@ describe('checking played answers', () => {
     expect(play(64, 68, 71).feedback.message).toMatch(/^Play exactly two notes: you played 3/);
     expect(play(64, 64).feedback.message).toMatch(/you played 1 \(E4\)/);
   });
+
+  it('hints at the octave buttons when a low interval is played an octave up', () => {
+    const low = q('play', 'E2', 'G2', { clef: 'bass' });
+    const r = gen.check(low, { kind: 'notes', midis: [52, 55] });
+    expect(r.correct).toBe(false);
+    expect(r.feedback.message).toMatch(/reach down to E2, use its octave-down button/);
+  });
 });

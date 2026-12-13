@@ -6,12 +6,16 @@
 import { useEffect, useRef } from 'react';
 import type { SessionPlan, SessionState } from '../../../exercises/framework/session';
 import type { Answer, Question } from '../../../exercises/framework/types';
+import { useInputStore } from '../../../state/inputStore';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
+import { KeySignatureAnswer } from './KeySignatureAnswer';
 import { MODE_INFO } from './modes';
 import { PlayAnswer } from './PlayAnswer';
+import { playRange } from './playRange';
 import { PromptView } from './PromptView';
 import { StaffAnswer } from './StaffAnswer';
+import { StepsAnswer } from './StepsAnswer';
 import { useDrillSession } from './useDrillSession';
 import styles from './Drill.module.css';
 
@@ -40,6 +44,21 @@ export function DrillRunner({
   const number = answered ? records.length : records.length + 1;
   const tier = plan.drill.tiers[state.currentTier];
   const lastRecord = records.at(-1);
+
+  // Play questions: scroll the on-screen piano to the octaves the answer needs (bass clef notes can be
+  // well below where it opens). Whole octaves, C to C, so the exact notes aren't given away.
+  const generator = plan.drill.generator;
+  const focusKey = playRange(generator.solve(question))?.join(',') ?? '';
+  useEffect(() => {
+    const range = focusKey ? (focusKey.split(',').map(Number) as [number, number]) : null;
+    useInputStore.getState().patch({ pianoFocus: range });
+  }, [focusKey]);
+  useEffect(
+    () => () => {
+      useInputStore.getState().patch({ pianoFocus: null });
+    },
+    [],
+  );
 
   return (
     <div className={styles.runner}>
@@ -70,6 +89,7 @@ export function DrillRunner({
         <FeedbackPanel
           key={`feedback-${number}`}
           result={lastResult}
+          slowTargetMs={lastRecord?.slow ? plan.drill.tiers[lastRecord.tier]?.targetMs : undefined}
           last={records.length >= plan.length}
           onPlay={() => {
             play(lastResult.feedback.audio);
@@ -122,6 +142,27 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(midis) => {
             onAnswer({ kind: 'notes', midis });
+          }}
+        />
+      );
+    case 'steps':
+      return (
+        <StepsAnswer
+          steps={input.steps}
+          notesPerStep={input.notesPerStep}
+          disabled={disabled}
+          onAnswer={(steps) => {
+            onAnswer({ kind: 'steps', steps });
+          }}
+        />
+      );
+    case 'keySignature':
+      return (
+        <KeySignatureAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(accidentals) => {
+            onAnswer({ kind: 'keySignature', accidentals });
           }}
         />
       );

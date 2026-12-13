@@ -1,0 +1,38 @@
+{
+  "id": "notes.accidentals",
+  "title": "Sharps, flats and naturals",
+  "description": "Notes with accidentals, including double sharps and double flats. The accidental sits just left of the note, on the same line or space.",
+  "chapter": 1,
+  "section": "1.3",
+  "order": 1,
+  "generator": "note",
+  "modes": ["read", "write", "play"],
+  "params": {
+    "maxAccidental": 1
+  },
+  "tiers": [
+    {
+      "label": "Treble clef, sharps and flats",
+      "params": {
+        "clefs": ["treble"]
+      },
+      "targetMs": 4000
+    },
+    {
+      "label": "Treble and bass clef",
+      "params": {
+        "clefs": ["treble", "bass"]
+      },
+      "targetMs": 3500
+    },
+    {
+      "label": "Double sharps and flats",
+      "params": {
+        "clefs": ["treble", "bass"],
+        "maxAccidental": 2,
+        "ledgerLines": 1
+      },
+      "targetMs": 4000
+    }
+  ]
+}

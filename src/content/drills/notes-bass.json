@@ -1,0 +1,32 @@
+{
+  "id": "notes.bass",
+  "title": "Bass clef notes",
+  "description": "Name, write and play notes on the bass staff. Lines from the bottom: G B D F A; spaces: A C E G.",
+  "chapter": 1,
+  "section": "1.1",
+  "order": 2,
+  "generator": "note",
+  "modes": ["read", "write", "play"],
+  "params": {
+    "clefs": ["bass"]
+  },
+  "tiers": [
+    {
+      "label": "On the staff",
+      "params": {},
+      "targetMs": 4000
+    },
+    {
+      "label": "On the staff, faster",
+      "params": {},
+      "targetMs": 2500
+    },
+    {
+      "label": "Up to two ledger lines",
+      "params": {
+        "ledgerLines": 2
+      },
+      "targetMs": 3000
+    }
+  ]
+}

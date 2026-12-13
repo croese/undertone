@@ -1,5 +1,4 @@
 // Every built-in drill file loads, and every tier makes answerable questions in every mode it offers.
-import { correctIntervalAnswer } from '../test/intervalAnswers';
 import { DRILLS, drillById } from './drills';
 import { createRng } from './framework/rng';
 
@@ -16,7 +15,7 @@ describe('built-in drills', () => {
         for (const mode of drill.modes) {
           for (let seed = 0; seed < 25; seed++) {
             const q = drill.generator.generate(createRng(seed * 31 + t), tier.params, mode);
-            const result = drill.generator.check(q, correctIntervalAnswer(q));
+            const result = drill.generator.check(q, drill.generator.solve(q));
             expect(result.correct, `${drill.id} tier ${t} ${mode} ${q.id}`).toBe(true);
           }
         }

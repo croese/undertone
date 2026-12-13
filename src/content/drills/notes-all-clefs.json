@@ -1,0 +1,27 @@
+{
+  "id": "notes.all-clefs",
+  "title": "All four clefs",
+  "description": "Mixed clefs, so you have to check the clef before every note.",
+  "chapter": 1,
+  "section": "1.1",
+  "order": 4,
+  "generator": "note",
+  "modes": ["read", "write"],
+  "params": {
+    "clefs": ["treble", "bass", "alto", "tenor"]
+  },
+  "tiers": [
+    {
+      "label": "On the staff",
+      "params": {},
+      "targetMs": 4000
+    },
+    {
+      "label": "With ledger lines",
+      "params": {
+        "ledgerLines": 2
+      },
+      "targetMs": 3500
+    }
+  ]
+}

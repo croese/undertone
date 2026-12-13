@@ -50,6 +50,7 @@ export function summary(over: Partial<SessionSummary> = {}): SessionSummary {
     total: 10,
     correct: 9,
     baseAccuracy: 0.9,
+    slow: 0,
     stretch: { asked: 0, correct: 0 },
     bestStreak: 5,
     medianMs: 3000,

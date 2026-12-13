@@ -103,6 +103,21 @@ describe('StaffEntry', () => {
     expect(screen.getByText(/Click here or press Tab/)).toBeInTheDocument();
   });
 
+  it('offers spelling buttons for the selected note (two-step input)', () => {
+    const { entry, services, last } = setup();
+    act(() => {
+      entry.focus();
+      services.midi.press(68, 'onscreen');
+      services.midi.release(68, 'onscreen');
+    });
+    expect(last()).toEqual(['A♭4']);
+    expect(screen.getByRole('group', { name: 'Spell A♭4 as' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'A♭4' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'G♯4' }));
+    expect(last()).toEqual(['G♯4']);
+    expect(screen.getByRole('group', { name: 'Spell G♯4 as' })).toBeInTheDocument();
+  });
+
   it('shows hints for the selected note and supports undo/clear buttons', () => {
     const { entry, last } = setup();
     act(() => {

@@ -26,6 +26,21 @@ npm run dev          # http://localhost:5173
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 2, part 2)
+
+- **Note reading** (_Drills_, chapter 1): name notes in treble, bass, alto and tenor clef (press the letter key),
+  name the octave (middle C = C4), write notes on the staff, and play them. Levels add ledger lines, accidentals
+  and a target time: a right answer slower than the target counts half, and the summary shows your typical time.
+- **Key signatures** (chapters 2–3): name the key from its signature, or write one: click lines and spaces, or type
+  the letters (<kbd>b</kbd> <kbd>b</kbd> <kbd>e</kbd> = B♭ E♭; <kbd>#</kbd> <kbd>f</kbd> <kbd>c</kbd> = F♯ C♯).
+  Feedback says what's off: order, line or space, sharps vs. flats, or how many.
+- **Scales**: write major and minor scales on the staff, play them, and tell natural, harmonic and melodic minor
+  apart by sight and by ear.
+- **Sight-reading**: play what's on the staff, from single notes up to short melodies in a key and triads.
+- **Low notes**: play questions scroll the on-screen piano to the right octaves; if you play the right note an
+  octave off because your keyboard doesn't reach, the feedback points to its octave buttons.
+- **Spelling buttons** when writing on the staff: select or play a note and pick how it's spelled (G♯ | A♭).
+
 ## What to try (milestone 2, part 1)
 
 - **Interval drills** (_Drills_): five drills from chapter 5, each in up to four modes: **Read** (name the interval

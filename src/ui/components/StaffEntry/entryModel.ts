@@ -60,6 +60,8 @@ export type EntryAction =
   | { type: 'accidental'; change: number }
   | { type: 'natural' }
   | { type: 'respell' }
+  /** Spell the selected note this way (same sound only; the two-step spelling buttons). */
+  | { type: 'spell'; pitch: Pitch }
   | { type: 'deleteSelected' }
   | { type: 'newColumn' }
   | { type: 'selectColumn'; delta: number }
@@ -176,8 +178,16 @@ export function entryReducer(
       }
       return addNote(state, ctx, Math.min(action.column, state.columns.length), pitch);
     }
-    case 'addLetter':
-      return addNote(state, ctx, state.column, nearestWithLetter(state, ctx, action.letter));
+    case 'addLetter': {
+      // One note per column (a melody or scale): each letter is the next note while there's room,
+      // rather than replacing the one just typed (or a given starting note).
+      const full = (state.columns[state.column] ?? []).length > 0;
+      const column =
+        ctx.maxNotesPerColumn === 1 && full && state.columns.length < ctx.maxColumns
+          ? state.columns.length
+          : state.column;
+      return addNote(state, ctx, column, nearestWithLetter(state, ctx, action.letter));
+    }
     case 'addMidi': {
       if (action.midis.length === 0) return state;
       // MIDI entry fills a new column (or the current one if it's still empty).
@@ -224,6 +234,12 @@ export function entryReducer(
         (options.findIndex((o) => samePitch(o, p)) + 1) % options.length
       ] as Pitch;
       return replaceSelected(state, next);
+    }
+    case 'spell': {
+      const p = selectedPitch(state);
+      if (!p || samePitch(p, action.pitch) || pitchToMidi(p) !== pitchToMidi(action.pitch))
+        return state;
+      return replaceSelected(state, action.pitch);
     }
     case 'deleteSelected': {
       const sel = state.selected;
@@ -300,6 +316,19 @@ export function entryReducer(
 }
 
 /** Columns without trailing empties, for reporting the value to a parent. */
+/**
+ * The ways to spell the selected note (PLAN §5.3 two-step input: play or click a note, then pick its
+ * spelling), lowest letter first so they read like the staff: G♯, A♭. Double sharps and flats only
+ * when the note is already one (R still reaches them). Empty with nothing selected.
+ */
+export function spellingOptions(state: EntryState): Pitch[] {
+  const p = selectedPitch(state);
+  if (!p) return [];
+  return midiToPitchCandidates(pitchToMidi(p))
+    .filter((c) => Math.abs(c.accidental) < 2 || Math.abs(p.accidental) === 2)
+    .sort((a, b) => staffStep(a) - staffStep(b));
+}
+
 export function entryValue(state: EntryState): Pitch[][] {
   const out = state.columns.map((c) => [...c]);
   while (out.length > 0 && (out.at(-1) as Pitch[]).length === 0) out.pop();

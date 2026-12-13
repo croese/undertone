@@ -12,6 +12,9 @@ import {
 } from './session';
 import type { Answer, Generator } from './types';
 
+const right: Answer = { kind: 'choice', id: 'right' };
+const wrong: Answer = { kind: 'choice', id: 'wrong' };
+
 /** Questions carry their tier's level; the answer "right" is correct, anything else is wrong. */
 const fake: Generator<{ level: number; variety: number }, { level: number }> = {
   id: 'fake',
@@ -25,6 +28,7 @@ const fake: Generator<{ level: number; variety: number }, { level: number }> = {
     input: { kind: 'choice', options: [] },
     data: { level: params.level },
   }),
+  solve: () => right,
   check: (_q, a) => {
     const correct = a.kind === 'choice' && a.id === 'right';
     return {
@@ -57,9 +61,6 @@ const plan = (over: Partial<SessionPlan> = {}): SessionPlan => ({
   seed: 5,
   ...over,
 });
-
-const right: Answer = { kind: 'choice', id: 'right' };
-const wrong: Answer = { kind: 'choice', id: 'wrong' };
 
 function run(s: SessionState, answers: Answer[], ms = 1000): SessionState {
   for (const a of answers) s = nextQuestion(answerQuestion(s, a, ms));
@@ -148,6 +149,25 @@ describe('drill session', () => {
       medianMs: 2000,
     });
     expect(sum.confusions).toHaveLength(2);
+  });
+
+  it('gives half credit for right answers slower than the tier target', () => {
+    const timed = drill();
+    timed.tiers = timed.tiers.map((t) => ({ ...t, targetMs: 2000 }));
+    let s = startSession(plan({ drill: timed, length: 4 }));
+    s = nextQuestion(answerQuestion(s, right, 1500));
+    s = nextQuestion(answerQuestion(s, right, 2500));
+    expect(s.records.map((r) => r.slow)).toEqual([false, true]);
+    s = nextQuestion(answerQuestion(s, wrong, 2500));
+    s = answerQuestion(s, right, 2000);
+    const sum = summarize(s);
+    // Slow answers still count as correct; only the grade halves them: (1 + 0.5 + 0 + 1) / 4.
+    expect(sum).toMatchObject({ correct: 3, slow: 1, targetMs: 2000, baseAccuracy: 0.625 });
+    // A wrong answer is never "slow", and untimed drills have no target.
+    expect(s.records[2]?.slow).toBe(false);
+    const untimed = summarize(run(startSession(plan({ length: 1 })), [right], 99_000));
+    expect(untimed.slow).toBe(0);
+    expect(untimed.targetMs).toBeUndefined();
   });
 
   it('takes the middle of an even number of times', () => {

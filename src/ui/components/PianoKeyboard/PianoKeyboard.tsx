@@ -24,6 +24,8 @@ export interface PianoKeyboardProps {
   initialScrollTo?: number;
   /** Keep these notes in view when they change (e.g. the computer keyboard's current octave). */
   keepInView?: readonly number[];
+  /** Bring this range (lowest, highest note) into view when it changes, centred if it isn't already. */
+  showRange?: readonly [number, number] | null;
   onPress?: (midi: number) => void;
   onRelease?: (midi: number) => void;
   onToggle?: (midi: number) => void;
@@ -41,6 +43,7 @@ export function PianoKeyboard({
   keyLabel,
   initialScrollTo,
   keepInView = EMPTY,
+  showRange = null,
   onPress,
   onRelease,
   onToggle,
@@ -83,6 +86,23 @@ export function PianoKeyboard({
       scroller.scrollTo({ left: right - scroller.clientWidth + 8, behavior: 'smooth' });
     }
   }, [followKey]);
+
+  // A drill's play question: scroll its notes into view (e.g. bass clef notes below C3).
+  const rangeKey = showRange ? showRange.join(',') : '';
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || rangeKey === '') return;
+    const [lowNote, highNote] = rangeKey.split(',').map(Number) as [number, number];
+    const first = keyRefs.current.get(lowNote);
+    const last = keyRefs.current.get(highNote);
+    if (!first || !last) return;
+    const left = first.offsetLeft;
+    const right = last.offsetLeft + last.offsetWidth;
+    const viewLeft = scroller.scrollLeft;
+    if (left >= viewLeft && right <= viewLeft + scroller.clientWidth) return;
+    const centre = (left + right) / 2 - scroller.clientWidth / 2;
+    scroller.scrollTo({ left: Math.max(0, centre), behavior: 'smooth' });
+  }, [rangeKey]);
 
   const midiFromEvent = (e: PointerEvent): number | null => {
     const target = (e.target as Element).closest<HTMLElement>('[data-midi]');

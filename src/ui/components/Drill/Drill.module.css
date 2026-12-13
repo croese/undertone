@@ -40,12 +40,14 @@
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  /* Wide enough for "f♯ minor" or "harmonic minor" on one line next to its shortcut. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
   gap: var(--space-2);
 }
 
 .choice {
   justify-content: center;
+  white-space: nowrap;
   font-size: var(--text-md);
   padding: var(--space-2);
 }
@@ -110,6 +112,12 @@
 
 .feedback[data-result='correct'] .verdict {
   color: var(--color-success);
+}
+
+.slow {
+  font-weight: normal;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .feedback[data-result='wrong'] .verdict {

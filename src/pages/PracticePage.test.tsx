@@ -10,8 +10,13 @@ import { DAY, item } from '../test/srsFixtures';
 
 async function answerBlock(user: ReturnType<typeof userEvent.setup>) {
   for (let i = 0; i < BLOCK_QUESTIONS; i++) {
-    const answers = screen.getByRole('group', { name: 'Answers' });
-    await user.click(within(answers).getAllByRole('button')[0] as HTMLElement);
+    // Choice questions: pick the first option. Staff questions: check the empty staff.
+    const answers = screen.queryByRole('group', { name: 'Answers' });
+    await user.click(
+      answers
+        ? (within(answers).getAllByRole('button')[0] as HTMLElement)
+        : screen.getByRole('button', { name: /^Check/ }),
+    );
     await user.click(
       screen.getByRole('button', { name: i === BLOCK_QUESTIONS - 1 ? 'Finish' : 'Next' }),
     );
@@ -49,18 +54,18 @@ describe('Practice page', () => {
     const list = screen.getByRole('list', { name: 'Blocks' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent(
-      'Seconds and thirds · Read · level 1 (new)',
+      'Treble clef notes · Read · level 1 (new)',
     );
     await user.click(screen.getByRole('button', { name: 'Start' }));
-    expect(screen.getByText(/Block 1 of 4: Seconds and thirds · Read/)).toBeInTheDocument();
+    expect(screen.getByText(/Block 1 of 4: Treble clef notes · Read/)).toBeInTheDocument();
 
     await answerBlock(user);
     expect(screen.getByText('Block 1 of 4 done')).toBeInTheDocument();
     expect(await screen.findByTestId('next-review')).toBeInTheDocument();
-    expect(useProgressStore.getState().items.has('intervals.seconds-thirds/0/read')).toBe(true);
+    expect(useProgressStore.getState().items.has('notes.treble/0/read')).toBe(true);
     // Saving a block doesn't change the plan that's running.
     await user.click(screen.getByRole('button', { name: 'Next block' }));
-    expect(screen.getByText(/Block 2 of 4: Seconds and thirds · Hear/)).toBeInTheDocument();
+    expect(screen.getByText(/Block 2 of 4: Treble clef notes · Write/)).toBeInTheDocument();
     await answerBlock(user);
     await user.click(screen.getByRole('button', { name: 'Stop here' }));
     expect(screen.getByRole('heading', { name: 'Practice today: done' })).toBeInTheDocument();

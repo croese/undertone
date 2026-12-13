@@ -30,6 +30,8 @@ export interface SessionPlan {
 export interface QuestionRecord {
   question: Question;
   tier: number;
+  /** Right, but slower than the tier's target time (timed drills only). */
+  slow: boolean;
   answer: Answer;
   result: CheckResult;
   ms: number;
@@ -78,6 +80,10 @@ function generateQuestion(
   return q;
 }
 
+function isSlow(correct: boolean, ms: number, targetMs: number | undefined): boolean {
+  return correct && targetMs !== undefined && ms > targetMs;
+}
+
 export function startSession(plan: SessionPlan): SessionState {
   if (plan.length < 1) throw new Error('A session needs at least one question');
   if (!plan.drill.tiers[plan.tier])
@@ -107,7 +113,17 @@ export function answerQuestion(s: SessionState, answer: Answer, ms: number): Ses
   return {
     ...s,
     lastResult: result,
-    records: [...s.records, { question: s.current, tier: s.currentTier, answer, result, ms }],
+    records: [
+      ...s.records,
+      {
+        question: s.current,
+        tier: s.currentTier,
+        answer,
+        result,
+        ms,
+        slow: isSlow(result.correct, ms, s.plan.drill.tiers[s.currentTier]?.targetMs),
+      },
+    ],
     streak,
     bestStreak: Math.max(s.bestStreak, streak),
     tierRun: result.correct ? s.tierRun + 1 : 0,
@@ -145,8 +161,15 @@ export interface SessionSummary {
   mode: Mode;
   total: number;
   correct: number;
-  /** Accuracy on the starting tier's questions: what the SRS grade is based on. */
+  /**
+   * Accuracy on the starting tier's questions: what the SRS grade is based on. In timed drills a slow
+   * right answer counts half.
+   */
   baseAccuracy: number;
+  /** Right answers slower than the target time (timed drills). */
+  slow: number;
+  /** The starting tier's target time, if the drill is timed. */
+  targetMs?: number;
   /** Questions from higher tiers (after ramping up). */
   stretch: { asked: number; correct: number };
   bestStreak: number;
@@ -158,6 +181,10 @@ export function summarize(s: SessionState): SessionSummary {
   const base = s.records.filter((r) => r.tier === s.plan.tier);
   const stretch = s.records.filter((r) => r.tier > s.plan.tier);
   const count = (rs: QuestionRecord[]) => rs.filter((r) => r.result.correct).length;
+  // A slow right answer earns half credit towards the grade.
+  const credit = (rs: QuestionRecord[]) =>
+    rs.reduce((n, r) => n + (r.result.correct ? (r.slow ? 0.5 : 1) : 0), 0);
+  const targetMs = s.plan.drill.tiers[s.plan.tier]?.targetMs;
   const times = s.records.map((r) => r.ms).sort((a, b) => a - b);
   const mid = Math.floor(times.length / 2);
   const medianMs =
@@ -172,7 +199,9 @@ export function summarize(s: SessionState): SessionSummary {
     mode: s.plan.mode,
     total: s.records.length,
     correct: count(s.records),
-    baseAccuracy: base.length ? count(base) / base.length : 0,
+    baseAccuracy: base.length ? credit(base) / base.length : 0,
+    slow: s.records.filter((r) => r.slow).length,
+    ...(targetMs ? { targetMs } : {}),
     stretch: { asked: stretch.length, correct: count(stretch) },
     bestStreak: s.bestStreak,
     medianMs,

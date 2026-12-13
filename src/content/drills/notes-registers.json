@@ -1,0 +1,29 @@
+{
+  "id": "notes.registers",
+  "title": "Octave registers",
+  "description": "Which octave a note is in. Octave numbers change at C: middle C is C4, and the B just below it is B3.",
+  "chapter": 1,
+  "section": "1.2",
+  "order": 1,
+  "generator": "note",
+  "modes": ["read"],
+  "params": {
+    "ask": "register"
+  },
+  "tiers": [
+    {
+      "label": "Treble and bass clef",
+      "params": {
+        "clefs": ["treble", "bass"],
+        "ledgerLines": 1
+      }
+    },
+    {
+      "label": "All four clefs, more ledger lines",
+      "params": {
+        "clefs": ["treble", "bass", "alto", "tenor"],
+        "ledgerLines": 2
+      }
+    }
+  ]
+}

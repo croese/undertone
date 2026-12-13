@@ -7,6 +7,7 @@ import {
   entryValue,
   initialEntry,
   type EntryState,
+  spellingOptions,
 } from './entryModel';
 
 const treble: EntryContext = { clef: 'treble', maxNotesPerColumn: 6, maxColumns: 8 };
@@ -101,6 +102,31 @@ describe('StaffEntry model', () => {
     expect(selected(run([{ type: 'respell' }, { type: 'respell' }], treble, s))).toBe('D♯4');
   });
 
+  it('offers every spelling of the selected note and applies the one picked', () => {
+    const s = run([{ type: 'addMidi', midis: [68] }]);
+    expect(spellingOptions(s).map(formatPitch)).toEqual(['G♯4', 'A♭4']);
+    expect(selected(s)).toBe('A♭4');
+    const spelled = run([{ type: 'spell', pitch: parsePitch('G#4') }], treble, s);
+    expect(names(spelled)).toEqual(['G♯4']);
+    expect(selected(spelled)).toBe('G♯4');
+    expect(spelled.undo).toHaveLength(2);
+    // A different sound, or the same spelling, changes nothing.
+    expect(run([{ type: 'spell', pitch: parsePitch('A4') }], treble, s)).toBe(s);
+    expect(run([{ type: 'spell', pitch: parsePitch('Ab4') }], treble, s)).toBe(s);
+    // Doubles only for a note that is already one.
+    expect(spellingOptions(run([{ type: 'addMidi', midis: [62] }])).map(formatPitch)).toEqual([
+      'D4',
+    ]);
+    expect(spellingOptions(run([{ type: 'addMidi', midis: [64] }])).map(formatPitch)).toEqual([
+      'E4',
+      'F♭4',
+    ]);
+    const doubled = run([{ type: 'addMidi', midis: [62] }, { type: 'respell' }]);
+    expect(spellingOptions(doubled).map(formatPitch)).toEqual(['C𝄪4', 'D4', 'E𝄫4']);
+    expect(spellingOptions(initialEntry())).toEqual([]);
+    expect(run([{ type: 'spell', pitch: parsePitch('Ab4') }])).toEqual(initialEntry());
+  });
+
   it('spells MIDI chords by context (PLAN §5) and puts each in a new column', () => {
     const ctx = { ...treble, key: key('g♯', 'minor') };
     const s = run(
@@ -161,6 +187,21 @@ describe('StaffEntry model', () => {
     s = run([{ type: 'clear' }, { type: 'undo' }], treble, s);
     expect(names(s)).toEqual(['C5 E5']);
     expect(run([{ type: 'undo' }, { type: 'redo' }, { type: 'redo' }]).columns).toEqual([]);
+  });
+
+  it('types a melody one letter per column, after any given notes', () => {
+    const melody: EntryContext = { ...treble, maxNotesPerColumn: 1, maxColumns: 3 };
+    const s = run(
+      [
+        { type: 'addLetter', letter: 'A' },
+        { type: 'addLetter', letter: 'B' },
+        { type: 'addLetter', letter: 'C' },
+      ],
+      melody,
+      initialEntry([[parsePitch('G4')]]),
+    );
+    // The third column is the last allowed, so C replaces B there.
+    expect(names(s)).toEqual(['G4', 'A4', 'C5']);
   });
 
   it('respects column and note limits', () => {

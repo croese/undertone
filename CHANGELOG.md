@@ -3,11 +3,20 @@
 All notable changes to Undertone. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one minor version per milestone).
 
-## [Unreleased]
-
-Milestone 2, part 1 (M2a). Released with part 2 as 0.3.0.
+## [0.3.0] - Milestone 2: exercise framework, spaced repetition and fundamentals drills
 
 ### Added
+
+- Note reading drills (chapter 1) in all four clefs: name the note (letter keys work), name its octave, write it
+  on the staff, play it. Timed levels: a right answer slower than the level's target counts half.
+- Key signature drills (chapters 2–3): name the major or minor key, or write the signature by placing sharps or
+  flats on the staff, with feedback on order, placement, type and count.
+- Scale drills: major scales (write, play) and natural, harmonic and melodic minor (identify by sight and ear,
+  write, play).
+- Sight-reading drill: play notated patterns, from single notes to melodies in a key and triads.
+- Play questions scroll the on-screen piano to the octaves they need, and point to the octave buttons when a low
+  or high note comes out in the wrong octave.
+- Spelling buttons under the staff when writing: pick how the selected note is spelled (two-step input).
 
 - Exercise framework: drills defined as JSON (validated), questions generated from a seed, sessions with streaks,
   answer times and difficulty that ramps with accuracy, and feedback that explains each wrong answer and notates
@@ -18,6 +27,12 @@ Milestone 2, part 1 (M2a). Released with part 2 as 0.3.0.
   (IndexedDB).
 - Home: Practice today and Review due. New Practice and Drills pages.
 - End-to-end tests in Chromium (Playwright) with a fake MIDI keyboard, in CI and the pre-push hook.
+
+### Changed
+
+- Practice today draws new material from the earliest two chapters with anything new, so early sessions stay on
+  early topics.
+- Writing a melody on the staff: each typed letter adds the next note instead of replacing the last one.
 
 ## [0.2.0] - Milestone 1: theory engine, staff and Live Namer
 

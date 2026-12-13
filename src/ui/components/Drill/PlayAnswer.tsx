@@ -50,7 +50,9 @@ export function PlayAnswer({
     <div className={styles.play}>
       <p className={styles.playStatus} aria-live="polite">
         {notes.length === 0
-          ? `Waiting for ${count} notes: play them on your keyboard or the piano below.`
+          ? count === 1
+            ? 'Waiting for 1 note: play it on your keyboard or the piano below.'
+            : `Waiting for ${count} notes: play them on your keyboard or the piano below.`
           : `Heard: ${names} (${notes.length} of ${count})`}
       </p>
       {!disabled && notes.length > 0 && (
