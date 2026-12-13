@@ -9,7 +9,7 @@
  * The staff is drawn by Staff with no key signature; the accidentals are an SVG overlay at the same
  * coordinates (from the layout Staff reports), so they can sit anywhere, even in the wrong place.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Clef } from '../../../engine/notation';
 import type { PlacedAccidental } from '../../../exercises/framework/types';
 import { Button } from '../Button';
@@ -60,11 +60,13 @@ export function KeySignatureEntry({
   const [overlay, setOverlay] = useState<Overlay | null>(null);
 
   const onChangeRef = useRef(onChange);
-  useEffect(() => {
+  useLayoutEffect(() => {
     onChangeRef.current = onChange;
   });
   const firstRender = useRef(true);
-  useEffect(() => {
+  // A layout effect, so the value is reported during the same commit: an Enter pressed right after
+  // the last key must check what's on the staff, not the value before it.
+  useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;

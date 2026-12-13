@@ -1,5 +1,5 @@
 /** Answer by writing a key signature (KeySignatureEntry), then Check (or Enter). */
-import { useState } from 'react';
+import { useRef } from 'react';
 import type { AnswerSpec, PlacedAccidental } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { KeySignatureEntry } from '../KeySignatureEntry/KeySignatureEntry';
@@ -16,9 +16,10 @@ export function KeySignatureAnswer({
   disabled: boolean;
   onAnswer: (accidentals: PlacedAccidental[]) => void;
 }) {
-  const [accidentals, setAccidentals] = useState<PlacedAccidental[]>([]);
+  // A ref, not state: Check reads the latest value even if Enter comes right after the last edit.
+  const latest = useRef<PlacedAccidental[]>([]);
   const submit = () => {
-    if (!disabled) onAnswer(accidentals);
+    if (!disabled) onAnswer(latest.current);
   };
   return (
     <div
@@ -35,7 +36,9 @@ export function KeySignatureAnswer({
         label="Your key signature"
         maxAccidentals={spec.maxAccidentals}
         disabled={disabled}
-        onChange={setAccidentals}
+        onChange={(v) => {
+          latest.current = v;
+        }}
       />
       <Button variant="primary" onClick={submit} disabled={disabled}>
         Check <kbd className={styles.shortcutInline}>Enter</kbd>
