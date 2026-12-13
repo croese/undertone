@@ -1,0 +1,31 @@
+{
+  "id": "intervals.all",
+  "title": "All intervals within an octave",
+  "description": "Every major, minor and perfect interval, plus the tritone spelled both ways (+4 and °5).",
+  "chapter": 5,
+  "section": "5.3",
+  "order": 1,
+  "generator": "interval",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {
+    "intervals": ["m2", "M2", "m3", "M3", "P4", "A4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"]
+  },
+  "tiers": [
+    {
+      "label": "Treble and bass clef, going up",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up"] }
+    },
+    {
+      "label": "Treble and bass clef, up and down",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"] }
+    },
+    {
+      "label": "All four clefs, double sharps and flats",
+      "params": {
+        "clefs": ["treble", "bass", "alto", "tenor"],
+        "directions": ["up", "down"],
+        "maxAccidental": 2
+      }
+    }
+  ]
+}

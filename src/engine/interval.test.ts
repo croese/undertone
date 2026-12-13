@@ -2,6 +2,7 @@ import {
   directionBetween,
   formatInterval,
   intervalBetween,
+  intervalFromSemitones,
   intervalLongName,
   intervalName,
   intervalSemitones,
@@ -98,6 +99,28 @@ describe('interval helpers', () => {
     expect(intervalSemitones(i('d5'))).toBe(6);
     expect(intervalSemitones(i('P8'))).toBe(12);
     expect(intervalSemitones(i('m10'))).toBe(15);
+  });
+
+  it('names a semitone count with its usual interval', () => {
+    const names = Array.from({ length: 13 }, (_, n) => intervalName(intervalFromSemitones(n)));
+    expect(names).toEqual([
+      'P1',
+      'm2',
+      'M2',
+      'm3',
+      'M3',
+      'P4',
+      'A4',
+      'P5',
+      'm6',
+      'M6',
+      'm7',
+      'M7',
+      'P8',
+    ]);
+    expect(intervalName(intervalFromSemitones(-4))).toBe('M3');
+    expect(intervalName(intervalFromSemitones(16))).toBe('M10');
+    expect(intervalName(intervalFromSemitones(24))).toBe('P15');
   });
 
   it('inverts within the octave (ch. 5.4)', () => {

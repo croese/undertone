@@ -1,0 +1,112 @@
+/**
+ * The exercise framework's data model (PLAN §6, DECISIONS.md "M2 decisions").
+ *
+ * Exercises are pure TypeScript: a generator turns parameters + a seeded RNG into a `Question` (plain
+ * data: what to show, what to play, what kind of answer to collect) and checks an `Answer` against it.
+ * The UI (`src/ui/components/Drill/`) draws prompts and inputs from that data; nothing here imports
+ * React. That keeps generators and checking unit-testable without a DOM.
+ */
+import type { KeyContext } from '../../engine/key';
+import type { Clef } from '../../engine/notation';
+import type { Pitch } from '../../engine/pitch';
+import type { Rng } from './rng';
+
+/** read = staff → answer; write = enter on the staff; hear = sound → answer; play = answer on a keyboard. */
+export type Mode = 'read' | 'write' | 'hear' | 'play';
+export const MODES: readonly Mode[] = ['read', 'write', 'hear', 'play'];
+
+/** Notes to play, one step after another; each step is a chord (one note = a melody step). */
+export type PlaySteps = number[][];
+
+/** One staff column, with an optional mark (`expected`, `wrong`…) per note. */
+export interface NotatedColumn {
+  notes: { pitch: Pitch; mark?: 'correct' | 'wrong' | 'expected' }[];
+}
+
+export interface Notation {
+  clef: Clef | 'grand';
+  keySignature?: KeyContext;
+  columns: NotatedColumn[];
+}
+
+export interface Prompt {
+  /** The instruction, e.g. "Name this interval." */
+  text: string;
+  staff?: Notation;
+  /** Played when the question appears (if sound is on) and by the "Play again" button. */
+  audio?: PlaySteps;
+}
+
+export interface ChoiceOption {
+  id: string;
+  label: string;
+  /** Read by screen readers instead of `label` (e.g. "major 3rd" for "M3"). */
+  longLabel?: string;
+}
+
+/** What kind of answer to collect. */
+export type AnswerSpec =
+  | { kind: 'choice'; options: ChoiceOption[] }
+  /** Write on a staff. `given` notes start on the staff (e.g. the lower note of an interval). */
+  | {
+      kind: 'staff';
+      clef: Clef | 'grand';
+      keySignature?: KeyContext;
+      given: Pitch[][];
+      maxColumns: number;
+      maxNotesPerColumn: number;
+    }
+  /** Play `count` notes on a keyboard (together or one after another; either is accepted). */
+  | { kind: 'notes'; count: number };
+
+export type Answer =
+  | { kind: 'choice'; id: string }
+  | { kind: 'staff'; columns: Pitch[][] }
+  | { kind: 'notes'; midis: number[] };
+
+/** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
+export interface Confusion {
+  /** Topic the labels belong to, e.g. "interval". */
+  topic: string;
+  expected: string;
+  given: string;
+}
+
+export interface Feedback {
+  /** Specific explanation (PLAN §10: every wrong answer says why). */
+  message: string;
+  /** The correct answer, notated (always shown). */
+  answer: Notation;
+  /** The user's answer, notated with differences marked, when it was entered as notes. */
+  given?: Notation;
+  /** Plays the correct answer. */
+  audio: PlaySteps;
+}
+
+export interface CheckResult {
+  correct: boolean;
+  feedback: Feedback;
+  confusion?: Confusion;
+}
+
+/** A generated question. `data` is the generator's own record of it, used by `check`. */
+export interface Question<D = unknown> {
+  id: string;
+  generator: string;
+  mode: Mode;
+  prompt: Prompt;
+  input: AnswerSpec;
+  data: D;
+}
+
+/**
+ * A question type (PLAN §6). `P` is its parameter object after merging the drill's params with a tier's.
+ * `parse` validates raw JSON params (zod) and throws with a readable message when they're wrong.
+ */
+export interface Generator<P = unknown, D = unknown> {
+  id: string;
+  modes: readonly Mode[];
+  parse(params: unknown): P;
+  generate(rng: Rng, params: P, mode: Mode): Question<D>;
+  check(question: Question<D>, answer: Answer): CheckResult;
+}

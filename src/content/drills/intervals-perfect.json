@@ -1,0 +1,30 @@
+{
+  "id": "intervals.perfect",
+  "title": "Perfect 4ths, 5ths and octaves",
+  "description": "The perfect intervals. Watch for B and F: between those two naturals is the one 4th or 5th that isn't perfect, so a perfect 5th above B is F♯.",
+  "chapter": 5,
+  "section": "5.2",
+  "order": 2,
+  "generator": "interval",
+  "modes": ["read", "write", "hear", "play"],
+  "params": { "intervals": ["P4", "P5", "P8"] },
+  "tiers": [
+    {
+      "label": "Treble clef, going up, natural starting notes",
+      "params": {
+        "clefs": ["treble"],
+        "directions": ["up"],
+        "startMaxAccidental": 0,
+        "range": ["C4", "A5"]
+      }
+    },
+    {
+      "label": "Treble and bass clef, up and down",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"] }
+    },
+    {
+      "label": "All four clefs",
+      "params": { "clefs": ["treble", "bass", "alto", "tenor"], "directions": ["up", "down"] }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "intervals.augmented-diminished",
+  "title": "Augmented and diminished intervals",
+  "description": "One half step wider than major or perfect is augmented; one narrower than minor or perfect is diminished.",
+  "chapter": 5,
+  "section": "5.3",
+  "order": 2,
+  "generator": "interval",
+  "modes": ["read", "write"],
+  "params": {
+    "intervals": ["A2", "d3", "A4", "d5", "A5", "d4", "A6", "d7"],
+    "styles": ["harmonic", "melodic"]
+  },
+  "tiers": [
+    {
+      "label": "Treble clef, going up",
+      "params": { "clefs": ["treble"], "directions": ["up"], "maxAccidental": 2 }
+    },
+    {
+      "label": "Treble and bass clef, up and down",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"], "maxAccidental": 2 }
+    }
+  ]
+}

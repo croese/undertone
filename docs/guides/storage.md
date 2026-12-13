@@ -1,12 +1,22 @@
 # Storage (IndexedDB via Dexie)
 
 ## 1. What it does
-Saves data in the browser so it survives reloads. No server. In M0 only settings are stored; SRS state,
-attempts and mistakes arrive in M2. See [ARCHITECTURE §5](../ARCHITECTURE.md#5-storage-indexeddb).
+Saves data in the browser so it survives reloads. No server. Settings (M0), and progress (M2): SRS items,
+finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITECTURE.md#5-storage-indexeddb).
 
 ## 2. How it works
-- [`src/state/db.ts`](../../src/state/db.ts) defines the `undertone` database with Dexie: version 1 has one table,
-  `settings`, keyed by `id`.
+- [`src/state/db.ts`](../../src/state/db.ts) defines the `undertone` database with Dexie. Version 1 has one table,
+  `settings`, keyed by `id`. Version 2 (M2) adds the progress tables:
+  | Table | Key, indexes | One row per |
+  |---|---|---|
+  | `srsItems` | `id` (`drill/tier/mode`), `drillId` | SRS item: FSRS card, unlocked-next flag |
+  | `sessions` | `++id`, `itemId`, `date` | finished session: score, rating, median time |
+  | `attempts` | `++id`, `sessionId`, `drillId`, `date` | answered question |
+  | `mistakes` | `++id`, `sessionId`, `drillId`, `topic`, `date` | wrong answer as a confusion (`M3 → m3`) |
+  (`++id` = auto-incremented key.)
+- [`progressRepo.ts`](../../src/state/progressRepo.ts) is the only code that touches those tables. `saveSession`
+  writes all four in **one transaction**, so a session is saved completely or not at all.
+  [`progressStore`](../../src/state/progressStore.ts) loads the items at startup and calls it.
 - [`dexieStorage.ts`](../../src/state/dexieStorage.ts) adapts a Dexie table to Zustand's `persist` storage
   interface. Each persisted store is one row: `{ id: 'settings', state: {...}, version: 1 }`.
 - [`settingsStore.ts`](../../src/state/settingsStore.ts) uses `persist` with that storage: `partialize` saves data
@@ -14,7 +24,7 @@ attempts and mistakes arrive in M2. See [ARCHITECTURE §5](../ARCHITECTURE.md#5-
 - IndexedDB is async: the store renders with defaults first and **hydrates** a moment later. Wiring reacts to
   the change (e.g. re-selects the remembered MIDI device).
 
-Inspect it: DevTools → Application → IndexedDB → undertone → settings.
+Inspect it: DevTools → Application → IndexedDB → undertone → settings, srsItems, sessions …
 
 ## 3. Why it's built this way
 - Dexie over idb-keyval: M2 needs indexed queries ("mistakes in the last 7 days for drill X") and versioned
@@ -28,10 +38,15 @@ Inspect it: DevTools → Application → IndexedDB → undertone → settings.
 - **Zustand `persist`**: `name`, `storage`, `version`, `migrate`, `partialize`, `merge`; `persist.rehydrate()`.
 
 ## 5. Changing it safely
-- New table: add `this.version(2).stores({ settings: 'id', attempts: '++id, drillId, date' })`. **Never edit
-  version 1**: users' browsers already have it.
+- New table or index: add `this.version(3).stores({ newTable: '++id, someIndex' })` (list only what changes).
+  **Never edit an existing version**: users' browsers already have it. If existing rows change shape, add
+  `.upgrade(tx => …)` to the new version.
+- SRS card fields come from ts-fsrs; `srs/scheduler.ts` converts them to plain numbers, so a ts-fsrs upgrade that
+  changes its card shape only touches that file.
 - Renaming or reshaping a setting: bump `SETTINGS_VERSION` and write `migrate(old, version)`.
-- Tests use `fake-indexeddb` (loaded in [`src/test/setup.ts`](../../src/test/setup.ts)); see `settingsStore.test.ts`.
+- Tests use `fake-indexeddb` (loaded in [`src/test/setup.ts`](../../src/test/setup.ts)); see `settingsStore.test.ts`
+  and `progressStore.test.ts`. Clear the tables in `beforeEach`.
 
 ## 6. Try it yourself
 - Add a `lastVisitedPage` setting and restore it on startup. Notice that no migration is needed, thanks to `merge`.
+- Show "answers this week" on Home: `db.attempts.where('date').above(Date.now() - 7 * 86_400_000).count()`.

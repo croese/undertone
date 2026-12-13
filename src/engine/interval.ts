@@ -142,6 +142,32 @@ export function simplifyInterval(i: SpelledInterval): SpelledInterval {
   return { number: simpleNumber(i.number), quality: i.quality };
 }
 
+/**
+ * The usual name for a number of semitones, for naming what someone *played* (no spelling to go on):
+ * 0 → P1, 3 → m3, 6 → A4 (the tritone), 12 → P8, 16 → M10. Negative counts are measured downward.
+ */
+export function intervalFromSemitones(semitones: number): SpelledInterval {
+  const size = Math.abs(semitones);
+  const SIMPLE: readonly SpelledInterval[] = [
+    { number: 1, quality: 'P' },
+    { number: 2, quality: 'm' },
+    { number: 2, quality: 'M' },
+    { number: 3, quality: 'm' },
+    { number: 3, quality: 'M' },
+    { number: 4, quality: 'P' },
+    { number: 4, quality: 'A' },
+    { number: 5, quality: 'P' },
+    { number: 6, quality: 'm' },
+    { number: 6, quality: 'M' },
+    { number: 7, quality: 'm' },
+    { number: 7, quality: 'M' },
+  ];
+  const octaves = Math.floor(size / 12);
+  const simple = SIMPLE[size % 12] as SpelledInterval;
+  if (octaves > 0 && simple.number === 1) return { number: 7 * octaves + 1, quality: 'P' };
+  return { number: simple.number + 7 * octaves, quality: simple.quality };
+}
+
 /** Number of letter steps (0–6) from one letter to another going up. */
 export function letterSteps(from: Pitch['letter'], to: Pitch['letter']): number {
   return mod(letterIndex(to) - letterIndex(from), 7);
@@ -181,7 +207,8 @@ const QUALITY_WORDS: Record<IntervalQuality, string> = {
   dd: 'doubly diminished',
 };
 
-function ordinal(n: number): string {
+/** The number in words: 1 → "unison", 3 → "3rd", 8 → "octave", 11 → "11th". */
+export function ordinal(n: number): string {
   if (n === 1) return 'unison';
   if (n === 8) return 'octave';
   const lastTwo = n % 100;

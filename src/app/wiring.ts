@@ -8,6 +8,7 @@
  *                                     │                └────▶ AudioService (if "play sound" is on)
  *                                     └────▶ KeyTracker ──▶ keyStore.detected (auto-detected key)
  *   settingsStore ──changes──▶ MidiService (device, capture mode) and the QWERTY adapter
+ *   IndexedDB ──load at startup──▶ progressStore (SRS items)
  */
 import {
   AudioService,
@@ -20,6 +21,7 @@ import { sameKey } from '../engine/key';
 import { KeyTracker } from '../engine/keyTracker';
 import { useInputStore } from '../state/inputStore';
 import { useKeyStore } from '../state/keyStore';
+import { useProgressStore } from '../state/progressStore';
 import { useSettingsStore, type SettingsState } from '../state/settingsStore';
 
 export interface Services {
@@ -144,6 +146,8 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
   );
 
   void midi.init();
+  // Progress (SRS items) for Home's "Review due" and the practice pages.
+  void useProgressStore.getState().load();
 
   return () => {
     for (const c of cleanups) c();

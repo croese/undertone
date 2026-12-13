@@ -1,0 +1,30 @@
+{
+  "id": "intervals.sixths-sevenths",
+  "title": "Sixths and sevenths",
+  "description": "Major and minor 6ths and 7ths. Shortcut: a 6th is an octave minus a 3rd, a 7th an octave minus a 2nd.",
+  "chapter": 5,
+  "section": "5.2",
+  "order": 3,
+  "generator": "interval",
+  "modes": ["read", "write", "hear", "play"],
+  "params": { "intervals": ["m6", "M6", "m7", "M7"] },
+  "tiers": [
+    {
+      "label": "Treble clef, going up, natural starting notes",
+      "params": {
+        "clefs": ["treble"],
+        "directions": ["up"],
+        "startMaxAccidental": 0,
+        "range": ["C4", "A5"]
+      }
+    },
+    {
+      "label": "Treble and bass clef, up and down",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"] }
+    },
+    {
+      "label": "All four clefs",
+      "params": { "clefs": ["treble", "bass", "alto", "tenor"], "directions": ["up", "down"] }
+    }
+  ]
+}
