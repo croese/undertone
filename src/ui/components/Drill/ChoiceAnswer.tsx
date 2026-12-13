@@ -1,4 +1,8 @@
-/** Multiple-choice answer buttons. Number keys 1–9 pick an option (when not typing on a staff). */
+/**
+ * Multiple-choice answer buttons. Number keys 1–9 pick an option (when not typing on a staff), and so
+ * does an option's own `key` (letters for note names). Those are caught in the capture phase and
+ * stopped, so the computer-keyboard piano doesn't also play a note for the same key.
+ */
 import { useEffect } from 'react';
 import type { ChoiceOption } from '../../../exercises/framework/types';
 import { isTextEntryTarget } from '../../../io/midi/qwerty';
@@ -21,15 +25,18 @@ export function ChoiceAnswer({
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTextEntryTarget(e.target)) return;
       const n = Number(e.key);
-      const option = Number.isInteger(n) && n >= 1 ? options[n - 1] : undefined;
+      const option =
+        options.find((o) => o.key !== undefined && o.key === e.key.toLowerCase()) ??
+        (Number.isInteger(n) && n >= 1 ? options[n - 1] : undefined);
       if (option) {
         e.preventDefault();
+        e.stopPropagation();
         onAnswer(option.id);
       }
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, { capture: true });
     return () => {
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, { capture: true });
     };
   }, [disabled, options, onAnswer]);
 
@@ -46,7 +53,11 @@ export function ChoiceAnswer({
             onAnswer(o.id);
           }}
         >
-          {i < 9 && <kbd className={styles.shortcut}>{i + 1}</kbd>}
+          {o.key !== undefined
+            ? o.key.toUpperCase() !== o.label && (
+                <kbd className={styles.shortcut}>{o.key.toUpperCase()}</kbd>
+              )
+            : i < 9 && <kbd className={styles.shortcut}>{i + 1}</kbd>}
           {o.label}
         </Button>
       ))}

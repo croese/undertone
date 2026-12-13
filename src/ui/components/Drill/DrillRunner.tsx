@@ -8,10 +8,12 @@ import type { SessionPlan, SessionState } from '../../../exercises/framework/ses
 import type { Answer, Question } from '../../../exercises/framework/types';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
+import { KeySignatureAnswer } from './KeySignatureAnswer';
 import { MODE_INFO } from './modes';
 import { PlayAnswer } from './PlayAnswer';
 import { PromptView } from './PromptView';
 import { StaffAnswer } from './StaffAnswer';
+import { StepsAnswer } from './StepsAnswer';
 import { useDrillSession } from './useDrillSession';
 import styles from './Drill.module.css';
 
@@ -70,6 +72,7 @@ export function DrillRunner({
         <FeedbackPanel
           key={`feedback-${number}`}
           result={lastResult}
+          slowTargetMs={lastRecord?.slow ? plan.drill.tiers[lastRecord.tier]?.targetMs : undefined}
           last={records.length >= plan.length}
           onPlay={() => {
             play(lastResult.feedback.audio);
@@ -122,6 +125,27 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(midis) => {
             onAnswer({ kind: 'notes', midis });
+          }}
+        />
+      );
+    case 'steps':
+      return (
+        <StepsAnswer
+          steps={input.steps}
+          notesPerStep={input.notesPerStep}
+          disabled={disabled}
+          onAnswer={(steps) => {
+            onAnswer({ kind: 'steps', steps });
+          }}
+        />
+      );
+    case 'keySignature':
+      return (
+        <KeySignatureAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(accidentals) => {
+            onAnswer({ kind: 'keySignature', accidentals });
           }}
         />
       );

@@ -1,0 +1,190 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { ServicesProvider } from '../../../app/ServicesProvider';
+import { attachQwertyPiano } from '../../../io/midi/qwertyAdapter';
+import type { MidiService } from '../../../io/midi/MidiService';
+import type { CheckResult } from '../../../exercises/framework/types';
+import { summary } from '../../../test/srsFixtures';
+import { testServices } from '../../../test/renderApp';
+import { ChoiceAnswer } from './ChoiceAnswer';
+import { FeedbackPanel } from './FeedbackPanel';
+import { KeySignatureAnswer } from './KeySignatureAnswer';
+import { SessionSummary } from './SessionSummary';
+import { StepsAnswer } from './StepsAnswer';
+
+function withServices(ui: ReactNode) {
+  const services = testServices('none');
+  render(<ServicesProvider services={services}>{ui}</ServicesProvider>);
+  return services;
+}
+
+function tap(midi: MidiService, ...notes: number[]) {
+  act(() => {
+    for (const n of notes) midi.press(n, 'onscreen');
+    for (const n of notes) midi.release(n, 'onscreen');
+  });
+}
+
+describe('ChoiceAnswer', () => {
+  const options = ['C', 'D', 'E'].map((l) => ({ id: l, label: l, key: l.toLowerCase() }));
+
+  it('picks an option by its letter key without playing the computer-keyboard piano', () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <ChoiceAnswer options={options} disabled={false} onAnswer={onAnswer} />,
+    );
+    const played = vi.fn();
+    midi.subscribe(played);
+    const detach = attachQwertyPiano(window, midi, {
+      isEnabled: () => true,
+      getBase: () => 60,
+      setBase: () => undefined,
+    });
+    // "d" is also a piano key (KeyD) on the computer keyboard.
+    fireEvent.keyDown(document.body, { key: 'd', code: 'KeyD' });
+    expect(onAnswer).toHaveBeenCalledWith('D');
+    expect(played).not.toHaveBeenCalled();
+    // Number keys still work, and the buttons show the letter.
+    fireEvent.keyDown(document.body, { key: '3', code: 'Digit3' });
+    expect(onAnswer).toHaveBeenLastCalledWith('E');
+    expect(screen.getByRole('button', { name: 'C' })).toHaveTextContent(/^C$/);
+    detach();
+  });
+});
+
+describe('StepsAnswer', () => {
+  it('counts each key press as a step for single notes, so legato works', () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <StepsAnswer steps={3} notesPerStep={1} disabled={false} onAnswer={onAnswer} />,
+    );
+    expect(screen.getByText(/Play the 3 notes/)).toBeInTheDocument();
+    act(() => {
+      midi.press(60, 'onscreen');
+      midi.press(62, 'onscreen'); // still holding C
+    });
+    expect(screen.getByText('Heard: C4 · D4 (2 of 3)')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    act(() => {
+      midi.release(60, 'onscreen');
+      midi.release(62, 'onscreen');
+    });
+    tap(midi, 64);
+    tap(midi, 65);
+    expect(onAnswer).not.toHaveBeenCalled();
+    tap(midi, 67);
+    expect(onAnswer).toHaveBeenCalledWith([[64], [65], [67]]);
+  });
+
+  it('takes each captured chord as a step for chords', () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <StepsAnswer steps={2} notesPerStep={3} disabled={false} onAnswer={onAnswer} />,
+    );
+    expect(screen.getByText(/Play the 2 chords/)).toBeInTheDocument();
+    tap(midi, 67, 60, 64);
+    expect(screen.getByText('Heard: C4+E4+G4 (1 of 2)')).toBeInTheDocument();
+    tap(midi, 62, 65, 69);
+    expect(onAnswer).toHaveBeenCalledWith([
+      [60, 64, 67],
+      [62, 65, 69],
+    ]);
+  });
+
+  it('ignores notes once answered', () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <StepsAnswer steps={1} notesPerStep={1} disabled={true} onAnswer={onAnswer} />,
+    );
+    expect(screen.getByText(/Play the 1 note /)).toBeInTheDocument();
+    tap(midi, 60);
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+});
+
+describe('KeySignatureAnswer', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly cb: ResizeObserverCallback) {}
+        observe(el: Element) {
+          Object.defineProperty(el, 'clientWidth', { value: 400, configurable: true });
+          this.cb([], this as unknown as ResizeObserver);
+        }
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('places accidentals by typing or clicking, then checks with Enter', async () => {
+    const onAnswer = vi.fn();
+    withServices(
+      <KeySignatureAnswer
+        spec={{ kind: 'keySignature', clef: 'treble', maxAccidentals: 7 }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const entry = screen.getByRole('group', { name: 'Your key signature' });
+    await waitFor(() => {
+      expect(entry.querySelector('svg[data-overlay]')).not.toBeNull();
+    });
+    fireEvent.keyDown(entry, { key: 'b' });
+    fireEvent.keyDown(entry, { key: 'b' });
+    expect(entry.querySelectorAll('svg[data-overlay] text')).toHaveLength(1);
+    expect(screen.getByText(/Placing/)).toHaveTextContent('Placing flats (1 of up to 7)');
+    // Fake layout: middle line at y = 50, 10 px between lines; a click at 35 is the 3rd space.
+    fireEvent.pointerDown(entry.querySelector('figure div') as Element, {
+      clientX: 100,
+      clientY: 35,
+    });
+    expect(screen.getByRole('img', { name: /Your key signature: B♭ E♭/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '♯ Sharps' }));
+    fireEvent.keyDown(entry, { key: 'f' });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove last' }));
+    fireEvent.keyDown(entry, { key: 'Enter' });
+    expect(onAnswer).toHaveBeenCalledWith([
+      { position: 0, accidental: -1 },
+      { position: 3, accidental: -1 },
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: /Check/ }));
+    expect(onAnswer).toHaveBeenLastCalledWith([]);
+  });
+});
+
+describe('timed feedback and summary', () => {
+  const right: CheckResult = {
+    correct: true,
+    feedback: { message: 'Yes.', answer: { clef: 'treble', columns: [] }, audio: [] },
+  };
+
+  it('says a slow right answer counts half, and hides "hear" when there is nothing to play', () => {
+    render(
+      <FeedbackPanel
+        result={right}
+        slowTargetMs={2500}
+        last={false}
+        onPlay={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/slower than the 2.5 s target, so it counts half/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Hear the answer/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the target time and the slow answers in the summary', () => {
+    render(
+      <SessionSummary
+        summary={{ ...summary(), medianMs: 2100, slow: 2, targetMs: 3000 }}
+        outcome={null}
+      />,
+    );
+    expect(screen.getByText('Typical answer time: 2.1 s (target 3 s)')).toBeInTheDocument();
+    expect(screen.getByText('Right but slow (half credit): 2')).toBeInTheDocument();
+  });
+});

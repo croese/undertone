@@ -9,3 +9,8 @@ export function formatDue(due: number, now: number): string {
   const date = new Date(due).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   return days <= 1 ? `tomorrow (${date})` : `in ${days} days (${date})`;
 }
+
+/** 2500 → "2.5 s", 3000 → "3 s". */
+export function formatSeconds(ms: number): string {
+  return `${(ms / 1000).toLocaleString('en', { maximumFractionDigits: 1 })} s`;
+}

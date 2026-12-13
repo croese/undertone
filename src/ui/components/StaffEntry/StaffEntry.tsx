@@ -8,6 +8,8 @@
  *   Space new column, Backspace delete, Cmd/Ctrl+Z undo (Shift: redo).
  * - **Playing** (MIDI keyboard or the on-screen piano): each captured note or chord is added, spelled by
  *   the engine's context rules (PLAN §5); then respell if needed.
+ * - **Spelling buttons** (PLAN §5.3 two-step input): with a note selected, a row of its spellings
+ *   (e.g. G♯ | A♭) appears under the staff; pick one. R cycles through the same list.
  *
  * While it has focus, the computer-keyboard piano pauses so letters type note names (DECISIONS.md, M1).
  * The `data-note-entry` attribute is how the QWERTY adapter knows.
@@ -15,7 +17,7 @@
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyContext } from '../../../engine/key';
 import type { Clef } from '../../../engine/notation';
-import type { Pitch } from '../../../engine/pitch';
+import { formatPitch, formatPitchName, type Pitch, samePitch } from '../../../engine/pitch';
 import { useServices } from '../../../app/useServices';
 import { Button } from '../Button';
 import { Staff } from '../Staff/Staff';
@@ -27,6 +29,7 @@ import {
   entryReducer,
   entryValue,
   initialEntry,
+  spellingOptions,
 } from './entryModel';
 import styles from './StaffEntry.module.css';
 
@@ -147,6 +150,11 @@ export function StaffEntry({
     dispatch(action);
   };
 
+  const spellings = spellingOptions(state);
+  const selected = state.selected
+    ? state.columns[state.selected.column]?.[state.selected.note]
+    : undefined;
+
   const status = state.selected
     ? 'A note is selected: ↑/↓ moves it, #/- changes its accidental, R respells, Backspace deletes.'
     : 'Click the staff, type A–G, or play notes.';
@@ -188,6 +196,26 @@ export function StaffEntry({
           <kbd>Space</kbd> next · <kbd>⌫</kbd> delete · <kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo
         </span>
       </p>
+      {spellings.length > 1 && selected && (
+        <div
+          className={styles.spellings}
+          role="group"
+          aria-label={`Spell ${formatPitch(selected)} as`}
+        >
+          {spellings.map((p) => (
+            <Button
+              key={formatPitch(p)}
+              pressed={samePitch(p, selected)}
+              aria-label={formatPitch(p)}
+              onClick={() => {
+                dispatch({ type: 'spell', pitch: p });
+              }}
+            >
+              {formatPitchName(p)}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className={styles.actions}>
         <Button
           onClick={() => {

@@ -7,15 +7,19 @@ import { useEffect, useRef } from 'react';
 import type { CheckResult } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { Staff } from '../Staff/Staff';
+import { formatSeconds } from './formatDue';
 import styles from './Drill.module.css';
 
 export function FeedbackPanel({
   result,
+  slowTargetMs,
   last,
   onPlay,
   onNext,
 }: {
   result: CheckResult;
+  /** Set when the answer was right but slower than this target: it counts half (timed drills). */
+  slowTargetMs?: number;
   /** The last question: the button says "Finish". */
   last: boolean;
   onPlay: () => void;
@@ -40,6 +44,12 @@ export function FeedbackPanel({
       <p className={styles.verdict}>
         <span aria-hidden="true">{result.correct ? '✓' : '✗'}</span>{' '}
         {result.correct ? 'Correct' : 'Not quite'}
+        {result.correct && slowTargetMs !== undefined && (
+          <span className={styles.slow}>
+            {' '}
+            · slower than the {formatSeconds(slowTargetMs)} target, so it counts half
+          </span>
+        )}
       </p>
       <p className={styles.message}>{feedback.message}</p>
       <div className={styles.feedbackStaves}>
@@ -67,7 +77,7 @@ export function FeedbackPanel({
         )}
       </div>
       <div className={styles.row}>
-        <Button onClick={onPlay}>▶ Hear the answer</Button>
+        {feedback.audio.length > 0 && <Button onClick={onPlay}>▶ Hear the answer</Button>}
         <Button ref={next} variant="primary" onClick={onNext}>
           {last ? 'Finish' : 'Next'}
         </Button>
