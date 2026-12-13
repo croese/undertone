@@ -33,7 +33,7 @@ import {
   staffStep,
 } from '../../engine/pitch';
 import { pick, type Rng } from '../framework/rng';
-import { capitalise, isPitchText, parseWith, spellLike } from './shared';
+import { capitalise, isPitchText, parseWith, spellLike, withOctaveHint } from './shared';
 import type {
   Answer,
   CheckResult,
@@ -417,7 +417,11 @@ function check(q: Question<IntervalData>, answer: Answer): CheckResult {
     case 'staff':
       return checkStaff(d, answer.columns);
     case 'notes':
-      return checkNotes(d, answer.midis);
+      return withOctaveHint(
+        checkNotes(d, answer.midis),
+        [pitchToMidi(d.start), pitchToMidi(d.end)].sort((a, b) => a - b),
+        [...new Set(answer.midis)].sort((a, b) => a - b),
+      );
     default:
       throw new Error(`Interval questions don't take ${answer.kind} answers`);
   }

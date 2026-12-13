@@ -14,6 +14,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Scale drills: major scales (write, play) and natural, harmonic and melodic minor (identify by sight and ear,
   write, play).
 - Sight-reading drill: play notated patterns, from single notes to melodies in a key and triads.
+- Play questions scroll the on-screen piano to the octaves they need, and point to the octave buttons when a low
+  or high note comes out in the wrong octave.
 - Spelling buttons under the staff when writing: pick how the selected note is spelled (two-step input).
 
 - Exercise framework: drills defined as JSON (validated), questions generated from a seed, sessions with streaks,

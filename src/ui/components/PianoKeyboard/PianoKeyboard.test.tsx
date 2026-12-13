@@ -90,4 +90,28 @@ describe('PianoKeyboard', () => {
     render(<PianoKeyboard low={60} high={72} keyLabel={(m) => (m === 60 ? 'A' : null)} />);
     expect(screen.getByText('A')).toBeInTheDocument();
   });
+
+  it('scrolls a range into view when it changes, centred', () => {
+    // jsdom has no layout: give each key 10 px per semitone and the scroller a 200 px view.
+    const proto = HTMLElement.prototype;
+    const left = vi.spyOn(proto, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return Number(this.dataset.midi ?? 0) * 10;
+    });
+    const width = vi.spyOn(proto, 'offsetWidth', 'get').mockReturnValue(10);
+    const client = vi.spyOn(proto, 'clientWidth', 'get').mockReturnValue(200);
+    const scrollTo = vi.fn();
+    proto.scrollTo = scrollTo;
+    const { rerender } = render(<PianoKeyboard low={21} high={108} />);
+    rerender(<PianoKeyboard low={21} high={108} showRange={[36, 48]} />);
+    // C2–C3 spans 360–490 px: centre it in the 200 px view.
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 325, behavior: 'smooth' });
+    scrollTo.mockClear();
+    rerender(<PianoKeyboard low={21} high={108} showRange={null} />);
+    expect(scrollTo).not.toHaveBeenCalled();
+    left.mockRestore();
+    width.mockRestore();
+    client.mockRestore();
+  });
 });

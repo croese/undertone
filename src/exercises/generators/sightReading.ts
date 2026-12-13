@@ -9,7 +9,7 @@ import { CLEFS, type Clef, LEDGER_LIMIT, pitchAtPosition } from '../../engine/no
 import { formatPitch, formatPitchName, type Pitch, pitchToMidi } from '../../engine/pitch';
 import { pick, randomInt, type Rng } from '../framework/rng';
 import type { Answer, CheckResult, Generator, Mode, Notation, Question } from '../framework/types';
-import { parseWith, spellLike } from './shared';
+import { parseWith, spellLike, withOctaveHint } from './shared';
 
 export const sightReadingParamsSchema = z
   .strictObject({
@@ -100,9 +100,17 @@ function check(q: Question<SightReadingData>, answer: Answer): CheckResult {
   if (answer.kind !== 'steps') {
     throw new Error(`Sight-reading questions don't take ${answer.kind} answers`);
   }
-  const d = q.data;
+  const sorted = (s: readonly number[]) => [...new Set(s)].sort((a, b) => a - b);
+  return withOctaveHint(
+    checkSteps(q.data, answer.steps),
+    q.data.steps.flatMap((s) => sorted(s.map(pitchToMidi))),
+    answer.steps.flatMap(sorted),
+  );
+}
+
+function checkSteps(d: SightReadingData, steps: readonly number[][]): CheckResult {
   const expectedMidis = d.steps.map((s) => s.map(pitchToMidi));
-  const played = answer.steps.map((s, i) =>
+  const played = steps.map((s, i) =>
     [...new Set(s)].sort((a, b) => a - b).map((m) => spellLike(m, d.steps[i] ?? d.steps.flat())),
   );
   const given: Notation = {
@@ -120,10 +128,8 @@ function check(q: Question<SightReadingData>, answer: Answer): CheckResult {
   const audio = expectedMidis;
   const base = { answer: notation(d), given, audio };
   const n = d.steps.length;
-  const bad = expectedMidis.findIndex(
-    (e, i) => !answer.steps[i] || !sameSound(e, answer.steps[i] ?? []),
-  );
-  if (bad === -1 && answer.steps.length === n) {
+  const bad = expectedMidis.findIndex((e, i) => !steps[i] || !sameSound(e, steps[i] ?? []));
+  if (bad === -1 && steps.length === n) {
     return {
       correct: true,
       feedback: {
@@ -133,12 +139,12 @@ function check(q: Question<SightReadingData>, answer: Answer): CheckResult {
       },
     };
   }
-  if (bad === -1 || bad >= answer.steps.length) {
+  if (bad === -1 || bad >= steps.length) {
     return {
       correct: false,
       feedback: {
         ...base,
-        message: `There ${n === 1 ? 'is 1 step' : `are ${n} steps`}; you played ${answer.steps.length}.`,
+        message: `There ${n === 1 ? 'is 1 step' : `are ${n} steps`}; you played ${steps.length}.`,
       },
     };
   }

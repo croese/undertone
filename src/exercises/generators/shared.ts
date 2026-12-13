@@ -1,7 +1,9 @@
 /** Helpers shared by the generators: param parsing, spelling played notes, and naming staff positions. */
 import { z } from 'zod';
 import { type Clef, staffPosition } from '../../engine/notation';
+import type { CheckResult } from '../framework/types';
 import {
+  formatPitch,
   letterIndex,
   midiToPitchCandidates,
   parsePitch,
@@ -31,14 +33,16 @@ export function isPitchText(t: string): boolean {
 
 /**
  * Spell a played note like the expected ones where possible: the exact expected pitch if it sounds the
- * same, else a spelling with a nearby letter (so a wrong note next to G♯ shows as G or A, not A♭♭).
+ * same, else, when it's within a whole step of one, a spelling with a nearby letter (so a wrong note next
+ * to G♯ shows as G or A, not A𝄫). Further away, the plainest spelling (C4, not B♯3).
  */
 export function spellLike(midi: number, like: readonly Pitch[]): Pitch {
   const exact = like.find((p) => pitchToMidi(p) === midi);
   if (exact) return exact;
   const candidates = midiToPitchCandidates(midi);
+  const near = like.filter((p) => Math.abs(pitchToMidi(p) - midi) <= 2);
   const nearLetter = candidates.find((c) =>
-    like.some((p) => Math.abs(letterIndex(c.letter) - letterIndex(p.letter)) <= 1),
+    near.some((p) => Math.abs(letterIndex(c.letter) - letterIndex(p.letter)) <= 1),
   );
   return nearLetter ?? (candidates[0] as Pitch);
 }
@@ -87,4 +91,36 @@ export function whereOnStaff(p: Pitch, clef: Clef): string {
   const plain = place.replace(/ \((top|bottom)\)$/, '');
   const kind = pos % 2 === 0 ? 'lines' : 'spaces';
   return `${plain} (${clef} clef ${kind}, bottom to top: ${CLEF_LETTERS[clef][kind]})`;
+}
+
+/** The range a small MIDI keyboard covers without its octave buttons (the KeyStep 37's default, C3–C6). */
+export const COMFORT_RANGE = [48, 84] as const;
+
+/**
+ * When a played answer is wrong because a note came out in the wrong octave, and the written note is
+ * outside C3–C6, add a hint about the octave buttons: a small keyboard may simply not reach it.
+ * `expected` and `played` are compared note by note (each sorted low to high within a step).
+ */
+export function withOctaveHint(
+  result: CheckResult,
+  expected: readonly number[],
+  played: readonly number[],
+): CheckResult {
+  if (result.correct) return result;
+  const [low, high] = COMFORT_RANGE;
+  const i = expected.findIndex((e, j) => {
+    const p = played[j];
+    return p !== undefined && p !== e && (p - e) % 12 === 0 && (e < low || e > high);
+  });
+  if (i === -1) return result;
+  const want = expected[i] as number;
+  const down = (played[i] as number) > want;
+  const name = formatPitch(midiToPitchCandidates(want)[0] as Pitch);
+  const hint = down
+    ? `If your keyboard doesn't reach down to ${name}, use its octave-down button (or Z on the computer keyboard).`
+    : `If your keyboard doesn't reach up to ${name}, use its octave-up button (or X on the computer keyboard).`;
+  return {
+    ...result,
+    feedback: { ...result.feedback, message: `${result.feedback.message} ${hint}` },
+  };
 }

@@ -41,6 +41,16 @@ Agent decisions (flagged in the PR):
 - **One-note-per-column entry (melodies, scales):** each typed letter is the next note while there's room,
   instead of replacing the note just typed (or the given tonic).
 - **Spelling buttons** leave out double sharps and flats unless the note already is one (R still reaches them).
+- **Low and high notes in play mode** (from review): bass, alto and tenor clef questions often need notes below C3,
+  under the KeyStep's default range and where the on-screen piano opens. Questions keep their real register
+  (reading bass clef means playing there; the exact octave is part of what's checked). Instead: a play question
+  scrolls the on-screen piano to the whole octaves (C to C) around its notes (`inputStore.pianoFocus`, not the
+  exact notes, which would give the answer away), and a wrong answer that is the right note in another octave,
+  for a note outside C3–C6, adds "If your keyboard doesn't reach down to E2, use its octave-down button (or Z on
+  the computer keyboard)". *Alt:* keep play questions within C3–C6; a hint in every prompt; a "my keyboard's
+  range" setting (maybe later, with M5's calibration).
+- **Spelling a wrong played note:** a neighbouring letter only within a whole step of the expected note;
+  further away the plainest spelling (C4 against A2, not B♯3).
 - **Minor keys stay lower case** in feedback (DECISIONS M1), so sentences start "The key of b minor…" rather than
   capitalising the key name.
 

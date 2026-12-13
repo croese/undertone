@@ -208,6 +208,14 @@ describe('checking scales', () => {
     ).toMatch(/you played 1\./);
   });
 
+  it('play: hints at the octave buttons for a scale played an octave up', () => {
+    const low = q('play', 'major', 'G2 A2 B2 C3 D3 E3 F#3 G3');
+    const up = ps('G2 A2 B2 C3 D3 E3 F#3 G3').map((p) => [pitchToMidi(p) + 12]);
+    expect(check(low, { kind: 'steps', steps: up }).feedback.message).toMatch(
+      /reach down to G2, use its octave-down button/,
+    );
+  });
+
   it('rejects answer kinds it does not ask for', () => {
     expect(() => check(q('read', 'major', A_MELODIC), { kind: 'notes', midis: [] })).toThrow();
   });

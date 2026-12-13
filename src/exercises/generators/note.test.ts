@@ -163,6 +163,13 @@ describe('checking note answers', () => {
     expect(play().correct).toBe(false);
   });
 
+  it('played notes: hints at the octave buttons for low notes', () => {
+    const low = q('play', 'E2', { clef: 'bass' });
+    expect(check(low, { kind: 'notes', midis: [52] }).feedback.message).toMatch(
+      /^Right note, wrong octave: you played E3\..*reach down to E2, use its octave-down button/,
+    );
+  });
+
   it('rejects answer kinds it does not ask for', () => {
     expect(() => check(q('read', 'C4'), { kind: 'steps', steps: [] })).toThrow();
   });

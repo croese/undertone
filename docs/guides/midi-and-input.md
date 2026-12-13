@@ -66,6 +66,11 @@ needs to know where one step ends. For single notes it counts each `noteOn` as a
 key while pressing the next) works; chord capture "on release" would merge those into one chord. For chords it takes
 each `chord` event (chord capture, or latch Submit) as a step.
 
+**Low and high notes** (M2b). A play question puts the whole octaves around its notes in `inputStore.pianoFocus`;
+the dock passes that to `PianoKeyboard`'s `showRange`, which scrolls them into view (centred) if they aren't
+already. A wrong answer that's the right note in another octave, for a note outside C3–C6 (the KeyStep's default
+range), gets a hint about the octave buttons (`withOctaveHint` in `exercises/generators/shared.ts`).
+
 **Letter keys as answers** (M2b). Note-naming questions take A–G as answers, but those are also piano keys (A = C4).
 `ChoiceAnswer` listens in the **capture** phase on `window` and stops the event when a key matches an option, so the
 QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still play.

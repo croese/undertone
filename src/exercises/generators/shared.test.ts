@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { formatPitch, parsePitch } from '../../engine/pitch';
+import type { CheckResult } from '../framework/types';
 import {
   capitalise,
   isPitchText,
@@ -7,6 +8,7 @@ import {
   positionName,
   spellLike,
   whereOnStaff,
+  withOctaveHint,
 } from './shared';
 
 describe('generator helpers', () => {
@@ -29,6 +31,8 @@ describe('generator helpers', () => {
     expect(formatPitch(spellLike(69, like))).toBe('A4');
     // No nearby letter: the simplest spelling.
     expect(formatPitch(spellLike(61, like))).toBe('C♯4');
+    // Far away, a neighbouring letter means nothing: C4 against A2, not B♯3.
+    expect(formatPitch(spellLike(60, [parsePitch('A2')]))).toBe('C4');
   });
 
   it('names staff positions from the bottom, as the book counts them', () => {
@@ -55,5 +59,26 @@ describe('generator helpers', () => {
     expect(whereOnStaff(parsePitch('F5'), 'treble')).toBe(
       'the 5th line (treble clef lines, bottom to top: E G B D F)',
     );
+  });
+
+  it('hints at the octave buttons when a note out of C3–C6 was played in another octave', () => {
+    const wrong: CheckResult = {
+      correct: false,
+      feedback: { message: 'Wrong.', answer: { clef: 'bass', columns: [] }, audio: [] },
+    };
+    const message = (expected: number[], played: number[]) =>
+      withOctaveHint(wrong, expected, played).feedback.message;
+    expect(message([40], [52])).toBe(
+      "Wrong. If your keyboard doesn't reach down to E2, use its octave-down button (or Z on the computer keyboard).",
+    );
+    expect(message([86], [74])).toMatch(/reach up to D6, use its octave-up button \(or X/);
+    // The first note is fine; the low one came out an octave up.
+    expect(message([50, 43], [50, 55])).toMatch(/reach down to G2/);
+    // No hint: in range, not an octave, or right.
+    expect(message([52], [64])).toBe('Wrong.');
+    expect(message([40], [53])).toBe('Wrong.');
+    expect(message([40], [])).toBe('Wrong.');
+    const right = { ...wrong, correct: true };
+    expect(withOctaveHint(right, [40], [52])).toBe(right);
   });
 });

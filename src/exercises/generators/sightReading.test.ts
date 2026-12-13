@@ -139,6 +139,13 @@ describe('checking sight-reading', () => {
     );
   });
 
+  it('hints at the octave buttons when low notes come out an octave up', () => {
+    const bass = { ...q(['C3', 'G2']), data: { ...q(['C3', 'G2']).data, clef: 'bass' as const } };
+    expect(play(bass, 'C3', 'G3').feedback.message).toMatch(
+      /^Step 2: you played G3; written is G2\. If your keyboard doesn't reach down to G2/,
+    );
+  });
+
   it('counts steps', () => {
     expect(play(q(['C4', 'D4']), 'C4').feedback.message).toBe('There are 2 steps; you played 1.');
     expect(play(q(['C4']), 'C4', 'D4').feedback.message).toBe('There is 1 step; you played 2.');

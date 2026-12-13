@@ -35,6 +35,11 @@ export interface InputState {
   log: LoggedEvent[];
   lastChord: number[] | null;
   lastSequence: number[] | null;
+  /**
+   * Notes the on-screen piano should bring into view: set by a drill's play question (whole octaves
+   * around the notes it needs, so the exact notes aren't given away), null otherwise.
+   */
+  pianoFocus: readonly [number, number] | null;
 }
 
 export interface InputActions {
@@ -60,6 +65,7 @@ export const useInputStore = create<InputState & InputActions>()((set) => ({
   log: [],
   lastChord: null,
   lastSequence: null,
+  pianoFocus: null,
   patch: (p) => {
     set(p);
   },

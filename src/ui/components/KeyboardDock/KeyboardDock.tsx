@@ -24,7 +24,7 @@ const QWERTY_SPAN = Math.max(...Object.values(QWERTY_NOTE_OFFSETS));
 
 export function KeyboardDock() {
   const { midi } = useServices();
-  const { held, sounding, latched, latch, qwertyBase, sustain } = useInputStore(
+  const { held, sounding, latched, latch, qwertyBase, sustain, pianoFocus } = useInputStore(
     useShallow((s) => ({
       held: s.held,
       sounding: s.sounding,
@@ -32,6 +32,7 @@ export function KeyboardDock() {
       latch: s.latch,
       qwertyBase: s.qwertyBase,
       sustain: s.sustain,
+      pianoFocus: s.pianoFocus,
     })),
   );
   const qwertyEnabled = useSettingsStore((s) => s.qwertyEnabled);
@@ -112,6 +113,7 @@ export function KeyboardDock() {
         keyLabel={keyLabel}
         initialScrollTo={INITIAL_LEFT}
         keepInView={keepInView}
+        showRange={pianoFocus}
         onPress={(m) => {
           midi.press(m, 'onscreen');
         }}

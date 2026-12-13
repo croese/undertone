@@ -32,7 +32,7 @@ import type {
   Notation,
   Question,
 } from '../framework/types';
-import { parseWith, spellLike } from './shared';
+import { parseWith, spellLike, withOctaveHint } from './shared';
 
 const TYPES = ['major', 'naturalMinor', 'harmonicMinor', 'melodicMinor'] as const;
 type BasicScale = (typeof TYPES)[number];
@@ -296,7 +296,11 @@ function check(q: Question<ScaleData>, answer: Answer): CheckResult {
       const played = answer.steps
         .flat()
         .map((m, i) => spellLike(m, d.notes[i] ? [d.notes[i]] : d.notes));
-      return checkSequence(d, played, q.mode);
+      return withOctaveHint(
+        checkSequence(d, played, q.mode),
+        d.notes.map(pitchToMidi),
+        answer.steps.flat(),
+      );
     }
     default:
       throw new Error(`Scale questions don't take ${answer.kind} answers`);

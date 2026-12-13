@@ -28,7 +28,7 @@ import type {
   Notation,
   Question,
 } from '../framework/types';
-import { parseWith, spellLike, whereOnStaff } from './shared';
+import { parseWith, spellLike, whereOnStaff, withOctaveHint } from './shared';
 
 export const noteParamsSchema = z.strictObject({
   clefs: z.array(z.enum(CLEFS)).min(1).default(['treble']),
@@ -244,7 +244,11 @@ function check(q: Question<NoteData>, answer: Answer): CheckResult {
     case 'staff':
       return checkStaff(q.data, answer.columns);
     case 'notes':
-      return checkNotes(q.data, answer.midis);
+      return withOctaveHint(
+        checkNotes(q.data, answer.midis),
+        [pitchToMidi(q.data.pitch)],
+        answer.midis,
+      );
     default:
       throw new Error(`Note questions don't take ${answer.kind} answers`);
   }

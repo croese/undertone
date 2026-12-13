@@ -37,6 +37,8 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 - **Scales**: write major and minor scales on the staff, play them, and tell natural, harmonic and melodic minor
   apart by sight and by ear.
 - **Sight-reading**: play what's on the staff, from single notes up to short melodies in a key and triads.
+- **Low notes**: play questions scroll the on-screen piano to the right octaves; if you play the right note an
+  octave off because your keyboard doesn't reach, the feedback points to its octave buttons.
 - **Spelling buttons** when writing on the staff: select or play a note and pick how it's spelled (G♯ | A♭).
 
 ## What to try (milestone 2, part 1)

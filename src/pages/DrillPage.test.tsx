@@ -12,6 +12,7 @@ import type { Answer, Mode, Question } from '../exercises/framework/types';
 import { type IntervalData, intervalGenerator } from '../exercises/generators/interval';
 import { createFsrsScheduler } from '../srs/scheduler';
 import { db } from '../state/db';
+import { useInputStore } from '../state/inputStore';
 import { useProgressStore } from '../state/progressStore';
 import { renderApp, testServices } from '../test/renderApp';
 
@@ -141,6 +142,11 @@ describe('Drill page', () => {
         services.midi.release(midi, 'midi');
       });
     };
+    // The on-screen piano is asked to show the octaves the answer needs.
+    const [low, high] = [pitchToMidi(d.start), pitchToMidi(d.end)].sort((a, b) => a - b);
+    const focus = useInputStore.getState().pianoFocus;
+    expect(focus?.[0]).toBe((low as number) - ((low as number) % 12));
+    expect(focus?.[1]).toBeGreaterThanOrEqual(high as number);
     tap(pitchToMidi(d.start));
     expect(screen.getByText(/Heard: .* \(1 of 2\)/)).toBeInTheDocument();
     tap(pitchToMidi(d.end));
@@ -155,6 +161,15 @@ describe('Drill page', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     expect(screen.getByText(/Waiting for 2 notes/)).toBeInTheDocument();
+  });
+
+  it('clears the piano focus for other modes and when leaving', async () => {
+    const { unmount } = await start('play', 1);
+    expect(useInputStore.getState().pianoFocus).not.toBeNull();
+    unmount();
+    expect(useInputStore.getState().pianoFocus).toBeNull();
+    await start('read', 1);
+    expect(useInputStore.getState().pianoFocus).toBeNull();
   });
 
   it('hear mode: shows answer buttons and a Play again button, but no staff', async () => {
