@@ -1,23 +1,28 @@
 /**
  * Feedback after each answer (PLAN §6): right or wrong in words and a symbol (not colour alone), the
  * explanation, the correct answer on a staff, the user's notes with mistakes marked, and a button to
- * hear the answer. "Next" takes focus, so Enter moves on.
+ * hear the answer (and save it as MIDI). "Next" takes focus, so Enter moves on.
  */
 import { useEffect, useRef } from 'react';
 import type { CheckResult } from '../../../exercises/framework/types';
 import { Button } from '../Button';
+import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { exportNotes } from './exportNotes';
 import { formatSeconds } from './formatDue';
 import styles from './Drill.module.css';
 
 export function FeedbackPanel({
   result,
+  title,
   slowTargetMs,
   last,
   onPlay,
   onNext,
 }: {
   result: CheckResult;
+  /** Names the MIDI export, e.g. the drill's title. */
+  title: string;
   /** Set when the answer was right but slower than this target: it counts half (timed drills). */
   slowTargetMs?: number;
   /** The last question: the button says "Finish". */
@@ -33,6 +38,7 @@ export function FeedbackPanel({
     panel.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }, []);
   const { feedback } = result;
+  const notes = exportNotes(feedback.audio, feedback.context, feedback.answer);
   return (
     <section
       ref={panel}
@@ -78,6 +84,7 @@ export function FeedbackPanel({
       </div>
       <div className={styles.row}>
         {feedback.audio.length > 0 && <Button onClick={onPlay}>▶ Hear the answer</Button>}
+        {notes && <MidiExport title={`${title}: answer`} notes={() => notes} />}
         <Button ref={next} variant="primary" onClick={onNext}>
           {last ? 'Finish' : 'Next'}
         </Button>

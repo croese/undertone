@@ -167,6 +167,7 @@ describe('timed feedback and summary', () => {
     render(
       <FeedbackPanel
         result={right}
+        title="Drill"
         slowTargetMs={2500}
         last={false}
         onPlay={vi.fn()}
@@ -175,6 +176,7 @@ describe('timed feedback and summary', () => {
     );
     expect(screen.getByText(/slower than the 2.5 s target, so it counts half/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Hear the answer/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Save as MIDI/ })).not.toBeInTheDocument();
   });
 
   it('shows the target time and the slow answers in the summary', () => {

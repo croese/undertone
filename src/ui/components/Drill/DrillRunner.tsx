@@ -74,6 +74,7 @@ export function DrillRunner({
       </div>
       <PromptView
         prompt={question.prompt}
+        title={plan.drill.title}
         onPlay={(withContext) => {
           play(question.prompt.audio, withContext ? question.prompt.context : undefined);
         }}
@@ -89,6 +90,7 @@ export function DrillRunner({
         <FeedbackPanel
           key={`feedback-${number}`}
           result={lastResult}
+          title={plan.drill.title}
           slowTargetMs={lastRecord?.slow ? plan.drill.tiers[lastRecord.tier]?.targetMs : undefined}
           last={records.length >= plan.length}
           onPlay={() => {

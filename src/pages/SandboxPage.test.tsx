@@ -165,4 +165,52 @@ describe('Sandbox Live Namer', () => {
     expect(screen.getByRole('heading', { name: 'Now playing' })).toBeInTheDocument();
     disconnect();
   });
+
+  it('MIDI export: the last chord held stays exportable after release', async () => {
+    const { hold, release, disconnect } = await setup();
+    expect(screen.getByRole('button', { name: 'Save as MIDI: Chord' })).toBeDisabled();
+    hold(60, 64, 67);
+    release(60, 64, 67);
+    const button = screen.getByRole('button', { name: 'Save as MIDI: C' });
+    expect(button).toBeEnabled();
+    expect(button).toHaveTextContent('MIDI: C');
+    disconnect();
+  });
+
+  it('MIDI export: the recorder takes what is played between Record and Stop', async () => {
+    const user = userEvent.setup();
+    const { hold, release, disconnect } = await setup();
+    hold(60);
+    release(60); // before Record: not in the take
+    await user.click(screen.getByRole('button', { name: /Record/ }));
+    expect(screen.getByText('Recording: play something')).toBeInTheDocument();
+    hold(62);
+    release(62);
+    hold(64, 67);
+    expect(screen.getByText('Recording: 3 notes')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Stop/ }));
+    expect(screen.getByText(/^Take: 3 notes, \d+\.\d s$/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save as MIDI: Sandbox take 1' })).toBeEnabled();
+    release(64, 67);
+    disconnect();
+  });
+
+  it("MIDI export: the circle saves its key's I–IV–V–I and the ladder its chords", async () => {
+    const user = userEvent.setup();
+    const { disconnect } = await setup();
+    await user.click(screen.getByRole('tab', { name: 'Circle of fifths' }));
+    await user.click(screen.getByRole('button', { name: /^D major/ }));
+    expect(
+      screen.getByRole('button', { name: 'Save as MIDI: I–IV–V–I in D major' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Chord ladder' }));
+    expect(
+      screen.getByRole('button', { name: 'Save as MIDI: Diatonic triads in D major' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^V: A,/ }));
+    expect(
+      screen.getByRole('button', { name: 'Save as MIDI: V (A) in D major' }),
+    ).toBeInTheDocument();
+    disconnect();
+  });
 });

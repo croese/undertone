@@ -4,7 +4,8 @@
  *
  * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
- * inversion, Roman numeral and other readings. Below it, a StaffEntry to write notes and have them named.
+ * inversion, Roman numeral and other readings. The last chord held can be saved as MIDI, and a recorder
+ * saves what you play as a .mid take (M3). Below, a StaffEntry to write notes and have them named.
  *
  * The key is chosen by hand or auto-detected from recent notes (keyStore; detection runs in
  * app/wiring.ts, so the dock spells with the same key). All naming comes from `engine/namer.ts`; this
@@ -15,13 +16,16 @@ import { useSearchParams } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { identifyChord } from '../engine/chord';
 import { formatKey, type KeyContext } from '../engine/key';
-import { nameNotes } from '../engine/namer';
+import { nameNotes, type NamerResult } from '../engine/namer';
 import { formatPitch, type Pitch } from '../engine/pitch';
+import { stepsToNotes } from '../io/midi/midiFile';
 import { romanNumeral } from '../engine/roman';
 import { ChordLadder } from '../ui/components/ChordLadder/ChordLadder';
 import { CircleOfFifths } from '../ui/components/CircleOfFifths/CircleOfFifths';
 import { KeySelect } from '../ui/components/KeySelect/KeySelect';
 import { NamerReadout } from '../ui/components/LiveNamer/NamerReadout';
+import { MidiExport } from '../ui/components/MidiExport/MidiExport';
+import { Recorder } from '../ui/components/Recorder/Recorder';
 import namerStyles from '../ui/components/LiveNamer/LiveNamer.module.css';
 import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
 import { Staff } from '../ui/components/Staff/Staff';
@@ -55,6 +59,21 @@ function WrittenName({ pitches, keyContext }: { pitches: Pitch[]; keyContext: Ke
       ) : null}
     </p>
   );
+}
+
+/** A short name for a held note set, for its MIDI file: "Cmaj7", "M3", "E♭4". */
+function exportTitle(result: NamerResult): string {
+  switch (result.kind) {
+    case 'chord':
+      return result.best.chord.symbol;
+    case 'interval':
+      return `${result.pitches.map(formatPitch).join('–')} (${result.name})`;
+    case 'note':
+    case 'notes':
+      return result.pitches.map(formatPitch).join(' ');
+    case 'empty':
+      return 'Chord';
+  }
 }
 
 const TABS = [
@@ -132,6 +151,10 @@ function LiveNamer({ keyContext }: { keyContext: KeyContext }) {
     [sounding, latched],
   );
   const result = useMemo(() => nameNotes(notes, keyContext), [notes, keyContext]);
+  // The last notes held stay exportable after you let go (you need a hand free to click).
+  const [lastHeld, setLastHeld] = useState<number[]>([]);
+  if (notes.length > 0 && notes !== lastHeld) setLastHeld(notes);
+  const lastResult = useMemo(() => nameNotes(lastHeld, keyContext), [lastHeld, keyContext]);
   const columns = useMemo(
     () => [{ notes: result.kind === 'empty' ? [] : result.pitches.map((pitch) => ({ pitch })) }],
     [result],
@@ -156,6 +179,23 @@ function LiveNamer({ keyContext }: { keyContext: KeyContext }) {
             <NamerReadout result={result} keyName={formatKey(keyContext)} />
           </div>
         </div>
+        <div className={styles.row}>
+          <MidiExport
+            title={exportTitle(lastResult)}
+            label={lastHeld.length > 0 ? `MIDI: ${exportTitle(lastResult)}` : 'MIDI'}
+            notes={() => stepsToNotes([lastHeld], 2)}
+            disabled={lastHeld.length === 0}
+          />
+          <span className={styles.muted}>Saves the last notes you held as one chord.</span>
+        </div>
+      </section>
+      <section className={styles.card} aria-labelledby="record-heading">
+        <h2 id="record-heading">Record</h2>
+        <p className={styles.muted}>
+          Record what you play, then save it as a MIDI file or drag it into your DAW. Timing is kept
+          as played.
+        </p>
+        <Recorder />
       </section>
       <section className={styles.card} aria-labelledby="write-heading">
         <h2 id="write-heading">Write on the staff</h2>

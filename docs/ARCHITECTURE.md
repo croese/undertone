@@ -120,6 +120,10 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   notes (`noteTracker.ts`), runs chord capture (`chordCapture.ts`: on release / on hold) and sequence
   capture (`sequenceCapture.ts`), and owns **latch mode** (toggle keys, then Submit). A note held by two
   sources is released only when both let go. *Planned:* latency calibration (M5), MIDI output (M3).
+- **MIDI files** (M3b) — `midiFile.ts` writes Standard MIDI Files (format 0: track name, tempo, 4/4, notes;
+  our own writer instead of `@tonejs/midi`, see DECISIONS.md "M3b decisions") and turns played steps into timed
+  notes (`stepsToNotes`, the same timing as `AudioService.playSteps`). `takeRecorder.ts` records note events
+  (with the sustain pedal) as a take for the Sandbox recorder. Both are pure.
 - **Computer keyboard** — `qwerty.ts` (pure mapping by `KeyboardEvent.code`) and `qwertyAdapter.ts`
   (window listeners → MidiService; Z/X octave, Enter/Escape for latch, release-all on window blur).
 - **AudioService** (`io/audio/AudioService.ts`) — lazy-loads Tone.js; `PolySynth` while loading or if
@@ -230,6 +234,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   answers in `FeedbackPanel` and `SessionSummary`; spelling buttons in `StaffEntry`.
 - *Built (M3a):* `CircleOfFifths`, `ChordLadder` (Sandbox tabs, `?tab=circle|ladder`); "Without the cadence" in
   `PromptView`.
+- *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
+  prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
+  Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
+  all seven); `Recorder` (Sandbox: Record / Stop / save the take).
 - *Planned:* `Metronome`, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
@@ -270,7 +278,9 @@ action → `entryReducer` (pitch from `pitchAtPosition`, using the key signature
 actions in `entryInput.ts`; played chords arrive as MidiService `chord` events and are spelled with `spellNotes`.
 While a StaffEntry has focus, the QWERTY adapter ignores keys from inside it (`data-note-entry`).
 
-**MIDI export:** any notated state → engine note list → `@tonejs/midi` → .mid download.
+**MIDI export (M3b):** a component builds timed notes (`stepsToNotes` from what it plays, or `TakeRecorder` from
+what you played) → `MidiExport` → `writeMidiFile` → bytes → a download through a temporary link, or, when dragged,
+a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it's dropped (a DAW, a folder).
 
 ---
 
