@@ -24,6 +24,8 @@ jobs:
 
       # 1. Never release a build that skipped checks. (`check` ends with the production build.)
       - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
 
       # 2. Zip dist/ with run instructions and license/attribution files.
       - name: Package

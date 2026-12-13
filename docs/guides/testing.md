@@ -1,8 +1,8 @@
 # Testing
 
 ## 1. What it does
-Proves the app works without a browser, hardware or speakers: 100+ unit and component tests, plus coverage
-gates (engine ≥ 90%, overall ≥ 70%). Playwright e2e tests arrive in M2.
+Proves the app works without hardware or speakers: 400+ unit and component tests in a simulated DOM, with
+coverage gates (engine ≥ 90%, overall ≥ 70%), plus a few Playwright end-to-end tests in real Chromium (M2).
 
 ## 2. How it works
 - **Vitest** runs `src/**/*.test.{ts,tsx}` in **jsdom** (a simulated DOM), configured in
@@ -25,6 +25,19 @@ gates (engine ≥ 90%, overall ≥ 70%). Playwright e2e tests arrive in M2.
   keyboard; mouse and computer keyboard play without MIDI; latch builds and submits a chord.
   [`SandboxPage.test.tsx`](../../src/pages/SandboxPage.test.tsx) tests M1's: E♭–G–B♭ in B♭ shows "E♭ — IV", and
   g♯ minor spells D♯.
+- **Drill tests:** generators are tested directly with hand-built questions (`interval.test.ts`);
+  `drills.test.ts` generates 25 questions per tier and mode of every drill file and checks that the right answer
+  is marked right ([`intervalAnswers.ts`](../../src/test/intervalAnswers.ts) computes it). Page tests mock
+  `randomSeed` so they know which question comes up (`DrillPage.test.tsx`). SRS tests use fixed dates and helpers in
+  [`srsFixtures.ts`](../../src/test/srsFixtures.ts).
+- **End-to-end** (`npm run test:e2e`, [`tests/e2e/`](../../tests/e2e/), config in
+  [`playwright.config.ts`](../../playwright.config.ts)): builds the app, serves it with `vite preview`, and drives
+  Chromium. [`fixtures.ts`](../../tests/e2e/fixtures.ts) injects a fake Web MIDI device before the page loads
+  (`page.addInitScript`), and the `midi` fixture plays it: `await midi.chord([60, 64])`. Covers: every page loads
+  without console errors, the fake KeyStep names a chord, and the M2 acceptance (interval sessions in read, hear,
+  play and write, then the review date and the Drills page).
+  First time: `npx playwright install chromium`. `npx playwright test --ui` shows the browser step by step;
+  `npx playwright show-report` opens the last report.
 - **Coverage** (`npm test`): v8 coverage, thresholds in `vite.config.ts`. The HTML report is in `coverage/`
   (and uploaded by CI).
 
@@ -35,6 +48,8 @@ mocks. Tests next to code make it obvious what's untested.
 ## 4. Tools
 - **Vitest**: Jest-compatible API (`describe/it/expect`, `vi.fn`, `vi.spyOn`, `vi.useFakeTimers`, `vi.waitFor`).
   A **mock** (`vi.fn`) records calls; a **spy** wraps a real method and can replace its implementation.
+- **Playwright**: drives a real browser. Locators (`page.getByRole('button', { name: 'Start' })`) wait for
+  elements automatically; `expect(locator).toBeVisible()` retries until it passes or times out.
 - **Testing Library**: query like a user (`getByRole('button', { name: 'Submit' })`), act with `user-event`.
 - `vitest related <files>`: runs only tests that import the given files (used by the pre-commit hook).
 

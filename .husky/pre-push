@@ -1,2 +1,4 @@
-# The full gate: the same `npm run check` CI runs (PLAN §10a).
+# The full gate: the same `npm run check` and e2e tests CI runs (PLAN §10a).
+# e2e needs Playwright's Chromium once: `npx playwright install chromium`.
 npm run check
+npm run test:e2e
