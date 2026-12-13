@@ -4,6 +4,46 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · M2b decisions (fundamentals: notes, key signatures, scales, sight-reading)
+
+Asked and decided by the user (§10b):
+- **Timed note naming: speed affects the grade.** Each tier of a timed drill has a target time (`targetMs` in
+  the drill JSON). A right answer slower than the target still shows as correct but counts half towards the SRS
+  grade, and the summary shows the typical time against the target. No countdown. *Alt:* show the time only;
+  a countdown that marks slow answers wrong. *Why:* reading fluency is the goal of the timed drills, without the
+  stress of a clock on screen.
+- **Writing key signatures: place accidentals on the staff** (new `KeySignatureEntry`). Checked for type, count,
+  order (F C G D A E B / B E A D G C F) and each accidental's line or space, with an explanation of the first
+  problem. *Alt:* pick the accidentals from a list; only multiple choice.
+- **Two-step spelling in StaffEntry:** with a note selected, a row of its spellings (G♯ | A♭) appears under the
+  staff; R and the accidental keys still work. *Alt:* a separate input used only by some drills.
+
+Agent decisions (flagged in the PR):
+- **Targets:** 4 s for a new clef, 2.5 s for the faster tier, 3–5 s with ledger lines or C clefs. Half credit for
+  slow answers (not zero), so slowness lowers the grade without hiding that the reading was right.
+- **Letter keys answer note names.** Choice options can carry a `key`; ChoiceAnswer listens in the capture phase
+  and stops the event, so the computer-keyboard piano doesn't also play. Number keys still work.
+- **Key signature typing:** letters place an accidental of the current type at its standard place for the clef
+  (positions from the same tables VexFlow uses, `engine/notation.ts keySignatureLayout`). `#` and `-` switch
+  type; `b` means "flats" only as the first key of an empty signature in sharp mode, otherwise it's the letter
+  B (so `# f c g d a e b` ends with B♯, and `b b e` gives B♭ E♭). Clicks can place an accidental anywhere, so
+  wrong lines or spaces are possible and get their own feedback. The glyphs are an SVG overlay over an empty
+  VexFlow staff.
+- **Playing a sequence (`steps` answers):** with one note per step every key press is a step (legato playing
+  works); with chords, each captured chord is a step (chord-capture setting; latch Submit). Scales are played
+  this way, one octave up.
+- **Sight-reading tiers:** single notes → three-note steps → 4–5 notes with leaps → melodies in keys up to three
+  sharps or flats → triads. Pitch only; rhythm waits for M5. Notes are diatonic to the key shown.
+- **Key signature read mode** offers six keys: the answer and its nearest neighbours by signature.
+- **New material in Practice today comes from a two-chapter window:** the earliest chapter with anything new and
+  the next. Without it, the read → hear → write → play rotation pulled chapter 3 "hear minor scales" into a first
+  session because chapters 1–2 have no ear drills.
+- **One-note-per-column entry (melodies, scales):** each typed letter is the next note while there's room,
+  instead of replacing the note just typed (or the given tonic).
+- **Spelling buttons** leave out double sharps and flats unless the note already is one (R still reaches them).
+- **Minor keys stay lower case** in feedback (DECISIONS M1), so sentences start "The key of b minor…" rather than
+  capitalising the key name.
+
 ## 2026-12-13 · Live notes play without Tone's lookAhead (M2a review)
 Reported by the user: a click before each note when playing the MIDI keyboard. The samples start cleanly (no
 click; onset ~14 ms), but every note was scheduled at Tone.js's default "now + 0.1 s lookAhead", so the KeyStep's

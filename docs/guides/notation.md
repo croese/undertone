@@ -50,6 +50,22 @@ stack. [`StaffEntry.tsx`](../../src/ui/components/StaffEntry/StaffEntry.tsx) onl
   R respells (D♯ → E♭ → F𝄫 …), Space starts the next column, Backspace deletes, Cmd/Ctrl+Z undoes.
 - **Playing:** while focused (or while focus is in the piano dock), it listens to MidiService `chord` events and adds
   each as a new column, spelled by `spellNotes` for the key (PLAN §5). R fixes the spelling if needed.
+- **Spelling buttons** (PLAN §5.3 two-step input, M2b): with a note selected, a row of its spellings (G♯ | A♭) appears
+  under the staff (`spellingOptions`); clicking one dispatches `spell`. Double sharps and flats are left out unless the
+  note already is one.
+- **Melodies:** when a column holds one note (scales, melodic answers), each typed letter is the next note while
+  there's room, rather than replacing the last one or a given starting note.
+
+### Writing key signatures (KeySignatureEntry)
+[`KeySignatureEntry.tsx`](../../src/ui/components/KeySignatureEntry/KeySignatureEntry.tsx) draws an empty `Staff`
+and lays an SVG of ♯/♭ glyphs over it, using the layout `Staff` reports (middle-line y, line spacing, where notes
+start). It doesn't use VexFlow's key signature, because the user may put accidentals in the wrong order or place,
+and the checker needs to see exactly that. Its value is a list of `{ position, accidental }`.
+[`keySignatureModel.ts`](../../src/ui/components/KeySignatureEntry/keySignatureModel.ts) holds the rules:
+- **Click:** the line or space hit (same arithmetic as StaffEntry) gets an accidental of the current type.
+- **Keys:** a letter puts the current type at its standard place for the clef (`keySignatureLayout` in
+  `engine/notation.ts`, the same positions VexFlow uses); `#` and `-` switch type; `b` means "flats" only as the first
+  key of an empty signature, otherwise it's the letter B. Backspace removes the last one.
 - While it has focus, the computer-keyboard piano is paused (see [midi-and-input.md](midi-and-input.md)).
 
 ### The Live Namer (Sandbox)

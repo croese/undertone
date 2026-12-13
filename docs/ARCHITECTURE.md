@@ -156,6 +156,19 @@ Pure TypeScript (no React): questions are data, the UI draws them (DECISIONS.md,
 | `generators/interval.ts` | Interval questions in all four modes, with spelled feedback and confusions. |
 | `registry.ts`, `drills.ts` | Generators by id; the built-in drills from `src/content/drills/*.json`, validated at load. |
 
+*Built (M2b):*
+| Module | What it does |
+|---|---|
+| `generators/shared.ts` | Param parsing, spelling played notes like the expected ones, naming lines and spaces ("the 2nd space"). |
+| `generators/note.ts` | Single notes in four clefs: name (letter keys), register (octave), write, play. Timed tiers. |
+| `generators/keySignature.ts` | Major/minor key signatures: identify (read) and write (place the accidentals). |
+| `generators/scale.ts` | Major and three minor forms: identify by sight or ear, write on the staff, play. |
+| `generators/sightReading.ts` | Notated patterns (notes, melodies in a key, triads) to play, checked step by step. |
+
+Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (placed accidentals). Every generator
+also has `solve(question)`, the right answer, used by tests that answer every drill. Drill tiers can set
+`targetMs` (timed drills: slow right answers count half).
+
 User-made sets (M4) will use the same JSON format.
 
 ### App state (`src/state/`) — Zustand
@@ -184,7 +197,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   implementation and the only importer of ts-fsrs. Cards are plain data (epoch ms).
 - `srs/items.ts`: SRS item = drill × tier × mode; session accuracy → rating; next-tier unlocking.
 - `srs/practice.ts`: Review due queue; Practice today (due reviews + new material in course order, rotating
-  modes; weak spots join in M3).
+  modes within a two-chapter window; weak spots join in M3).
 - `state/progressRepo.ts` + `progressStore.ts`: load items; save a session (item, session, attempts, mistakes) in
   one transaction. Mistakes are logged as confusions (expected → given) for the Weak Spots page (M3).
 
@@ -200,6 +213,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   (number keys), `StaffAnswer` (StaffEntry + Check), `PlayAnswer` (collects played notes), `FeedbackPanel`,
   `SessionSummary`; pages `DrillsPage`, `DrillPage` (`/drills/:id?mode=&tier=&questions=`), `PracticePage`
   (`/practice`, `?only=review`); Home shows Practice today and Review due.
+- *Built (M2b):* `KeySignatureEntry` (place sharps/flats on a staff; key handling in `keySignatureModel.ts`),
+  `Drill/StepsAnswer` (play a sequence), `Drill/KeySignatureAnswer`; letter-key answers in `ChoiceAnswer`; slow
+  answers in `FeedbackPanel` and `SessionSummary`; spelling buttons in `StaffEntry`.
 - *Planned:* `CircleOfFifths`, `Metronome`, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
@@ -292,7 +308,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (latency calibration → M5, MIDI out → M3) |
 | Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (chromatic Roman numerals → M6; rhythm in StaffEntry → M5; multi-voice → M7) |
 | Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
-| Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | planned |
+| Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
 | Chords, functional ear training, Weak Spots, MIDI export/out (M3) | planned |
 | Lessons, course map, placement test, custom sets (M4) | planned |
 | Rhythm (M5) | planned |

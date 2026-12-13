@@ -4,7 +4,8 @@
 Drills ask questions in four modes (**read** a staff, **write** on a staff, **hear** a sound, **play** on a
 keyboard), give specific feedback, run in sessions, and come back for review on a spaced-repetition schedule.
 See [ARCHITECTURE §3 Exercises](../ARCHITECTURE.md#exercises-srcexercises) and
-[§3 SRS](../ARCHITECTURE.md#srs-progress-and-mistakes-srcsrs-srcstate). Built in M2.
+[§3 SRS](../ARCHITECTURE.md#srs-progress-and-mistakes-srcsrs-srcstate). Built in M2 (M2a: framework and
+intervals; M2b: notes, key signatures, scales, sight-reading).
 
 ## 2. How it works
 
@@ -14,12 +15,18 @@ content/drills/*.json ──▶ exercises/ (pure) ──▶ ui/components/Drill/
  drill data               generate · check · session     draw prompt, input, feedback    grade · schedule · save
 ```
 
-**Generators** ([`src/exercises/generators/`](../../src/exercises/generators/)) are the code for one question type.
-[`interval.ts`](../../src/exercises/generators/interval.ts) implements the `Generator` interface
-([`framework/types.ts`](../../src/exercises/framework/types.ts)):
+**Generators** ([`src/exercises/generators/`](../../src/exercises/generators/)) are the code for one question type:
+`note` (name, octave, write, play a single note), `keySignature`, `scale`, `interval` and `sightReading`. Each
+implements the `Generator` interface ([`framework/types.ts`](../../src/exercises/framework/types.ts)):
 - `parse(params)`: validates the drill's params with a zod schema and fills defaults.
 - `generate(rng, params, mode)` → a `Question`: `prompt` (text, optional staff, optional sounds), `input` (what to
-  collect: `choice`, `staff` or `notes`) and `data` (the generator's own record, used by `check`).
+  collect: `choice`, `staff`, `notes`, `steps` (a played sequence) or `keySignature` (placed accidentals)) and
+  `data` (the generator's own record, used by `check`).
+- `solve(question)` → the right answer. Tests use it to answer every drill.
+
+Shared helpers are in [`shared.ts`](../../src/exercises/generators/shared.ts): `positionName` / `whereOnStaff`
+name a line or space the way the book counts them ("the 2nd space (treble clef spaces, bottom to top: F A C E)"),
+and `spellLike` spells a played note like the expected one, so a wrong note next to G♯ reads G or A, not A𝄫.
 - `check(question, answer)` → `{ correct, feedback, confusion? }`. Feedback says *why* ("E4–G♯4: E F G = 3 letter
   names → a 3rd; 4 half steps → major 3rd"), notates the answer, notates the user's notes with wrong ones marked,
   and gives the sound to play. A wrong answer also returns a **confusion** (`interval: M3 → m3`) for the mistake log.
@@ -45,8 +52,14 @@ course order (book section, then `order`).
 session replays exactly. After 4 right answers in a row the questions come from the next tier ("stretch"); 2 misses
 step back down. [`useDrillSession`](../../src/ui/components/Drill/useDrillSession.ts) wraps this in React, times
 answers and plays hear-mode sounds; [`DrillRunner`](../../src/ui/components/Drill/DrillRunner.tsx) picks the input
-component for the question's kind: `ChoiceAnswer` (buttons, number keys), `StaffAnswer` (StaffEntry + Check/Enter)
-or `PlayAnswer` (collects notes from MidiService `chord` events until it has enough).
+component for the question's kind: `ChoiceAnswer` (buttons; number keys, or an option's own letter key),
+`StaffAnswer` (StaffEntry + Check/Enter), `PlayAnswer` (collects notes from MidiService `chord` events until it
+has enough), `StepsAnswer` (a played sequence, one step per key press or per chord) or `KeySignatureAnswer`
+(KeySignatureEntry + Check/Enter).
+
+**Timed drills.** A tier can set `targetMs`. A right answer slower than that is recorded as `slow`: it still
+shows as correct ("slower than the 2.5 s target, so it counts half"), but counts 0.5 towards the accuracy the SRS
+grade uses. The summary shows the typical time against the target. The note-naming drills use this.
 
 **Spaced repetition** ([`src/srs/`](../../src/srs/)). One SRS item = drill × tier × mode (`intervals.perfect/0/hear`).
 When a session ends, [`items.ts`](../../src/srs/items.ts) turns its accuracy into a rating (< 60% Again,
@@ -55,7 +68,8 @@ session went well (≥ 85%). [`progressStore.recordSession`](../../src/state/pro
 session, every attempt and every mistake in one IndexedDB transaction.
 [`practice.ts`](../../src/srs/practice.ts) builds **Review due** (every due item, most overdue first) and
 **Practice today** (blocks of 8 questions: about 70% due reviews, the rest new material in course order, rotating
-modes).
+modes). New material is drawn first from a two-chapter window (the earliest chapter with anything new, and the
+next), so a mode with nothing early in the course doesn't pull in a drill from much later.
 
 One play-mode answer, end to end: KeyStep → MidiService `chord` event → `PlayAnswer` collects 2 notes →
 `answerQuestion` → `intervalGenerator.check` → `FeedbackPanel` → … last question → `recordSession` → FSRS →
@@ -79,10 +93,10 @@ One play-mode answer, end to end: KeyStep → MidiService `chord` event → `Pla
 
 ## 5. Changing it safely
 - **New drill with an existing generator:** add a JSON file in `src/content/drills/`. `drills.test.ts` loads it and
-  answers 25 generated questions per tier and mode correctly, so a bad file fails CI. Never rename a shipped drill
+  answers 25 generated questions per tier and mode correctly (with `solve`), so a bad file fails CI. Never rename a shipped drill
   `id`: progress is stored against it.
 - **New question type:** write a generator in `generators/` (params schema, generate, check with specific
-  feedback), register it in [`registry.ts`](../../src/exercises/registry.ts), add tests like `interval.test.ts`.
+  feedback, solve), register it in [`registry.ts`](../../src/exercises/registry.ts), add tests like `interval.test.ts`.
   If it needs a new answer kind, add it to `AnswerSpec`/`Answer` and an input component in `DrillRunner`.
 - **Grading and unlocking** live in `srs/items.ts` (tested in `items.test.ts`); Practice today's mix in
   `srs/practice.ts` (`practice.test.ts`).
@@ -92,5 +106,7 @@ One play-mode answer, end to end: KeyStep → MidiService `chord` event → `Pla
 ## 6. Try it yourself
 - Add a drill "Thirds only, bass clef" (`intervals.thirds-bass`) with one tier. Run `npm test`, then find it on
   the Drills page.
+- Make the bass clef notes drill stricter: give its second tier `"targetMs": 1500`, run a session slowly, and
+  watch the summary's "Right but slow" line and the grade change.
 - Make hear mode also accept a played answer: in `interval.ts`, return `{ kind: 'notes', count: 2 }` for hear mode
   and extend `checkNotes` so it compares the played interval's size rather than the exact notes.

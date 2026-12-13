@@ -61,6 +61,15 @@ enter notes. See [notation.md](notation.md).
 two notes together (one chord event) or one after the other (two). With chord capture "on release", each event
 comes when you let go of the keys. Number keys 1–9 pick multiple-choice answers; they aren't piano keys.
 
+**Playing a sequence** (M2b: scales, sight-reading). [`StepsAnswer`](../../src/ui/components/Drill/StepsAnswer.tsx)
+needs to know where one step ends. For single notes it counts each `noteOn` as a step, so legato playing (holding one
+key while pressing the next) works; chord capture "on release" would merge those into one chord. For chords it takes
+each `chord` event (chord capture, or latch Submit) as a step.
+
+**Letter keys as answers** (M2b). Note-naming questions take A–G as answers, but those are also piano keys (A = C4).
+`ChoiceAnswer` listens in the **capture** phase on `window` and stops the event when a key matches an option, so the
+QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still play.
+
 ## 3. Why it's built this way
 - One event stream: drills never care what you played on (PLAN §1, ARCHITECTURE §2).
 - MidiService knows nothing about React or Zustand; tests drive it with a fake `MIDIAccess`
