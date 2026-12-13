@@ -14,6 +14,14 @@ import { formatPitchName, type Pitch, pitchToMidi } from '../../engine/pitch';
 import { diatonicChord, type RomanAnalysis, romanNumeral } from '../../engine/roman';
 import { pick, randomInt, type Rng, shuffle } from '../framework/rng';
 import type { Answer, CheckResult, Generator, Mode, Notation, Question } from '../framework/types';
+
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/** The scale degree a Roman numeral label starts with ("vii°⁷" → 7, "IV⁶" → 4), for `focus`. */
+function degreeOfNumeral(label: string): number | undefined {
+  const numeral = /^(vii|vi|v|iv|iii|ii|i)/i.exec(label)?.[1];
+  return numeral ? NUMERALS.indexOf(numeral.toUpperCase()) + 1 : undefined;
+}
 import {
   type ChordTarget,
   checkChord,
@@ -313,6 +321,15 @@ export const romanGenerator: Generator<RomanParams, RomanData> = {
   id: 'roman',
   modes: ['read', 'write', 'hear', 'play'],
   parse: (params) => parseWith(romanParamsSchema, params),
+  focus: (params, c) => {
+    const mode = /^roman:(major|minor)$/.exec(c.topic)?.[1] as KeyContext['mode'] | undefined;
+    if (!mode) return null;
+    const want = degreeOfNumeral(c.expected);
+    const got = degreeOfNumeral(c.given);
+    if (want === undefined || got === undefined) return null;
+    // The right chord in the wrong inversion: practise that chord (its inversions) alone.
+    return { ...params, keyModes: [mode], degrees: want === got ? [want, want] : [want, got] };
+  },
   generate,
   check,
   solve,

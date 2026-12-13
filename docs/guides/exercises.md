@@ -77,9 +77,27 @@ When a session ends, [`items.ts`](../../src/srs/items.ts) turns its accuracy int
 session went well (≥ 85%). [`progressStore.recordSession`](../../src/state/progressStore.ts) saves the item, the
 session, every attempt and every mistake in one IndexedDB transaction.
 [`practice.ts`](../../src/srs/practice.ts) builds **Review due** (every due item, most overdue first) and
-**Practice today** (blocks of 8 questions: about 70% due reviews, the rest new material in course order, rotating
-modes). New material is drawn first from a two-chapter window (the earliest chapter with anything new, and the
+**Practice today** (blocks of 8 questions: about 50% due reviews, 30% weak spots, 20% new material in course order,
+rotating modes; a share that can't be filled passes its blocks to reviews, then weak spots, then new). New material is drawn first from a two-chapter window (the earliest chapter with anything new, and the
 next), so a mode with nothing early in the course doesn't pull in a drill from much later.
+
+**Weak spots and targeted drills** (M3b). Every wrong answer's confusion is saved (`mistakes` table). The
+[`weakSpots.ts`](../../src/srs/weakSpots.ts) module groups them by topic and confused pair, both ways round
+(`m6 → M6` and `M6 → m6` are one weak spot, keyed `["interval","M6","m6"]`), and weighs each mistake by age: 1 when
+fresh, halving every 14 days. Below 0.25 a weak spot isn't listed. A targeted session at 90% or better clears it:
+mistakes before it stop counting. The progress store keeps the last eight weeks of mistakes in memory, so the
+[Weak Spots page](../../src/pages/WeakSpotsPage.tsx), Home and Practice today rank them without reading the database.
+
+A **targeted drill** is the weak spot's latest drill, tier and mode, narrowed by the generator's optional
+`focus(params, confusion)`: `interval` sets `intervals` to the pair, `cadence` and `scale` their `types`, `chord`
+its `qualities` (from quality names, symbols, or what was written or played), `roman` and `scaleDegree` their
+`degrees` and key mode (one degree when it was the right chord in the wrong inversion). `focus` reads the labels the
+generator logged, so it also works for mistakes saved before it existed; when it can't narrow (key signatures,
+note names, a played note), the targeted drill is the same tier as it is. `focusDrill` (in
+[`drill.ts`](../../src/exercises/framework/drill.ts)) also drops the harder tiers so the session can't stretch.
+Targeted sessions are practice-only: `recordFocusSession` saves the session (item id `weak:<key>`), attempts and
+mistakes, but no SRS item. They run from the Weak Spots page (`/drills/:id?mode=&tier=&focus=<key>`) or as Practice
+today's weak-spot blocks.
 
 One play-mode answer, end to end: KeyStep → MidiService `chord` event → `PlayAnswer` collects 2 notes →
 `answerQuestion` → `intervalGenerator.check` → `FeedbackPanel` → … last question → `recordSession` → FSRS →
@@ -109,7 +127,11 @@ One play-mode answer, end to end: KeyStep → MidiService `chord` event → `Pla
   feedback, solve), register it in [`registry.ts`](../../src/exercises/registry.ts), add tests like `interval.test.ts`.
   If it needs a new answer kind, add it to `AnswerSpec`/`Answer` and an input component in `DrillRunner`.
 - **Grading and unlocking** live in `srs/items.ts` (tested in `items.test.ts`); Practice today's mix in
-  `srs/practice.ts` (`practice.test.ts`).
+  `srs/practice.ts` (`practice.test.ts`); weak-spot ranking in `srs/weakSpots.ts` (`weakSpots.test.ts`).
+- **Targeted drills:** give a new generator a `focus` if its confusions name things its params can select.
+  [`focus.test.ts`](../../src/exercises/focus.test.ts) answers every built-in drill wrongly, narrows on the logged
+  confusion and checks the narrowed drill asks about at most those two things. Changing a confusion's labels
+  changes weak-spot keys: old mistakes then count as a separate weak spot until they fade.
 - Pitfall: a generator must produce at least one question for every combination of params it allows, or it throws
   "No notes fit". `drills.test.ts` catches this for the built-in drills.
 
@@ -118,5 +140,7 @@ One play-mode answer, end to end: KeyStep → MidiService `chord` event → `Pla
   the Drills page.
 - Make the bass clef notes drill stricter: give its second tier `"targetMs": 1500`, run a session slowly, and
   watch the summary's "Right but slow" line and the grade change.
+- Give `keySignature` a `focus`: for a confusion between two keys, narrow `keyModes` and set `maxSharps`/`maxFlats`
+  so only keys up to the larger signature come up. Add a case to `focus.test.ts`.
 - Make hear mode also accept a played answer: in `interval.ts`, return `{ kind: 'notes', count: 2 }` for hear mode
   and extend `checkNotes` so it compares the played interval's size rather than the exact notes.

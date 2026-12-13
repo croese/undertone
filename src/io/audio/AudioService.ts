@@ -10,6 +10,11 @@
  *   MIDI input is *not* a user gesture: with only a MIDI keyboard, audio stays locked until the user
  *   clicks or presses a key (the UI shows a prompt for that).
  *
+ * Playback route (M3b, PLAN §5 "MIDI output"): what the app plays (`playChord`, `playSteps`) goes to the
+ * built-in piano, a `NoteSink` (MIDI out, wired in `app/wiring.ts`), or both. Live notes (`noteOn`/`noteOff`,
+ * the "play sound for my keyboard" echo) always use the built-in piano; the keyboard's MIDI echo is wired
+ * separately. A sink needs no unlocked audio, so MIDI-out-only playback works before the first click.
+ *
  * Tone.js is imported lazily so the (large) audio code isn't in the first page load and unit tests
  * can swap it for a fake. `preload()` fetches it right after the first render and starts loading the
  * samples (without starting the audio context), so that `unlock()` can call `Tone.start()`
@@ -45,6 +50,17 @@ export function sampleUrlMap(): Record<string, string> {
 }
 
 type StatusListener = (status: AudioStatus) => void;
+
+/** Somewhere else to send playback, e.g. a MIDI output. */
+export interface NoteSink {
+  noteOn(midi: number, velocity: number): void;
+  noteOff(midi: number): void;
+}
+
+export interface PlaybackRoute {
+  builtIn: boolean;
+  sink: NoteSink | null;
+}
 
 /**
  * After audio starts, how long notes wait for the piano samples before falling back to the synth.
@@ -199,11 +215,39 @@ export class AudioService {
     this.synth?.triggerRelease(note, now);
   }
 
+  private route: PlaybackRoute = { builtIn: true, sink: null };
+
+  /** Where `playChord` and `playSteps` send notes. Ends anything they're playing on the old route. */
+  setPlaybackRoute(route: PlaybackRoute): void {
+    this.stopSteps();
+    this.route = route;
+  }
+
+  /** Playback goes somewhere that doesn't need a click to start (a MIDI output). */
+  get playsWithoutGesture(): boolean {
+    return this.route.sink !== null;
+  }
+
+  private playbackOn(midi: number, velocity: number): void {
+    if (this.route.builtIn) this.noteOn(midi, velocity);
+    this.route.sink?.noteOn(midi, velocity);
+  }
+
+  private playbackOff(midi: number): void {
+    if (this.route.builtIn) this.noteOff(midi);
+    this.route.sink?.noteOff(midi);
+  }
+
   /** Play notes together for a duration in seconds (e.g. a "test sound" button). */
   playChord(midis: number[], seconds = 1.2, velocity = 90): void {
-    for (const m of midis) this.noteOn(m, velocity);
+    const route = this.route;
+    for (const m of midis) this.playbackOn(m, velocity);
     globalThis.setTimeout(() => {
-      for (const m of midis) this.noteOff(m);
+      // Off on the route the notes started on, even if it changed meanwhile.
+      for (const m of midis) {
+        if (route.builtIn) this.noteOff(m);
+        route.sink?.noteOff(m);
+      }
     }, seconds * 1000);
   }
 
@@ -223,7 +267,7 @@ export class AudioService {
     const sounding = new Set<number>();
     const stop = () => {
       for (const t of timers) globalThis.clearTimeout(t);
-      for (const m of sounding) this.noteOff(m);
+      for (const m of sounding) this.playbackOff(m);
       sounding.clear();
       if (this.stopSteps === stop) this.stopSteps = () => undefined;
     };
@@ -238,14 +282,14 @@ export class AudioService {
       timers.push(
         globalThis.setTimeout(() => {
           for (const m of step) {
-            this.noteOn(m, velocity);
+            this.playbackOn(m, velocity);
             sounding.add(m);
           }
         }, at * 1000),
         globalThis.setTimeout(
           () => {
             for (const m of step) {
-              this.noteOff(m);
+              this.playbackOff(m);
               sounding.delete(m);
             }
           },

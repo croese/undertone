@@ -1,6 +1,7 @@
 /**
  * A fake Web MIDI implementation for tests (no hardware needed). Mirrors the parts of the API
- * MidiService uses: requestMIDIAccess, MIDIAccess.inputs + onstatechange, MIDIInput.onmidimessage.
+ * MidiService uses: requestMIDIAccess, MIDIAccess.inputs/outputs + onstatechange,
+ * MIDIInput.onmidimessage, MIDIOutput.send.
  */
 
 export class FakeMidiInput {
@@ -30,9 +31,35 @@ export class FakeMidiInput {
   }
 }
 
+/** An output that records what was sent to it. */
+export class FakeMidiOutput {
+  state: 'connected' | 'disconnected' = 'connected';
+  readonly sent: number[][] = [];
+  /** A loopback (like the macOS IAC Driver): everything sent comes straight back on this input. */
+  loopTo: FakeMidiInput | null = null;
+  constructor(
+    public id: string,
+    public name: string,
+    public manufacturer = 'Fake',
+  ) {}
+
+  send(data: number[]): void {
+    this.sent.push([...data]);
+    this.loopTo?.send(data);
+  }
+}
+
+/** A virtual port both ways, like "IAC Driver Bus 1": an output whose sends arrive on the input. */
+export function fakeLoopbackPort(id: string, name: string, manufacturer = 'Apple Inc.') {
+  const input = new FakeMidiInput(`${id}-in`, name, manufacturer);
+  const output = new FakeMidiOutput(`${id}-out`, name, manufacturer);
+  output.loopTo = input;
+  return { input, output };
+}
+
 export class FakeMidiAccess {
   inputs = new Map<string, FakeMidiInput>();
-  outputs = new Map<string, unknown>();
+  outputs = new Map<string, FakeMidiOutput>();
   onstatechange: ((e: Event) => void) | null = null;
   sysexEnabled = false;
 
@@ -43,9 +70,15 @@ export class FakeMidiAccess {
   }
 
   unplug(id: string): void {
-    const input = this.inputs.get(id);
-    if (!input) return;
-    input.state = 'disconnected';
+    const port = this.inputs.get(id) ?? this.outputs.get(id);
+    if (!port) return;
+    port.state = 'disconnected';
+    this.onstatechange?.(new Event('statechange'));
+  }
+
+  plugOutput(output: FakeMidiOutput): void {
+    output.state = 'connected';
+    this.outputs.set(output.id, output);
     this.onstatechange?.(new Event('statechange'));
   }
 }

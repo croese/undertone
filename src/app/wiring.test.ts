@@ -1,9 +1,10 @@
 import { act } from '@testing-library/react';
-import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
+import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput, fakeLoopbackPort } from '../test/fakeMidi';
 import { testServices } from '../test/renderApp';
 import { formatKey } from '../engine/key';
 import { useInputStore } from '../state/inputStore';
 import { useKeyStore } from '../state/keyStore';
+import { useProgressStore } from '../state/progressStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
 import { fakeAudio } from '../test/fakeTone';
 import { MidiService } from '../io/midi/MidiService';
@@ -166,5 +167,173 @@ describe('preloadAudioWhenIdle', () => {
     vi.advanceTimersByTime(1000);
     expect(preload).toHaveBeenCalledOnce();
     vi.useRealTimers();
+  });
+});
+
+describe('connectServices: MIDI output', () => {
+  beforeEach(() => {
+    useSettingsStore.setState(DEFAULT_SETTINGS);
+    useInputStore.getState().patch({ playbackToMidi: false, outputConnected: false });
+  });
+
+  async function connected() {
+    const access = new FakeMidiAccess();
+    const out = new FakeMidiOutput('iac', 'IAC Bus 1');
+    access.plugOutput(out);
+    const services = testServices(access);
+    const route = vi.spyOn(services.audio, 'setPlaybackRoute');
+    const disconnect = connectServices(services, window);
+    await vi.waitFor(() => {
+      expect(useInputStore.getState().midiStatus).toBe('ready');
+    });
+    return { access, out, services, route, disconnect };
+  }
+
+  it('routes app playback to the chosen output on its channel, falling back when unplugged', async () => {
+    const { access, out, services, route, disconnect } = await connected();
+    expect(route).toHaveBeenLastCalledWith({ builtIn: true, sink: null });
+    act(() => {
+      useSettingsStore
+        .getState()
+        .set({ midiOutputId: 'iac', playbackOutput: 'midi', midiOutputChannel: 5 });
+    });
+    expect(useInputStore.getState()).toMatchObject({ outputConnected: true, playbackToMidi: true });
+    expect(route.mock.lastCall?.[0].builtIn).toBe(false);
+    services.audio.playChord([60], 0.01);
+    expect(out.sent).toEqual([[0x94, 60, 90]]);
+
+    act(() => {
+      access.unplug('iac');
+    });
+    expect(useInputStore.getState().playbackToMidi).toBe(false);
+    expect(route).toHaveBeenLastCalledWith({ builtIn: true, sink: null });
+    disconnect();
+  });
+
+  it('plays on both when chosen', async () => {
+    const { route, disconnect } = await connected();
+    act(() => {
+      useSettingsStore.getState().set({ midiOutputId: 'iac', playbackOutput: 'both' });
+    });
+    expect(route.mock.lastCall?.[0].builtIn).toBe(true);
+    expect(route.mock.lastCall?.[0].sink).not.toBeNull();
+    disconnect();
+  });
+
+  it('echoes the keyboard to the output only when asked', async () => {
+    const { out, services, disconnect } = await connected();
+    act(() => {
+      useSettingsStore.getState().set({ midiOutputId: 'iac' });
+    });
+    services.midi.press(60, 'onscreen');
+    services.midi.release(60, 'onscreen');
+    expect(out.sent).toEqual([]);
+    act(() => {
+      useSettingsStore.getState().set({ midiEchoInput: true, midiOutputChannel: 2 });
+    });
+    services.midi.press(62, 'onscreen');
+    services.midi.setSustain(true, 'onscreen');
+    expect(out.sent).toEqual([
+      [0x91, 62, 96],
+      [0xb1, 64, 127],
+    ]);
+    // Turning echo off ends what it started.
+    act(() => {
+      useSettingsStore.getState().set({ midiEchoInput: false });
+    });
+    expect(out.sent.slice(2)).toEqual([
+      [0x81, 62, 0],
+      [0xb1, 64, 0],
+    ]);
+    services.midi.release(62, 'onscreen');
+    disconnect();
+  });
+});
+
+describe('connectServices: loopback MIDI port (IAC Driver)', () => {
+  beforeEach(() => {
+    useSettingsStore.setState(DEFAULT_SETTINGS);
+    useInputStore.getState().clearLog();
+  });
+
+  async function withIac() {
+    const access = new FakeMidiAccess();
+    const iac = fakeLoopbackPort('iac', 'IAC Driver Bus 1');
+    access.plug(iac.input);
+    access.plugOutput(iac.output);
+    const services = testServices(access);
+    const piano = vi.spyOn(services.audio, 'noteOn');
+    const disconnect = connectServices(services, window);
+    await vi.waitFor(() => {
+      expect(useInputStore.getState().midiStatus).toBe('ready');
+    });
+    return { iac, services, piano, disconnect };
+  }
+
+  const midiEvents = () => useInputStore.getState().log.filter((l) => l.event.source === 'midi');
+
+  it("doesn't hear its own playback as input when listening to all inputs", async () => {
+    const { iac, services, piano, disconnect } = await withIac();
+    act(() => {
+      useSettingsStore.getState().set({ midiOutputId: 'iac-out', playbackOutput: 'midi' });
+    });
+    expect(useInputStore.getState().ignoredInputs.map((d) => d.name)).toEqual(['IAC Driver Bus 1']);
+    act(() => {
+      services.audio.playChord([60, 64, 67], 0.01);
+    });
+    expect(iac.output.sent.filter((m) => m[0] === 0x90)).toHaveLength(3);
+    expect(midiEvents()).toEqual([]);
+    expect(piano).not.toHaveBeenCalled();
+    disconnect();
+  });
+
+  it('chosen explicitly: flags it in the store and still drops the echoes', async () => {
+    const { services, piano, disconnect } = await withIac();
+    act(() => {
+      useSettingsStore
+        .getState()
+        .set({ midiOutputId: 'iac-out', midiInputId: 'iac-in', playbackOutput: 'midi' });
+    });
+    expect(useInputStore.getState().inputLoopsBack).toBe(true);
+    act(() => {
+      services.audio.playChord([60, 64, 67], 0.01);
+    });
+    expect(midiEvents()).toEqual([]);
+    expect(piano).not.toHaveBeenCalled();
+    disconnect();
+  });
+});
+
+describe('connectServices: persistent storage', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'storage');
+  });
+
+  it('asks the browser to keep the database once, after the first saved session', async () => {
+    const persist = vi.fn(() => Promise.resolve(true));
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { persisted: () => Promise.resolve(false), persist, estimate: vi.fn() },
+    });
+    useProgressStore.setState({ loaded: false, items: new Map(), focusSessions: [] });
+    const disconnect = connectServices(testServices('none'), window);
+    // Loading progress isn't a reason to ask.
+    act(() => {
+      useProgressStore.setState({ loaded: true, items: new Map() });
+    });
+    await Promise.resolve();
+    expect(persist).not.toHaveBeenCalled();
+    act(() => {
+      useProgressStore.setState({ items: new Map() });
+    });
+    await vi.waitFor(() => {
+      expect(persist).toHaveBeenCalledTimes(1);
+    });
+    act(() => {
+      useProgressStore.setState({ focusSessions: [] });
+    });
+    await Promise.resolve();
+    expect(persist).toHaveBeenCalledTimes(1);
+    disconnect();
   });
 });

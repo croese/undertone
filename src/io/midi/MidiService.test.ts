@@ -1,4 +1,10 @@
-import { FakeMidiAccess, FakeMidiInput, fakeNavigator } from '../../test/fakeMidi';
+import {
+  FakeMidiAccess,
+  FakeMidiInput,
+  FakeMidiOutput,
+  fakeLoopbackPort,
+  fakeNavigator,
+} from '../../test/fakeMidi';
 import { manualTimers } from '../../test/manualTimers';
 import { MidiService } from './MidiService';
 import type { NoteEvent } from './types';
@@ -245,5 +251,125 @@ describe('MidiService: lifecycle', () => {
     expect(ks.onmidimessage).toBeNull();
     service.press(60, 'onscreen');
     expect(events).toEqual([]);
+  });
+});
+
+describe('MidiService: MIDI output', () => {
+  it('lists outputs and sends nothing until one is chosen and connected', async () => {
+    const { access, service } = await setup();
+    const daw = new FakeMidiOutput('iac', 'IAC Bus 1', 'Apple');
+    access.plugOutput(daw);
+    expect(service.getState()).toMatchObject({
+      outputs: [{ id: 'iac', name: 'IAC Bus 1', manufacturer: 'Apple', state: 'connected' }],
+      selectedOutputId: null,
+      outputConnected: false,
+    });
+    service.sendNote(60, 90);
+    expect(daw.sent).toEqual([]);
+    service.selectOutput('iac');
+    expect(service.outputConnected).toBe(true);
+    service.sendNote(60, 90, 3);
+    service.sendNote(60, 0, 3);
+    service.sendSustain(true, 16);
+    expect(daw.sent).toEqual([
+      [0x92, 60, 90],
+      [0x82, 60, 0],
+      [0xbf, 64, 127],
+    ]);
+  });
+
+  it('ends notes still sounding when the output changes or the service is disposed', async () => {
+    const { access, service } = await setup();
+    const a = new FakeMidiOutput('a', 'A');
+    const b = new FakeMidiOutput('b', 'B');
+    access.plugOutput(a);
+    access.plugOutput(b);
+    service.selectOutput('a');
+    service.sendNote(60, 90);
+    service.sendNote(64, 90, 2);
+    service.sendNote(64, 0, 2);
+    a.sent.length = 0;
+    service.selectOutput('b');
+    expect(a.sent).toEqual([
+      [0x80, 60, 0],
+      [0xb0, 64, 0],
+    ]);
+    service.sendNote(67, 80);
+    service.dispose();
+    expect(b.sent).toEqual([
+      [0x90, 67, 80],
+      [0x80, 67, 0],
+      [0xb0, 64, 0],
+    ]);
+  });
+
+  it('stops sending when the output is unplugged', async () => {
+    const { access, service } = await setup();
+    const out = new FakeMidiOutput('o', 'Synth');
+    access.plugOutput(out);
+    service.selectOutput('o');
+    service.sendNote(60, 90);
+    access.unplug('o');
+    expect(service.getState().outputConnected).toBe(false);
+    service.sendNote(62, 90);
+    expect(out.sent).toEqual([[0x90, 60, 90]]);
+  });
+});
+
+describe('MidiService: loopback ports', () => {
+  async function withLoopback() {
+    const access = new FakeMidiAccess();
+    const iac = fakeLoopbackPort('iac', 'IAC Driver Bus 1');
+    const ks = new FakeMidiInput('ks', 'KeyStep 37');
+    access.plug(ks);
+    access.plug(iac.input);
+    access.plugOutput(iac.output);
+    return { ...(await setup({ access })), iac, ks };
+  }
+
+  it("listening to all, skips the chosen output's own input and says so", async () => {
+    const { service, iac, ks, types } = await withLoopback();
+    expect(iac.input.onmidimessage).not.toBeNull(); // no output chosen yet: it's just an input
+    service.selectOutput('iac-out');
+    expect(iac.input.onmidimessage).toBeNull();
+    expect(service.getState()).toMatchObject({
+      ignoredInputs: [expect.objectContaining({ name: 'IAC Driver Bus 1' })],
+      inputLoopsBack: false,
+    });
+    service.sendNote(60, 90);
+    ks.noteOn(64);
+    expect(types()).toEqual(['noteOn']); // only the keyboard
+    service.selectOutput(null);
+    expect(iac.input.onmidimessage).not.toBeNull();
+    expect(service.getState().ignoredInputs).toEqual([]);
+  });
+
+  it('a port with the same name from another maker is not a loopback', async () => {
+    const { service, access, iac } = await withLoopback();
+    access.plugOutput(new FakeMidiOutput('other', 'IAC Driver Bus 1', 'Someone else'));
+    service.selectOutput('other');
+    expect(iac.input.onmidimessage).not.toBeNull();
+  });
+
+  it('chosen explicitly, listens but flags it, and drops exact echoes of what was sent', async () => {
+    const { service, iac, timers, events } = await withLoopback();
+    service.selectOutput('iac-out');
+    service.selectInput('iac-in');
+    expect(iac.input.onmidimessage).not.toBeNull();
+    expect(service.getState().inputLoopsBack).toBe(true);
+
+    service.sendNote(60, 90);
+    service.sendSustain(true);
+    service.sendSustain(false);
+    service.sendNote(60, 0);
+    expect(events).toEqual([]);
+    // A real press on that port (not an echo) still counts.
+    iac.input.noteOn(62);
+    expect(events.map((e) => e.type)).toEqual(['noteOn']);
+    // Only within the echo window: the same note well after it was sent is the player's.
+    service.sendNote(64, 90);
+    timers.advance(500);
+    iac.input.noteOn(64);
+    expect(events.map((e) => e.type)).toEqual(['noteOn', 'noteOn']);
   });
 });

@@ -5,9 +5,23 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
-Milestone 3, part 1 (M3a). Released with part 2 as 0.4.0.
+## [0.4.0] - Milestone 3: chords, functional ear training, weak spots and MIDI export
 
 ### Added
+
+- Weak spots: answers you mix up (m6 for M6, a plagal cadence for a PAC), ranked by how often and how recently,
+  grouped by topic with a six-week trend. Each has a targeted drill with just the two answers; it's practice only
+  and a session at 90% or better clears the weak spot. A weak-spots card on Home.
+- Practice today now mixes about 50% due reviews, 30% weak spots and 20% new material.
+- MIDI export: save a .mid file (or drag it into a DAW, in Chrome and Edge) from any drill question or answer
+  (with its cadence), the Live Namer's last chord, the circle of fifths (I–IV–V–I), the chord ladder, and a new
+  Sandbox recorder that keeps what you play with its timing.
+- MIDI output: send the app's playback to a DAW or synth (output device, channel, built-in / MIDI / both), and
+  optionally your own playing too. Hear questions play straight away over MIDI. With a loopback port like the
+  macOS IAC Driver, Undertone doesn't hear its own output as your playing: it leaves that port's input out (and
+  warns in Settings if you choose it) and ignores exact echoes of what it just sent.
+- Settings → Your progress: Undertone asks the browser to keep its data (persistent storage) after your first
+  session, and shows whether it does and how much is stored.
 
 - Chord drills (chapters 6 and 8): triad and seventh-chord qualities, inversions and lead-sheet symbols, in all
   four modes.
@@ -20,6 +34,12 @@ Milestone 3, part 1 (M3a). Released with part 2 as 0.4.0.
 ### Fixed
 
 - Pressing Enter right after typing the last note on the staff now checks that note too.
+- Voiced progressions (cadences and the key-setting I–IV–V–I) no longer have parallel 5ths or octaves, or
+  augmented 2nds in minor keys.
+
+### Changed
+
+- npm no longer warns about fsevents' install script (`allowScripts` in package.json).
 
 ## [0.3.0] - Milestone 2: exercise framework, spaced repetition and fundamentals drills
 

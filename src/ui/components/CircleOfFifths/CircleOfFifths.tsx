@@ -2,7 +2,7 @@
  * Circle of fifths (book ch. 2.6, 3.3; PLAN §8 ch. 2 widget). Major keys around the outside, their
  * relative minors inside, each a step of a 5th from its neighbours: one more sharp going clockwise,
  * one more flat going anticlockwise. Choosing a key selects it for the whole Sandbox (keyStore) and
- * plays its tonic chord; the middle shows its key signature.
+ * plays its tonic chord; the middle shows its key signature. "MIDI" saves the key's I–IV–V–I.
  *
  * The keys are HTML buttons placed on a circle (not SVG shapes), so Tab, Enter and screen readers work
  * without extra code. The three keys at the bottom have two names (B/C♭, F♯/G♭, C♯/D♭); one button
@@ -20,6 +20,9 @@ import { formatPitchName, pitchToMidi } from '../../../engine/pitch';
 import { diatonicChord } from '../../../engine/roman';
 import { voiceProgression } from '../../../engine/voicing';
 import { useServices } from '../../../app/useServices';
+import { keyCadence } from '../../../exercises/generators/harmony';
+import { stepsToNotes } from '../../../io/midi/midiFile';
+import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
 import type { StaffColumn } from '../Staff/types';
 import styles from './CircleOfFifths.module.css';
@@ -120,6 +123,11 @@ export function CircleOfFifths({
           columns={NO_NOTES}
           width={200}
           label="Key signature"
+        />
+        <MidiExport
+          title={`I–IV–V–I in ${formatKey(value)}`}
+          label="MIDI: I–IV–V–I"
+          notes={() => stepsToNotes(keyCadence(value), 1)}
         />
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
 import type { Answer, Mode, Question } from '../exercises/framework/types';
 import { type IntervalData, intervalGenerator } from '../exercises/generators/interval';
 import { createFsrsScheduler } from '../srs/scheduler';
+import { weakSpotKey } from '../srs/weakSpots';
 import { db } from '../state/db';
 import { useInputStore } from '../state/inputStore';
 import { useProgressStore } from '../state/progressStore';
@@ -50,8 +51,40 @@ describe('Drill page', () => {
     useProgressStore.setState({
       loaded: true,
       items: new Map(),
+      mistakes: [],
+      focusSessions: [],
       scheduler: createFsrsScheduler({ fuzz: false }),
     });
+  });
+
+  it('targeted drill (?focus=): only the confused pair, practice-only', async () => {
+    const key = weakSpotKey('interval', 'm3', 'M3');
+    renderApp(
+      `/drills/${DRILL}?mode=read&tier=0&questions=2&focus=${encodeURIComponent(key)}`,
+      testServices('none'),
+    );
+    expect(screen.getByTestId('targeted')).toHaveTextContent(
+      /Weak spot: M3 \/ m3\. Only these two come up/,
+    );
+    // Mode and level are fixed by the weak spot.
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.getByText(/Read: name what’s on the staff · level 1/)).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    for (let i = 0; i < 2; i++) {
+      const answers = within(screen.getByRole('group', { name: 'Answers' })).getAllByRole('button');
+      expect(answers.map((b) => b.textContent.replace(/^\d/, ''))).toEqual(['m3', 'M3']);
+      await user.click(answers[0] as HTMLElement);
+      await user.click(screen.getByRole('button', { name: i === 1 ? 'Finish' : 'Next' }));
+    }
+    expect(screen.getByRole('link', { name: 'Back to weak spots' })).toBeInTheDocument();
+    await vi.waitFor(async () => {
+      expect(await db.sessions.count()).toBe(1);
+    });
+    expect((await db.sessions.toArray())[0]?.itemId).toBe(`weak:${key}`);
+    expect(await db.srsItems.count()).toBe(0);
+    expect(screen.queryByTestId('next-review')).not.toBeInTheDocument();
+    expect(useProgressStore.getState().focusSessions).toHaveLength(1);
   });
 
   it('says so for an unknown drill', () => {

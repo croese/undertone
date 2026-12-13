@@ -4,6 +4,70 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · MIDI loopback: don't hear our own output (M3b review)
+
+With a loopback output like the macOS IAC Driver, the app heard its own MIDI playback as input: play-mode drills
+could take the question's notes as the answer, and the built-in piano sounded them anyway.
+- **Listening to all inputs skips the input that is the chosen output's port**, matched by name and manufacturer
+  ("IAC Driver Bus 1" / "Apple Inc."). Settings names the input it leaves out. *Alt:* match by id (ids for the
+  two directions differ, so it can't work); always skip it, even when chosen (but a keyboard with its own sound is
+  also one port both ways, and someone may want to play it while it plays the app's sounds).
+- **Chosen on purpose, it's used, with a warning in Settings** ("This input is also your MIDI output…").
+- **Exact echoes are dropped:** an incoming note-on, note-off or pedal message matching one we sent within
+  50 ms (same channel and note) is ignored, and each sent message cancels one echo. This covers the chosen-on-
+  purpose case and hardware MIDI-thru loops. *Alt:* a few ms, as suggested (but browser timer and event-loop delays
+  can exceed that, and pressing the same key within 50 ms of the app playing it is very unlikely).
+
+## 2026-12-13 · M3b decisions (Weak Spots, targeted drills, MIDI export and output)
+
+Asked and decided by the user (§10b):
+- **Our own MIDI file writer instead of `@tonejs/midi`** (a departure from PLAN §2). *Alt:* `@tonejs/midi` as
+  planned: well known and can also read files, but last published in April 2022, with two dependencies and about
+  290 KB unpacked for features we don't use. *Why:* the app only writes simple files (one track, a tempo, notes),
+  which is about 100 lines (`io/midi/midiFile.ts`); tests parse the bytes back with a small reader.
+- **MIDI export in four places:** drill prompts and answers (with the key-setting cadence), the Live Namer's held
+  chord, a Sandbox recorder (what you play, with its timing), and the chord ladder and circle of fifths. One
+  `MidiExport` button everywhere: click to save a .mid, or drag it into a DAW.
+- **MIDI output sends the app's playback; echoing your own keyboard is a separate setting, off by default.**
+  Settings: output device, channel, and sound = built-in, MIDI out or both. *Alt:* send everything whenever an
+  output is chosen (simpler, but a keyboard that is both input and output could feed back into itself).
+- **Weak spots narrow and heal.** Each generator can narrow its drill to the confused pair (m6 vs M6, PAC vs
+  IAC); if it can't, the targeted drill is the same drill, tier and mode. A confusion's weight halves every two
+  weeks, and a targeted session at 90% or better clears it. Weak Spots shows the top confusions per topic with a
+  six-week trend. *Alt:* narrow but only decay with time; replay the drills where mistakes happened (simpler, less
+  focused).
+
+Agent decisions (flagged in the PR):
+- **Narrowing reads the logged labels** (`Generator.focus(params, confusion)`), so mistakes saved before M3b work
+  too and the `mistakes` rows keep their shape. *Alt:* store machine-readable ids with each mistake (a row-shape
+  change, and old rows couldn't be targeted). Cost: a generator's confusion labels are now part of its contract
+  (`focus.test.ts` answers every built-in drill wrongly and checks the narrowing).
+- **A weak spot is a pair, both ways round** (m6 → M6 and M6 → m6 together), keyed by topic and the sorted pair,
+  and its targeted drill uses the drill, tier and mode of the latest mistake. The right chord in the wrong
+  inversion narrows to that one chord; key signatures, note names and played notes don't narrow (same tier).
+- **Targeted sessions are saved as sessions with item id `weak:<key>`** and no SRS item, so clearing a weak spot
+  needs no new table. Their mistakes count like any others.
+- **The practice mix rounds to blocks** (15 minutes ≈ 11 blocks: 6 reviews, 3 weak spots, 2 new); a share without
+  enough blocks passes them to reviews, then weak spots, then new material. Blocks are spread evenly.
+- **MIDI out without a connected output falls back to the built-in piano**, so drills don't go silent when a
+  device is unplugged; with MIDI out, questions autoplay before the first click (MIDI needs no audio unlock).
+- **Drag-out uses Chrome's `DownloadURL`** with a data: URL. Dropping on the desktop or a folder works in Chrome
+  and Edge; DAWs that accept dropped files take it on Windows, and on macOS it depends on the DAW. Clicking always
+  downloads. *Alt:* the File System Access API (more code, a save dialog every time).
+- **The Sandbox recorder keeps played timing** (no quantising) at 120 bpm in the file, starting at the first note.
+- **Persistent storage is requested after the first saved session**, once per app start, not at first launch:
+  Firefox shows a prompt, which makes more sense once there's progress to keep. Settings shows the result and can
+  ask again.
+
+## 2026-12-13 · Deny fsevents' install script (`allowScripts`)
+
+npm 11.21 warns about every dependency whose install scripts aren't listed in package.json's new `allowScripts`
+field, and the npm docs say a later release will block unlisted scripts. The only one here is fsevents (macOS-only,
+optional, pulled in by Vite). Its lockfile entry says `hasInstallScript`, but the installed package has no install
+script and ships a prebuilt binary, so `"fsevents": false` (`npm deny-scripts fsevents`) loses nothing. *Alt:*
+`npm approve-scripts fsevents`, which pins the approval to 2.3.3 and warns again on every fsevents bump. *Why:* a
+name-only deny covers every version, so a future fsevents can't start running code at install time unnoticed.
+
 ## 2026-12-13 · M3 decisions (M3a: chords, Roman numerals, cadences, functional ear training)
 
 Asked and decided by the user (§10b):

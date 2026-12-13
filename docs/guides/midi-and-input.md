@@ -75,6 +75,42 @@ range), gets a hint about the octave buttons (`withOctaveHint` in `exercises/gen
 `ChoiceAnswer` listens in the **capture** phase on `window` and stops the event when a key matches an option, so the
 QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still play.
 
+**MIDI output** (M3b). MidiService also lists `MIDIAccess.outputs`; `selectOutput(id)` picks one, and
+`sendNote(midi, velocity, channel)` / `sendSustain` send to it (a note-on is `0x90 | channel−1`, a note-off
+`0x80 | channel−1`, sustain CC64 `0xB0 | channel−1, 64, 0 or 127`). It remembers the notes it started, so
+`stopOutput()` can end them when the output, channel or echo setting changes, and on dispose. What gets sent is
+decided in [`wiring.ts`](../../src/app/wiring.ts): the app's playback through AudioService's route
+([audio guide](audio.md)), and your own playing only if "Also send what I play" is on. That's off by default:
+if the output is the keyboard you play (most send and receive on one port), its own sound plus the echo plays
+every note twice, and a synth that echoes MIDI back would loop.
+For a DAW on the same computer, use a virtual port: the IAC Driver on macOS (Audio MIDI Setup → MIDI Studio), or
+loopMIDI on Windows.
+
+**Loopback ports.** A virtual port is an output *and* an input with the same name ("IAC Driver Bus 1"), and
+whatever is sent to it comes straight back in. Without care, the app would hear its own playback as you playing:
+a play-mode drill would take the question's notes as your answer, and the built-in piano would sound them anyway.
+MidiService guards against this in two ways:
+- *Skip the port.* While an output is chosen and you're listening to all inputs, `attachInputs` leaves out any
+  input with the same name **and** manufacturer as that output (`isLoopback`), and `selectOutput` re-runs it.
+  Settings says which input is left out (`ignoredInputs` in the state).
+- *Drop exact echoes.* Everything sent goes through a private `send`, which records the message (note-on, note-off
+  or pedal, with its channel and note) **before** sending it, since a loopback can deliver the echo before
+  `send()` returns. An incoming message matching one sent within `ECHO_WINDOW_MS` (50 ms) is dropped, and each
+  sent message cancels at most one echo. A real key press on that port, or the same note played later, still
+  counts.
+
+If you pick that input yourself, it's used: a keyboard with its own sound is also one port both ways, and
+"skip by name" can't tell the two apart. The state's `inputLoopsBack` is then true and Settings shows a warning;
+the echo filter still applies.
+
+**MIDI files** (M3b). [`midiFile.ts`](../../src/io/midi/midiFile.ts) writes a Standard MIDI File: an `MThd`
+header (format 0, one track, 480 ticks per quarter note) and an `MTrk` chunk of events, each after a delta time in
+ticks written as a variable-length quantity (7 bits per byte; the high bit says another byte follows). Seconds
+become ticks at the file's tempo (120 bpm unless set), so at that tempo in a DAW the notes land where they were
+played. [`takeRecorder.ts`](../../src/io/midi/takeRecorder.ts) turns note events into timed notes for the
+Sandbox recorder, holding notes under the sustain pedal. `MidiExport` turns the bytes into a download or a
+drag (the [notation guide](notation.md) doesn't cover it; see ARCHITECTURE §4 "MIDI export").
+
 ## 3. Why it's built this way
 - One event stream: drills never care what you played on (PLAN §1, ARCHITECTURE §2).
 - MidiService knows nothing about React or Zustand; tests drive it with a fake `MIDIAccess`
@@ -92,7 +128,13 @@ QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still p
 - New MIDI message (e.g. mod wheel): add a case in `parseMidiMessage` and its test, then handle it in
   `MidiService.handleMidiMessage`.
 - New capture behaviour: change `ChordCapture`/`SequenceCapture` and their tests first; they're pure.
-- Tests: `midiMessage.test.ts`, `noteTracker.test.ts`, `chordCapture.test.ts`, `sequenceCapture.test.ts`,
+- MIDI out: always send through `sendNote` / `sendSustain` (they track notes for `stopOutput`, and go through the
+  private `send` that records messages for the echo filter). Never call `output.send` directly. Test with
+  `FakeMidiOutput`, which records what was sent; `fakeLoopbackPort(id, name)` gives a matching output and input
+  where sends come back in, like the IAC Driver (unit tests: `MidiService.test.ts` "loopback ports",
+  `wiring.test.ts` "loopback MIDI port"; e2e: `test.use({ loopbackPort: true })` adds an "IAC Driver Bus 1" port in `tests/e2e/fixtures.ts`).
+- Tests: `midiFile.test.ts` (reads files back with `src/test/readMidiFile.ts`), `takeRecorder.test.ts`,
+  `midiMessage.test.ts`, `noteTracker.test.ts`, `chordCapture.test.ts`, `sequenceCapture.test.ts`,
   `MidiService.test.ts`, `qwerty*.test.ts`, and the app-level acceptance tests in `src/ui/App.test.tsx`.
 - Pitfalls: always release notes on device loss/blur (stuck notes); never let two sources double-trigger a note.
 
@@ -100,3 +142,5 @@ QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still p
 1. Make the sustain pedal also work from the computer keyboard: hold Space → `service.setSustain(true, 'qwerty')`.
 2. In Settings, add a "sequence pause" number input that calls `midi.setSequenceGap(ms)` (add it to settingsStore
    and `applySettings` in `wiring.ts`).
+3. Add a "Count-in" to the Sandbox recorder: play four clicks with `audio.playSteps` before recording starts, and
+   start the take at the first click instead of the first note.

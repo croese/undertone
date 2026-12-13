@@ -26,6 +26,21 @@ npm run dev          # http://localhost:5173
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 3, part 2)
+
+- **Weak spots** (_Weak spots_ in the menu): make a few mistakes in any drill, then see them here, grouped by topic
+  with a six-week trend. **Practise** runs a short drill with just the two answers you mixed up; it doesn't touch
+  your review schedule, and 90% or better clears the weak spot. _Practice today_ now includes them (about 50%
+  reviews, 30% weak spots, 20% new).
+- **MIDI export**: the ⬇ MIDI button on drill questions and answers, the Live Namer (the last chord you held), the
+  circle of fifths and the chord ladder. Click to save a .mid file, or drag the button into your DAW (Chrome and
+  Edge). In the Sandbox, **Record** what you play and save the take.
+- **MIDI output** (_Settings_ → MIDI output): pick a device (for a DAW on the same computer, a virtual port such as
+  the IAC Driver on macOS), a channel, and whether questions and widgets play on the built-in piano, MIDI or both.
+  "Also send what I play" echoes your keyboard too.
+- **Your progress** (_Settings_): Undertone asks the browser to keep its data after your first session; this shows
+  whether it does.
+
 ## What to try (milestone 3, part 1)
 
 - **Chords** (_Drills_, chapters 6 and 8): triads and seventh chords by quality, inversion and lead-sheet symbol.

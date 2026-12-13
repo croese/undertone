@@ -1,0 +1,46 @@
+.trend {
+  display: block;
+}
+
+.bar {
+  fill: var(--color-accent);
+}
+
+.empty {
+  fill: var(--color-border);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.spot {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.spot:first-child {
+  border-top: none;
+}
+
+.pair {
+  font-weight: 600;
+}
+
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (width < 560px) {
+  .spot {
+    grid-template-columns: 1fr auto;
+  }
+}

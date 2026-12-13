@@ -1,0 +1,41 @@
+/** Words for weak spots: topic names, the confused pair, which way round (Weak Spots page, Practice). */
+import type { WeakSpot } from '../../../srs/weakSpots';
+
+const TOPICS: Record<string, string> = {
+  interval: 'Intervals',
+  chordQuality: 'Chord qualities',
+  chordSymbol: 'Chord symbols',
+  inversion: 'Inversions',
+  cadence: 'Cadences',
+  scale: 'Scales',
+  keySignature: 'Key signatures',
+  'roman:major': 'Roman numerals in major keys',
+  'roman:minor': 'Roman numerals in minor keys',
+  'degree:major': 'Scale degrees in major keys',
+  'degree:minor': 'Scale degrees in minor keys',
+};
+
+/** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */
+export function topicLabel(topic: string): string {
+  const known = TOPICS[topic];
+  if (known) return known;
+  const [kind, detail] = topic.split(':');
+  if (kind === 'note' && detail) return `Notes in the ${detail} clef`;
+  if (kind === 'scale') return 'Scales';
+  if (kind === 'chord') return 'Writing and playing chords';
+  return topic;
+}
+
+export function pairLabel(spot: Pick<WeakSpot, 'pair'>): string {
+  return `${spot.pair[0]} / ${spot.pair[1]}`;
+}
+
+/** "m6 taken for M6 ×3, M6 for m6 ×1". */
+export function directionsText(spot: Pick<WeakSpot, 'directions'>): string {
+  return spot.directions
+    .map(
+      (d, i) =>
+        `${d.expected} ${i === 0 ? 'answered as' : 'as'} ${d.given}${d.count > 1 ? ` ×${String(d.count)}` : ''}`,
+    )
+    .join(', ');
+}

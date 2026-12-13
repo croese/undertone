@@ -19,6 +19,7 @@ import {
 import { degreeName } from '../../engine/scale';
 import { pick, type Rng } from '../framework/rng';
 import type { Answer, CheckResult, Generator, Mode, Notation, Question } from '../framework/types';
+import { confusedPair } from '../framework/types';
 import { keyCadence, randomKey, tonicOctave } from './harmony';
 import { parseWith, spellLike } from './shared';
 
@@ -52,6 +53,17 @@ const caret = (n: number | string) => `${String(n)}̂`;
 
 function nameOf(degree: number, raised: boolean, mode: KeyContext['mode']): string {
   return degreeName(degree, mode === 'minor' && degree === 7 && !raised);
+}
+
+/** The degree a logged label names: "5̂ (dominant)" or "the dominant" → 5 (for `focus`). */
+function degreeOfLabel(label: string, mode: KeyContext['mode']): number | undefined {
+  const digit = /^(\d)\u0302/.exec(label)?.[1];
+  if (digit) return Number(digit);
+  const name = /^the (.+)$/.exec(label)?.[1];
+  for (let degree = 1; degree <= 7; degree++) {
+    if (nameOf(degree, true, mode) === name || nameOf(degree, false, mode) === name) return degree;
+  }
+  return undefined;
 }
 
 /** The note in the octave from the tonic upwards (tonic around middle C), placed in the clef. */
@@ -231,6 +243,12 @@ export const scaleDegreeGenerator: Generator<ScaleDegreeParams, ScaleDegreeData>
   id: 'scaleDegree',
   modes: ['read', 'hear', 'play'],
   parse: (params) => parseWith(scaleDegreeParamsSchema, params),
+  focus: (params, c) => {
+    const mode = /^degree:(major|minor)$/.exec(c.topic)?.[1] as KeyContext['mode'] | undefined;
+    if (!mode) return null;
+    const pair = confusedPair(degreeOfLabel(c.expected, mode), degreeOfLabel(c.given, mode));
+    return pair ? { ...params, keyModes: [mode], degrees: pair } : null;
+  },
   generate,
   check,
   solve,

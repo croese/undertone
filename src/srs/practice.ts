@@ -1,14 +1,16 @@
 /**
  * Builds the "Review due" queue and the "Practice today" plan (PLAN §6 "Daily Practice").
  *
- * Practice today is a list of short blocks (one drill tier in one mode each). M2 mixes due reviews
- * (about 70%) with new material (the rest); weak-spot drills take a share from M3. New material comes
+ * Practice today is a list of short blocks (one drill tier in one mode each): about 50% due reviews,
+ * 30% weak-spot drills (targeted at recent confusions, practice-only: no SRS item) and 20% new material
+ * (PLAN §6); a share with too little to fill it passes its blocks on. New material comes
  * in course order, rotating modes (read, hear, write, play) so notation and ear get equal time, but
  * only from a window of two chapters (the earliest one with anything new, and the next) so a mode
  * with nothing early in the course doesn't pull in drills from much later. The rest follows after.
  */
 import type { Mode } from '../exercises/framework/types';
 import { isDue, isTierOpen, itemId, type SrsItem, type SrsItemKey } from './items';
+import type { WeakSpot } from './weakSpots';
 
 /** What the builder needs to know about a drill (kept minimal so srs/ doesn't depend on exercises/). */
 export interface DrillInfo {
@@ -20,13 +22,16 @@ export interface DrillInfo {
 }
 
 export interface PracticeBlock extends SrsItemKey {
-  reason: 'review' | 'new';
+  reason: 'review' | 'weak' | 'new';
   questions: number;
+  /** Weak-spot blocks: the weak spot's key (srs/weakSpots.ts); the drill is narrowed to it. */
+  focus?: string;
 }
 
 export const BLOCK_QUESTIONS = 8;
 export const SECONDS_PER_QUESTION = 10;
-export const REVIEW_SHARE = 0.7;
+export const REVIEW_SHARE = 0.5;
+export const WEAK_SHARE = 0.3;
 const MODE_ROTATION: readonly Mode[] = ['read', 'hear', 'write', 'play'];
 
 /** Due items, most overdue first. */
@@ -83,14 +88,38 @@ function rotate<K extends SrsItemKey>(keys: readonly K[]): K[] {
   return out;
 }
 
+/**
+ * One block per weak spot, strongest first, on the drill, tier and mode of its latest mistake. Spots
+ * whose drill, tier or mode no longer exists are skipped.
+ */
+export function weakBlocks(
+  spots: readonly WeakSpot[],
+  drills: readonly DrillInfo[],
+): PracticeBlock[] {
+  return spots.flatMap((spot) => {
+    const { drillId, tier, mode } = spot.target;
+    const drill = drills.find((d) => d.id === drillId);
+    if (!drill || tier >= drill.tierCount || !drill.modes.includes(mode)) return [];
+    return [{ drillId, tier, mode, reason: 'weak', questions: BLOCK_QUESTIONS, focus: spot.key }];
+  });
+}
+
 export interface PracticeOptions {
   drills: readonly DrillInfo[];
   items: ReadonlyMap<string, SrsItem>;
   now: number;
   minutes: number;
+  /** Weak-spot blocks to draw from (`weakBlocks`), strongest first. */
+  weak?: readonly PracticeBlock[];
 }
 
-export function buildPractice({ drills, items, now, minutes }: PracticeOptions): PracticeBlock[] {
+export function buildPractice({
+  drills,
+  items,
+  now,
+  minutes,
+  weak = [],
+}: PracticeOptions): PracticeBlock[] {
   const blockCount = Math.max(
     1,
     Math.round((minutes * 60) / (SECONDS_PER_QUESTION * BLOCK_QUESTIONS)),
@@ -101,24 +130,28 @@ export function buildPractice({ drills, items, now, minutes }: PracticeOptions):
     reason: 'new',
     questions: BLOCK_QUESTIONS,
   }));
-  let reviewCount = Math.min(reviews.length, Math.ceil(blockCount * REVIEW_SHARE));
-  const newCount = Math.min(fresh.length, blockCount - reviewCount);
-  // Not enough new material: give the spare blocks to reviews.
-  reviewCount = Math.min(reviews.length, blockCount - newCount);
-  return interleave(reviews.slice(0, reviewCount), fresh.slice(0, newCount));
+  const lists = [reviews, weak, fresh];
+  const reviewWant = Math.round(blockCount * REVIEW_SHARE);
+  const weakWant = Math.round(blockCount * WEAK_SHARE);
+  const wants = [reviewWant, weakWant, Math.max(0, blockCount - reviewWant - weakWant)];
+  const counts = lists.map((list, i) => Math.min(list.length, wants[i] ?? 0));
+  // A share without enough blocks passes the rest on: to reviews first, then weak spots, then new.
+  let spare = blockCount - counts.reduce((a, b) => a + b, 0);
+  lists.forEach((list, i) => {
+    const extra = Math.min(spare, list.length - (counts[i] ?? 0));
+    counts[i] = (counts[i] ?? 0) + extra;
+    spare -= extra;
+  });
+  return interleave(lists.map((list, i) => list.slice(0, counts[i])));
 }
 
-/** Spread the shorter list evenly through the longer one: R R N R R N … */
-function interleave(a: PracticeBlock[], b: PracticeBlock[]): PracticeBlock[] {
-  const total = a.length + b.length;
-  const out: PracticeBlock[] = [];
-  let ia = 0;
-  let ib = 0;
-  for (let i = 0; i < total; i++) {
-    const wantB =
-      b.length > 0 && ib < b.length && (ia >= a.length || (ib + 1) * total <= (i + 1) * b.length);
-    if (wantB) out.push(b[ib++] as PracticeBlock);
-    else out.push(a[ia++] as PracticeBlock);
-  }
-  return out;
+/**
+ * Spread the lists evenly through each other (R W R N R W …): each block's place is its fraction of the
+ * way through its own list; ties go to the earlier list.
+ */
+function interleave(lists: readonly PracticeBlock[][]): PracticeBlock[] {
+  return lists
+    .flatMap((list, l) => list.map((block, i) => ({ block, at: (i + 0.5) / list.length, l })))
+    .sort((a, b) => a.at - b.at || a.l - b.l)
+    .map((x) => x.block);
 }

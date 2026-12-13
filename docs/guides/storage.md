@@ -15,7 +15,10 @@ finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITE
   | `mistakes` | `++id`, `sessionId`, `drillId`, `topic`, `date` | wrong answer as a confusion (`M3 → m3`) |
   (`++id` = auto-incremented key.)
 - [`progressRepo.ts`](../../src/state/progressRepo.ts) is the only code that touches those tables. `saveSession`
-  writes all four in **one transaction**, so a session is saved completely or not at all.
+  writes all four in **one transaction**, so a session is saved completely or not at all. `saveFocusSession` (M3b)
+  saves a targeted weak-spot session the same way but without an SRS item: its `itemId` is `weak:` plus the weak
+  spot's key, so `loadWeakSpotData` finds those sessions with the existing `itemId` index
+  (`where('itemId').startsWith('weak:')`), and the recent mistakes with the `date` index. No schema change.
   [`progressStore`](../../src/state/progressStore.ts) loads the items at startup and calls it.
 - [`dexieStorage.ts`](../../src/state/dexieStorage.ts) adapts a Dexie table to Zustand's `persist` storage
   interface. Each persisted store is one row: `{ id: 'settings', state: {...}, version: 1 }`.
@@ -23,6 +26,13 @@ finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITE
   fields only, and `merge` fills missing fields from defaults, so adding a setting needs no migration.
 - IndexedDB is async: the store renders with defaults first and **hydrates** a moment later. Wiring reacts to
   the change (e.g. re-selects the remembered MIDI device).
+
+**Keeping it** (M3b). Browsers may clear a site's storage when the disk runs low, unless it's *persisted*.
+[`io/storage/persistence.ts`](../../src/io/storage/persistence.ts) wraps the Storage API: `navigator.storage.persisted()`
+(already kept?), `persist()` (ask; Chrome and Edge decide from how much you use the site, Firefox asks you) and
+`estimate()` (bytes used). [`wiring.ts`](../../src/app/wiring.ts) asks once after the first saved session, and
+Settings → Your progress shows the result. Persisted data is still deleted if you clear the site's data; backup and
+restore (M4) covers that.
 
 Inspect it: DevTools → Application → IndexedDB → undertone → settings, srsItems, sessions …
 

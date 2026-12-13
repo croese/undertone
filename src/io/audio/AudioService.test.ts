@@ -283,3 +283,61 @@ describe('AudioService: preload and the first note', () => {
     expect(counter.loads).toBe(loads); // removed after success
   });
 });
+
+describe('AudioService: playback route (MIDI out)', () => {
+  function sink() {
+    const calls: string[] = [];
+    return {
+      calls,
+      sink: {
+        noteOn: (m: number, v: number) => calls.push(`on:${String(m)}:${String(v)}`),
+        noteOff: (m: number) => calls.push(`off:${String(m)}`),
+      },
+    };
+  }
+
+  it('sends playSteps to a sink only, even before audio is unlocked', () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    const out = sink();
+    audio.setPlaybackRoute({ builtIn: false, sink: out.sink });
+    expect(audio.playsWithoutGesture).toBe(true);
+    audio.playSteps([[60], [64]], 1);
+    vi.advanceTimersByTime(2000);
+    expect(out.calls).toEqual(['on:60:90', 'off:60', 'on:64:90', 'off:64']);
+    expect(fake.calls).toEqual([]);
+    vi.useRealTimers();
+  });
+
+  it('plays on both when asked, and live notes stay on the built-in piano only', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    const out = sink();
+    audio.setPlaybackRoute({ builtIn: true, sink: out.sink });
+    audio.playChord([60, 64], 1);
+    expect(out.calls).toEqual(['on:60:90', 'on:64:90']);
+    expect(fake.calls.filter((c) => c.startsWith('sampler:on'))).toHaveLength(2);
+    audio.noteOn(72);
+    expect(out.calls).toHaveLength(2);
+    vi.advanceTimersByTime(1000);
+    expect(out.calls.slice(2)).toEqual(['off:60', 'off:64']);
+    vi.useRealTimers();
+  });
+
+  it('ends notes on the old route when the route changes', () => {
+    vi.useFakeTimers();
+    const audio = makeService(fakeTone());
+    const first = sink();
+    audio.setPlaybackRoute({ builtIn: false, sink: first.sink });
+    audio.playSteps([[60]], 2);
+    vi.advanceTimersByTime(0);
+    audio.setPlaybackRoute({ builtIn: true, sink: null });
+    expect(first.calls).toEqual(['on:60:90', 'off:60']);
+    expect(audio.playsWithoutGesture).toBe(false);
+    vi.useRealTimers();
+  });
+});

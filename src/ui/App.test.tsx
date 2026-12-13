@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
+import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput, fakeLoopbackPort } from '../test/fakeMidi';
 import { renderApp, testServices } from '../test/renderApp';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
@@ -180,6 +180,94 @@ describe('Settings page', () => {
     await user.selectOptions(select, 'ks');
     expect(useSettingsStore.getState().midiInputId).toBe('ks');
     expect(screen.getByText(/1 device connected/)).toBeInTheDocument();
+    disconnect();
+  });
+
+  it("leaves out the MIDI output's own input, and warns if it's chosen", async () => {
+    const user = userEvent.setup();
+    const access = new FakeMidiAccess();
+    const iac = fakeLoopbackPort('iac', 'IAC Driver Bus 1');
+    access.inputs.set('ks', new FakeMidiInput('ks', 'KeyStep 37', 'Arturia'));
+    access.inputs.set(iac.input.id, iac.input);
+    access.outputs.set(iac.output.id, iac.output);
+    const { disconnect } = await setup('/settings', access);
+    expect(screen.getByText(/Listening to all of them\./)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Output device'), 'iac-out');
+    expect(
+      screen.getByText(/all of them except IAC Driver Bus 1, which is your MIDI output/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Input device'), 'iac-in');
+    expect(screen.getByRole('alert')).toHaveTextContent(/also your MIDI output/);
+    await user.selectOptions(screen.getByLabelText('Input device'), 'ks');
+    expect(screen.queryByRole('alert')).toBeNull();
+    disconnect();
+  });
+
+  it('MIDI output: choose a device, channel and route, and send a test note', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+    const access = new FakeMidiAccess();
+    const out = new FakeMidiOutput('iac', 'IAC Bus 1', 'Apple');
+    access.outputs.set('iac', out);
+    const { disconnect } = await setup('/settings', access);
+    const section = screen.getByRole('region', { name: 'MIDI output' });
+    const test = within(section).getByRole('button', { name: /Send test note/ });
+    expect(test).toBeDisabled();
+    await user.click(within(section).getByLabelText('MIDI output only'));
+    expect(within(section).getByText(/Choose an output device/)).toBeInTheDocument();
+    await user.selectOptions(within(section).getByLabelText('Output device'), 'iac');
+    await user.selectOptions(within(section).getByLabelText('Channel'), '10');
+    expect(useSettingsStore.getState()).toMatchObject({
+      midiOutputId: 'iac',
+      midiOutputChannel: 10,
+      playbackOutput: 'midi',
+    });
+    expect(useInputStore.getState().playbackToMidi).toBe(true);
+    await user.click(test);
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(out.sent).toEqual([
+      [0x99, 60, 90],
+      [0x89, 60, 0],
+    ]);
+    await user.click(within(section).getByLabelText(/Also send what I play/));
+    expect(within(section).getByText(/turn its Local Control off/)).toBeInTheDocument();
+    disconnect();
+    vi.useRealTimers();
+  });
+
+  it('shows whether progress is kept, and can ask the browser to keep it', async () => {
+    let persisted = false;
+    const persist = vi.fn(() => {
+      persisted = true;
+      return Promise.resolve(true);
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: {
+        persisted: () => Promise.resolve(persisted),
+        persist,
+        estimate: () => Promise.resolve({ usage: 150 * 1024, quota: 1e9 }),
+      },
+    });
+    const user = userEvent.setup();
+    const { disconnect } = await setup('/settings', 'none');
+    const section = screen.getByRole('region', { name: 'Your progress' });
+    expect(await within(section).findByText(/Not protected yet/)).toBeInTheDocument();
+    expect(within(section).getByText(/It uses 150 KB\./)).toBeInTheDocument();
+    await user.click(within(section).getByRole('button', { name: 'Ask the browser to keep it' }));
+    expect(await within(section).findByText(/✓ Kept/)).toBeInTheDocument();
+    expect(persist).toHaveBeenCalledTimes(1);
+    disconnect();
+    Reflect.deleteProperty(navigator, 'storage');
+  });
+
+  it('says so when the browser has no storage manager', async () => {
+    const { disconnect } = await setup('/settings', 'none');
+    const section = screen.getByRole('region', { name: 'Your progress' });
+    expect(await within(section).findByText(/can’t promise to keep it/)).toBeInTheDocument();
     disconnect();
   });
 

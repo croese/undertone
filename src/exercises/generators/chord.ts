@@ -6,12 +6,19 @@
  * - play:  the same, played on a keyboard (any voicing or octave; the bass note counts).
  */
 import { z } from 'zod';
-import { type ChordId, chordTones, inversionName, makeChord } from '../../engine/chord';
+import {
+  type ChordId,
+  chordTones,
+  inversionName,
+  makeChord,
+  parseChordSymbol,
+} from '../../engine/chord';
 import { CLEFS, type Clef } from '../../engine/notation';
 import { formatPitchName, LETTERS, type Pitch, pitchToMidi } from '../../engine/pitch';
 import { pick, randomInt, type Rng, shuffle } from '../framework/rng';
 import type {
   Answer,
+  Confusion,
   CheckResult,
   ChoiceOption,
   Generator,
@@ -55,6 +62,29 @@ export interface ChordData {
 }
 
 const INVERSION_LABELS = ['root position', '1st inversion', '2nd inversion', '3rd inversion'];
+
+type Quality = (typeof QUALITIES)[number];
+
+/**
+ * The two qualities a logged confusion is about (for `focus`): from quality names (read, ask quality),
+ * chord symbols (read, ask symbol) or a written or played chord (`chord:<quality>`, given as a symbol).
+ */
+function confusedQualities(c: Confusion): [Quality | undefined, Quality | undefined] {
+  const byLabel = (label: string) => QUALITIES.find((q) => QUALITY_LABELS[q] === label);
+  const bySymbol = (symbol: string) => {
+    try {
+      const { quality } = parseChordSymbol(symbol);
+      return QUALITIES.find((q) => q === quality);
+    } catch {
+      return undefined;
+    }
+  };
+  if (c.topic === 'chordQuality') return [byLabel(c.expected), byLabel(c.given)];
+  if (c.topic === 'chordSymbol') return [bySymbol(c.expected), bySymbol(c.given)];
+  const written = /^chord:(\w+)$/.exec(c.topic)?.[1];
+  if (written) return [QUALITIES.find((q) => q === written), bySymbol(c.given)];
+  return [undefined, undefined];
+}
 
 function randomChord(rng: Rng, params: ChordParams): ChordId {
   for (;;) {
@@ -276,6 +306,12 @@ export const chordGenerator: Generator<ChordParams, ChordData> = {
   id: 'chord',
   modes: ['read', 'write', 'hear', 'play'],
   parse: (params) => parseWith(chordParamsSchema, params),
+  focus: (params, c) => {
+    const [want, got] = confusedQualities(c);
+    if (want === undefined || got === undefined) return null;
+    // Same quality, different symbol (the bass after the slash): practise that quality alone.
+    return { ...params, qualities: want === got ? [want] : [want, got] };
+  },
   generate,
   check,
   solve,

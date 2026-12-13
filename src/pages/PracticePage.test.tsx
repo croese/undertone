@@ -35,6 +35,8 @@ describe('Practice page', () => {
     useProgressStore.setState({
       loaded: true,
       items: new Map(),
+      mistakes: [],
+      focusSessions: [],
       scheduler: createFsrsScheduler({ fuzz: false }),
     });
   });
@@ -71,6 +73,42 @@ describe('Practice page', () => {
     expect(screen.getByRole('heading', { name: 'Practice today: done' })).toBeInTheDocument();
     expect(screen.getByText(/2 blocks, \d+ of 16 answers correct/)).toBeInTheDocument();
     expect(await db.sessions.count()).toBe(2);
+  });
+
+  it('Practice today: includes weak spots, run as practice-only targeted drills', async () => {
+    const now = Date.now();
+    useProgressStore.setState({
+      mistakes: [
+        {
+          drillId: 'intervals.seconds-thirds',
+          tier: 0,
+          mode: 'read',
+          topic: 'interval',
+          expected: 'm3',
+          given: 'M3',
+          date: now - DAY,
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    renderApp('/practice');
+    await user.selectOptions(screen.getByLabelText('Session length'), '5');
+    const items = within(screen.getByRole('list', { name: 'Blocks' })).getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    expect(items[1]).toHaveTextContent(
+      'Weak spot M3 / m3: Seconds and thirds · Read · level 1 (weak spot)',
+    );
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    await answerBlock(user);
+    await user.click(screen.getByRole('button', { name: 'Next block' }));
+    expect(screen.getByText(/Block 2 of 4: Weak spot M3 \/ m3/)).toBeInTheDocument();
+    const answers = within(screen.getByRole('group', { name: 'Answers' })).getAllByRole('button');
+    expect(answers.map((b) => b.textContent.replace(/^\d/, ''))).toEqual(['m3', 'M3']);
+    await answerBlock(user);
+    await vi.waitFor(async () => {
+      expect(await db.sessions.where('itemId').startsWith('weak:').count()).toBe(1);
+    });
+    expect(useProgressStore.getState().items.has('intervals.seconds-thirds/0/read')).toBe(false);
   });
 
   it('Review due: runs only due items, or says nothing is due', () => {
