@@ -4,6 +4,15 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · Deny fsevents' install script (`allowScripts`)
+
+npm 11.21 warns about every dependency whose install scripts aren't listed in package.json's new `allowScripts`
+field, and the npm docs say a later release will block unlisted scripts. The only one here is fsevents (macOS-only,
+optional, pulled in by Vite). Its lockfile entry says `hasInstallScript`, but the installed package has no install
+script and ships a prebuilt binary, so `"fsevents": false` (`npm deny-scripts fsevents`) loses nothing. *Alt:*
+`npm approve-scripts fsevents`, which pins the approval to 2.3.3 and warns again on every fsevents bump. *Why:* a
+name-only deny covers every version, so a future fsevents can't start running code at install time unnoticed.
+
 ## 2026-12-13 · M3 decisions (M3a: chords, Roman numerals, cadences, functional ear training)
 
 Asked and decided by the user (§10b):
