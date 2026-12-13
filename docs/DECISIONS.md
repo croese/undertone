@@ -4,6 +4,25 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · M3b decisions (Weak Spots, targeted drills, MIDI export and output)
+
+Asked and decided by the user (§10b):
+- **Our own MIDI file writer instead of `@tonejs/midi`** (a departure from PLAN §2). *Alt:* `@tonejs/midi` as
+  planned: well known and can also read files, but last published in April 2022, with two dependencies and about
+  290 KB unpacked for features we don't use. *Why:* the app only writes simple files (one track, a tempo, notes),
+  which is about 100 lines (`io/midi/midiFile.ts`); tests parse the bytes back with a small reader.
+- **MIDI export in four places:** drill prompts and answers (with the key-setting cadence), the Live Namer's held
+  chord, a Sandbox recorder (what you play, with its timing), and the chord ladder and circle of fifths. One
+  `MidiExport` button everywhere: click to save a .mid, or drag it into a DAW.
+- **MIDI output sends the app's playback; echoing your own keyboard is a separate setting, off by default.**
+  Settings: output device, channel, and sound = built-in, MIDI out or both. *Alt:* send everything whenever an
+  output is chosen (simpler, but a keyboard that is both input and output could feed back into itself).
+- **Weak spots narrow and heal.** Each generator can narrow its drill to the confused pair (m6 vs M6, PAC vs
+  IAC); if it can't, the targeted drill is the same drill, tier and mode. A confusion's weight halves every two
+  weeks, and a targeted session at 90% or better clears it. Weak Spots shows the top confusions per topic with a
+  six-week trend. *Alt:* narrow but only decay with time; replay the drills where mistakes happened (simpler, less
+  focused).
+
 ## 2026-12-13 · Deny fsevents' install script (`allowScripts`)
 
 npm 11.21 warns about every dependency whose install scripts aren't listed in package.json's new `allowScripts`

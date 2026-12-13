@@ -1,0 +1,7 @@
+.export {
+  cursor: grab;
+}
+
+.export:active {
+  cursor: grabbing;
+}
