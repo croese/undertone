@@ -2,16 +2,20 @@
  * Simple four-voice block chords for examples that are heard or shown as harmony: the key-setting
  * cadence before a functional ear-training question, and cadence questions (book ch. 7.4).
  *
- * Not the voice-leading checker (M7): this only aims for something that sounds and looks like a
- * textbook progression. The bass takes the chord's bass note in a low register; the three upper
- * voices are in close position, every upper voice within an octave, and each chord's upper voices are
- * chosen to move as little as possible into the next. The final chord can be asked to have a given
- * note on top (a perfect authentic cadence needs the tonic in the soprano).
+ * Not the voice-leading checker (M7), but it keeps the rule that matters most to the ear: no parallel
+ * (or contrary) perfect 5ths or octaves between any two voices (book ch. 26). The bass takes the chord's
+ * bass note in a low register; the three upper voices are in close position. Every chord has a few
+ * candidate voicings (bass octave × which note is on top × octave); a shortest-path search (Viterbi)
+ * picks the sequence with the lowest cost: a heavy penalty per parallel, then small costs for leaps
+ * and for every voice moving the same way as the bass, and a small bonus for soprano and bass moving
+ * in contrary motion (IV→V and ii⁶→V then come out the textbook way: upper voices down, bass up). The
+ * final chord can be asked to have a given note on top (a perfect authentic cadence needs the tonic
+ * in the soprano).
  */
 import type { ChordId } from './chord';
 import { type Pitch, type PitchName, pitchToMidi, samePitchName } from './pitch';
 
-/** Bass between E2 and D♯3 at most a sixth from the previous one; sopranos between E4 and G5. */
+/** Bass between E2 and G3; sopranos between E4 and G5. */
 const BASS_RANGE = [40, 55] as const;
 const SOPRANO_RANGE = [64, 79] as const;
 
@@ -44,18 +48,57 @@ function closeVoicings(tones: readonly PitchName[]): Pitch[][] {
   return out;
 }
 
-function bassFor(chord: ChordId, previous: Pitch | undefined): Pitch {
-  const options = [1, 2, 3]
+/** Every octave of the chord's bass note in range (some notes have two). */
+function bassOptions(chord: ChordId): Pitch[] {
+  return [1, 2, 3, 4]
     .map((octave): Pitch => ({ ...chord.bass, octave }))
     .filter((p) => pitchToMidi(p) >= BASS_RANGE[0] && pitchToMidi(p) <= BASS_RANGE[1]);
-  const target = previous ? pitchToMidi(previous) : 48;
-  return options.reduce((best, p) =>
-    Math.abs(pitchToMidi(p) - target) < Math.abs(pitchToMidi(best) - target) ? p : best,
-  );
 }
 
-const distance = (a: readonly Pitch[], b: readonly Pitch[]) =>
-  a.reduce((sum, p, i) => sum + Math.abs(pitchToMidi(p) - pitchToMidi(b[i] ?? p)), 0);
+/** Perfect 5th or octave/unison (compound included) between two voices, as a class, else null. */
+function perfectClass(lower: number, upper: number): 0 | 7 | null {
+  const ic = (((upper - lower) % 12) + 12) % 12;
+  return ic === 0 ? 0 : ic === 7 ? 7 : null;
+}
+
+/**
+ * Consecutive perfect 5ths or octaves between any two voices from one chord to the next: the same
+ * perfect interval twice while the voices move (in parallel or contrary motion). Voices are given low
+ * to high, bass first. Exported for tests and the M7 checker to build on.
+ */
+export function parallelPerfects(a: readonly number[], b: readonly number[]): number {
+  let count = 0;
+  for (let i = 0; i < a.length; i++) {
+    for (let j = i + 1; j < a.length; j++) {
+      const [a1, a2, b1, b2] = [a[i], a[j], b[i], b[j]] as [number, number, number, number];
+      if (a1 === b1 && a2 === b2) continue; // both held: no motion
+      const before = perfectClass(a1, a2);
+      if (before !== null && before === perfectClass(b1, b2)) count++;
+    }
+  }
+  return count;
+}
+
+const PARALLEL_PENALTY = 1000;
+
+/** The cost of moving from one four-voice chord to the next (lower is better). */
+function transitionCost(a: readonly number[], b: readonly number[]): number {
+  let cost = PARALLEL_PENALTY * parallelPerfects(a, b);
+  const moves = b.map((m, i) => m - (a[i] ?? m));
+  const bassMove = moves[0] ?? 0;
+  // Upper voices: move little; leaps beyond a major 3rd cost extra.
+  for (const move of moves.slice(1)) {
+    const size = Math.abs(move);
+    cost += size + (size > 4 ? 2 * (size - 4) : 0);
+  }
+  cost += 0.25 * Math.abs(bassMove);
+  if (bassMove !== 0) {
+    // Everything moving with the bass sounds (and often is) parallel; the soprano against it is better.
+    if (moves.slice(1).every((m) => Math.sign(m) === Math.sign(bassMove))) cost += 6;
+    if (Math.sign(moves[moves.length - 1] ?? 0) === -Math.sign(bassMove)) cost -= 2;
+  }
+  return cost;
+}
 
 /**
  * Voice a progression: each chord as [bass, tenor, alto, soprano], low to high.
@@ -63,24 +106,44 @@ const distance = (a: readonly Pitch[], b: readonly Pitch[]) =>
  */
 export function voiceProgression(chords: readonly ChordId[], topOfLast?: PitchName): Pitch[][] {
   if (chords.length === 0) return [];
-  // Choose upper voices from the end backwards, so the required final soprano shapes the rest.
-  const uppers: Pitch[][] = new Array<Pitch[]>(chords.length);
-  for (let i = chords.length - 1; i >= 0; i--) {
-    const chord = chords[i] as ChordId;
-    let options = closeVoicings(upperTones(chord));
-    const next = uppers[i + 1];
-    if (!next && topOfLast) {
-      const wanted = options.filter((v) => samePitchName(v[v.length - 1] as Pitch, topOfLast));
-      if (wanted.length > 0) options = wanted;
+  const candidates = chords.map((chord, i) => {
+    let uppers = closeVoicings(upperTones(chord));
+    if (i === chords.length - 1 && topOfLast) {
+      const wanted = uppers.filter((v) => samePitchName(v[v.length - 1] as Pitch, topOfLast));
+      if (wanted.length > 0) uppers = wanted;
     }
-    const score = (v: Pitch[]) =>
-      next ? distance(v, next) : Math.abs(pitchToMidi(v[v.length - 1] as Pitch) - 72);
-    uppers[i] = options.reduce((best, v) => (score(v) < score(best) ? v : best));
-  }
-  let previousBass: Pitch | undefined;
-  return chords.map((chord, i) => {
-    const bass = bassFor(chord, previousBass);
-    previousBass = bass;
-    return [bass, ...(uppers[i] as Pitch[])];
+    return bassOptions(chord).flatMap((bass) =>
+      uppers.filter((u) => pitchToMidi(u[0] as Pitch) > pitchToMidi(bass)).map((u) => [bass, ...u]),
+    );
   });
+  const midis = candidates.map((list) => list.map((v) => v.map(pitchToMidi)));
+  // Viterbi: best[i][k] = lowest cost of a path ending in candidate k of chord i.
+  const first = midis[0] ?? [];
+  let best = first.map((v) => 0.5 * Math.abs((v[v.length - 1] ?? 72) - 72));
+  const back: number[][] = [];
+  for (let i = 1; i < midis.length; i++) {
+    const prev = midis[i - 1] ?? [];
+    const from: number[] = [];
+    best = (midis[i] ?? []).map((v) => {
+      let lowest = Infinity;
+      let arg = 0;
+      prev.forEach((u, k) => {
+        const c = (best[k] ?? Infinity) + transitionCost(u, v);
+        if (c < lowest) {
+          lowest = c;
+          arg = k;
+        }
+      });
+      from.push(arg);
+      return lowest;
+    });
+    back.push(from);
+  }
+  let k = best.indexOf(Math.min(...best));
+  const path: number[] = [k];
+  for (let i = back.length - 1; i >= 0; i--) {
+    k = back[i]?.[k] ?? 0;
+    path.unshift(k);
+  }
+  return path.map((index, i) => candidates[i]?.[index] ?? []);
 }

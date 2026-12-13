@@ -1,4 +1,7 @@
 import { pitchToMidi } from '../../engine/pitch';
+import { parallelPerfects } from '../../engine/voicing';
+import { keyCadence } from './harmony';
+import { allKeys } from '../../engine/key';
 import { createRng } from '../framework/rng';
 import type { Question } from '../framework/types';
 import { type CadenceData, cadenceGenerator as gen, type CadenceParams } from './cadence';
@@ -69,6 +72,36 @@ describe('cadence questions', () => {
           ]);
           break;
       }
+    }
+  });
+
+  it('never has parallel 5ths or octaves, in any type, key or mode', () => {
+    const rng = createRng(11);
+    const p = params({ types: ALL, keyModes: ['major', 'minor'], maxKeyAccidentals: 7 });
+    let checked = 0;
+    for (const mode of ['read', 'hear'] as const) {
+      for (let n = 0; n < 1000; n++) {
+        const { data } = gen.generate(rng, p, mode);
+        const midis = data.voiced.map((c) => c.map(pitchToMidi));
+        for (let i = 1; i < midis.length; i++) {
+          const found = parallelPerfects(midis[i - 1] ?? [], midis[i] ?? []);
+          if (found > 0) {
+            throw new Error(
+              `Parallels in ${data.type} ${JSON.stringify(data.key)}: ${JSON.stringify(midis)}`,
+            );
+          }
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(5000);
+  });
+
+  it('the key-setting cadence has no parallels in any key', () => {
+    for (const k of [...allKeys('major'), ...allKeys('minor')]) {
+      const c = keyCadence(k);
+      for (let i = 1; i < c.length; i++)
+        expect(parallelPerfects(c[i - 1] ?? [], c[i] ?? [])).toBe(0);
     }
   });
 

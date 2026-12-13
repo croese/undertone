@@ -23,9 +23,18 @@ Agent decisions (flagged in the PR):
 - **`diatonicChord` in the engine:** in minor, chords on 5̂ and 7̂ use the raised leading tone (V, V7, vii°, vii°7)
   and the rest natural minor (i, ii°, III, iv, VI), as the book does. III+ and the other melodic-minor chords wait for
   M6's mixture.
-- **Four-voice voicing for heard and shown progressions** (`engine/voicing.ts`): bass in E2–D♯3, three upper
-  voices in close position, chosen backwards from the last chord so the required top note (PAC: the tonic) shapes
-  the rest, each chord moving as little as possible. Not voice-leading-checked; that's M7.
+- **Four-voice voicing for heard and shown progressions** (`engine/voicing.ts`): bass in E2–G3, three upper
+  voices in close position, the last chord's top note fixed when the cadence type needs it (PAC: the tonic).
+- **No parallel 5ths or octaves in voiced progressions** (from review, before merging M3a): the first version chose
+  each chord's upper voices greedily, so in 262 of 400 generated cadences the upper voices moved in parallel with the
+  bass (mostly IV→V, ii⁶→V, vi→V), and the key-setting I–IV–V–I had them too. Now every chord has candidate
+  voicings (bass octave × top note × octave) and a shortest-path (Viterbi) search picks the cheapest sequence: 1000
+  per parallel or contrary perfect 5th or octave between any two voices, plus small costs for upper-voice movement,
+  leaps beyond a major 3rd and all voices moving with the bass, and a small bonus for soprano–bass contrary motion.
+  So IV→V comes out the textbook way (upper voices down, bass up). Tests check every key and cadence pattern, 2000
+  generated cadence questions across types, keys and modes, and every key's I–IV–V–I. *Alt:* fixed textbook
+  voicings per progression (no variety, every key hand-checked); the full voice-leading checker (M7, too early).
+  `parallelPerfects` is exported for the M7 checker to build on.
 - **Prompts can carry a `context`** (the key-setting cadence), and `playSteps` takes a length per step: cadence
   chords 0.75 s, a 0.5 s rest, then the question at its own pace. Feedback can carry it too, so "Hear the answer"
   replays it in the key.

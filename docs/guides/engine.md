@@ -76,9 +76,12 @@ natural minor otherwise, as the book does.
 
 ### Voicing progressions ([`voicing.ts`](../../src/engine/voicing.ts))
 For examples that are heard or shown in four parts (the cadence before an ear-training question, cadence
-drills): the bass takes the chord's bass note low (E2–D♯3); the three upper voices are in close position. It
-picks the last chord first (so a PAC can have the tonic on top), then works backwards, choosing for each chord
-the voicing that moves least into the next. It's deliberately simple: the voice-leading checker is M7.
+drills): the bass takes the chord's bass note low (E2–G3); the three upper voices are in close position. Each
+chord gets a handful of candidate voicings, and a shortest-path search (Viterbi: for every candidate, the cheapest
+way to reach it from the previous chord's candidates) picks the whole sequence. Costs: a heavy penalty for any
+parallel or contrary perfect 5th or octave between two voices (`parallelPerfects`), then small ones for big moves
+and for everything moving with the bass, and a bonus for soprano and bass moving apart. The last chord can be
+required to have a note on top (a PAC needs the tonic). The full voice-leading checker is M7.
 
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
