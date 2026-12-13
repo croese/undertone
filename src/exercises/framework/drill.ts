@@ -25,7 +25,14 @@ export const drillDefinitionSchema = z.strictObject({
   modes: z.array(z.enum(MODES)).min(1),
   params: paramsSchema.default({}),
   tiers: z
-    .array(z.strictObject({ label: z.string().min(1), params: paramsSchema.default({}) }))
+    .array(
+      z.strictObject({
+        label: z.string().min(1),
+        params: paramsSchema.default({}),
+        /** Timed drills: a right answer slower than this (ms) earns half credit (DECISIONS.md, M2b). */
+        targetMs: z.number().int().positive().optional(),
+      }),
+    )
     .min(1),
 });
 
@@ -35,6 +42,8 @@ export interface DrillTier {
   label: string;
   /** Shared params merged with the tier's, already parsed by the generator. */
   params: unknown;
+  /** Answer-time target for timed drills, in ms. */
+  targetMs?: number;
 }
 
 /** A validated drill, ready to run. */
@@ -77,7 +86,11 @@ export function loadDrill(
   }
   const tiers = def.tiers.map((tier, i) => {
     try {
-      return { label: tier.label, params: generator.parse({ ...def.params, ...tier.params }) };
+      return {
+        label: tier.label,
+        params: generator.parse({ ...def.params, ...tier.params }),
+        ...(tier.targetMs ? { targetMs: tier.targetMs } : {}),
+      };
     } catch (e) {
       throw new DrillError(
         source,

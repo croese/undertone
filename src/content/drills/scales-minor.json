@@ -1,0 +1,36 @@
+{
+  "id": "scales.minor",
+  "title": "Minor scale forms",
+  "description": "Natural, harmonic and melodic minor. Harmonic minor raises the 7th; melodic minor raises the 6th and 7th going up.",
+  "chapter": 3,
+  "section": "3.1",
+  "order": 1,
+  "generator": "scale",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {
+    "types": ["naturalMinor", "harmonicMinor", "melodicMinor"]
+  },
+  "tiers": [
+    {
+      "label": "Up to 2 sharps or flats",
+      "params": {
+        "maxAccidentals": 2
+      }
+    },
+    {
+      "label": "Up to 4, treble and bass",
+      "params": {
+        "maxAccidentals": 4,
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Major and all minor forms",
+      "params": {
+        "types": ["major", "naturalMinor", "harmonicMinor", "melodicMinor"],
+        "maxAccidentals": 5,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

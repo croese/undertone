@@ -35,6 +35,30 @@ describe('new material', () => {
     ]);
   });
 
+  it('draws from the earliest two chapters with new material before later ones', () => {
+    const course = [
+      { id: 'notes', modes: ['read', 'write'] as const, tierCount: 1, chapter: 1 },
+      { id: 'keys', modes: ['read'] as const, tierCount: 1, chapter: 2 },
+      { id: 'minor', modes: ['read', 'hear'] as const, tierCount: 1, chapter: 3 },
+    ];
+    const keys = (items: ReadonlyMap<string, SrsItem>) =>
+      newMaterial(course, items).map((k) => `${k.drillId}/${k.mode}`);
+    // No hear drill in chapters 1–2, so the chapter 3 one waits its turn.
+    expect(keys(new Map())).toEqual([
+      'notes/read',
+      'notes/write',
+      'keys/read',
+      'minor/read',
+      'minor/hear',
+    ]);
+    // Once chapter 1 is started, chapter 3 is in the window.
+    expect(keys(map(item('notes', 0, 'read', T0), item('notes', 0, 'write', T0)))).toEqual([
+      'keys/read',
+      'minor/hear',
+      'minor/read',
+    ]);
+  });
+
   it('offers a next tier only once it is unlocked', () => {
     const started = map(
       item('a', 0, 'read', T0 + DAY, true),

@@ -1,0 +1,35 @@
+{
+  "id": "scales.major",
+  "title": "Major scales",
+  "description": "Write and play major scales: whole, whole, half, whole, whole, whole, half.",
+  "chapter": 2,
+  "section": "2.2",
+  "order": 1,
+  "generator": "scale",
+  "modes": ["write", "play"],
+  "params": {
+    "types": ["major"]
+  },
+  "tiers": [
+    {
+      "label": "Up to 2 sharps or flats",
+      "params": {
+        "maxAccidentals": 2
+      }
+    },
+    {
+      "label": "Up to 4, treble and bass",
+      "params": {
+        "maxAccidentals": 4,
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "All keys",
+      "params": {
+        "maxAccidentals": 7,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "notes.alto-tenor",
+  "title": "Alto and tenor clef notes",
+  "description": "The C clefs: the middle of the clef marks middle C. Alto clef puts it on the middle line, tenor clef on the 4th line.",
+  "chapter": 1,
+  "section": "1.1",
+  "order": 3,
+  "generator": "note",
+  "modes": ["read", "write", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Alto clef",
+      "params": {
+        "clefs": ["alto"]
+      },
+      "targetMs": 5000
+    },
+    {
+      "label": "Tenor clef",
+      "params": {
+        "clefs": ["tenor"]
+      },
+      "targetMs": 5000
+    },
+    {
+      "label": "Alto and tenor, faster",
+      "params": {
+        "clefs": ["alto", "tenor"]
+      },
+      "targetMs": 3000
+    }
+  ]
+}

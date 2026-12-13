@@ -19,7 +19,12 @@ import { SessionSummary } from '../ui/components/Drill/SessionSummary';
 import { useNow } from '../ui/useNow';
 import styles from './Page.module.css';
 
-const DRILL_INFO = DRILLS.map((d) => ({ id: d.id, modes: d.modes, tierCount: d.tiers.length }));
+const DRILL_INFO = DRILLS.map((d) => ({
+  id: d.id,
+  modes: d.modes,
+  tierCount: d.tiers.length,
+  chapter: d.chapter,
+}));
 const MINUTES = [5, 10, 15, 20, 30];
 
 type Phase =

@@ -85,3 +85,39 @@ export function splitGrandStaff(pitches: readonly Pitch[]): { treble: Pitch[]; b
     bass: sorted.filter((p) => staffStep(p) < middleC),
   };
 }
+
+/** One accidental of a written key signature: which letter it alters, by how much, and where it sits. */
+export interface SignatureAccidental {
+  letter: Pitch['letter'];
+  /** +1 sharp, -1 flat. */
+  accidental: number;
+  /** Staff position (0 = middle line). */
+  position: number;
+}
+
+/**
+ * Where each sharp or flat of a key signature is written, in order (book ch. 2.6, 3.3). The shapes are the
+ * standard ones: in treble clef sharps go F5 C5 G5 D5 A4 E5 B4 and flats B4 E5 A4 D5 G4 C5 F4; bass and alto
+ * use the same shape lower; tenor clef writes its sharps lower down so none sits above the staff. These
+ * match VexFlow's drawing (`keysignature.js`), so a signature entered on the staff looks like the printed one.
+ */
+export function keySignatureLayout(k: KeyContext, clef: Clef): SignatureAccidental[] {
+  const count = signatureCount(k);
+  if (count === 0) return [];
+  const sharps = count > 0;
+  // Treble positions, in order; other clefs shift the whole shape (tenor sharps have their own shape).
+  const SHAPES = {
+    sharp: { treble: [4, 1, 5, 2, -1, 3, 0], tenor: [-2, 2, -1, 3, 0, 4, 1] },
+    flat: { treble: [0, 3, -1, 2, -2, 1, -3] },
+  };
+  const SHIFT: Record<Clef, number> = { treble: 0, bass: -2, alto: -1, tenor: 1 };
+  const positions =
+    sharps && clef === 'tenor'
+      ? SHAPES.sharp.tenor
+      : (sharps ? SHAPES.sharp.treble : SHAPES.flat.treble).map((p) => p + SHIFT[clef]);
+  return positions.slice(0, Math.abs(count)).map((position) => ({
+    letter: pitchAtPosition(position, clef).letter,
+    accidental: sharps ? 1 : -1,
+    position,
+  }));
+}

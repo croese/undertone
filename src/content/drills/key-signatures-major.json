@@ -1,0 +1,34 @@
+{
+  "id": "key-signatures.major",
+  "title": "Major key signatures",
+  "description": "Name and write major key signatures. With sharps, the key is a half step above the last sharp; with flats, it's the second-to-last flat (and one flat is F major).",
+  "chapter": 2,
+  "section": "2.3",
+  "order": 1,
+  "generator": "keySignature",
+  "modes": ["read", "write"],
+  "params": {
+    "keyModes": ["major"]
+  },
+  "tiers": [
+    {
+      "label": "Up to 3 sharps or flats, treble clef",
+      "params": {
+        "maxSharps": 3,
+        "maxFlats": 3
+      }
+    },
+    {
+      "label": "All keys, treble and bass",
+      "params": {
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "All keys, all four clefs",
+      "params": {
+        "clefs": ["treble", "bass", "alto", "tenor"]
+      }
+    }
+  ]
+}

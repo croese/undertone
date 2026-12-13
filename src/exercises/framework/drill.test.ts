@@ -32,6 +32,19 @@ describe('loadDrill', () => {
     });
   });
 
+  it('keeps a tier target time for timed drills', () => {
+    const timed = {
+      ...valid,
+      tiers: [{ label: 'Timed', params: {}, targetMs: 3000 }, ...valid.tiers],
+    };
+    const drill = loadDrill(timed, generators);
+    expect(drill.tiers[0]?.targetMs).toBe(3000);
+    expect(drill.tiers[1]).not.toHaveProperty('targetMs');
+    expect(() =>
+      loadDrill({ ...valid, tiers: [{ label: 'Bad', params: {}, targetMs: -1 }] }, generators),
+    ).toThrow(DrillError);
+  });
+
   it('names the file and the problem when the JSON is wrong', () => {
     expect(() => loadDrill({ ...valid, id: 'Bad Id' }, generators, 'x.json')).toThrow(/x\.json/);
     expect(() => loadDrill({ ...valid, extra: 1 }, generators)).toThrow(DrillError);

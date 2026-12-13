@@ -1,6 +1,8 @@
 import { key } from './key';
 import {
+  type Clef,
   clefRange,
+  keySignatureLayout,
   displayedAccidentals,
   ledgerLinesFor,
   pitchAtPosition,
@@ -10,6 +12,34 @@ import {
 import { formatPitch, parsePitch } from './pitch';
 
 const p = parsePitch;
+
+describe('key signature layout', () => {
+  const layout = (tonic: string, mode: 'major' | 'minor', clef: Clef) =>
+    keySignatureLayout(key(tonic, mode), clef)
+      .map((a) => formatPitch(pitchAtPosition(a.position, clef)) + (a.accidental > 0 ? '♯' : '♭'))
+      .join(' ');
+
+  it('writes sharps and flats in the standard shapes', () => {
+    expect(layout('C♯', 'major', 'treble')).toBe('F5♯ C5♯ G5♯ D5♯ A4♯ E5♯ B4♯');
+    expect(layout('C♭', 'major', 'treble')).toBe('B4♭ E5♭ A4♭ D5♭ G4♭ C5♭ F4♭');
+    expect(layout('C♯', 'major', 'bass')).toBe('F3♯ C3♯ G3♯ D3♯ A2♯ E3♯ B2♯');
+    expect(layout('C♭', 'major', 'bass')).toBe('B2♭ E3♭ A2♭ D3♭ G2♭ C3♭ F2♭');
+    expect(layout('C♯', 'major', 'alto')).toBe('F4♯ C4♯ G4♯ D4♯ A3♯ E4♯ B3♯');
+    expect(layout('C♭', 'major', 'tenor')).toBe('B3♭ E4♭ A3♭ D4♭ G3♭ C4♭ F3♭');
+    // Tenor sharps start low (F3), so G♯ doesn't sit above the staff.
+    expect(layout('C♯', 'major', 'tenor')).toBe('F3♯ C4♯ G3♯ D4♯ A3♯ E4♯ B3♯');
+  });
+
+  it('takes as many as the key needs, letters in order', () => {
+    expect(keySignatureLayout(key('C', 'major'), 'treble')).toEqual([]);
+    expect(layout('e', 'minor', 'treble')).toBe('F5♯');
+    expect(keySignatureLayout(key('E♭', 'major'), 'bass').map((a) => a.letter)).toEqual([
+      'B',
+      'E',
+      'A',
+    ]);
+  });
+});
 
 describe('staff positions', () => {
   it('counts positions from the middle line, + upward (lines even, spaces odd)', () => {

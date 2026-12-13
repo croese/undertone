@@ -6,7 +6,6 @@ import {
   type SessionState,
 } from '../exercises/framework/session';
 import { createFsrsScheduler } from '../srs/scheduler';
-import { correctIntervalAnswer } from '../test/intervalAnswers';
 import { DAY, T0 } from '../test/srsFixtures';
 import { db } from './db';
 import { useProgressStore } from './progressStore';
@@ -18,7 +17,7 @@ function playSession(rightCount: number, length = 4): SessionState {
   let s = startSession({ drill, tier: 0, mode: 'read', length, seed: 3 });
   for (let i = 0; i < length; i++) {
     const answer =
-      i < rightCount ? correctIntervalAnswer(s.current) : { kind: 'choice' as const, id: 'P8' };
+      i < rightCount ? drill.generator.solve(s.current) : { kind: 'choice' as const, id: 'P8' };
     s = nextQuestion(answerQuestion(s, answer, 1500));
   }
   return s;

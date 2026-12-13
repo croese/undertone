@@ -1,0 +1,35 @@
+{
+  "id": "key-signatures.minor",
+  "title": "Minor key signatures",
+  "description": "Every minor key shares its signature with the major key a minor 3rd above (its relative major).",
+  "chapter": 3,
+  "section": "3.2",
+  "order": 1,
+  "generator": "keySignature",
+  "modes": ["read", "write"],
+  "params": {
+    "keyModes": ["minor"]
+  },
+  "tiers": [
+    {
+      "label": "Up to 3 sharps or flats",
+      "params": {
+        "maxSharps": 3,
+        "maxFlats": 3
+      }
+    },
+    {
+      "label": "All minor keys, treble and bass",
+      "params": {
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Major and minor mixed",
+      "params": {
+        "keyModes": ["major", "minor"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

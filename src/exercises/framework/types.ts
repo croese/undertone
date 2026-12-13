@@ -42,6 +42,17 @@ export interface ChoiceOption {
   label: string;
   /** Read by screen readers instead of `label` (e.g. "major 3rd" for "M3"). */
   longLabel?: string;
+  /**
+   * A letter key that picks this option (note names: "c" picks C). While answer buttons with letter keys
+   * are on screen, those letters don't play the computer-keyboard piano.
+   */
+  key?: string;
+}
+
+/** One accidental placed in a key signature: where, and sharp (+1) or flat (-1). */
+export interface PlacedAccidental {
+  position: number;
+  accidental: number;
 }
 
 /** What kind of answer to collect. */
@@ -57,12 +68,22 @@ export type AnswerSpec =
       maxNotesPerColumn: number;
     }
   /** Play `count` notes on a keyboard (together or one after another; either is accepted). */
-  | { kind: 'notes'; count: number };
+  | { kind: 'notes'; count: number }
+  /**
+   * Play `steps` moments in order (sight-reading, scales). With `notesPerStep` 1 every key press is a
+   * step, so legato playing works; with more, each captured chord is a step (and with latch on, each
+   * Submit).
+   */
+  | { kind: 'steps'; steps: number; notesPerStep: number }
+  /** Write a key signature: place sharps or flats on the staff. */
+  | { kind: 'keySignature'; clef: Clef; maxAccidentals: number };
 
 export type Answer =
   | { kind: 'choice'; id: string }
   | { kind: 'staff'; columns: Pitch[][] }
-  | { kind: 'notes'; midis: number[] };
+  | { kind: 'notes'; midis: number[] }
+  | { kind: 'steps'; steps: number[][] }
+  | { kind: 'keySignature'; accidentals: PlacedAccidental[] };
 
 /** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
 export interface Confusion {
@@ -109,4 +130,6 @@ export interface Generator<P = unknown, D = unknown> {
   parse(params: unknown): P;
   generate(rng: Rng, params: P, mode: Mode): Question<D>;
   check(question: Question<D>, answer: Answer): CheckResult;
+  /** A correct answer (for tests, and to check that every generated question can be answered). */
+  solve(question: Question<D>): Answer;
 }

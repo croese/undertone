@@ -8,12 +8,11 @@ import {
   type SessionState,
   startSession,
 } from '../exercises/framework/session';
-import type { Mode } from '../exercises/framework/types';
-import type { IntervalData } from '../exercises/generators/interval';
+import type { Answer, Mode, Question } from '../exercises/framework/types';
+import { type IntervalData, intervalGenerator } from '../exercises/generators/interval';
 import { createFsrsScheduler } from '../srs/scheduler';
 import { db } from '../state/db';
 import { useProgressStore } from '../state/progressStore';
-import { correctIntervalAnswer } from '../test/intervalAnswers';
 import { renderApp, testServices } from '../test/renderApp';
 
 // A fixed seed, so each test knows which question comes up.
@@ -23,6 +22,7 @@ vi.mock('../exercises/framework/rng', async (importOriginal) => ({
 }));
 
 const DRILL = 'intervals.seconds-thirds';
+const solve = (q: Question) => intervalGenerator.solve(q as Question<IntervalData>);
 
 function firstQuestion(mode: Mode, length: number) {
   const drill = drillById(DRILL);
@@ -72,7 +72,7 @@ describe('Drill page', () => {
 
   it('read mode: answer, see feedback, finish, and get a review date', async () => {
     const q = firstQuestion('read', 2);
-    const right = correctIntervalAnswer(q);
+    const right = solve(q);
     if (right.kind !== 'choice') throw new Error('expected a choice');
     const { user } = await start('read', 2);
     expect(screen.getByText('Read · Question 1 of 2')).toBeInTheDocument();
@@ -172,12 +172,12 @@ describe('Drill page', () => {
 });
 
 /** The long label of the second question's right answer (after answering the first correctly). */
-function startSessionAfter(firstAnswer: ReturnType<typeof correctIntervalAnswer>): string {
+function startSessionAfter(firstAnswer: Answer): string {
   const drill = drillById(DRILL);
   if (!drill) throw new Error('missing drill');
   let s = startSession({ drill, tier: 0, mode: 'read', length: 2, seed: 1234 });
   s = answerAndNext(s, firstAnswer);
-  const right = correctIntervalAnswer(s.current);
+  const right = solve(s.current);
   const option =
     s.current.input.kind === 'choice'
       ? s.current.input.options.find((o) => o.id === (right as { id: string }).id)
@@ -185,6 +185,6 @@ function startSessionAfter(firstAnswer: ReturnType<typeof correctIntervalAnswer>
   return option?.longLabel ?? '';
 }
 
-function answerAndNext(s: SessionState, a: ReturnType<typeof correctIntervalAnswer>): SessionState {
+function answerAndNext(s: SessionState, a: Answer): SessionState {
   return nextQuestion(answerQuestion(s, a, 1));
 }
