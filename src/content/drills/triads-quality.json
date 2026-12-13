@@ -1,0 +1,34 @@
+{
+  "id": "triads.quality",
+  "title": "Triad qualities",
+  "description": "Major, minor, diminished and augmented triads: two 3rds stacked. Major is M3 + m3, minor m3 + M3, diminished two minor 3rds, augmented two major 3rds.",
+  "chapter": 6,
+  "section": "6.1",
+  "order": 1,
+  "generator": "chord",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {
+    "qualities": ["maj", "min"]
+  },
+  "tiers": [
+    {
+      "label": "Major and minor, natural roots",
+      "params": {
+        "maxRootAccidental": 0
+      }
+    },
+    {
+      "label": "Major, minor, diminished",
+      "params": {
+        "qualities": ["maj", "min", "dim"]
+      }
+    },
+    {
+      "label": "All four, any root, treble and bass",
+      "params": {
+        "qualities": ["maj", "min", "dim", "aug"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

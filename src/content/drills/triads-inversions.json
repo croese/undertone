@@ -1,0 +1,28 @@
+{
+  "id": "triads.inversions",
+  "title": "Triad inversions",
+  "description": "Root position, first inversion (3rd in the bass) and second inversion (5th in the bass). Stack the notes in thirds to find the root, then see which one is lowest.",
+  "chapter": 6,
+  "section": "6.3",
+  "order": 1,
+  "generator": "chord",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {
+    "ask": "inversion",
+    "maxInversion": 2,
+    "qualities": ["maj", "min"]
+  },
+  "tiers": [
+    {
+      "label": "Major and minor, treble clef",
+      "params": {}
+    },
+    {
+      "label": "All four qualities, treble and bass",
+      "params": {
+        "qualities": ["maj", "min", "dim", "aug"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

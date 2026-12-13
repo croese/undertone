@@ -35,6 +35,11 @@ export interface Prompt {
   staff?: Notation;
   /** Played when the question appears (if sound is on) and by the "Play again" button. */
   audio?: PlaySteps;
+  /**
+   * Sets up the key before `audio` (functional ear training, PLAN §7): a short cadence played first,
+   * quickly, then a rest. "Play again" plays both; "Without the cadence" just `audio`.
+   */
+  context?: PlaySteps;
 }
 
 export interface ChoiceOption {
@@ -102,6 +107,8 @@ export interface Feedback {
   given?: Notation;
   /** Plays the correct answer. */
   audio: PlaySteps;
+  /** Played before `audio` to set up the key (functional ear training). */
+  context?: PlaySteps;
 }
 
 export interface CheckResult {

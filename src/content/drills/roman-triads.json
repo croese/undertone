@@ -1,0 +1,34 @@
+{
+  "id": "roman.triads",
+  "title": "Roman numerals: triads",
+  "description": "Diatonic triads by Roman numeral: upper case major, lower case minor, ° diminished. In minor, V and vii° use the raised leading tone.",
+  "chapter": 7,
+  "section": "7.2",
+  "order": 1,
+  "generator": "roman",
+  "modes": ["read", "write", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Major keys up to 2 sharps or flats, root position",
+      "params": {
+        "maxKeyAccidentals": 2
+      }
+    },
+    {
+      "label": "Major keys, with inversions (⁶, ⁶₄)",
+      "params": {
+        "maxInversion": 2,
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Minor keys, with inversions",
+      "params": {
+        "keyModes": ["minor"],
+        "maxInversion": 2,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}
