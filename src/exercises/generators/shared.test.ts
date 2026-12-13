@@ -29,6 +29,9 @@ describe('generator helpers', () => {
     expect(formatPitch(spellLike(68, like))).toBe('G♯4');
     expect(formatPitch(spellLike(67, like))).toBe('G4');
     expect(formatPitch(spellLike(69, like))).toBe('A4');
+    // Next to G, a black key reads as G♭ (same letter), not F♯; a white key stays natural.
+    expect(formatPitch(spellLike(66, [parsePitch('G4')]))).toBe('G♭4');
+    expect(formatPitch(spellLike(65, [parsePitch('E4')]))).toBe('F4');
     // No nearby letter: the simplest spelling.
     expect(formatPitch(spellLike(61, like))).toBe('C♯4');
     // Far away, a neighbouring letter means nothing: C4 against A2, not B♯3.

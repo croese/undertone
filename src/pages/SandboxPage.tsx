@@ -1,5 +1,8 @@
 /**
- * Sandbox: the Live Namer (PLAN §9 M1). Hold notes (MIDI, on-screen piano, computer keys or latch) and
+ * Sandbox, in tabs (`?tab=`): the Live Namer (PLAN §9 M1), the circle of fifths and the diatonic chord
+ * ladder (M3; they move into lessons in M4). All three share the key (keyStore).
+ *
+ * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
  * inversion, Roman numeral and other readings. Below it, a StaffEntry to write notes and have them named.
  *
@@ -8,12 +11,15 @@
  * page only wires input and display.
  */
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { identifyChord } from '../engine/chord';
 import { formatKey, type KeyContext } from '../engine/key';
 import { nameNotes } from '../engine/namer';
 import { formatPitch, type Pitch } from '../engine/pitch';
 import { romanNumeral } from '../engine/roman';
+import { ChordLadder } from '../ui/components/ChordLadder/ChordLadder';
+import { CircleOfFifths } from '../ui/components/CircleOfFifths/CircleOfFifths';
 import { KeySelect } from '../ui/components/KeySelect/KeySelect';
 import { NamerReadout } from '../ui/components/LiveNamer/NamerReadout';
 import namerStyles from '../ui/components/LiveNamer/LiveNamer.module.css';
@@ -51,14 +57,74 @@ function WrittenName({ pitches, keyContext }: { pitches: Pitch[]; keyContext: Ke
   );
 }
 
+const TABS = [
+  { id: 'namer', label: 'Live Namer' },
+  { id: 'circle', label: 'Circle of fifths' },
+  { id: 'ladder', label: 'Chord ladder' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
 export function SandboxPage() {
-  const { sounding, latched } = useInputStore(
-    useShallow((s) => ({ sounding: s.sounding, latched: s.latched })),
-  );
+  const [params, setParams] = useSearchParams();
+  const tab: TabId = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'namer';
   const { chosenKey, detected, setChosenKey } = useKeyStore(
     useShallow((s) => ({ chosenKey: s.chosen, detected: s.detected, setChosenKey: s.setChosen })),
   );
   const keyContext = useKeyStore(selectCurrentKey);
+
+  return (
+    <>
+      <h1>Sandbox</h1>
+      <div className={styles.tabs} role="tablist" aria-label="Sandbox tools">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            className={styles.tab}
+            onClick={() => {
+              setParams(t.id === 'namer' ? {} : { tab: t.id }, { replace: true });
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className={styles.card}>
+        <KeySelect value={chosenKey} detected={detected} onChange={setChosenKey} />
+      </div>
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'namer' && <LiveNamer keyContext={keyContext} />}
+        {tab === 'circle' && (
+          <section className={styles.card} aria-label="Circle of fifths">
+            <p className={styles.muted}>
+              Each step clockwise adds a sharp (or takes away a flat): the next key is a 5th up.
+              Inside are the relative minors, with the same key signatures. Choose a key to hear its
+              tonic chord; it becomes the Sandbox key.
+            </p>
+            <CircleOfFifths value={keyContext} onSelect={setChosenKey} />
+          </section>
+        )}
+        {tab === 'ladder' && (
+          <section className={styles.card} aria-label="Chord ladder">
+            <p className={styles.muted}>
+              The chords built on each note of the scale. Choose a rung to hear it.
+            </p>
+            <ChordLadder keyContext={keyContext} />
+          </section>
+        )}
+      </div>
+    </>
+  );
+}
+
+function LiveNamer({ keyContext }: { keyContext: KeyContext }) {
+  const { sounding, latched } = useInputStore(
+    useShallow((s) => ({ sounding: s.sounding, latched: s.latched })),
+  );
   const [written, setWritten] = useState<Pitch[][]>([]);
 
   const notes = useMemo(
@@ -73,14 +139,10 @@ export function SandboxPage() {
 
   return (
     <>
-      <h1>Sandbox: Live Namer</h1>
       <p className={styles.lead}>
         Hold notes on your keyboard, the on-screen piano or the computer keys. They appear on the
         staff, spelled for the key, with their name.
       </p>
-      <div className={styles.card}>
-        <KeySelect value={chosenKey} detected={detected} onChange={setChosenKey} />
-      </div>
       <section className={styles.card} aria-labelledby="namer-heading">
         <h2 id="namer-heading">Now playing</h2>
         <div className={namerStyles.layout}>

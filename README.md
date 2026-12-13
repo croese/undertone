@@ -26,6 +26,19 @@ npm run dev          # http://localhost:5173
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 3, part 1)
+
+- **Chords** (_Drills_, chapters 6 and 8): triads and seventh chords by quality, inversion and lead-sheet symbol.
+  Name them on the staff or by ear, write them, play them. Wrong answers explain the stacked 3rds, the spelling
+  ("G♭ sounds right, but this chord spells it F♯") or the bass note.
+- **Roman numerals** (chapters 7–8): name, write and play diatonic chords in major and minor keys, with inversion
+  figures (V⁶₅).
+- **Functional ear training**: a cadence sets up a new key, then a chord or a single note plays; name its Roman
+  numeral or scale degree. "Without the cadence" replays just the question. In play mode, find the degree yourself.
+- **Cadences**: perfect and imperfect authentic, half, plagal and deceptive, on a grand staff and by ear.
+- **Sandbox tabs**: a clickable **circle of fifths** (choose a key, hear it, see its signature) and the
+  **chord ladder** (the seven chords of the key, triads or sevenths; click to hear).
+
 ## What to try (milestone 2, part 2)
 
 - **Note reading** (_Drills_, chapter 1): name notes in treble, bass, alto and tenor clef (press the letter key),

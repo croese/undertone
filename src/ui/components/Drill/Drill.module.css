@@ -39,13 +39,16 @@
 }
 
 .choices {
-  display: grid;
-  /* Wide enough for "f♯ minor" or "harmonic minor" on one line next to its shortcut. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  /* Buttons size to their labels ("f♯ minor", "Perfect authentic (PAC)") and wrap onto new rows. */
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .choice {
+  flex: 1 0 auto;
+  min-width: 7rem;
+  max-width: 100%;
   justify-content: center;
   white-space: nowrap;
   font-size: var(--text-md);

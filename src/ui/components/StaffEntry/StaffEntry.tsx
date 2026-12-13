@@ -14,7 +14,16 @@
  * While it has focus, the computer-keyboard piano pauses so letters type note names (DECISIONS.md, M1).
  * The `data-note-entry` attribute is how the QWERTY adapter knows.
  */
-import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import type { KeyContext } from '../../../engine/key';
 import type { Clef } from '../../../engine/notation';
 import { formatPitch, formatPitchName, type Pitch, samePitch } from '../../../engine/pitch';
@@ -82,12 +91,14 @@ export function StaffEntry({
   }, []);
 
   const onChangeRef = useRef(onChange);
-  useEffect(() => {
+  useLayoutEffect(() => {
     onChangeRef.current = onChange;
   });
   const value = useMemo(() => entryValue(state), [state]);
   const firstRender = useRef(true);
-  useEffect(() => {
+  // A layout effect, so the value is reported during the same commit: an Enter pressed right after
+  // the last key must check what's on the staff, not the value before it.
+  useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;

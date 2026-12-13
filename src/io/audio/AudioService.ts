@@ -209,10 +209,15 @@ export class AudioService {
 
   /**
    * Play steps one after another, each a chord (one note = a melody step), e.g. a melodic interval
-   * `[[60], [64]]` or a harmonic one `[[60, 64]]`. Stops anything this method started before.
-   * Returns a canceller.
+   * `[[60], [64]]` or a harmonic one `[[60, 64]]`; an empty step is a rest. `stepSeconds` is one length
+   * for every step, or one per step (a quick cadence, then a chord that rings). Stops anything this
+   * method started before. Returns a canceller.
    */
-  playSteps(steps: readonly (readonly number[])[], stepSeconds = 0.9, velocity = 90): () => void {
+  playSteps(
+    steps: readonly (readonly number[])[],
+    stepSeconds: number | readonly number[] = 0.9,
+    velocity = 90,
+  ): () => void {
     this.stopSteps();
     const timers: ReturnType<typeof setTimeout>[] = [];
     const sounding = new Set<number>();
@@ -222,17 +227,21 @@ export class AudioService {
       sounding.clear();
       if (this.stopSteps === stop) this.stopSteps = () => undefined;
     };
+    const lengths = steps.map((_, i) =>
+      typeof stepSeconds === 'number' ? stepSeconds : (stepSeconds[i] ?? stepSeconds.at(-1) ?? 0.9),
+    );
+    let start = 0;
     steps.forEach((step, i) => {
+      const at = start;
+      const length = lengths[i] as number;
+      start += length;
       timers.push(
-        globalThis.setTimeout(
-          () => {
-            for (const m of step) {
-              this.noteOn(m, velocity);
-              sounding.add(m);
-            }
-          },
-          i * stepSeconds * 1000,
-        ),
+        globalThis.setTimeout(() => {
+          for (const m of step) {
+            this.noteOn(m, velocity);
+            sounding.add(m);
+          }
+        }, at * 1000),
         globalThis.setTimeout(
           () => {
             for (const m of step) {
@@ -240,7 +249,7 @@ export class AudioService {
               sounding.delete(m);
             }
           },
-          (i + 1) * stepSeconds * 1000 - 50,
+          (at + length) * 1000 - 50,
         ),
       );
     });

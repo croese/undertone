@@ -1,0 +1,134 @@
+import { allKeys, key } from './key';
+import { formatPitch, parsePitch, parsePitchName, pitchToMidi } from './pitch';
+import { diatonicChord } from './roman';
+import { augmentedSeconds, parallelPerfects, voiceProgression } from './voicing';
+
+const names = (chords: ReturnType<typeof voiceProgression>) =>
+  chords.map((c) => c.map(formatPitch).join(' '));
+
+describe('voiceProgression', () => {
+  it('voices I–IV–V–I in C with the tonic on top at the end and smooth upper voices', () => {
+    const c = key('C', 'major');
+    const chords = [1, 4, 5, 1].map((d) => diatonicChord(c, d));
+    const voiced = voiceProgression(chords, parsePitchName('C'));
+    expect(names(voiced).at(-1)).toMatch(/^C\d .* C\d$/);
+    for (const chord of voiced) {
+      const midis = chord.map(pitchToMidi);
+      expect(midis).toEqual([...midis].sort((a, b) => a - b));
+      expect(midis[0]).toBeGreaterThanOrEqual(40);
+      expect(midis[3]).toBeLessThanOrEqual(79);
+      // Close position: the upper three within an octave.
+      expect((midis[3] as number) - (midis[1] as number)).toBeLessThan(12);
+    }
+    // Each upper voice moves by at most a 4th between chords.
+    const midis = voiced.map((c) => c.map(pitchToMidi));
+    for (let i = 1; i < midis.length; i++) {
+      for (let v = 1; v < 4; v++) {
+        const move = (midis[i]?.[v] ?? 0) - (midis[i - 1]?.[v] ?? 0);
+        expect(Math.abs(move)).toBeLessThanOrEqual(5);
+      }
+    }
+  });
+
+  it("puts the chord's bass note in the bass, and leaves it out of the upper voices for sevenths", () => {
+    const g = key('G', 'major');
+    const [v65] = voiceProgression([diatonicChord(g, 5, true, 1)]);
+    expect(v65?.[0]?.letter).toBe('F');
+    expect(v65?.[0]?.accidental).toBe(1);
+    expect(
+      v65
+        ?.slice(1)
+        .map((p) => p.letter)
+        .sort(),
+    ).toEqual(['A', 'C', 'D']);
+    expect(voiceProgression([])).toEqual([]);
+  });
+
+  it('ignores a requested top note that is not in the chord', () => {
+    const [chord] = voiceProgression([diatonicChord(key('C', 'major'), 1)], parsePitchName('D'));
+    expect(chord).toHaveLength(4);
+  });
+
+  it('avoids parallels and augmented 2nds in I–IV–V–I and the cadence patterns, in every key', () => {
+    const patterns: [number, number][][] = [
+      [
+        [1, 0],
+        [4, 0],
+        [5, 0],
+        [1, 0],
+      ],
+      [
+        [1, 0],
+        [2, 1],
+        [5, 0],
+        [1, 0],
+      ],
+      [
+        [1, 0],
+        [4, 0],
+        [5, 1],
+        [1, 0],
+      ],
+      [
+        [1, 0],
+        [6, 0],
+        [5, 0],
+      ],
+      [
+        [1, 0],
+        [4, 0],
+        [5, 0],
+        [6, 0],
+      ],
+      [
+        [1, 0],
+        [2, 1],
+        [5, 0],
+        [6, 0],
+      ],
+      [
+        [1, 0],
+        [6, 0],
+        [4, 0],
+        [1, 0],
+      ],
+    ];
+    for (const k of [...allKeys('major'), ...allKeys('minor')]) {
+      for (const pattern of patterns) {
+        const chords = pattern.map(([d, inv]) => diatonicChord(k, d, false, inv));
+        for (const top of [undefined, ...(chords.at(-1)?.tones ?? [])]) {
+          const spelled = voiceProgression(chords, top);
+          const voiced = spelled.map((c) => c.map(pitchToMidi));
+          for (let i = 1; i < voiced.length; i++) {
+            expect(parallelPerfects(voiced[i - 1] ?? [], voiced[i] ?? [])).toBe(0);
+            expect(augmentedSeconds(spelled[i - 1] ?? [], spelled[i] ?? [])).toBe(0);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe('augmentedSeconds', () => {
+  const ps = (text: string) => text.split(' ').map(parsePitch);
+  it('counts voices moving one letter by three half steps', () => {
+    // A minor VI→V the bad way: F→G♯ in the tenor.
+    expect(augmentedSeconds(ps('F2 F3 A3 C4'), ps('E2 G#3 B3 E4'))).toBe(1);
+    expect(augmentedSeconds(ps('Bb3'), ps('C#4'))).toBe(1);
+    // F→A♭ is a minor 3rd, F→G a major 2nd, F→E a minor 2nd: fine.
+    expect(augmentedSeconds(ps('F4 F4 F4'), ps('Ab4 G4 E4'))).toBe(0);
+  });
+});
+
+describe('parallelPerfects', () => {
+  it('counts consecutive perfect 5ths and octaves between any two voices', () => {
+    // C–G–C–E → D–A–D–F♯: bass/tenor 5ths and bass/alto octaves move in parallel.
+    expect(parallelPerfects([48, 55, 60, 64], [50, 57, 62, 66])).toBe(2);
+    // Contrary 5ths (C–G up to D–A an octave lower) still count.
+    expect(parallelPerfects([48, 67], [50, 57])).toBe(1);
+    // Held notes, a 5th to a 6th, and a 5th to an octave don't.
+    expect(parallelPerfects([48, 55], [48, 55])).toBe(0);
+    expect(parallelPerfects([48, 55], [50, 59])).toBe(0);
+    expect(parallelPerfects([48, 55], [50, 62])).toBe(0);
+  });
+});

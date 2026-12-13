@@ -1,0 +1,28 @@
+{
+  "id": "sevenths.inversions",
+  "title": "Seventh-chord inversions",
+  "description": "Four positions: root (⁷), first (⁶₅, 3rd in the bass), second (⁴₃, 5th in the bass) and third (⁴₂, 7th in the bass).",
+  "chapter": 8,
+  "section": "8.2",
+  "order": 1,
+  "generator": "chord",
+  "modes": ["read", "write", "play"],
+  "params": {
+    "ask": "inversion",
+    "maxInversion": 3,
+    "qualities": ["dom7", "maj7", "min7"]
+  },
+  "tiers": [
+    {
+      "label": "Dominant, major and minor 7ths",
+      "params": {}
+    },
+    {
+      "label": "All five qualities, treble and bass",
+      "params": {
+        "qualities": ["dom7", "maj7", "min7", "hdim7", "dim7"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

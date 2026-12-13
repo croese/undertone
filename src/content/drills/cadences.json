@@ -1,0 +1,39 @@
+{
+  "id": "cadences",
+  "title": "Cadences",
+  "description": "How phrases end: perfect and imperfect authentic (V–I), half (ending on V), plagal (IV–I) and deceptive (V–vi).",
+  "chapter": 7,
+  "section": "7.4",
+  "order": 1,
+  "generator": "cadence",
+  "modes": ["read", "hear"],
+  "params": {
+    "types": ["pac", "hc", "pc"]
+  },
+  "tiers": [
+    {
+      "label": "Authentic, half and plagal",
+      "params": {}
+    },
+    {
+      "label": "Adding deceptive",
+      "params": {
+        "types": ["pac", "hc", "pc", "dc"]
+      }
+    },
+    {
+      "label": "All five, including imperfect authentic",
+      "params": {
+        "types": ["pac", "iac", "hc", "pc", "dc"]
+      }
+    },
+    {
+      "label": "All five, major and minor keys",
+      "params": {
+        "types": ["pac", "iac", "hc", "pc", "dc"],
+        "keyModes": ["major", "minor"],
+        "maxKeyAccidentals": 4
+      }
+    }
+  ]
+}

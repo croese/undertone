@@ -70,6 +70,20 @@ For a chord whose notes are all in the key: the degree is the root's letter dist
 comes from the quality (upper = major/augmented, lower = minor/diminished), then the marks ° ø + M and the
 figures: `V6/5`, `viiø7`, `IVM7`. The UI stacks the figures (V⁶₅). Chromatic chords return `null` until M6.
 
+The other way round (M3), `diatonicChord(key, degree, seventh, inversion)` builds the chord on a degree by
+stacking every other scale note. In minor it uses the raised leading tone for chords on 5̂ and 7̂ (V, vii°),
+natural minor otherwise, as the book does.
+
+### Voicing progressions ([`voicing.ts`](../../src/engine/voicing.ts))
+For examples that are heard or shown in four parts (the cadence before an ear-training question, cadence
+drills): the bass takes the chord's bass note low (E2–G3); the three upper voices are in close position. Each
+chord gets a handful of candidate voicings, and a shortest-path search (Viterbi: for every candidate, the cheapest
+way to reach it from the previous chord's candidates) picks the whole sequence. Costs: a heavy penalty for any
+parallel or contrary perfect 5th or octave between two voices (`parallelPerfects`) and for an augmented 2nd in
+a voice (`augmentedSeconds`, e.g. F→G♯ in a minor; it needs spellings, not MIDI numbers), then small ones for big moves
+and for everything moving with the bass, and a bonus for soprano and bass moving apart. The last chord can be
+required to have a note on top (a PAC needs the tonic). The full voice-leading checker is M7.
+
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
 1. If the notes form a chord, spell them as that chord.

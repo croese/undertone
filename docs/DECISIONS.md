@@ -4,6 +4,65 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · M3 decisions (M3a: chords, Roman numerals, cadences, functional ear training)
+
+Asked and decided by the user (§10b):
+- **M3 ships as two PRs.** M3a: triad and seventh-chord drills, Roman numerals, cadences, scale degrees and
+  functional ear training, the circle of fifths and chord ladder. M3b: Weak Spots and targeted drills, the
+  plan's 50/30/20 Practice mix, MIDI export and output, persistent storage. v0.4.0 is tagged after M3b.
+- **Functional ear training: a cadence (I–IV–V–I) before every question, in a new key each time.** *Alt:* once per
+  session in a fixed key (faster, but invites answering from absolute pitch memory); per tier. *Why:* the skill is
+  hearing what a note or chord does in a key. "Without the cadence" replays just the question.
+- **Weak-spot drills are practice-only** (M3b): built on the fly from recent mistakes, no SRS items of their own and
+  no schema change. *Alt:* an SRS item per confusion.
+- **Widgets live in Sandbox tabs** (Live Namer, Circle of fifths, Chord ladder) until lessons embed them in M4.
+  *Alt:* a separate Tools page; only next to drills.
+- **Backup and restore of progress** added to the plan (M4), with persistent storage requested in M3b.
+
+Agent decisions (flagged in the PR):
+- **`diatonicChord` in the engine:** in minor, chords on 5̂ and 7̂ use the raised leading tone (V, V7, vii°, vii°7)
+  and the rest natural minor (i, ii°, III, iv, VI), as the book does. III+ and the other melodic-minor chords wait for
+  M6's mixture.
+- **Four-voice voicing for heard and shown progressions** (`engine/voicing.ts`): bass in E2–G3, three upper
+  voices in close position, the last chord's top note fixed when the cadence type needs it (PAC: the tonic).
+- **No parallel 5ths or octaves in voiced progressions** (from review, before merging M3a): the first version chose
+  each chord's upper voices greedily, so in 262 of 400 generated cadences the upper voices moved in parallel with the
+  bass (mostly IV→V, ii⁶→V, vi→V), and the key-setting I–IV–V–I had them too. Now every chord has candidate
+  voicings (bass octave × top note × octave) and a shortest-path (Viterbi) search picks the cheapest sequence: 1000
+  per parallel or contrary perfect 5th or octave between any two voices, plus small costs for upper-voice movement,
+  leaps beyond a major 3rd and all voices moving with the bass, and a small bonus for soprano–bass contrary motion.
+  So IV→V comes out the textbook way (upper voices down, bass up). Tests check every key and cadence pattern, 2000
+  generated cadence questions across types, keys and modes, and every key's I–IV–V–I. *Alt:* fixed textbook
+  voicings per progression (no variety, every key hand-checked); the full voice-leading checker (M7, too early).
+  `parallelPerfects` is exported for the M7 checker to build on.
+- **No augmented 2nds in a voice** (from review, before merging M3a): in minor, 6̂ moving to the raised 7̂ (F→G♯ in
+  a minor, on iv→V, VI→V or ii°⁶→V) made a melodic augmented 2nd in 366 of 2,000 generated cadence phrases. The
+  voicing search now penalises it like a parallel (`augmentedSeconds`, from spelled pitches: one letter, three half
+  steps, so F→A♭ doesn't count), and 6̂ goes down to 5̂ instead (F→E, with the raised 7̂ reached from above). The
+  same tests now assert none. *Alt:* use melodic minor's raised 6̂ (F♯) before V (changes the chords the drills ask
+  about).
+- **Prompts can carry a `context`** (the key-setting cadence), and `playSteps` takes a length per step: cadence
+  chords 0.75 s, a 0.5 s rest, then the question at its own pace. Feedback can carry it too, so "Hear the answer"
+  replays it in the key.
+- **Chord answers:** written chords are checked for spelling ("G♭ sounds right, but this chord spells it F♯"), then
+  wrong/missing notes, then the bass (inversion); played chords by sound and bass only. Doubling and octave don't
+  matter. Roman numeral read mode offers six numerals: the same chord's other inversions, then chords a 3rd away
+  (they share two notes), then the rest. By ear only the function is asked (root position, no figures).
+- **Cadences:** a short phrase `I – (IV or ii⁶) – V – I` and variants; IAC is either V–I with the 3rd or 5th on top,
+  or V⁶–I. Labels in the key's case (V–i, VI in minor).
+- **Scale degrees:** read mode in minor shows 7̂ raised (leading tone) or not (subtonic); by ear and in play mode
+  the cadence's raised 7̂ is used. Play mode accepts any octave (the skill is finding the degree).
+- **Circle of fifths:** HTML buttons on a circle (keyboard and screen readers for free) rather than SVG shapes; the
+  three two-name keys pick the spelling with fewer accidentals (B, D♭; F♯ for the 6-accidental tie).
+- **Chord ladder** marks tonic, predominant (ii, IV) and dominant (V, vii°) by colour *and* text; iii and vi are left
+  unmarked until chapter 9.
+- **Answer buttons size to their labels** and wrap (flex), since cadence names are long.
+- **Bug fix found on the way:** StaffEntry reported changes from a passive effect, so Enter pressed right after the
+  last key could check the previous answer. Changes are now reported in a layout effect and the Check button reads
+  them from a ref (`tests/e2e/chords.spec.ts` fails without this).
+- **Spelling a near-miss played note:** a natural next to an expected note first (F next to E), then the same letter
+  with one accidental (G♭ next to G, not F♯), then any neighbouring letter.
+
 ## 2026-12-13 · M2b decisions (fundamentals: notes, key signatures, scales, sight-reading)
 
 Asked and decided by the user (§10b):

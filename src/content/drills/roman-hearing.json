@@ -1,0 +1,36 @@
+{
+  "id": "roman.hearing",
+  "title": "Hearing chords in a key",
+  "description": "Functional ear training: a cadence sets up a new key every question, then a chord plays. Name its Roman numeral by what it does in the key.",
+  "chapter": 7,
+  "section": "7.2",
+  "order": 2,
+  "generator": "roman",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Major: I, IV and V",
+      "params": {
+        "degrees": [1, 4, 5]
+      }
+    },
+    {
+      "label": "Major: I, ii, IV, V, vi",
+      "params": {
+        "degrees": [1, 2, 4, 5, 6]
+      }
+    },
+    {
+      "label": "Major: all seven",
+      "params": {}
+    },
+    {
+      "label": "Minor: i, iv, V, VI",
+      "params": {
+        "keyModes": ["minor"],
+        "degrees": [1, 4, 5, 6]
+      }
+    }
+  ]
+}

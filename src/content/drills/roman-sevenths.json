@@ -1,0 +1,37 @@
+{
+  "id": "roman.sevenths",
+  "title": "Roman numerals: seventh chords",
+  "description": "Diatonic seventh chords: V⁷, ii⁷, viiø⁷ (vii°⁷ in minor), IM⁷ and the rest, with their inversion figures.",
+  "chapter": 8,
+  "section": "8.3",
+  "order": 1,
+  "generator": "roman",
+  "modes": ["read", "write", "play"],
+  "params": {
+    "sevenths": "only"
+  },
+  "tiers": [
+    {
+      "label": "Major keys, root position",
+      "params": {
+        "maxKeyAccidentals": 3
+      }
+    },
+    {
+      "label": "Major keys, with inversions",
+      "params": {
+        "maxInversion": 3,
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Major and minor, triads and sevenths mixed",
+      "params": {
+        "keyModes": ["major", "minor"],
+        "sevenths": "mixed",
+        "maxInversion": 3,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

@@ -74,8 +74,8 @@ export function DrillRunner({
       </div>
       <PromptView
         prompt={question.prompt}
-        onPlay={() => {
-          play(question.prompt.audio);
+        onPlay={(withContext) => {
+          play(question.prompt.audio, withContext ? question.prompt.context : undefined);
         }}
       />
       <AnswerInput
@@ -92,7 +92,7 @@ export function DrillRunner({
           slowTargetMs={lastRecord?.slow ? plan.drill.tiers[lastRecord.tier]?.targetMs : undefined}
           last={records.length >= plan.length}
           onPlay={() => {
-            play(lastResult.feedback.audio);
+            play(lastResult.feedback.audio, lastResult.feedback.context);
           }}
           onNext={next}
         />

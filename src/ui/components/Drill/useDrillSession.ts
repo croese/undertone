@@ -19,6 +19,24 @@ export function stepSeconds(steps: PlaySteps): number {
   return steps.some((s) => s.length > 1) ? 1.6 : 0.9;
 }
 
+/** A cadence that sets up the key moves along; then a short rest before the question. */
+const CONTEXT_STEP = 0.75;
+const CONTEXT_REST = 0.5;
+
+/** What to play for a prompt, with a length per step: the key's cadence (if any) and the question. */
+export function promptSound(
+  audio: PlaySteps,
+  context: PlaySteps | undefined,
+): { steps: PlaySteps; lengths: number[] } {
+  const own = stepSeconds(audio);
+  if (!context || context.length === 0) return { steps: audio, lengths: audio.map(() => own) };
+  if (audio.length === 0) return { steps: context, lengths: context.map(() => CONTEXT_STEP) };
+  return {
+    steps: [...context, [], ...audio],
+    lengths: [...context.map(() => CONTEXT_STEP), CONTEXT_REST, ...audio.map(() => own)],
+  };
+}
+
 export function useDrillSession(plan: SessionPlan) {
   const { audio } = useServices();
   const [state, setState] = useState<SessionState>(() => startSession(plan));
@@ -28,13 +46,16 @@ export function useDrillSession(plan: SessionPlan) {
     audioStatus === 'sampler' || audioStatus === 'synth-fallback' || audioStatus === 'loading';
 
   const play = useCallback(
-    (steps: PlaySteps | undefined) => {
-      if (steps && steps.length > 0) audio.playSteps(steps, stepSeconds(steps));
+    (steps: PlaySteps | undefined, context?: PlaySteps) => {
+      if ((!steps || steps.length === 0) && (!context || context.length === 0)) return;
+      const sound = promptSound(steps ?? [], context);
+      audio.playSteps(sound.steps, sound.lengths);
     },
     [audio],
   );
 
-  // A new question: restart the clock and play its sound (hear mode) if audio is already running.
+  // A new question: restart the clock and play its sound (hear mode, or play mode with a sound to play
+  // back) if audio is already running.
   const autoPlay = useRef(canAutoPlay);
   useLayoutEffect(() => {
     autoPlay.current = canAutoPlay;
@@ -42,7 +63,8 @@ export function useDrillSession(plan: SessionPlan) {
   const question = state.current;
   useEffect(() => {
     shownAt.current = performance.now();
-    if (question.mode === 'hear' && autoPlay.current) play(question.prompt.audio);
+    const listen = question.mode === 'hear' || question.mode === 'play';
+    if (listen && autoPlay.current) play(question.prompt.audio, question.prompt.context);
   }, [question, play]);
 
   const answer = useCallback((a: Answer) => {

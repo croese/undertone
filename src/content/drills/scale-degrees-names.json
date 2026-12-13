@@ -1,0 +1,37 @@
+{
+  "id": "scale-degrees.names",
+  "title": "Scale-degree names",
+  "description": "Tonic, supertonic, mediant, subdominant, dominant, submediant, leading tone: each note's job in its key. In minor, a lowered 7th is the subtonic.",
+  "chapter": 3,
+  "section": "3.4",
+  "order": 1,
+  "generator": "scaleDegree",
+  "modes": ["read"],
+  "params": {
+    "ask": "name"
+  },
+  "tiers": [
+    {
+      "label": "Major keys up to 3 sharps or flats",
+      "params": {
+        "maxKeyAccidentals": 3
+      }
+    },
+    {
+      "label": "Major and minor, treble and bass",
+      "params": {
+        "keyModes": ["major", "minor"],
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Numbers (1̂–7̂), all keys",
+      "params": {
+        "ask": "number",
+        "keyModes": ["major", "minor"],
+        "maxKeyAccidentals": 7,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

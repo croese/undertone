@@ -101,7 +101,8 @@ Guide: [guides/engine.md](guides/engine.md).
 | `scale.ts` | Scales as interval lists (major, three minors, modes, pentatonics, blues, bebop, whole-tone, octatonic); scale-degree names. |
 | `key.ts` | `KeyContext`; signatures by line-of-fifths arithmetic; relative/parallel keys; a key's note collection (minor includes raised 6̂/7̂); key from a degree name; Krumhansl–Kessler key finding. |
 | `chord.ts` | Chord templates, lead-sheet symbols (parse + print), close voicing, and `identifyChord`: every reading of a note set, spelled from the key and ranked. |
-| `roman.ts` | Diatonic Roman numerals with figured-bass inversions (chromatic functions in M6). |
+| `roman.ts` | Diatonic Roman numerals with figured-bass inversions (chromatic functions in M6); `diatonicChord` builds the triad or seventh on a degree (M3). |
+| `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, close upper voices, smooth motion, a chosen top note at the end (M3). |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -165,6 +166,17 @@ Pure TypeScript (no React): questions are data, the UI draws them (DECISIONS.md,
 | `generators/scale.ts` | Major and three minor forms: identify by sight or ear, write on the staff, play. |
 | `generators/sightReading.ts` | Notated patterns (notes, melodies in a key, triads) to play, checked step by step. |
 
+*Built (M3a):*
+| Module | What it does |
+|---|---|
+| `generators/harmony.ts` | Random keys, the key-setting cadence, Roman numeral labels (V⁶₅), placing a chord on a staff, checking a written or played chord. |
+| `generators/chord.ts` | Triads and sevenths: quality, inversion or lead-sheet symbol; read, hear, write, play. |
+| `generators/roman.ts` | Diatonic chords in a key by Roman numeral; hear mode is functional ear training (cadence first). |
+| `generators/scaleDegree.ts` | Scale-degree names on the staff; degrees by ear after a cadence; find a degree on the keyboard. |
+| `generators/cadence.ts` | PAC, IAC, half, plagal and deceptive cadences, on a grand staff and by ear. |
+
+Prompts and feedback can carry a `context` (the cadence that sets up the key), played before the sound.
+
 Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (placed accidentals). Every generator
 also has `solve(question)`, the right answer, used by tests that answer every drill. Drill tiers can set
 `targetMs` (timed drills: slow right answers count half).
@@ -216,7 +228,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - *Built (M2b):* `KeySignatureEntry` (place sharps/flats on a staff; key handling in `keySignatureModel.ts`),
   `Drill/StepsAnswer` (play a sequence), `Drill/KeySignatureAnswer`; letter-key answers in `ChoiceAnswer`; slow
   answers in `FeedbackPanel` and `SessionSummary`; spelling buttons in `StaffEntry`.
-- *Planned:* `CircleOfFifths`, `Metronome`, …
+- *Built (M3a):* `CircleOfFifths`, `ChordLadder` (Sandbox tabs, `?tab=circle|ladder`); "Without the cadence" in
+  `PromptView`.
+- *Planned:* `Metronome`, …
 - Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 
@@ -309,7 +323,8 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (chromatic Roman numerals → M6; rhythm in StaffEntry → M5; multi-voice → M7) |
 | Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
-| Chords, functional ear training, Weak Spots, MIDI export/out (M3) | planned |
+| Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
+| Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | planned |
 | Lessons, course map, placement test, custom sets (M4) | planned |
 | Rhythm (M5) | planned |
 | Harmony (M6) | planned |

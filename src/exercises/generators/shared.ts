@@ -33,17 +33,25 @@ export function isPitchText(t: string): boolean {
 
 /**
  * Spell a played note like the expected ones where possible: the exact expected pitch if it sounds the
- * same, else, when it's within a whole step of one, a spelling with a nearby letter (so a wrong note next
- * to G♯ shows as G or A, not A𝄫). Further away, the plainest spelling (C4, not B♯3).
+ * same, else, when it's within a whole step of one, a spelling with the same or a nearby letter (a wrong
+ * note next to G♯ shows as G or A, not A𝄫; next to G, G♭ rather than F♯). Further away, the plainest
+ * spelling (C4, not B♯3).
  */
 export function spellLike(midi: number, like: readonly Pitch[]): Pitch {
   const exact = like.find((p) => pitchToMidi(p) === midi);
   if (exact) return exact;
   const candidates = midiToPitchCandidates(midi);
   const near = like.filter((p) => Math.abs(pitchToMidi(p) - midi) <= 2);
-  const nearLetter = candidates.find((c) =>
-    near.some((p) => Math.abs(letterIndex(c.letter) - letterIndex(p.letter)) <= 1),
-  );
+  const nextTo = (c: Pitch) =>
+    near.some((p) => Math.abs(letterIndex(c.letter) - letterIndex(p.letter)) <= 1);
+  // A natural next to an expected note (F next to E), else the same letter with one accidental (G♭
+  // next to G, not F♯), else any spelling with a neighbouring letter (A next to G♯, not B𝄫).
+  const nearLetter =
+    candidates.find((c) => c.accidental === 0 && nextTo(c)) ??
+    candidates.find(
+      (c) => Math.abs(c.accidental) <= 1 && near.some((p) => p.letter === c.letter),
+    ) ??
+    candidates.find(nextTo);
   return nearLetter ?? (candidates[0] as Pitch);
 }
 

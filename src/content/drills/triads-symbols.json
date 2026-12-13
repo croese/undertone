@@ -1,0 +1,27 @@
+{
+  "id": "triads.symbols",
+  "title": "Lead-sheet symbols",
+  "description": "Chord symbols as in a lead sheet: D, Dm, D°, D+, and a slash for the bass note (D/F♯).",
+  "chapter": 6,
+  "section": "6.2",
+  "order": 1,
+  "generator": "chord",
+  "modes": ["read", "write", "play"],
+  "params": {
+    "ask": "symbol",
+    "qualities": ["maj", "min", "dim", "aug"]
+  },
+  "tiers": [
+    {
+      "label": "Root position",
+      "params": {}
+    },
+    {
+      "label": "With inversions (slash chords)",
+      "params": {
+        "maxInversion": 2,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

@@ -57,6 +57,16 @@ component for the question's kind: `ChoiceAnswer` (buttons; number keys, or an o
 has enough), `StepsAnswer` (a played sequence, one step per key press or per chord) or `KeySignatureAnswer`
 (KeySignatureEntry + Check/Enter).
 
+**Functional ear training** (M3). A prompt can carry a `context`: the I–IV–V–I cadence of a random key
+(`keyCadence` in [`harmony.ts`](../../src/exercises/generators/harmony.ts)). `useDrillSession` plays it quickly,
+rests, then plays the question (`promptSound`); `PromptView` adds "Without the cadence". `roman` (hear) and
+`scaleDegree` (hear, play) use it, a new key every question, so the answer comes from what the chord or note
+*does*, not from remembering pitches. Feedback carries the same context, so "Hear the answer" replays it in key.
+
+**Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords
+are checked for spelling first, then wrong or missing notes, then the bass note (the inversion); played chords by
+sound and bass only. Doubled notes and octaves don't matter.
+
 **Timed drills.** A tier can set `targetMs`. A right answer slower than that is recorded as `slow`: it still
 shows as correct ("slower than the 2.5 s target, so it counts half"), but counts 0.5 towards the accuracy the SRS
 grade uses. The summary shows the typical time against the target. The note-naming drills use this.

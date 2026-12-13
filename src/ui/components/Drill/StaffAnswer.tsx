@@ -1,5 +1,5 @@
 /** Answer by writing on a staff (StaffEntry), then Check (or Enter). */
-import { useState } from 'react';
+import { useRef } from 'react';
 import type { AnswerSpec } from '../../../exercises/framework/types';
 import type { Pitch } from '../../../engine/pitch';
 import { Button } from '../Button';
@@ -17,9 +17,10 @@ export function StaffAnswer({
   disabled: boolean;
   onAnswer: (columns: Pitch[][]) => void;
 }) {
-  const [columns, setColumns] = useState<Pitch[][]>(spec.given);
+  // A ref, not state: Check reads the latest value even if Enter comes right after the last edit.
+  const latest = useRef<Pitch[][]>(spec.given);
   const submit = () => {
-    if (!disabled) onAnswer(columns);
+    if (!disabled) onAnswer(latest.current);
   };
   return (
     <div
@@ -38,7 +39,9 @@ export function StaffAnswer({
         initial={spec.given}
         maxColumns={spec.maxColumns}
         maxNotesPerColumn={spec.maxNotesPerColumn}
-        onChange={setColumns}
+        onChange={(v) => {
+          latest.current = v;
+        }}
       />
       <Button variant="primary" onClick={submit} disabled={disabled}>
         Check <kbd className={styles.shortcutInline}>Enter</kbd>

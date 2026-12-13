@@ -147,6 +147,25 @@ describe('AudioService', () => {
     expect(fake.times).toEqual([42, 42, 42]);
   });
 
+  it('playSteps takes a length per step, and an empty step is a rest', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    const sampler = () => fake.calls.filter((c) => c.startsWith('sampler:'));
+    audio.playSteps([[60], [], [64]], [0.5, 0.25, 2]);
+    vi.advanceTimersByTime(0);
+    expect(sampler()).toEqual(['sampler:on:n60']);
+    fake.calls.length = 0;
+    vi.advanceTimersByTime(750);
+    expect(sampler()).toEqual(['sampler:off:n60', 'sampler:on:n64']);
+    fake.calls.length = 0;
+    vi.advanceTimersByTime(2000);
+    expect(sampler()).toEqual(['sampler:off:n64']);
+    vi.useRealTimers();
+  });
+
   it('playSteps plays chords one after another and can be cancelled', async () => {
     vi.useFakeTimers();
     const fake = fakeTone();
