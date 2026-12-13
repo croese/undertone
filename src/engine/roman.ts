@@ -10,9 +10,31 @@
  * (book ch. 7.3).
  */
 
-import { type ChordId, type ChordQuality, figuredBassFor, isLeadSheetOnly } from './chord';
+import {
+  type ChordId,
+  type ChordQuality,
+  chordTones,
+  figuredBassFor,
+  isLeadSheetOnly,
+  makeChord,
+} from './chord';
 import { degreeNote, degreeOfLetter, isInKey, type KeyContext } from './key';
-import { samePitchName } from './pitch';
+import { type PitchName, samePitchName } from './pitch';
+
+/** Triad and seventh qualities a diatonic chord can have (major or minor key, with raised 6̂/7̂). */
+const DIATONIC_QUALITIES: readonly ChordQuality[] = [
+  'maj',
+  'min',
+  'dim',
+  'aug',
+  'dom7',
+  'maj7',
+  'min7',
+  'hdim7',
+  'dim7',
+  'minMaj7',
+  'augMaj7',
+];
 
 export interface RomanAnalysis {
   /** Scale degree of the root, 1–7. */
@@ -78,4 +100,32 @@ export function withRomanNumerals(chords: readonly ChordId[], key: KeyContext): 
     const analysis = romanNumeral(chord, key);
     return analysis ? { ...chord, roman: analysis.text } : chord;
   });
+}
+
+/**
+ * The diatonic triad or seventh chord on a scale degree (book ch. 7.2–7.3, 8.3). In minor, chords on
+ * 5̂ and 7̂ use the raised leading tone, as the book does (V, V7, vii°, vii°7); the others use natural
+ * minor (i, ii°, III, iv, VI). `inversion` 0 = root position.
+ */
+export function diatonicChord(
+  key: KeyContext,
+  degree: number,
+  seventh = false,
+  inversion = 0,
+): ChordId {
+  if (!Number.isInteger(degree) || degree < 1 || degree > 7) {
+    throw new RangeError(`No scale degree ${String(degree)}`);
+  }
+  const dominant = key.mode === 'minor' && (degree === 5 || degree === 7);
+  const tones = Array.from({ length: seventh ? 4 : 3 }, (_, i) => {
+    const d = ((degree - 1 + 2 * i) % 7) + 1;
+    return degreeNote(key, d, dominant && d === 7);
+  });
+  const root = tones[0] as PitchName;
+  const quality = DIATONIC_QUALITIES.find((q) => {
+    const t = chordTones(root, q);
+    return t.length === tones.length && t.every((p, i) => samePitchName(p, tones[i] ?? p));
+  });
+  if (!quality) throw new Error(`No chord quality for degree ${String(degree)}`);
+  return makeChord(root, quality, inversion);
 }
