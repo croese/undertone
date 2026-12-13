@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
+import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput } from '../test/fakeMidi';
 import { renderApp, testServices } from '../test/renderApp';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
@@ -181,6 +181,40 @@ describe('Settings page', () => {
     expect(useSettingsStore.getState().midiInputId).toBe('ks');
     expect(screen.getByText(/1 device connected/)).toBeInTheDocument();
     disconnect();
+  });
+
+  it('MIDI output: choose a device, channel and route, and send a test note', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime.bind(vi) });
+    const access = new FakeMidiAccess();
+    const out = new FakeMidiOutput('iac', 'IAC Bus 1', 'Apple');
+    access.outputs.set('iac', out);
+    const { disconnect } = await setup('/settings', access);
+    const section = screen.getByRole('region', { name: 'MIDI output' });
+    const test = within(section).getByRole('button', { name: /Send test note/ });
+    expect(test).toBeDisabled();
+    await user.click(within(section).getByLabelText('MIDI output only'));
+    expect(within(section).getByText(/Choose an output device/)).toBeInTheDocument();
+    await user.selectOptions(within(section).getByLabelText('Output device'), 'iac');
+    await user.selectOptions(within(section).getByLabelText('Channel'), '10');
+    expect(useSettingsStore.getState()).toMatchObject({
+      midiOutputId: 'iac',
+      midiOutputChannel: 10,
+      playbackOutput: 'midi',
+    });
+    expect(useInputStore.getState().playbackToMidi).toBe(true);
+    await user.click(test);
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(out.sent).toEqual([
+      [0x99, 60, 90],
+      [0x89, 60, 0],
+    ]);
+    await user.click(within(section).getByLabelText(/Also send what I play/));
+    expect(within(section).getByText(/turn its Local Control off/)).toBeInTheDocument();
+    disconnect();
+    vi.useRealTimers();
   });
 
   it('runs the middle C check', async () => {

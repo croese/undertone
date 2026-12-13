@@ -40,6 +40,15 @@ See [ARCHITECTURE §3 IO](../ARCHITECTURE.md#io-srcio). Code: [`src/io/audio/Aud
    at most ±1.5 semitones of stretch, which is inaudible for piano.
 8. If Tone.js can't start, status becomes `unavailable` and nothing throws; a later click retries.
 
+9. **Playback route** (M3b). `playChord` and `playSteps` (the app's own playback: questions, answers, widgets)
+   go through `playbackOn`/`playbackOff`, which send to the built-in piano, a `NoteSink`, or both, as set by
+   `setPlaybackRoute`. The sink is MIDI out: [`wiring.ts`](../../src/app/wiring.ts) builds it from Settings
+   (`playbackRoute`: output, channel, built-in / MIDI / both) and rebuilds it when the output is plugged in or out,
+   falling back to the built-in piano when it isn't connected. Live notes (`noteOn`/`noteOff`, the "play sound
+   for my keyboard" echo) stay on the built-in piano; sending your playing to MIDI out is a separate setting
+   (`midiEchoInput`) wired straight to `MidiService.sendNote`. A MIDI sink needs no unlocked audio, so with MIDI
+   out drill questions play automatically from the start (`inputStore.playbackToMidi`).
+
 Status (`locked → loading → sampler | synth-fallback | unavailable`) is mirrored into `inputStore.audioStatus`
 and shown in Settings → Sound.
 
@@ -59,7 +68,8 @@ and shown in Settings → Sound.
   key press), not from a MIDI message, timer or network callback.
 
 ## 5. Changing it safely
-- Planned: MIDI output (M3) routes the same calls to a MIDI port; add it inside AudioService so callers don't change.
+- New playback should call `playChord`/`playSteps` (or a new method using `playbackOn`/`playbackOff`), never
+  `noteOn`, so it follows the MIDI-out route. Changing the route ends what the old route was playing.
 - Tests: [`AudioService.test.ts`](../../src/io/audio/AudioService.test.ts) uses a fake Tone module
   ([`src/test/fakeTone.ts`](../../src/test/fakeTone.ts)). It checks that `Tone.start()` is called synchronously
   after preload, that held notes play once ready, and that failures retry. Real sound is checked by hand

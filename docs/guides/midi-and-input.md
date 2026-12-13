@@ -75,6 +75,25 @@ range), gets a hint about the octave buttons (`withOctaveHint` in `exercises/gen
 `ChoiceAnswer` listens in the **capture** phase on `window` and stops the event when a key matches an option, so the
 QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still play.
 
+**MIDI output** (M3b). MidiService also lists `MIDIAccess.outputs`; `selectOutput(id)` picks one, and
+`sendNote(midi, velocity, channel)` / `sendSustain` send to it (a note-on is `0x90 | channel−1`, a note-off
+`0x80 | channel−1`, sustain CC64 `0xB0 | channel−1, 64, 0 or 127`). It remembers the notes it started, so
+`stopOutput()` can end them when the output, channel or echo setting changes, and on dispose. What gets sent is
+decided in [`wiring.ts`](../../src/app/wiring.ts): the app's playback through AudioService's route
+([audio guide](audio.md)), and your own playing only if "Also send what I play" is on. That's off by default:
+if the output is the keyboard you play (most send and receive on one port), its own sound plus the echo plays
+every note twice, and a synth that echoes MIDI back would loop.
+For a DAW on the same computer, use a virtual port: the IAC Driver on macOS (Audio MIDI Setup → MIDI Studio), or
+loopMIDI on Windows.
+
+**MIDI files** (M3b). [`midiFile.ts`](../../src/io/midi/midiFile.ts) writes a Standard MIDI File: an `MThd`
+header (format 0, one track, 480 ticks per quarter note) and an `MTrk` chunk of events, each after a delta time in
+ticks written as a variable-length quantity (7 bits per byte; the high bit says another byte follows). Seconds
+become ticks at the file's tempo (120 bpm unless set), so at that tempo in a DAW the notes land where they were
+played. [`takeRecorder.ts`](../../src/io/midi/takeRecorder.ts) turns note events into timed notes for the
+Sandbox recorder, holding notes under the sustain pedal. `MidiExport` turns the bytes into a download or a
+drag (the [notation guide](notation.md) doesn't cover it; see ARCHITECTURE §4 "MIDI export").
+
 ## 3. Why it's built this way
 - One event stream: drills never care what you played on (PLAN §1, ARCHITECTURE §2).
 - MidiService knows nothing about React or Zustand; tests drive it with a fake `MIDIAccess`
@@ -92,7 +111,10 @@ QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still p
 - New MIDI message (e.g. mod wheel): add a case in `parseMidiMessage` and its test, then handle it in
   `MidiService.handleMidiMessage`.
 - New capture behaviour: change `ChordCapture`/`SequenceCapture` and their tests first; they're pure.
-- Tests: `midiMessage.test.ts`, `noteTracker.test.ts`, `chordCapture.test.ts`, `sequenceCapture.test.ts`,
+- MIDI out: always send through `sendNote` (it tracks notes for `stopOutput`). Test with `FakeMidiOutput`, which
+  records what was sent.
+- Tests: `midiFile.test.ts` (reads files back with `src/test/readMidiFile.ts`), `takeRecorder.test.ts`,
+  `midiMessage.test.ts`, `noteTracker.test.ts`, `chordCapture.test.ts`, `sequenceCapture.test.ts`,
   `MidiService.test.ts`, `qwerty*.test.ts`, and the app-level acceptance tests in `src/ui/App.test.tsx`.
 - Pitfalls: always release notes on device loss/blur (stuck notes); never let two sources double-trigger a note.
 
@@ -100,3 +122,5 @@ QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still p
 1. Make the sustain pedal also work from the computer keyboard: hold Space → `service.setSustain(true, 'qwerty')`.
 2. In Settings, add a "sequence pause" number input that calls `midi.setSequenceGap(ms)` (add it to settingsStore
    and `applySettings` in `wiring.ts`).
+3. Add a "Count-in" to the Sandbox recorder: play four clicks with `audio.playSteps` before recording starts, and
+   start the take at the first click instead of the first note.

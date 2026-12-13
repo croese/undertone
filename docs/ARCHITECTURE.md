@@ -119,7 +119,9 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   same `press`/`release` calls from the on-screen piano and the computer keyboard. Tracks held vs. sounding
   notes (`noteTracker.ts`), runs chord capture (`chordCapture.ts`: on release / on hold) and sequence
   capture (`sequenceCapture.ts`), and owns **latch mode** (toggle keys, then Submit). A note held by two
-  sources is released only when both let go. *Planned:* latency calibration (M5), MIDI output (M3).
+  sources is released only when both let go. **MIDI output** (M3b): lists outputs, `selectOutput`, `sendNote` /
+  `sendSustain` on a channel, and `stopOutput` ends the notes it started (on a change of output, channel or echo,
+  and on dispose). *Planned:* latency calibration (M5).
 - **MIDI files** (M3b) — `midiFile.ts` writes Standard MIDI Files (format 0: track name, tempo, 4/4, notes;
   our own writer instead of `@tonejs/midi`, see DECISIONS.md "M3b decisions") and turns played steps into timed
   notes (`stepsToNotes`, the same timing as `AudioService.playSteps`). `takeRecorder.ts` records note events
@@ -135,7 +137,9 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   once possible, if still held; the synth is used only if samples fail or take over 1 s after audio starts. Never rejects: status becomes `unavailable` and a later
   call retries. MIDI input isn't a user gesture: a MIDI note while audio is locked sets `inputStore.soundBlocked`
   and the dock shows a "click anywhere to turn on sound" prompt.
-  *Planned:* route playback to MIDI out (M3).
+  **Playback route** (M3b): `playChord`/`playSteps` go to the built-in piano, a `NoteSink` (MIDI out) or both
+  (`setPlaybackRoute`, set by `app/wiring.ts` from Settings; MIDI out falls back to built-in when unplugged). Live
+  notes stay built-in; echoing your playing to MIDI out is wired separately in `wiring.ts`.
 
 ```ts
 type NoteEvent =
@@ -190,8 +194,8 @@ User-made sets (M4) will use the same JSON format.
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
 |---|---|---|
-| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme; *planned:* latency | yes (IndexedDB) |
-| `inputStore` | MIDI status, devices, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
+| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); *planned:* latency | yes (IndexedDB) |
+| `inputStore` | MIDI status, devices and outputs, output connected, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
 | `progressStore` | SRS items (Map by id), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2) | IndexedDB tables (not `persist`) |
 
@@ -329,7 +333,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 
 | Area | Status |
 |---|---|
-| Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (latency calibration → M5, MIDI out → M3) |
+| Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (MIDI out in M3b; latency calibration → M5) |
 | Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (chromatic Roman numerals → M6; rhythm in StaffEntry → M5; multi-voice → M7) |
 | Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |

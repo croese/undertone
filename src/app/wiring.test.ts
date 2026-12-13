@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { FakeMidiAccess, FakeMidiInput } from '../test/fakeMidi';
+import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput } from '../test/fakeMidi';
 import { testServices } from '../test/renderApp';
 import { formatKey } from '../engine/key';
 import { useInputStore } from '../state/inputStore';
@@ -166,5 +166,85 @@ describe('preloadAudioWhenIdle', () => {
     vi.advanceTimersByTime(1000);
     expect(preload).toHaveBeenCalledOnce();
     vi.useRealTimers();
+  });
+});
+
+describe('connectServices: MIDI output', () => {
+  beforeEach(() => {
+    useSettingsStore.setState(DEFAULT_SETTINGS);
+    useInputStore.getState().patch({ playbackToMidi: false, outputConnected: false });
+  });
+
+  async function connected() {
+    const access = new FakeMidiAccess();
+    const out = new FakeMidiOutput('iac', 'IAC Bus 1');
+    access.plugOutput(out);
+    const services = testServices(access);
+    const route = vi.spyOn(services.audio, 'setPlaybackRoute');
+    const disconnect = connectServices(services, window);
+    await vi.waitFor(() => {
+      expect(useInputStore.getState().midiStatus).toBe('ready');
+    });
+    return { access, out, services, route, disconnect };
+  }
+
+  it('routes app playback to the chosen output on its channel, falling back when unplugged', async () => {
+    const { access, out, services, route, disconnect } = await connected();
+    expect(route).toHaveBeenLastCalledWith({ builtIn: true, sink: null });
+    act(() => {
+      useSettingsStore
+        .getState()
+        .set({ midiOutputId: 'iac', playbackOutput: 'midi', midiOutputChannel: 5 });
+    });
+    expect(useInputStore.getState()).toMatchObject({ outputConnected: true, playbackToMidi: true });
+    expect(route.mock.lastCall?.[0].builtIn).toBe(false);
+    services.audio.playChord([60], 0.01);
+    expect(out.sent).toEqual([[0x94, 60, 90]]);
+
+    act(() => {
+      access.unplug('iac');
+    });
+    expect(useInputStore.getState().playbackToMidi).toBe(false);
+    expect(route).toHaveBeenLastCalledWith({ builtIn: true, sink: null });
+    disconnect();
+  });
+
+  it('plays on both when chosen', async () => {
+    const { route, disconnect } = await connected();
+    act(() => {
+      useSettingsStore.getState().set({ midiOutputId: 'iac', playbackOutput: 'both' });
+    });
+    expect(route.mock.lastCall?.[0].builtIn).toBe(true);
+    expect(route.mock.lastCall?.[0].sink).not.toBeNull();
+    disconnect();
+  });
+
+  it('echoes the keyboard to the output only when asked', async () => {
+    const { out, services, disconnect } = await connected();
+    act(() => {
+      useSettingsStore.getState().set({ midiOutputId: 'iac' });
+    });
+    services.midi.press(60, 'onscreen');
+    services.midi.release(60, 'onscreen');
+    expect(out.sent).toEqual([]);
+    act(() => {
+      useSettingsStore.getState().set({ midiEchoInput: true, midiOutputChannel: 2 });
+    });
+    services.midi.press(62, 'onscreen');
+    services.midi.setSustain(true, 'onscreen');
+    expect(out.sent).toEqual([
+      [0x91, 62, 96],
+      [0xb1, 64, 127],
+    ]);
+    // Turning echo off ends what it started.
+    act(() => {
+      useSettingsStore.getState().set({ midiEchoInput: false });
+    });
+    expect(out.sent.slice(2)).toEqual([
+      [0x81, 62, 0],
+      [0xb1, 64, 0],
+    ]);
+    services.midi.release(62, 'onscreen');
+    disconnect();
   });
 });

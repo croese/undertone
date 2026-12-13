@@ -6,6 +6,8 @@
  *   so every source produces identical `NoteEvent`s.
  * - Tracks held/sounding notes (with the sustain pedal), runs chord and sequence capture, and owns
  *   latch mode (click keys on, then Submit).
+ * - MIDI output (M3b): lists outputs and sends notes to the chosen one (a DAW or synth). Which sounds go
+ *   there is decided in `app/wiring.ts` (app playback via AudioService's route; keyboard echo optional).
  *
  * It knows nothing about React or the stores; `src/app/wiring.ts` connects it to them. That keeps it
  * testable with a fake `navigator.requestMIDIAccess`.
@@ -32,6 +34,11 @@ export interface MidiServiceState {
   selectedInputId: string | null;
   /** True when listening to every connected input (chosen, or because the chosen one is missing). */
   listeningToAll: boolean;
+  outputs: MidiDeviceInfo[];
+  /** `null` = no MIDI output. */
+  selectedOutputId: string | null;
+  /** The chosen output is connected, so sends go somewhere. */
+  outputConnected: boolean;
   latch: boolean;
   snapshot: HeldSnapshot;
 }
@@ -45,6 +52,9 @@ export class MidiService {
   private access: MIDIAccess | null = null;
   private selectedInputId: string | null = null;
   private attached = new Set<MIDIInput>();
+  private selectedOutputId: string | null = null;
+  /** Notes sent to the output and not yet ended, as "channel/midi", so they can be stopped. */
+  private readonly sentNotes = new Set<string>();
   private latch = false;
   private readonly latched = new Set<number>();
 
@@ -111,17 +121,68 @@ export class MidiService {
 
   private onDevicesChanged(): void {
     this.attachInputs();
+    if (!this.output()) this.sentNotes.clear(); // the output went away: nothing to stop there
     this.notifyState();
   }
 
   private devices(): MidiDeviceInfo[] {
     if (!this.access) return [];
-    return [...this.access.inputs.values()].map((input) => ({
-      id: input.id,
-      name: input.name ?? 'Unknown device',
-      manufacturer: input.manufacturer ?? '',
-      state: input.state,
-    }));
+    return [...this.access.inputs.values()].map(deviceInfo);
+  }
+
+  // ---------------------------------------------------------------- MIDI output
+
+  /** Send to one output by id, or to none with `null`. Notes still sounding on the old one are ended. */
+  selectOutput(id: string | null): void {
+    if (id === this.selectedOutputId) return;
+    this.stopOutput();
+    this.selectedOutputId = id;
+    this.notifyState();
+  }
+
+  private output(): MIDIOutput | null {
+    if (!this.access || this.selectedOutputId === null) return null;
+    const out = this.access.outputs.get(this.selectedOutputId);
+    return out?.state === 'connected' ? out : null;
+  }
+
+  get outputConnected(): boolean {
+    return this.output() !== null;
+  }
+
+  /** Note on (velocity > 0) or off (velocity 0) on a channel 1–16. Does nothing without an output. */
+  sendNote(midi: number, velocity: number, channel = 1): void {
+    const out = this.output();
+    if (!out) return;
+    const ch = channelByte(channel);
+    const key = `${String(ch)}/${String(midi)}`;
+    if (velocity > 0) {
+      out.send([0x90 | ch, midi, Math.min(127, Math.round(velocity))]);
+      this.sentNotes.add(key);
+    } else {
+      out.send([0x80 | ch, midi, 0]);
+      this.sentNotes.delete(key);
+    }
+  }
+
+  /** Sustain pedal (CC64) on the output. */
+  sendSustain(down: boolean, channel = 1): void {
+    this.output()?.send([0xb0 | channelByte(channel), 64, down ? 127 : 0]);
+  }
+
+  /** End every note this service started on the output, and lift the pedal on those channels. */
+  stopOutput(): void {
+    const out = this.output();
+    if (out) {
+      const channels = new Set<number>();
+      for (const key of this.sentNotes) {
+        const [ch, midi] = key.split('/').map(Number) as [number, number];
+        out.send([0x80 | ch, midi, 0]);
+        channels.add(ch);
+      }
+      for (const ch of channels) out.send([0xb0 | ch, 64, 0]);
+    }
+    this.sentNotes.clear();
   }
 
   private attachInputs(): void {
@@ -315,6 +376,9 @@ export class MidiService {
       listeningToAll: !this.isSelectedInputConnected(
         this.access ? [...this.access.inputs.values()].filter((i) => i.state === 'connected') : [],
       ),
+      outputs: this.access ? [...this.access.outputs.values()].map(deviceInfo) : [],
+      selectedOutputId: this.selectedOutputId,
+      outputConnected: this.outputConnected,
       latch: this.latch,
       snapshot: this.snapshot(),
     };
@@ -330,6 +394,7 @@ export class MidiService {
   }
 
   dispose(): void {
+    this.stopOutput();
     for (const input of this.attached) input.onmidimessage = null;
     this.attached.clear();
     if (this.access) this.access.onstatechange = null;
@@ -353,4 +418,18 @@ export class MidiService {
     const state = this.getState();
     for (const listener of this.stateListeners) listener(state);
   }
+}
+
+function deviceInfo(port: MIDIInput | MIDIOutput): MidiDeviceInfo {
+  return {
+    id: port.id,
+    name: port.name ?? 'Unknown device',
+    manufacturer: port.manufacturer ?? '',
+    state: port.state,
+  };
+}
+
+/** Channel 1–16 → the low nibble of a status byte (0–15). */
+function channelByte(channel: number): number {
+  return Math.min(16, Math.max(1, Math.round(channel))) - 1;
 }

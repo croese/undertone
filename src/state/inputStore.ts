@@ -22,6 +22,12 @@ export interface InputState {
   devices: MidiDeviceInfo[];
   /** Listening to every input (chosen, or because the remembered device isn't connected). */
   listeningToAll: boolean;
+  /** MIDI outputs (M3b). */
+  outputs: MidiDeviceInfo[];
+  /** The chosen MIDI output is connected. */
+  outputConnected: boolean;
+  /** App playback currently goes to MIDI out (chosen in Settings and connected). */
+  playbackToMidi: boolean;
   held: number[];
   sounding: number[];
   latched: number[];
@@ -54,6 +60,9 @@ export const useInputStore = create<InputState & InputActions>()((set) => ({
   midiStatus: 'pending',
   devices: [],
   listeningToAll: true,
+  outputs: [],
+  outputConnected: false,
+  playbackToMidi: false,
   held: [],
   sounding: [],
   latched: [],

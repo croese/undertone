@@ -1,6 +1,7 @@
 /**
  * A fake Web MIDI implementation for tests (no hardware needed). Mirrors the parts of the API
- * MidiService uses: requestMIDIAccess, MIDIAccess.inputs + onstatechange, MIDIInput.onmidimessage.
+ * MidiService uses: requestMIDIAccess, MIDIAccess.inputs/outputs + onstatechange,
+ * MIDIInput.onmidimessage, MIDIOutput.send.
  */
 
 export class FakeMidiInput {
@@ -30,9 +31,24 @@ export class FakeMidiInput {
   }
 }
 
+/** An output that records what was sent to it. */
+export class FakeMidiOutput {
+  state: 'connected' | 'disconnected' = 'connected';
+  readonly sent: number[][] = [];
+  constructor(
+    public id: string,
+    public name: string,
+    public manufacturer = 'Fake',
+  ) {}
+
+  send(data: number[]): void {
+    this.sent.push([...data]);
+  }
+}
+
 export class FakeMidiAccess {
   inputs = new Map<string, FakeMidiInput>();
-  outputs = new Map<string, unknown>();
+  outputs = new Map<string, FakeMidiOutput>();
   onstatechange: ((e: Event) => void) | null = null;
   sysexEnabled = false;
 
@@ -43,9 +59,15 @@ export class FakeMidiAccess {
   }
 
   unplug(id: string): void {
-    const input = this.inputs.get(id);
-    if (!input) return;
-    input.state = 'disconnected';
+    const port = this.inputs.get(id) ?? this.outputs.get(id);
+    if (!port) return;
+    port.state = 'disconnected';
+    this.onstatechange?.(new Event('statechange'));
+  }
+
+  plugOutput(output: FakeMidiOutput): void {
+    output.state = 'connected';
+    this.outputs.set(output.id, output);
     this.onstatechange?.(new Event('statechange'));
   }
 }

@@ -12,6 +12,9 @@ import { dexieStorage } from './dexieStorage';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
 
+/** Where the app's own playback (questions, answers, widgets) goes (M3b, PLAN §5 "MIDI output"). */
+export type PlaybackOutput = 'builtin' | 'midi' | 'both';
+
 export interface SettingsState {
   /** `null` = listen to all MIDI inputs. */
   midiInputId: string | null;
@@ -24,6 +27,14 @@ export interface SettingsState {
   theme: ThemeSetting;
   /** Length of a "Practice today" session (M2). */
   practiceMinutes: number;
+  /** MIDI output device; `null` = none (M3b). */
+  midiOutputId: string | null;
+  /** MIDI channel 1–16 for everything sent out. */
+  midiOutputChannel: number;
+  /** Where app playback goes. MIDI out falls back to built-in when the output isn't connected. */
+  playbackOutput: PlaybackOutput;
+  /** Also send what you play to the MIDI output (off by default: a keyboard that is both could loop). */
+  midiEchoInput: boolean;
 }
 
 export interface SettingsActions {
@@ -40,6 +51,10 @@ export const DEFAULT_SETTINGS: SettingsState = {
   showQwertyLabels: true,
   theme: 'system',
   practiceMinutes: 15,
+  midiOutputId: null,
+  midiOutputChannel: 1,
+  playbackOutput: 'builtin',
+  midiEchoInput: false,
 };
 
 /** Bump when SettingsState changes shape, and handle the old shape in `migrate`. */
@@ -70,6 +85,10 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         showQwertyLabels: s.showQwertyLabels,
         theme: s.theme,
         practiceMinutes: s.practiceMinutes,
+        midiOutputId: s.midiOutputId,
+        midiOutputChannel: s.midiOutputChannel,
+        playbackOutput: s.playbackOutput,
+        midiEchoInput: s.midiEchoInput,
       }),
       // Unknown or missing fields fall back to defaults, so adding a setting needs no migration.
       merge: (persisted, current) => ({ ...current, ...(persisted as Partial<SettingsState>) }),

@@ -42,8 +42,13 @@ export function useDrillSession(plan: SessionPlan) {
   const [state, setState] = useState<SessionState>(() => startSession(plan));
   const shownAt = useRef(0);
   const audioStatus = useInputStore((s) => s.audioStatus);
+  const playbackToMidi = useInputStore((s) => s.playbackToMidi);
+  // MIDI out needs no click to start, so questions can play straight away there.
   const canAutoPlay =
-    audioStatus === 'sampler' || audioStatus === 'synth-fallback' || audioStatus === 'loading';
+    playbackToMidi ||
+    audioStatus === 'sampler' ||
+    audioStatus === 'synth-fallback' ||
+    audioStatus === 'loading';
 
   const play = useCallback(
     (steps: PlaySteps | undefined, context?: PlaySteps) => {
