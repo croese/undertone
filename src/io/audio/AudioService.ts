@@ -171,6 +171,10 @@ export class AudioService {
   /**
    * Start a note. If nothing can play it yet (audio not started, or samples still loading) it's
    * queued, and plays as soon as possible if it hasn't been released by then.
+   *
+   * Live notes use `Tone.immediate()`. Without a time, Tone.js schedules at "now + lookAhead" (0.1 s by
+   * default, meant for sequencing), which made every key sound late: you'd hear the keyboard's own key
+   * click first, then the note. The lookAhead itself stays, for scheduled playback (metronome, M5).
    */
   noteOn(midi: number, velocity = 96): void {
     const voice = this.voice();
@@ -180,7 +184,7 @@ export class AudioService {
     }
     voice.triggerAttack(
       this.toneModule.Frequency(midi, 'midi').toNote(),
-      undefined,
+      this.toneModule.immediate(),
       velocity / 127,
     );
   }
@@ -189,9 +193,10 @@ export class AudioService {
     this.pending.delete(midi);
     if (!this.started || !this.toneModule) return;
     const note = this.toneModule.Frequency(midi, 'midi').toNote();
+    const now = this.toneModule.immediate();
     // Release on both: a note started on the synth may finish after the sampler has loaded.
-    this.sampler?.triggerRelease(note);
-    this.synth?.triggerRelease(note);
+    this.sampler?.triggerRelease(note, now);
+    this.synth?.triggerRelease(note, now);
   }
 
   /** Play notes together for a duration in seconds (e.g. a "test sound" button). */

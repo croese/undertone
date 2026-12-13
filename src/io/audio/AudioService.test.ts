@@ -135,6 +135,18 @@ describe('AudioService', () => {
     vi.useRealTimers();
   });
 
+  it('plays and releases live notes immediately, not after the Tone.js lookAhead', async () => {
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    audio.noteOn(60);
+    audio.noteOff(60);
+    expect(fake.calls).toEqual(['sampler:on:n60', 'sampler:off:n60', 'synth:off:n60']);
+    // Tone.immediate() (42 in the fake) for every call; `undefined` would mean "now + lookAhead".
+    expect(fake.times).toEqual([42, 42, 42]);
+  });
+
   it('playSteps plays chords one after another and can be cancelled', async () => {
     vi.useFakeTimers();
     const fake = fakeTone();

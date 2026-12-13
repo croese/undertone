@@ -4,6 +4,12 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · Live notes play without Tone's lookAhead (M2a review)
+Reported by the user: a click before each note when playing the MIDI keyboard. The samples start cleanly (no
+click; onset ~14 ms), but every note was scheduled at Tone.js's default "now + 0.1 s lookAhead", so the KeyStep's
+own key noise came well before the sound. `noteOn`/`noteOff` now use `Tone.immediate()`. *Alt:* set the context's
+`lookAhead` to 0 globally (would make the M5 metronome's scheduled clicks jittery).
+
 ## 2026-12-13 · M2 decisions (M2a: framework, SRS, interval drills)
 
 Asked and decided by the user (§10b):
