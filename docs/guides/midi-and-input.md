@@ -86,6 +86,23 @@ every note twice, and a synth that echoes MIDI back would loop.
 For a DAW on the same computer, use a virtual port: the IAC Driver on macOS (Audio MIDI Setup → MIDI Studio), or
 loopMIDI on Windows.
 
+**Loopback ports.** A virtual port is an output *and* an input with the same name ("IAC Driver Bus 1"), and
+whatever is sent to it comes straight back in. Without care, the app would hear its own playback as you playing:
+a play-mode drill would take the question's notes as your answer, and the built-in piano would sound them anyway.
+MidiService guards against this in two ways:
+- *Skip the port.* While an output is chosen and you're listening to all inputs, `attachInputs` leaves out any
+  input with the same name **and** manufacturer as that output (`isLoopback`), and `selectOutput` re-runs it.
+  Settings says which input is left out (`ignoredInputs` in the state).
+- *Drop exact echoes.* Everything sent goes through a private `send`, which records the message (note-on, note-off
+  or pedal, with its channel and note) **before** sending it, since a loopback can deliver the echo before
+  `send()` returns. An incoming message matching one sent within `ECHO_WINDOW_MS` (50 ms) is dropped, and each
+  sent message cancels at most one echo. A real key press on that port, or the same note played later, still
+  counts.
+
+If you pick that input yourself, it's used: a keyboard with its own sound is also one port both ways, and
+"skip by name" can't tell the two apart. The state's `inputLoopsBack` is then true and Settings shows a warning;
+the echo filter still applies.
+
 **MIDI files** (M3b). [`midiFile.ts`](../../src/io/midi/midiFile.ts) writes a Standard MIDI File: an `MThd`
 header (format 0, one track, 480 ticks per quarter note) and an `MTrk` chunk of events, each after a delta time in
 ticks written as a variable-length quantity (7 bits per byte; the high bit says another byte follows). Seconds
@@ -111,8 +128,11 @@ drag (the [notation guide](notation.md) doesn't cover it; see ARCHITECTURE §4 "
 - New MIDI message (e.g. mod wheel): add a case in `parseMidiMessage` and its test, then handle it in
   `MidiService.handleMidiMessage`.
 - New capture behaviour: change `ChordCapture`/`SequenceCapture` and their tests first; they're pure.
-- MIDI out: always send through `sendNote` (it tracks notes for `stopOutput`). Test with `FakeMidiOutput`, which
-  records what was sent.
+- MIDI out: always send through `sendNote` / `sendSustain` (they track notes for `stopOutput`, and go through the
+  private `send` that records messages for the echo filter). Never call `output.send` directly. Test with
+  `FakeMidiOutput`, which records what was sent; `fakeLoopbackPort(id, name)` gives a matching output and input
+  where sends come back in, like the IAC Driver (unit tests: `MidiService.test.ts` "loopback ports",
+  `wiring.test.ts` "loopback MIDI port"; e2e: `test.use({ loopbackPort: true })` adds an "IAC Driver Bus 1" port in `tests/e2e/fixtures.ts`).
 - Tests: `midiFile.test.ts` (reads files back with `src/test/readMidiFile.ts`), `takeRecorder.test.ts`,
   `midiMessage.test.ts`, `noteTracker.test.ts`, `chordCapture.test.ts`, `sequenceCapture.test.ts`,
   `MidiService.test.ts`, `qwerty*.test.ts`, and the app-level acceptance tests in `src/ui/App.test.tsx`.

@@ -17,7 +17,9 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   (with its cadence), the Live Namer's last chord, the circle of fifths (I–IV–V–I), the chord ladder, and a new
   Sandbox recorder that keeps what you play with its timing.
 - MIDI output: send the app's playback to a DAW or synth (output device, channel, built-in / MIDI / both), and
-  optionally your own playing too. Hear questions play straight away over MIDI.
+  optionally your own playing too. Hear questions play straight away over MIDI. With a loopback port like the
+  macOS IAC Driver, Undertone doesn't hear its own output as your playing: it leaves that port's input out (and
+  warns in Settings if you choose it) and ignores exact echoes of what it just sent.
 - Settings → Your progress: Undertone asks the browser to keep its data (persistent storage) after your first
   session, and shows whether it does and how much is stored.
 

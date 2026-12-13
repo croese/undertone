@@ -35,6 +35,8 @@ export class FakeMidiInput {
 export class FakeMidiOutput {
   state: 'connected' | 'disconnected' = 'connected';
   readonly sent: number[][] = [];
+  /** A loopback (like the macOS IAC Driver): everything sent comes straight back on this input. */
+  loopTo: FakeMidiInput | null = null;
   constructor(
     public id: string,
     public name: string,
@@ -43,7 +45,16 @@ export class FakeMidiOutput {
 
   send(data: number[]): void {
     this.sent.push([...data]);
+    this.loopTo?.send(data);
   }
+}
+
+/** A virtual port both ways, like "IAC Driver Bus 1": an output whose sends arrive on the input. */
+export function fakeLoopbackPort(id: string, name: string, manufacturer = 'Apple Inc.') {
+  const input = new FakeMidiInput(`${id}-in`, name, manufacturer);
+  const output = new FakeMidiOutput(`${id}-out`, name, manufacturer);
+  output.loopTo = input;
+  return { input, output };
 }
 
 export class FakeMidiAccess {

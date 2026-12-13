@@ -57,11 +57,13 @@ export function SettingsPage() {
 
 function MidiSection() {
   const { midi } = useServices();
-  const { status, devices, listeningToAll } = useInputStore(
+  const { status, devices, listeningToAll, ignoredInputs, inputLoopsBack } = useInputStore(
     useShallow((s) => ({
       status: s.midiStatus,
       devices: s.devices,
       listeningToAll: s.listeningToAll,
+      ignoredInputs: s.ignoredInputs,
+      inputLoopsBack: s.inputLoopsBack,
     })),
   );
   const midiInputId = useSettingsStore((s) => s.midiInputId);
@@ -117,9 +119,20 @@ function MidiSection() {
           ) : (
             <p className={styles.muted}>
               {connected.length} device{connected.length === 1 ? '' : 's'} connected
-              {listeningToAll ? '. Listening to all of them.' : '.'}
+              {listeningToAll
+                ? ignoredInputs.length > 0
+                  ? `. Listening to all of them except ${ignoredInputs.map((d) => d.name).join(', ')}, which is your MIDI output (so Undertone doesn’t hear itself).`
+                  : '. Listening to all of them.'
+                : '.'}
             </p>
           )}
+          {inputLoopsBack ? (
+            <p role="alert" className={styles.bad}>
+              ⚠ This input is also your MIDI output, so what Undertone plays may come straight back
+              as if you’d played it. Undertone ignores exact echoes, but a virtual port like the IAC
+              Driver is best left out: choose your keyboard here, or “All connected devices”.
+            </p>
+          ) : null}
           {rememberedMissing ? (
             <p className={styles.muted}>
               Your chosen device isn’t connected, so Undertone is listening to all devices.

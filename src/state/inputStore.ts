@@ -26,6 +26,10 @@ export interface InputState {
   outputs: MidiDeviceInfo[];
   /** The chosen MIDI output is connected. */
   outputConnected: boolean;
+  /** Inputs skipped while listening to all, because they're the chosen output's own port (loopback). */
+  ignoredInputs: MidiDeviceInfo[];
+  /** The chosen input is the chosen output's port, so what the app sends may come back in. */
+  inputLoopsBack: boolean;
   /** App playback currently goes to MIDI out (chosen in Settings and connected). */
   playbackToMidi: boolean;
   held: number[];
@@ -62,6 +66,8 @@ export const useInputStore = create<InputState & InputActions>()((set) => ({
   listeningToAll: true,
   outputs: [],
   outputConnected: false,
+  ignoredInputs: [],
+  inputLoopsBack: false,
   playbackToMidi: false,
   held: [],
   sounding: [],

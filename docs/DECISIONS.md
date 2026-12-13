@@ -4,6 +4,20 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · MIDI loopback: don't hear our own output (M3b review)
+
+With a loopback output like the macOS IAC Driver, the app heard its own MIDI playback as input: play-mode drills
+could take the question's notes as the answer, and the built-in piano sounded them anyway.
+- **Listening to all inputs skips the input that is the chosen output's port**, matched by name and manufacturer
+  ("IAC Driver Bus 1" / "Apple Inc."). Settings names the input it leaves out. *Alt:* match by id (ids for the
+  two directions differ, so it can't work); always skip it, even when chosen (but a keyboard with its own sound is
+  also one port both ways, and someone may want to play it while it plays the app's sounds).
+- **Chosen on purpose, it's used, with a warning in Settings** ("This input is also your MIDI output…").
+- **Exact echoes are dropped:** an incoming note-on, note-off or pedal message matching one we sent within
+  50 ms (same channel and note) is ignored, and each sent message cancels one echo. This covers the chosen-on-
+  purpose case and hardware MIDI-thru loops. *Alt:* a few ms, as suggested (but browser timer and event-loop delays
+  can exceed that, and pressing the same key within 50 ms of the app playing it is very unlikely).
+
 ## 2026-12-13 · M3b decisions (Weak Spots, targeted drills, MIDI export and output)
 
 Asked and decided by the user (§10b):

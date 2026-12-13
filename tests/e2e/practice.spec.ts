@@ -78,3 +78,38 @@ test('MIDI output: drill sounds go to the chosen output', async ({ page, midi })
     .poll(async () => (await midi.sent()).slice(before).filter((m) => m[0] === 0x90).length)
     .toBeGreaterThanOrEqual(2);
 });
+
+test.describe('with a loopback port', () => {
+  test.use({ loopbackPort: true });
+
+  test("MIDI output to a loopback port: the app doesn't hear itself", async ({ page, midi }) => {
+    await page.goto('/settings');
+    const out = page.getByRole('region', { name: 'MIDI output' });
+    await out.getByLabel('Output device').selectOption('iac-out');
+    await out.getByLabel('MIDI output only').check();
+    await expect(
+      page.getByText(/except IAC Driver Bus 1, which is your MIDI output/),
+    ).toBeVisible();
+    const monitor = page.getByText('Play something: MIDI, the piano below, or your keyboard.');
+    await expect(monitor).toBeVisible();
+
+    await out.getByRole('button', { name: /Send test note/ }).click();
+    await expect.poll(async () => (await midi.loopSent()).length).toBeGreaterThanOrEqual(2);
+    await page.waitForTimeout(200); // the echo has come back by now
+    await expect(monitor).toBeVisible(); // nothing heard
+
+    // Chosen as the input on purpose: a warning, and exact echoes are still ignored.
+    await page.getByLabel('Input device').selectOption('iac-in');
+    await expect(page.getByRole('alert')).toContainText('also your MIDI output');
+    const before = (await midi.loopSent()).length;
+    await out.getByRole('button', { name: /Send test note/ }).click();
+    await expect.poll(async () => (await midi.loopSent()).length).toBeGreaterThan(before + 1);
+    await page.waitForTimeout(200);
+    await expect(monitor).toBeVisible();
+
+    // The monitor does show real playing.
+    await page.getByLabel('Input device').selectOption('');
+    await midi.tap(60);
+    await expect(monitor).toBeHidden();
+  });
+});

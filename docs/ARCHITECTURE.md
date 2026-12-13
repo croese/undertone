@@ -121,7 +121,9 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   capture (`sequenceCapture.ts`), and owns **latch mode** (toggle keys, then Submit). A note held by two
   sources is released only when both let go. **MIDI output** (M3b): lists outputs, `selectOutput`, `sendNote` /
   `sendSustain` on a channel, and `stopOutput` ends the notes it started (on a change of output, channel or echo,
-  and on dispose). *Planned:* latency calibration (M5).
+  and on dispose). Loopback ports (IAC Driver): listening to all inputs skips the chosen output's own input (same
+  name and manufacturer), and incoming messages that exactly repeat one sent within 50 ms are dropped (see the
+  [MIDI guide](guides/midi-and-input.md)). *Planned:* latency calibration (M5).
 - **MIDI files** (M3b) — `midiFile.ts` writes Standard MIDI Files (format 0: track name, tempo, 4/4, notes;
   our own writer instead of `@tonejs/midi`, see DECISIONS.md "M3b decisions") and turns played steps into timed
   notes (`stepsToNotes`, the same timing as `AudioService.playSteps`). `takeRecorder.ts` records note events
@@ -202,7 +204,7 @@ User-made sets (M4) will use the same JSON format.
 | Store | Holds | Persisted |
 |---|---|---|
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); *planned:* latency | yes (IndexedDB) |
-| `inputStore` | MIDI status, devices and outputs, output connected, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
+| `inputStore` | MIDI status, devices and outputs, output connected, loopback inputs left out / chosen input loops back, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
 | `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` saves a targeted one without grading (M3b) | IndexedDB tables (not `persist`) |
 

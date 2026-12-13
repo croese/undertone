@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput } from '../test/fakeMidi';
+import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput, fakeLoopbackPort } from '../test/fakeMidi';
 import { renderApp, testServices } from '../test/renderApp';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
@@ -180,6 +180,27 @@ describe('Settings page', () => {
     await user.selectOptions(select, 'ks');
     expect(useSettingsStore.getState().midiInputId).toBe('ks');
     expect(screen.getByText(/1 device connected/)).toBeInTheDocument();
+    disconnect();
+  });
+
+  it("leaves out the MIDI output's own input, and warns if it's chosen", async () => {
+    const user = userEvent.setup();
+    const access = new FakeMidiAccess();
+    const iac = fakeLoopbackPort('iac', 'IAC Driver Bus 1');
+    access.inputs.set('ks', new FakeMidiInput('ks', 'KeyStep 37', 'Arturia'));
+    access.inputs.set(iac.input.id, iac.input);
+    access.outputs.set(iac.output.id, iac.output);
+    const { disconnect } = await setup('/settings', access);
+    expect(screen.getByText(/Listening to all of them\./)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Output device'), 'iac-out');
+    expect(
+      screen.getByText(/all of them except IAC Driver Bus 1, which is your MIDI output/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Input device'), 'iac-in');
+    expect(screen.getByRole('alert')).toHaveTextContent(/also your MIDI output/);
+    await user.selectOptions(screen.getByLabelText('Input device'), 'ks');
+    expect(screen.queryByRole('alert')).toBeNull();
     disconnect();
   });
 

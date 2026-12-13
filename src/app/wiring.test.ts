@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput } from '../test/fakeMidi';
+import { FakeMidiAccess, FakeMidiInput, FakeMidiOutput, fakeLoopbackPort } from '../test/fakeMidi';
 import { testServices } from '../test/renderApp';
 import { formatKey } from '../engine/key';
 import { useInputStore } from '../state/inputStore';
@@ -246,6 +246,60 @@ describe('connectServices: MIDI output', () => {
       [0xb1, 64, 0],
     ]);
     services.midi.release(62, 'onscreen');
+    disconnect();
+  });
+});
+
+describe('connectServices: loopback MIDI port (IAC Driver)', () => {
+  beforeEach(() => {
+    useSettingsStore.setState(DEFAULT_SETTINGS);
+    useInputStore.getState().clearLog();
+  });
+
+  async function withIac() {
+    const access = new FakeMidiAccess();
+    const iac = fakeLoopbackPort('iac', 'IAC Driver Bus 1');
+    access.plug(iac.input);
+    access.plugOutput(iac.output);
+    const services = testServices(access);
+    const piano = vi.spyOn(services.audio, 'noteOn');
+    const disconnect = connectServices(services, window);
+    await vi.waitFor(() => {
+      expect(useInputStore.getState().midiStatus).toBe('ready');
+    });
+    return { iac, services, piano, disconnect };
+  }
+
+  const midiEvents = () => useInputStore.getState().log.filter((l) => l.event.source === 'midi');
+
+  it("doesn't hear its own playback as input when listening to all inputs", async () => {
+    const { iac, services, piano, disconnect } = await withIac();
+    act(() => {
+      useSettingsStore.getState().set({ midiOutputId: 'iac-out', playbackOutput: 'midi' });
+    });
+    expect(useInputStore.getState().ignoredInputs.map((d) => d.name)).toEqual(['IAC Driver Bus 1']);
+    act(() => {
+      services.audio.playChord([60, 64, 67], 0.01);
+    });
+    expect(iac.output.sent.filter((m) => m[0] === 0x90)).toHaveLength(3);
+    expect(midiEvents()).toEqual([]);
+    expect(piano).not.toHaveBeenCalled();
+    disconnect();
+  });
+
+  it('chosen explicitly: flags it in the store and still drops the echoes', async () => {
+    const { services, piano, disconnect } = await withIac();
+    act(() => {
+      useSettingsStore
+        .getState()
+        .set({ midiOutputId: 'iac-out', midiInputId: 'iac-in', playbackOutput: 'midi' });
+    });
+    expect(useInputStore.getState().inputLoopsBack).toBe(true);
+    act(() => {
+      services.audio.playChord([60, 64, 67], 0.01);
+    });
+    expect(midiEvents()).toEqual([]);
+    expect(piano).not.toHaveBeenCalled();
     disconnect();
   });
 });

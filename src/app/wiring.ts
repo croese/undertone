@@ -106,6 +106,8 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
       listeningToAll: s.listeningToAll,
       outputs: s.outputs,
       outputConnected: s.outputConnected,
+      ignoredInputs: s.ignoredInputs,
+      inputLoopsBack: s.inputLoopsBack,
       held: s.snapshot.held,
       sounding: s.snapshot.sounding,
       latched: s.snapshot.latched,
