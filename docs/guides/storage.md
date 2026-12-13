@@ -27,6 +27,13 @@ finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITE
 - IndexedDB is async: the store renders with defaults first and **hydrates** a moment later. Wiring reacts to
   the change (e.g. re-selects the remembered MIDI device).
 
+**Keeping it** (M3b). Browsers may clear a site's storage when the disk runs low, unless it's *persisted*.
+[`io/storage/persistence.ts`](../../src/io/storage/persistence.ts) wraps the Storage API: `navigator.storage.persisted()`
+(already kept?), `persist()` (ask; Chrome and Edge decide from how much you use the site, Firefox asks you) and
+`estimate()` (bytes used). [`wiring.ts`](../../src/app/wiring.ts) asks once after the first saved session, and
+Settings → Your progress shows the result. Persisted data is still deleted if you clear the site's data; backup and
+restore (M4) covers that.
+
 Inspect it: DevTools → Application → IndexedDB → undertone → settings, srsItems, sessions …
 
 ## 3. Why it's built this way

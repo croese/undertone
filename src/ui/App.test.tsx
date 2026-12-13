@@ -217,6 +217,39 @@ describe('Settings page', () => {
     vi.useRealTimers();
   });
 
+  it('shows whether progress is kept, and can ask the browser to keep it', async () => {
+    let persisted = false;
+    const persist = vi.fn(() => {
+      persisted = true;
+      return Promise.resolve(true);
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: {
+        persisted: () => Promise.resolve(persisted),
+        persist,
+        estimate: () => Promise.resolve({ usage: 150 * 1024, quota: 1e9 }),
+      },
+    });
+    const user = userEvent.setup();
+    const { disconnect } = await setup('/settings', 'none');
+    const section = screen.getByRole('region', { name: 'Your progress' });
+    expect(await within(section).findByText(/Not protected yet/)).toBeInTheDocument();
+    expect(within(section).getByText(/It uses 150 KB\./)).toBeInTheDocument();
+    await user.click(within(section).getByRole('button', { name: 'Ask the browser to keep it' }));
+    expect(await within(section).findByText(/✓ Kept/)).toBeInTheDocument();
+    expect(persist).toHaveBeenCalledTimes(1);
+    disconnect();
+    Reflect.deleteProperty(navigator, 'storage');
+  });
+
+  it('says so when the browser has no storage manager', async () => {
+    const { disconnect } = await setup('/settings', 'none');
+    const section = screen.getByRole('region', { name: 'Your progress' });
+    expect(await within(section).findByText(/can’t promise to keep it/)).toBeInTheDocument();
+    disconnect();
+  });
+
   it('runs the middle C check', async () => {
     const user = userEvent.setup();
     const { services, disconnect } = await setup('/settings', 'none');

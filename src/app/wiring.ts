@@ -11,6 +11,7 @@
  *   settingsStore + MIDI output state ──▶ AudioService's playback route (built-in, MIDI out, both)
  *   NoteEvents ──(if "send my playing" is on)──▶ MidiService output (keyboard echo)
  *   IndexedDB ──load at startup──▶ progressStore (SRS items)
+ *   progressStore ──first saved session──▶ navigator.storage.persist() (keep the database)
  */
 import {
   AudioService,
@@ -20,6 +21,7 @@ import {
 } from '../io/audio/AudioService';
 import { MidiService, type MidiServiceState } from '../io/midi/MidiService';
 import { attachQwertyPiano } from '../io/midi/qwertyAdapter';
+import { requestPersistence } from '../io/storage/persistence';
 import { sameKey } from '../engine/key';
 import { KeyTracker } from '../engine/keyTracker';
 import { useInputStore } from '../state/inputStore';
@@ -213,6 +215,19 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
   void midi.init();
   // Progress (SRS items) for Home's "Review due" and the practice pages.
   void useProgressStore.getState().load();
+
+  // --- Once there's progress worth keeping (a session is saved), ask the browser not to clear it when
+  // the disk runs low. Once per app start; Settings → Storage shows the result and can ask again.
+  let askedToPersist = false;
+  cleanups.push(
+    useProgressStore.subscribe((s, prev) => {
+      if (askedToPersist || !prev.loaded) return; // not the initial load
+      if (s.items !== prev.items || s.focusSessions !== prev.focusSessions) {
+        askedToPersist = true;
+        void requestPersistence();
+      }
+    }),
+  );
 
   return () => {
     for (const c of cleanups) c();

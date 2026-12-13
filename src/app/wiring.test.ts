@@ -4,6 +4,7 @@ import { testServices } from '../test/renderApp';
 import { formatKey } from '../engine/key';
 import { useInputStore } from '../state/inputStore';
 import { useKeyStore } from '../state/keyStore';
+import { useProgressStore } from '../state/progressStore';
 import { DEFAULT_SETTINGS, useSettingsStore } from '../state/settingsStore';
 import { fakeAudio } from '../test/fakeTone';
 import { MidiService } from '../io/midi/MidiService';
@@ -245,6 +246,40 @@ describe('connectServices: MIDI output', () => {
       [0xb1, 64, 0],
     ]);
     services.midi.release(62, 'onscreen');
+    disconnect();
+  });
+});
+
+describe('connectServices: persistent storage', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'storage');
+  });
+
+  it('asks the browser to keep the database once, after the first saved session', async () => {
+    const persist = vi.fn(() => Promise.resolve(true));
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { persisted: () => Promise.resolve(false), persist, estimate: vi.fn() },
+    });
+    useProgressStore.setState({ loaded: false, items: new Map(), focusSessions: [] });
+    const disconnect = connectServices(testServices('none'), window);
+    // Loading progress isn't a reason to ask.
+    act(() => {
+      useProgressStore.setState({ loaded: true, items: new Map() });
+    });
+    await Promise.resolve();
+    expect(persist).not.toHaveBeenCalled();
+    act(() => {
+      useProgressStore.setState({ items: new Map() });
+    });
+    await vi.waitFor(() => {
+      expect(persist).toHaveBeenCalledTimes(1);
+    });
+    act(() => {
+      useProgressStore.setState({ focusSessions: [] });
+    });
+    await Promise.resolve();
+    expect(persist).toHaveBeenCalledTimes(1);
     disconnect();
   });
 });

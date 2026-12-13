@@ -126,6 +126,9 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   our own writer instead of `@tonejs/midi`, see DECISIONS.md "M3b decisions") and turns played steps into timed
   notes (`stepsToNotes`, the same timing as `AudioService.playSteps`). `takeRecorder.ts` records note events
   (with the sustain pedal) as a take for the Sandbox recorder. Both are pure.
+- **Persistent storage** (M3b) — `io/storage/persistence.ts`: `storageInfo` (persisted? bytes used) and
+  `requestPersistence` (`navigator.storage.persist()`; never rejects). `app/wiring.ts` asks once after the first
+  saved session; Settings → Your progress shows the status and can ask again.
 - **Computer keyboard** — `qwerty.ts` (pure mapping by `KeyboardEvent.code`) and `qwertyAdapter.ts`
   (window listeners → MidiService; Z/X octave, Enter/Escape for latch, release-all on window blur).
 - **AudioService** (`io/audio/AudioService.ts`) — lazy-loads Tone.js; `PolySynth` while loading or if
@@ -310,6 +313,7 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 | `placement` | chapter/skill | placed-out flags |
 | `customDrills` | id | user-made drill sets (same JSON format) |
 
+The browser is asked to keep this database (persistent storage, M3b) after the first saved session.
 The database is `undertone`, defined in `src/state/db.ts` with Dexie: v1 `settings` (M0), v2 the progress tables
 (M2). `placement` and `customDrills` arrive in M4. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
 A persisted store's own shape changes bump its `persist` `version` and add a `migrate`.

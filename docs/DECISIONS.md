@@ -23,6 +23,28 @@ Asked and decided by the user (§10b):
   six-week trend. *Alt:* narrow but only decay with time; replay the drills where mistakes happened (simpler, less
   focused).
 
+Agent decisions (flagged in the PR):
+- **Narrowing reads the logged labels** (`Generator.focus(params, confusion)`), so mistakes saved before M3b work
+  too and the `mistakes` rows keep their shape. *Alt:* store machine-readable ids with each mistake (a row-shape
+  change, and old rows couldn't be targeted). Cost: a generator's confusion labels are now part of its contract
+  (`focus.test.ts` answers every built-in drill wrongly and checks the narrowing).
+- **A weak spot is a pair, both ways round** (m6 → M6 and M6 → m6 together), keyed by topic and the sorted pair,
+  and its targeted drill uses the drill, tier and mode of the latest mistake. The right chord in the wrong
+  inversion narrows to that one chord; key signatures, note names and played notes don't narrow (same tier).
+- **Targeted sessions are saved as sessions with item id `weak:<key>`** and no SRS item, so clearing a weak spot
+  needs no new table. Their mistakes count like any others.
+- **The practice mix rounds to blocks** (15 minutes ≈ 11 blocks: 6 reviews, 3 weak spots, 2 new); a share without
+  enough blocks passes them to reviews, then weak spots, then new material. Blocks are spread evenly.
+- **MIDI out without a connected output falls back to the built-in piano**, so drills don't go silent when a
+  device is unplugged; with MIDI out, questions autoplay before the first click (MIDI needs no audio unlock).
+- **Drag-out uses Chrome's `DownloadURL`** with a data: URL. Dropping on the desktop or a folder works in Chrome
+  and Edge; DAWs that accept dropped files take it on Windows, and on macOS it depends on the DAW. Clicking always
+  downloads. *Alt:* the File System Access API (more code, a save dialog every time).
+- **The Sandbox recorder keeps played timing** (no quantising) at 120 bpm in the file, starting at the first note.
+- **Persistent storage is requested after the first saved session**, once per app start, not at first launch:
+  Firefox shows a prompt, which makes more sense once there's progress to keep. Settings shows the result and can
+  ask again.
+
 ## 2026-12-13 · Deny fsevents' install script (`allowScripts`)
 
 npm 11.21 warns about every dependency whose install scripts aren't listed in package.json's new `allowScripts`

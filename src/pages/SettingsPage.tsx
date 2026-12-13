@@ -1,6 +1,7 @@
 /**
  * Settings: MIDI device picker and monitor, the "press middle C" check, input and sound options, and
- * MIDI output (M3b: device, channel, where app playback goes, keyboard echo).
+ * MIDI output (M3b: device, channel, where app playback goes, keyboard echo), and whether the browser
+ * keeps your progress (persistent storage, M3b).
  * Changes save to IndexedDB automatically (settingsStore).
  */
 import { useEffect, useState } from 'react';
@@ -9,6 +10,12 @@ import { useServices } from '../app/useServices';
 import { checkMiddleC, midiToSharpName, MIDDLE_C } from '../engine/midi';
 import type { AudioStatus } from '../io/audio/AudioService';
 import type { CaptureMode } from '../io/midi/types';
+import {
+  formatBytes,
+  requestPersistence,
+  storageInfo,
+  type StorageInfo,
+} from '../io/storage/persistence';
 import { useInputStore } from '../state/inputStore';
 import { type PlaybackOutput, useSettingsStore, type ThemeSetting } from '../state/settingsStore';
 import { Button } from '../ui/components/Button';
@@ -40,6 +47,7 @@ export function SettingsPage() {
         <div>
           <SoundSection />
           <MidiOutputSection />
+          <StorageSection />
           <AppearanceSection />
         </div>
       </div>
@@ -420,6 +428,63 @@ function MidiOutputSection() {
           </Button>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+function StorageSection() {
+  const [info, setInfo] = useState<StorageInfo | null>(null);
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void storageInfo().then((i) => {
+      if (live) setInfo(i);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const ask = async () => {
+    await requestPersistence();
+    setAsked(true);
+    setInfo(await storageInfo());
+  };
+
+  return (
+    <section className={styles.card} aria-labelledby="storage-h">
+      <h2 id="storage-h">Your progress</h2>
+      <p className={styles.muted}>
+        Progress is saved in this browser on this computer (IndexedDB), not online.
+        {info?.usage !== undefined ? ` It uses ${formatBytes(info.usage)}.` : ''}
+      </p>
+      {info === null ? null : info.status === 'persisted' ? (
+        <p className={styles.ok} role="status">
+          ✓ Kept: the browser won’t clear it to free up disk space.
+        </p>
+      ) : info.status === 'unsupported' ? (
+        <p role="status">This browser can’t promise to keep it if the disk gets full.</p>
+      ) : (
+        <>
+          <p role="status">
+            Not protected yet: if the disk gets very full, the browser may clear it.
+            {asked
+              ? ' The browser said no for now; Chrome and Edge agree once you use a site regularly or bookmark it.'
+              : ''}
+          </p>
+          <Button
+            onClick={() => {
+              void ask();
+            }}
+          >
+            Ask the browser to keep it
+          </Button>
+        </>
+      )}
+      <p className={styles.muted}>
+        Clearing site data for this page deletes it. Backup and restore are coming in a later
+        version.
+      </p>
     </section>
   );
 }
