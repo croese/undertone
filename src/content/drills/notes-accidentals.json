@@ -3,7 +3,7 @@
   "title": "Sharps, flats and naturals",
   "description": "Notes with accidentals, including double sharps and double flats. The accidental sits just left of the note, on the same line or space.",
   "chapter": 1,
-  "section": "1.3",
+  "section": "1.4",
   "order": 1,
   "generator": "note",
   "modes": ["read", "write", "play"],

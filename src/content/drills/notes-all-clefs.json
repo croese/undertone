@@ -3,7 +3,7 @@
   "title": "All four clefs",
   "description": "Mixed clefs, so you have to check the clef before every note.",
   "chapter": 1,
-  "section": "1.1",
+  "section": "1.2",
   "order": 4,
   "generator": "note",
   "modes": ["read", "write"],

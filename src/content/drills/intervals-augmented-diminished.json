@@ -3,7 +3,7 @@
   "title": "Augmented and diminished intervals",
   "description": "One half step wider than major or perfect is augmented; one narrower than minor or perfect is diminished.",
   "chapter": 5,
-  "section": "5.3",
+  "section": "5.5",
   "order": 2,
   "generator": "interval",
   "modes": ["read", "write"],

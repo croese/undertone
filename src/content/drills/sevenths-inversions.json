@@ -3,8 +3,8 @@
   "title": "Seventh-chord inversions",
   "description": "Four positions: root (⁷), first (⁶₅, 3rd in the bass), second (⁴₃, 5th in the bass) and third (⁴₂, 7th in the bass).",
   "chapter": 8,
-  "section": "8.2",
-  "order": 1,
+  "section": "8.1",
+  "order": 2,
   "generator": "chord",
   "modes": ["read", "write", "play"],
   "params": {

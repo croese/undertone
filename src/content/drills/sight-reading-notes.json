@@ -3,7 +3,7 @@
   "title": "Sight-reading",
   "description": "Read a short pattern and play it on the keyboard, left to right. Starts with single notes and works up to melodies in a key and chords.",
   "chapter": 1,
-  "section": "1.1",
+  "section": "1.2",
   "order": 5,
   "generator": "sightReading",
   "modes": ["play"],
