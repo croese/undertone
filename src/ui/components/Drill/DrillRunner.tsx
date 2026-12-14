@@ -14,8 +14,10 @@ import { MODE_INFO } from './modes';
 import { PlayAnswer } from './PlayAnswer';
 import { playRange } from './playRange';
 import { PromptView } from './PromptView';
+import { RhythmAnswer } from './RhythmAnswer';
 import { StaffAnswer } from './StaffAnswer';
 import { StepsAnswer } from './StepsAnswer';
+import { TapAnswer } from './TapAnswer';
 import { useDrillSession } from './useDrillSession';
 import styles from './Drill.module.css';
 
@@ -169,6 +171,26 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(accidentals) => {
             onAnswer({ kind: 'keySignature', accidentals });
+          }}
+        />
+      );
+    case 'taps':
+      return (
+        <TapAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(times) => {
+            onAnswer({ kind: 'taps', times });
+          }}
+        />
+      );
+    case 'rhythm':
+      return (
+        <RhythmAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(events) => {
+            onAnswer({ kind: 'rhythm', events });
           }}
         />
       );

@@ -1,0 +1,35 @@
+{
+  "id": "rhythm.tap-reading",
+  "title": "Tap what you see",
+  "description": "Read a rhythm and tap it on Space or any key, after a bar of clicks. Every note counts within an eighth of a beat.",
+  "chapter": 4,
+  "section": "4.2",
+  "order": 2,
+  "generator": "rhythmTap",
+  "modes": ["play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Quarters, eighths and halves",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "bpm": 72 }
+    },
+    {
+      "label": "Two bars, with sixteenths, dots and rests",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "level": 2, "bars": 2, "bpm": 72 }
+    },
+    {
+      "label": "Compound meters",
+      "params": { "signatures": ["6/8", "9/8", "12/8"], "bars": 2, "bpm": 60 }
+    },
+    {
+      "label": "Triplets and syncopation, count-in only",
+      "params": {
+        "signatures": ["2/4", "3/4", "4/4", "6/8"],
+        "level": 3,
+        "bars": 2,
+        "bpm": 66,
+        "clicks": false
+      }
+    }
+  ]
+}

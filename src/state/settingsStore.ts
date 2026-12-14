@@ -35,6 +35,11 @@ export interface SettingsState {
   playbackOutput: PlaybackOutput;
   /** Also send what you play to the MIDI output (off by default: a keyboard that is both could loop). */
   midiEchoInput: boolean;
+  /**
+   * How late taps land after the beat they're meant for, in ms (M5b tap calibration); taken off every tap
+   * in rhythm drills. `null` until calibrated.
+   */
+  tapLatencyMs: number | null;
 }
 
 export interface SettingsActions {
@@ -55,6 +60,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   midiOutputChannel: 1,
   playbackOutput: 'builtin',
   midiEchoInput: false,
+  tapLatencyMs: null,
 };
 
 /** Bump when SettingsState changes shape, and handle the old shape in `migrate`. */
@@ -89,6 +95,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         midiOutputChannel: s.midiOutputChannel,
         playbackOutput: s.playbackOutput,
         midiEchoInput: s.midiEchoInput,
+        tapLatencyMs: s.tapLatencyMs,
       }),
       // Unknown or missing fields fall back to defaults, so adding a setting needs no migration.
       merge: (persisted, current) => ({ ...current, ...(persisted as Partial<SettingsState>) }),

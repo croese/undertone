@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import {
   barTicks,
+  beatTicksOf,
   durationName,
   eventsTicks,
   isWellWritten,
@@ -209,7 +210,7 @@ export function rhythmSound(
   const p = rhythmPlayback(events, ts, bpm, { countIn: false, clicks: false });
   const bar = barTicks(ts);
   const spt = secondsPerTick(ts, bpm);
-  const barCount = Math.ceil(eventsTicks(events) / bar);
+  const barCount = Math.ceil(eventsTicks(events, ts) / bar);
   const bass = Array.from({ length: barCount }, (_, b) => ({
     midis: [DOWNBEAT_MIDI],
     start: b * bar * spt,
@@ -232,4 +233,24 @@ export function describeEvents(events: readonly RhythmEvent[]): string {
     i += n;
   }
   return out.join(', ');
+}
+
+/**
+ * Where a moment (in ticks) falls, for feedback: "beat 3", "after beat 2", with "bar 2, " in front when
+ * the rhythm is longer than a bar.
+ */
+export function positionText(ticks: number, ts: TimeSignature, multiBar: boolean): string {
+  const bar = barTicks(ts);
+  const beat = beatTicksOf(ts);
+  const inBar = ticks % bar;
+  const beatNumber = String(Math.floor(inBar / beat) + 1);
+  const where = inBar % beat === 0 ? `beat ${beatNumber}` : `after beat ${beatNumber}`;
+  return multiBar ? `bar ${String(Math.floor(ticks / bar) + 1)}, ${where}` : where;
+}
+
+/** `positionText` after a preposition: "on beat 3", "after beat 2", "in bar 2, beat 1". */
+export function atPosition(ticks: number, ts: TimeSignature, multiBar: boolean): string {
+  const where = positionText(ticks, ts, multiBar);
+  if (where.startsWith('bar')) return `in ${where}`;
+  return where.startsWith('after') ? where : `on ${where}`;
 }

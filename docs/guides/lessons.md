@@ -38,10 +38,10 @@ mistakes count towards weak spots like any other.
 
 **Placement test** (M4b, `/placement`). For people who already know some theory: offered on Home until there's
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
-builds it from the curriculum, so new lessons join automatically (chapter 4 is left out until M5b adds
-tapping questions; `NOT_PLACED`): per lesson a read question, then a hear question
+builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
+write question. Chapter 4 (M5b) gets one question per lesson (`ONE_QUESTION`), to stay within 60 questions, and
+drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,
 `placementStore.record` marks the passed lessons *placed out* (counted as done; *done* still wins once its try-it

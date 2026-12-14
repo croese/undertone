@@ -4,6 +4,61 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · M5b decisions (tapping, writing rhythms, chapter 4 placement)
+
+Asked and decided by the user (§10b):
+- **Placement: chapter 4 gets one question per lesson** (read; hear for 4.2, which has no read drill): 53 → 59
+  questions, under the 60-question budget. Tapping and writing questions stay out of the placement test: it checks
+  knowledge, and runs before tap timing is calibrated. *Alt:* two per lesson with the budget raised to 65; one tap
+  question for the chapter.
+- **Write drills: "Finish the bar" and "Rewrite it clearly"**, as in the book's §4.6 exercises. Finishing accepts
+  any well-written ending; rewriting needs the same sound (starts and lengths) written clearly. *Alt:* write from a
+  description ("dotted quarter, eighth, half"); all three kinds.
+- **Dictation is graded on onsets**, plus correct notation. A note written shorter with a rest after it is mentioned
+  in the feedback but not wrong, since piano notes fade (the same rule as tapping). *Alt:* onsets and lengths.
+- **Melodic dictation with rhythm (PLAN §7.6) is deferred to a later milestone** (listed under M6 in PLAN §9).
+  M5b's dictation is rhythm-only; StaffEntry's pitched rhythm mode is ready for it. *Alt:* build it in M5b.
+- **Tap grading matches in order** (PR review): a note's window can overlap its neighbour's (compound-meter
+  sixteenths are a sixth of a beat apart, under two windows), and closest-pair matching then gave a steady tapper
+  most of a window late the next note's tap: 147 of 300 "Compound meters" questions in Tap it back marked wrong,
+  with feedback like "Beat 1: 427 ms late" beside a 52 ms average. `gradeTaps` now takes the order-preserving
+  matching with the most hits, then the least total error (dynamic programming, like an edit distance). *Alt:*
+  cap each window at half the gap to its neighbours (simpler, but it narrows the window exactly where notes are
+  fast).
+- **Rests must not hide beats** (PR review; the "Writing rhythms clearly" lesson says so). `notationIssues` flags
+  a rest across a beat (`restHidesBeat`), except the standard cases: a half rest on beat 1 or 3 of 4/4 (never across
+  the middle), a dotted rest that fills one compound beat, and a whole rest for a whole bar. **A whole rest at the
+  start of a bar fills the bar in any meter** (a bar rest), so `rw` is a full bar of 3/4 or 6/8, in checks, beat
+  counts, playback and taps; the tick functions take the time signature for this. A half rest filling 2/4 or 3/4 is
+  flagged (write a whole rest). *Alt:* only check rests in the write drills.
+
+Settled while building (not user-facing choices):
+- **Latency calibration isn't in MidiService** (PLAN §5 lists it there). A tap's time only means something against
+  the rhythm's start on the audio clock, which AudioService knows: `playTimed`'s `onStart` gives it on the
+  `performance.now()` clock (via `AudioContext.getOutputTimestamp`), the same clock as key and MIDI timestamps. The
+  UI (`Tap/useTapRun`) does the timing, the engine (`estimateLatency`) the maths, and the result is a setting
+  (`tapLatencyMs`). MidiService stays free of audio. *Alt:* a MidiService method that's handed the click times.
+- **One latency for every input.** The output side (speakers, Bluetooth headphones) is usually most of it and is the
+  same whatever you tap on. *Alt:* one per input source (more calibration for little gain).
+- **Taps: Space or any piano key** (MIDI, on-screen, computer keys), all as `noteOn`. The first Space or key starts
+  the count-in. Taps more than half a beat before the rhythm are dropped (tapping along to the count-in). Extra
+  taps make the answer wrong, as decided in "M5 decisions".
+- **Clicks keep going while you tap**, except in the hardest tier of each tapping drill (count-in only).
+- **Rhythm entry keys follow MuseScore:** 3 16th, 4 eighth, 5 quarter, 6 half, 7 whole, `.` dot, `0` rest. `T` ties
+  and `U` turns triplets (duplets in compound meters) on and off, since MuseScore's Ctrl+3 is a browser shortcut.
+  On a rhythm-only staff a number key adds a note (typing "5 5 4 4" writes q q 8 8); a note is changed by
+  deleting it and typing the new value.
+- **The reducer keeps rhythm beside the pitches** (a `rhythm` array with the same index as `columns`), so pitch
+  editing and its tests didn't change. Pitched entry with rhythm works but no drill uses it yet.
+- **The beat count under the staff says only how full the bars are**, not whether the rhythm is written clearly:
+  that's what the drills check.
+- **The engine's notation check also flags unfinished tuplets** (`incompleteTuplet`), which written rhythms can have.
+- **Weak spots:** tapping logs `tapping: in time → late | early | missed | extra`, dictation the first beat heard
+  wrong as rhythm text (`8. 16 → 8 16 16`), writing the notation problem. None of the three has `focus`: their
+  targeted drill is the same drill and tier.
+- **Where the drills sit:** Finish the bar in 4.1 (filling the bar), Tap what you see and dictation in 4.2, Tap it
+  back in 4.4, Rewrite it clearly in 4.6.
+
 ## 2026-12-14 · Static hosting on Vercel
 Asked and decided by the user (§10b): host the app now, pulled forward from the roadmap (PLAN §1 non-goals, §11).
 - **Vercel**, through its GitHub integration: production from `main`, a preview URL per PR. `vercel.json` sets
@@ -14,7 +69,7 @@ Asked and decided by the user (§10b): host the app now, pulled forward from the
   - Vercel's free Hobby plan is for non-commercial use, which fits.
 - **Address: `*.vercel.app` for now**; a custom domain (a subdomain of the user's domain) can be added later.
   Progress is stored per origin, so a change of address means one backup and restore (noted in Settings and the
-  CI/CD guide).
+  CI/CD guide). *Update 2026-12-14:* the user added `undertone.ethas.net`, now the address the docs link.
 - **Production deploys from `main`**, not from tags: `main` is protected by required CI checks, and the tag-based
   GitHub Release zip stays as is. *Alt:* deploy production only on `v*` tags (slower to see merged work).
 - **Credits in the app:** Settings → About and credits (MIT code, CC BY-SA lessons, CC BY 3.0 piano samples), since

@@ -142,6 +142,14 @@ describe('notation issues (§4.6)', () => {
     expect(isWellWritten(parseRhythm('q. 8 8 8'), ts('6/8'))).toBe(true);
   });
 
+  it('finds tuplet groups that are not whole (M5b)', () => {
+    expect(isWellWritten(parseRhythm('3[8 8 8] q h'), ts('4/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('3[q 8] q h'), ts('4/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('2[8 8] q.'), ts('6/8'))).toBe(true);
+    const issues = notationIssues(parseRhythm('3[8 8] q q q'), ts('4/4'));
+    expect(issues).toContainEqual({ kind: 'incompleteTuplet', start: 0, end: 1 });
+  });
+
   it('finds wrong lengths, notes across bar lines and hidden beats', () => {
     expect(notationIssues(parseRhythm('q q q q q'), ts('4/4'), { bars: 1 })).toEqual([
       { kind: 'tooLong', ticks: 5 * valueTicks('q'), expected: barTicks(ts('4/4')) },
@@ -190,6 +198,64 @@ describe('notation issues (§4.6)', () => {
     expect(accepted(6, '6/8', [2, 3])).toBe(false);
     expect(accepted(6, '3/4', [0, 1, 2])).toBe(false);
     expect(accepted(4, '2/4', [1, 2])).toBe(false);
+  });
+});
+
+describe('rests and bar rests (§4.6)', () => {
+  const ts = parseTimeSignature;
+  const restIssues = (text: string, sig: string) =>
+    notationIssues(parseRhythm(text), ts(sig)).filter((i) => i.kind === 'restHidesBeat');
+
+  it.each([
+    ['q rh q', '4/4', 1, 3],
+    ['rh. q', '4/4', 0, 2],
+    ['8 rq 8', '2/4', 1, 2],
+    ['rh.', '6/8', 0, 2],
+    ['rh', '3/4', 0, 2],
+    ['rq. 8', '2/4', 0, 2],
+  ])('flags a rest over a beat: "%s" in %s', (text, sig, index, beat) => {
+    expect(restIssues(text, sig)).toEqual([{ kind: 'restHidesBeat', index, beat }]);
+    expect(isWellWritten(parseRhythm(text), ts(sig))).toBe(false);
+  });
+
+  it.each([
+    ['rw', '3/4'],
+    ['rw', '6/8'],
+    ['rw', '5/4'],
+    ['rw', '4/4'],
+    ['rh rh', '4/4'],
+    ['rh q q', '4/4'],
+    ['q q rh', '4/4'],
+    ['rq. 8 8 8', '6/8'],
+    ['rq q rq', '3/4'],
+    ['r8 8 rq', '2/4'],
+    ['rw q q q', '3/4'],
+  ])('passes "%s" in %s', (text, sig) => {
+    const events = parseRhythm(text);
+    expect(notationIssues(events, ts(sig))).toEqual([]);
+  });
+
+  it('flags a half rest across the middle of 4/4', () => {
+    expect(restIssues('q rh q', '4/4')[0]?.beat).toBe(3);
+  });
+
+  it('lets a whole rest fill a bar of any meter, but only from the start of a bar', () => {
+    expect(eventsTicks(parseRhythm('rw'), ts('3/4'))).toBe(barTicks(ts('3/4')));
+    expect(eventsTicks(parseRhythm('rw'), ts('6/4'))).toBe(barTicks(ts('6/4')));
+    expect(eventsTicks(parseRhythm('rw'))).toBe(WHOLE); // without a meter: its written value
+    expect(bars(parseRhythm('rw q q q'), ts('3/4'))).toEqual([[0], [1, 2, 3]]);
+    expect(soundingNotes(parseRhythm('rw q'), ts('3/4'))).toEqual([
+      { index: 1, start: barTicks(ts('3/4')), length: valueTicks('q') },
+    ]);
+    // Mid-bar, a whole rest is just a whole rest, and runs over the bar line.
+    const late = notationIssues(parseRhythm('q rw'), ts('4/4'), { bars: 2 });
+    expect(late).toContainEqual({ kind: 'acrossBarline', index: 1 });
+  });
+
+  it('times a bar rest as a full bar', () => {
+    expect(rhythmTiming(parseRhythm('rw q'), ts('3/4'), 60)).toEqual([
+      { index: 1, start: 3, length: 1 },
+    ]);
   });
 });
 

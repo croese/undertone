@@ -40,3 +40,31 @@
   margin-top: var(--space-2);
   cursor: default;
 }
+
+.count {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  cursor: default;
+}
+
+.count[data-state='over'] {
+  color: var(--color-danger);
+}
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  cursor: default;
+}
+
+.palette kbd {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.paletteGap {
+  width: var(--space-2);
+}

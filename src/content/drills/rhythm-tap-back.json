@@ -1,0 +1,35 @@
+{
+  "id": "rhythm.tap-back",
+  "title": "Tap it back",
+  "description": "Hear a rhythm after a bar of clicks, then tap it back from memory on Space or any key.",
+  "chapter": 4,
+  "section": "4.4",
+  "order": 3,
+  "generator": "rhythmTap",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Quarters, eighths and halves",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "bpm": 80 }
+    },
+    {
+      "label": "Sixteenths, dots and rests",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "level": 2, "bpm": 72 }
+    },
+    {
+      "label": "Compound meters",
+      "params": { "signatures": ["6/8", "9/8"], "level": 2, "bpm": 60 }
+    },
+    {
+      "label": "Two bars, count-in only",
+      "params": {
+        "signatures": ["3/4", "4/4", "6/8"],
+        "level": 2,
+        "bars": 2,
+        "bpm": 72,
+        "clicks": false
+      }
+    }
+  ]
+}

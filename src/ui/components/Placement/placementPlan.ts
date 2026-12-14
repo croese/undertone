@@ -2,10 +2,11 @@
  * The placement test (M4b; PLAN §6, DECISIONS "M4b decisions"): an adaptive check, chapter by chapter in
  * course order, of each lesson's core skill.
  *
- * - Each lesson gets up to two one-question checks: a **read** question, then a **hear** question when one of
+ * - Each lesson gets up to two one-question checks (one in chapter 4): a **read** question, then a **hear** question when one of
  *   its drills has a hear mode (otherwise a second read question, from another of its drills if there is
  *   one). The lesson's try-it drill and level come first. A lesson whose drills only write and play (the
- *   major scale) gets one write question.
+ *   major scale) gets one write question. Drills answered by tapping or writing a rhythm
+ *   (`generator.placement === false`) aren't asked.
  * - A lesson passes with every answer right. After a wrong answer its remaining question is skipped.
  * - The test stops after the first chapter where fewer than half the lessons pass.
  *
@@ -32,13 +33,13 @@ export interface PlacementChapter {
   lessons: PlacementLesson[];
 }
 
-function questionsFor(lesson: Lesson, drills: readonly Drill[]): PlacementQuestion[] {
+function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): PlacementQuestion[] {
   const tryDrill = drills.find((d) => d.id === lesson.tryIt.drill);
-  // The try-it drill first, then the lesson's other drills.
+  // The try-it drill first, then the lesson's other drills. Tapping and writing drills are left out.
   const candidates = [
     ...(tryDrill ? [tryDrill] : []),
     ...drillsOfLesson(lesson, drills).filter((d) => d !== tryDrill),
-  ];
+  ].filter((d) => d.generator.placement !== false);
   const tierOf = (d: Drill) => (d === tryDrill ? lesson.tryIt.tier : 0);
   const ask = (d: Drill, mode: Mode): PlacementQuestion => ({
     lessonId: lesson.id,
@@ -58,29 +59,30 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[]): PlacementQuesti
   // Lessons whose drills only write and play (the major scale): one write question.
   const writer = candidates.find((d) => d.modes.includes('write'));
   if (out.length === 0 && writer) out.push(ask(writer, 'write'));
-  return out;
+  return out.slice(0, max);
 }
 
 /**
- * Chapters the test leaves out for now. Chapter 4 (rhythm) joins in M5b, with tapping questions and a
- * rebalanced question budget (DECISIONS.md "M5 decisions").
+ * Chapters with one question per lesson (M5b, DECISIONS.md "M5b decisions"): chapter 4's six lessons at two
+ * each would take the test past its 60-question budget.
  */
-const NOT_PLACED = new Set([4]);
+const ONE_QUESTION = new Set([4]);
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(
   lessons: readonly Lesson[],
   drills: readonly Drill[],
 ): PlacementChapter[] {
-  const chapters = [...new Set(lessons.map((l) => l.chapter))]
-    .filter((c) => !NOT_PLACED.has(c))
-    .sort((a, b) => a - b);
+  const chapters = [...new Set(lessons.map((l) => l.chapter))].sort((a, b) => a - b);
   return chapters
     .map((chapter) => ({
       chapter,
       lessons: lessons
         .filter((l) => l.chapter === chapter)
-        .map((lesson) => ({ lesson, questions: questionsFor(lesson, drills) }))
+        .map((lesson) => ({
+          lesson,
+          questions: questionsFor(lesson, drills, ONE_QUESTION.has(chapter) ? 1 : 2),
+        }))
         .filter((l) => l.questions.length > 0),
     }))
     .filter((c) => c.lessons.length > 0);

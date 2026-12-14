@@ -74,6 +74,27 @@ stack. [`StaffEntry.tsx`](../../src/ui/components/StaffEntry/StaffEntry.tsx) onl
 - **Melodies:** when a column holds one note (scales, melodic answers), each typed letter is the next note while
   there's room, rather than replacing the last one or a given starting note.
 
+### Writing rhythm (M5b)
+With a `rhythm` prop (`{ timeSignature, rhythmOnly?, bars? }`), StaffEntry writes durations too. The reducer
+keeps a `rhythm` array beside `columns` (same index: duration, rest, tie), so the pitch editing above is unchanged,
+and an *input value* (`state.input`: a note value, tuplets on or off) that new notes take.
+- **Keys** (as in MuseScore): <kbd>3</kbd> 16th, <kbd>4</kbd> eighth, <kbd>5</kbd> quarter, <kbd>6</kbd> half,
+  <kbd>7</kbd> whole; <kbd>.</kbd> adds a dot (then a second, then none); <kbd>0</kbd> makes the selected note a
+  rest (or a note again); <kbd>T</kbd> ties it to the next; <kbd>U</kbd> turns triplets on or off (duplets in
+  compound meters). The same actions are on a **palette** of buttons.
+- **Rhythm-only staff** (the rhythm drills): each column holds one placeholder note (`RHYTHM_PITCH`), since
+  only durations count. A number key *adds* a note of that value after the selected one (or at the end);
+  <kbd>Space</kbd>, a click right of the last note, or any played key adds another of the same value. To change a
+  note, select it (click, ←/→), delete it (the one before becomes selected) and type the new value. A rest keeps
+  its column's note, so turning the rest off brings the note back.
+- **Pitched staff with rhythm**: letters add notes with the input value; a number key changes the selected note's
+  value too. No drill uses this yet; it's there for melodic dictation with rhythm.
+- Under the staff, [`rhythmStatus`](../../src/ui/components/StaffEntry/rhythmStatus.ts) counts beats: "1½ of 3
+  beats written", "full", or "1 beat too many". It deliberately says nothing about *how* the rhythm is written,
+  which is what the drills check. `entryRhythm(state)` gives the value as `RhythmEvent`s (`onRhythmChange`).
+- Drawing: the free slot after the last note is a column without a duration, which `renderStaff` draws as a
+  `GhostNote` (space, no ink) and `describeStaff` leaves out.
+
 ### Writing key signatures (KeySignatureEntry)
 [`KeySignatureEntry.tsx`](../../src/ui/components/KeySignatureEntry/KeySignatureEntry.tsx) draws an empty `Staff`
 and lays an SVG of ♯/♭ glyphs over it, using the layout `Staff` reports (middle-line y, line spacing, where notes
@@ -98,7 +119,8 @@ and the checker needs to see exactly that. Its value is a list of `{ position, a
   music font instead of six.
 - **Rules in the engine, drawing in the UI**: the rules get unit tests without a browser; VexFlow could be swapped.
 - **A reducer for editing**: every edit (and its undo) is one tested function; components stay thin.
-- **Whole notes only**: rhythm arrives in M5 (durations per column), and multiple voices in M7.
+- **Rhythm beside pitches** (M5b): a parallel `rhythm` array rather than column objects, so the pitch editing and
+  its tests didn't change; multiple voices come in M7.
 
 ## 4. Tools
 - **VexFlow 5** (`vexflow/bravura`): music engraving to SVG. Low-level API (Stave, StaveNote, Voice, Formatter),

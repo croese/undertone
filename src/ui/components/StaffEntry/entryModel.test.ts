@@ -1,9 +1,11 @@
 import { key } from '../../../engine/key';
 import { formatPitch, parsePitch } from '../../../engine/pitch';
+import { formatRhythm, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
 import {
   type EntryAction,
   type EntryContext,
   entryReducer,
+  entryRhythm,
   entryValue,
   initialEntry,
   type EntryState,
@@ -252,5 +254,139 @@ describe('StaffEntry model', () => {
     const s = run([{ type: 'set', columns: [[parsePitch('E4'), parsePitch('C4')]] }]);
     expect(names(s)).toEqual(['C4 E4']);
     expect(entryValue(initialEntry([[parsePitch('C4')], []]))).toHaveLength(1);
+  });
+});
+
+describe('StaffEntry model: rhythm (M5b)', () => {
+  const ts = parseTimeSignature('3/4');
+  const rhythmOnly: EntryContext = {
+    clef: 'treble',
+    maxNotesPerColumn: 1,
+    maxColumns: 16,
+    rhythm: { timeSignature: ts, rhythmOnly: true },
+  };
+  const pitched: EntryContext = { ...treble, rhythm: { timeSignature: ts, rhythmOnly: false } };
+  const text = (s: EntryState) => formatRhythm(entryRhythm(s));
+
+  it('adds a note of each value typed on a rhythm-only staff, and repeats it with Space', () => {
+    const s = run(
+      [
+        { type: 'duration', value: 'q' },
+        { type: 'duration', value: '8' },
+        { type: 'newColumn' },
+        { type: 'addMidi', midis: [60] },
+      ],
+      rhythmOnly,
+    );
+    expect(text(s)).toBe('q 8 8 8');
+    expect(s.input.value).toBe('8');
+    // Letters don't add notes here.
+    expect(text(run([{ type: 'addLetter', letter: 'C' }], rhythmOnly, s))).toBe('q 8 8 8');
+  });
+
+  it('dots, rests and ties the selected note', () => {
+    const s = run(
+      [
+        { type: 'duration', value: 'q' },
+        { type: 'dot' },
+        { type: 'duration', value: '8' },
+        { type: 'tie' },
+        { type: 'duration', value: 'q' },
+        { type: 'rest' },
+      ],
+      rhythmOnly,
+    );
+    expect(text(s)).toBe('q. 8~ rq');
+    // A second dot, then none; a rest drops its tie.
+    expect(text(run([{ type: 'dot' }], rhythmOnly, s))).toBe('q. 8~ rq.');
+    const back = run([{ type: 'selectColumn', delta: -1 }, { type: 'rest' }], rhythmOnly, s);
+    expect(text(back)).toBe('q. r8 rq');
+  });
+
+  it('writes triplets, or duplets in compound meters, while tuplet input is on', () => {
+    const s = run(
+      [
+        { type: 'tuplet' },
+        { type: 'duration', value: '8' },
+        { type: 'newColumn' },
+        { type: 'newColumn' },
+        { type: 'tuplet' },
+        { type: 'duration', value: 'h' },
+      ],
+      rhythmOnly,
+    );
+    expect(text(s)).toBe('3[8 8 8] h');
+    const compound = {
+      ...rhythmOnly,
+      rhythm: { timeSignature: parseTimeSignature('6/8'), rhythmOnly: true },
+    };
+    expect(
+      text(
+        run(
+          [{ type: 'tuplet' }, { type: 'duration', value: '8' }, { type: 'newColumn' }],
+          compound,
+        ),
+      ),
+    ).toBe('2[8 8]');
+  });
+
+  it('inserts after the selected note, and deleting selects the one before', () => {
+    let s = run(
+      [
+        { type: 'duration', value: 'q' },
+        { type: 'duration', value: 'h' },
+        { type: 'selectColumn', delta: -1 },
+        { type: 'duration', value: '8' },
+      ],
+      rhythmOnly,
+    );
+    expect(text(s)).toBe('q 8 h');
+    s = run([{ type: 'deleteSelected' }, { type: 'duration', value: '16' }], rhythmOnly, s);
+    expect(text(s)).toBe('q 16 h');
+  });
+
+  it('clicks select a note, remove it when clicked again, and add one past the end', () => {
+    let s = run([{ type: 'toggleAt', column: 0, position: 3 }], rhythmOnly);
+    expect(text(s)).toBe('q');
+    s = run(
+      [
+        { type: 'toggleAt', column: 1, position: -2 },
+        { type: 'toggleAt', column: 0, position: 0 },
+      ],
+      rhythmOnly,
+      s,
+    );
+    expect(s.selected?.column).toBe(0);
+    expect(text(run([{ type: 'toggleAt', column: 0, position: 0 }], rhythmOnly, s))).toBe('q');
+  });
+
+  it('starts from given events, and undo restores rhythms too', () => {
+    const start = initialEntry([], parseRhythm('q r8 8'));
+    expect(text(start)).toBe('q r8 8');
+    const s = run(
+      [{ type: 'duration', value: 'q' }, { type: 'dot' }, { type: 'undo' }],
+      rhythmOnly,
+      start,
+    );
+    expect(text(s)).toBe('q r8 8 q');
+    expect(text(run([{ type: 'undo' }], rhythmOnly, s))).toBe('q r8 8');
+    expect(text(run([{ type: 'clear' }], rhythmOnly, s))).toBe('');
+  });
+
+  it('gives pitched notes the input value, and changes the selected one', () => {
+    const s = run(
+      [
+        { type: 'duration', value: 'h' },
+        { type: 'addLetter', letter: 'C' },
+        { type: 'newColumn' },
+        { type: 'addLetter', letter: 'D' },
+        { type: 'duration', value: 'q' },
+      ],
+      pitched,
+    );
+    expect(names(s)).toEqual(['C5', 'D5']);
+    expect(text(s)).toBe('h q');
+    // Without rhythm, durations are ignored.
+    expect(run([{ type: 'duration', value: 'h' }]).rhythm).toEqual([]);
   });
 });

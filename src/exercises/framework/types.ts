@@ -9,7 +9,7 @@
 import type { KeyContext } from '../../engine/key';
 import type { Clef } from '../../engine/notation';
 import type { Pitch } from '../../engine/pitch';
-import type { Duration, TimeSignature } from '../../engine/rhythm';
+import type { Duration, RhythmEvent, TimeSignature } from '../../engine/rhythm';
 import type { Rng } from './rng';
 
 /** read = staff → answer; write = enter on the staff; hear = sound → answer; play = answer on a keyboard. */
@@ -112,14 +112,36 @@ export type AnswerSpec =
    */
   | { kind: 'steps'; steps: number; notesPerStep: number }
   /** Write a key signature: place sharps or flats on the staff. */
-  | { kind: 'keySignature'; clef: Clef; maxAccidentals: number };
+  | { kind: 'keySignature'; clef: Clef; maxAccidentals: number }
+  /**
+   * Tap a rhythm (M5b), on Space or any piano key, along with `clicks` (a count-in bar, and the beats if
+   * the drill keeps them). Taps are timed from `countIn` seconds (where the rhythm starts) and collected
+   * for `length` seconds after it.
+   */
+  | {
+      kind: 'taps';
+      clicks: { at: number; level: 'bar' | 'beat' | 'division' }[];
+      countIn: number;
+      length: number;
+      /** Notes to tap (ties joined, rests left out). */
+      notes: number;
+      beatSeconds: number;
+    }
+  /**
+   * Write a rhythm on a one-line staff (M5b): `bars` bars of `timeSignature`, starting from `given`
+   * (e.g. the start of a bar to finish).
+   */
+  | { kind: 'rhythm'; timeSignature: TimeSignature; bars: number; given: RhythmEvent[] };
 
 export type Answer =
   | { kind: 'choice'; id: string }
   | { kind: 'staff'; columns: Pitch[][] }
   | { kind: 'notes'; midis: number[] }
   | { kind: 'steps'; steps: number[][] }
-  | { kind: 'keySignature'; accidentals: PlacedAccidental[] };
+  | { kind: 'keySignature'; accidentals: PlacedAccidental[] }
+  /** Tap times in seconds from the rhythm's start, with the calibrated latency already taken off. */
+  | { kind: 'taps'; times: number[] }
+  | { kind: 'rhythm'; events: RhythmEvent[] };
 
 /** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
 export interface Confusion {
@@ -127,6 +149,20 @@ export interface Confusion {
   topic: string;
   expected: string;
   given: string;
+}
+
+/** Taps against the rhythm (M5b), for the feedback's timeline. Times in seconds from the rhythm's start. */
+export interface TapFeedback {
+  /** Each note to tap, and the tap that hit it (null: missed). */
+  notes: { onset: number; tap: number | null }[];
+  /** Taps that hit no note. */
+  extra: number[];
+  /** How far a tap may be from its note. */
+  window: number;
+  beatSeconds: number;
+  beatsPerBar: number;
+  /** The rhythm's length. */
+  seconds: number;
 }
 
 export interface Feedback {
@@ -142,6 +178,8 @@ export interface Feedback {
   context?: PlaySteps;
   /** Timed sound (rhythms): played instead of `audio`. */
   timed?: TimedSound;
+  /** Tapped rhythms: the taps on a timeline. */
+  taps?: TapFeedback;
 }
 
 export interface CheckResult {
@@ -178,6 +216,11 @@ export interface Generator<P = unknown, D = unknown> {
    * same drill and tier). Labels are as the generator logged them in `Confusion`.
    */
   focus?(params: P, confusion: Confusion): P | null;
+  /**
+   * False when this generator's read and hear questions are answered by tapping or writing (M5b), which
+   * the placement test leaves out: it checks knowledge, before tap latency has been calibrated.
+   */
+  placement?: boolean;
 }
 
 /** Two different values, or null (a targeted drill needs both sides of the confusion). */

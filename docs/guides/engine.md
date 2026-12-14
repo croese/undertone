@@ -107,7 +107,12 @@ every value down to a 32nd, double-dotted or inside a triplet, duplet or quadrup
   every convention (`isAcceptedBeamGroup` lets through beams within a beat and whole-beat beams that don't cross
   the middle of a quadruple bar, such as half-bar beaming in 4/4), or a
   note starting off the beat that hides the middle of a quadruple bar (or any beat in a compound meter). A
-  quarter on the "and" of 1 in 2/4 is fine: the book accepts that division-level syncopation.
+  quarter on the "and" of 1 in 2/4 is fine: the book accepts that division-level syncopation. Rests are
+  stricter (`restHidesBeat`): a rest may not cross any beat, except a half rest on beat 1 or 3 of 4/4 and a dotted
+  rest filling one compound beat.
+- **Bar rests:** a whole rest at the start of a bar fills the whole bar in any meter (`isBarRest`), so `rw` is a
+  full bar of 3/4 or 6/8. `onsets`, `eventsTicks` and `soundingNotes` take the time signature for this; without
+  one, every event lasts its written value. Pass it whenever a rhythm is checked, counted, timed or drawn.
 - `rhythmTiming` turns events into seconds at a tempo in the meter's beat (ties joined, rests dropped).
 
 ### Notation, naming and key detection

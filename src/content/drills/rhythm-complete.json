@@ -1,0 +1,29 @@
+{
+  "id": "rhythm.complete",
+  "title": "Finish the bar",
+  "description": "The start of a bar is written: add notes or rests so it adds up, written clearly. Any correct ending counts.",
+  "chapter": 4,
+  "section": "4.1",
+  "order": 2,
+  "generator": "rhythmWrite",
+  "modes": ["write"],
+  "params": { "tasks": ["complete"] },
+  "tiers": [
+    {
+      "label": "One beat to fill",
+      "params": { "signatures": ["2/4", "3/4", "4/4"] }
+    },
+    {
+      "label": "Up to two beats, with sixteenths and dots",
+      "params": { "signatures": ["2/4", "3/4", "4/4", "2/2", "3/8"], "level": 2 }
+    },
+    {
+      "label": "Compound meters",
+      "params": { "signatures": ["6/8", "9/8", "12/8"], "level": 2 }
+    },
+    {
+      "label": "Up to three beats, with triplets",
+      "params": { "signatures": ["3/4", "4/4", "6/8", "12/8"], "level": 3 }
+    }
+  ]
+}

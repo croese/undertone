@@ -21,14 +21,16 @@ const MARK_WORDS: Record<NoteMark, string> = {
 function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>): string {
   const ts = model.rhythm?.timeSignature;
   const head = `${model.rhythm?.rhythmOnly ? 'Rhythm' : `${CLEF_NAMES[model.clef]} staff`}${ts && !model.rhythm?.hideTimeSignature ? ` in ${formatTimeSignature(ts)}` : ''}`;
-  if (model.columns.length === 0) return `${head}, empty`;
-  const body = model.columns
+  // A column without a duration is StaffEntry's free slot: nothing written there yet.
+  const columns = model.columns.filter((c) => c.duration);
+  if (columns.length === 0) return `${head}, empty`;
+  const body = columns
     .map((c) => {
       const pitches =
         c.rest || model.rhythm?.rhythmOnly
           ? ''
           : ` ${c.notes.map((n) => formatPitch(n.pitch)).join(' ')}`;
-      const name = c.duration ? durationName(c.duration, c.rest) : 'note';
+      const name = c.duration ? durationName(c.duration, c.rest) : '';
       const marks = c.mark ?? c.notes.find((n) => n.mark)?.mark;
       return `${name}${pitches}${c.tie ? ' tied to' : ''}${marks ? ` (${MARK_WORDS[marks]})` : ''}`;
     })
@@ -39,7 +41,9 @@ function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>):
 export function describeStaff(
   model: Pick<StaffModel, 'clef' | 'keySignature' | 'columns' | 'rhythm'>,
 ): string {
-  if (model.columns.some((c) => c.duration)) return describeRhythm(model);
+  if (model.rhythm?.rhythmOnly || model.columns.some((c) => c.duration)) {
+    return describeRhythm(model);
+  }
   const head = `${CLEF_NAMES[model.clef]} staff${model.keySignature ? `, ${formatKey(model.keySignature)}` : ''}`;
   const columns = model.columns.filter((c) => c.notes.length > 0);
   if (columns.length === 0) return `${head}, empty`;

@@ -106,7 +106,7 @@ export function classify(
 }
 
 /** Can a time signature show a hidden beat? Only quadruple simple meters and compound meters. */
-function canHide(ts: TimeSignature): boolean {
+export function canHide(ts: TimeSignature): boolean {
   const m = meterOf(ts);
   return m?.kind === 'compound' || m?.grouping === 'quadruple';
 }
@@ -194,7 +194,7 @@ const HIDDEN_COMPOUND = [
   { text: 'q h 8', beats: 2 },
 ];
 
-function hiddenBeatBar(rng: Rng, ts: TimeSignature, level: 1 | 2 | 3): RhythmEvent[] {
+export function hiddenBeatBar(rng: Rng, ts: TimeSignature, level: 1 | 2 | 3): RhythmEvent[] {
   const meter = meterOf(ts);
   const beatsPerBar = meter?.beatsPerBar ?? 4;
   const pool = (meter?.kind === 'compound' ? HIDDEN_COMPOUND : HIDDEN_SIMPLE).filter(
@@ -210,7 +210,7 @@ function hiddenBeatBar(rng: Rng, ts: TimeSignature, level: 1 | 2 | 3): RhythmEve
 }
 
 /** Split note `index` at the first hidden beat into two tied notes, if both halves are single values. */
-function splitAtBeat(
+export function splitAtBeat(
   events: readonly RhythmEvent[],
   ts: TimeSignature,
   index: number,

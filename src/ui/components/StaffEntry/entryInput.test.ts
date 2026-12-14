@@ -63,3 +63,27 @@ describe('StaffEntry hit testing', () => {
     });
   });
 });
+
+describe('rhythm keys (M5b)', () => {
+  const press = (key: string) => ({
+    key,
+    shiftKey: false,
+    altKey: false,
+    metaKey: false,
+    ctrlKey: false,
+  });
+  it('maps number keys to note values and . 0 T U to dot, rest, tie and tuplet', () => {
+    expect(keyToAction(press('5'), { rhythm: true })).toEqual({ type: 'duration', value: 'q' });
+    expect(keyToAction(press('3'), { rhythm: true })).toEqual({ type: 'duration', value: '16' });
+    expect(keyToAction(press('7'), { rhythm: true })).toEqual({ type: 'duration', value: 'w' });
+    expect(keyToAction(press('.'), { rhythm: true })).toEqual({ type: 'dot' });
+    expect(keyToAction(press('0'), { rhythm: true })).toEqual({ type: 'rest' });
+    expect(keyToAction(press('T'), { rhythm: true })).toEqual({ type: 'tie' });
+    expect(keyToAction(press('u'), { rhythm: true })).toEqual({ type: 'tuplet' });
+  });
+
+  it('lets them through without rhythm', () => {
+    expect(keyToAction(press('5'))).toBeNull();
+    expect(keyToAction(press('t'))).toBeNull();
+  });
+});

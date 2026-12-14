@@ -52,6 +52,14 @@ See [ARCHITECTURE §3 IO](../ARCHITECTURE.md#io-srcio). Code: [`src/io/audio/Aud
 Status (`locked → loading → sampler | synth-fallback | unavailable`) is mirrored into `inputStore.audioStatus`
 and shown in Settings → Sound.
 
+**When does a rhythm start, on the performance clock?** (M5b) Tapping drills compare tap timestamps
+(`performance.now()` ms) with the rhythm, which is scheduled on the *audio* clock. `playTimed(notes, clicks,
+{ onStart })` calls `onStart(originMs)` once booked: `toPerformanceMs` converts the audio time of time 0 using
+`AudioContext.getOutputTimestamp()`, which pairs the sample leaving the speakers with its performance time, so the
+output latency the browser knows about is included. Without it (or before audio flows) it falls back to the current
+time plus `outputLatency`. Latency the browser can't see is left to tap calibration
+([MIDI and input guide](midi-and-input.md)).
+
 ## 3. Why it's built this way
 - Lazy import keeps ~340 KB of Tone.js out of the first load and lets tests inject a fake Tone. Preloading it
   when idle gets the best of both: a fast first render, and `Tone.start()` inside the gesture. Chrome allows

@@ -285,7 +285,7 @@ Ear training is integrated into each topic (the **Hear** mode of a drill), not a
 4. **Scales & modes** — identify by sound.
 5. **Cadences & progressions** — identify cadence type; then short progressions by Roman numeral.
 6. **Melodic dictation** — 2–8 notes in a key; answer by playing it back **or notating it on the staff**
-   (pitch and, at higher levels, rhythm).
+   (pitch and, at higher levels, rhythm: deferred from M5 to M6, see §9).
 7. **Rhythm** — hear a rhythm, tap it back on any key (uses latency calibration) **or write it in notation**.
 8. **Harmonic dictation** (later) — notate bass line + Roman numerals for a short progression.
 
@@ -452,6 +452,8 @@ updated guides (§10b), and a pull request (§10a).
 ### M6 — Harmony (Ch. 9, 16–23)
 - Progression builder & player (with MIDI export of the progression, voicing and rhythm, for use in a DAW), harmonic flowchart, figured bass, secondary chords, mixture,
   N6, augmented sixths, modulation/pivot finder; drills + lessons.
+- Carried over from M5 (DECISIONS "M5b decisions"): melodic dictation with rhythm (§7.6), written with
+  StaffEntry's pitched rhythm mode, which M5b built but no drill uses yet.
 
 ### M7 — Voice-leading checker (Ch. 26–30)
 - Extend StaffEntry to 4-part SATB on a grand staff (mouse + "play a chord on KeyStep → assign voices by register").

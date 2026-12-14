@@ -1,0 +1,29 @@
+{
+  "id": "rhythm.dictation",
+  "title": "Rhythmic dictation",
+  "description": "Hear a rhythm after a bar of clicks and write it on the staff. Right when every note starts in the right place and it's written clearly.",
+  "chapter": 4,
+  "section": "4.2",
+  "order": 3,
+  "generator": "rhythmWrite",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Quarters, eighths and halves",
+      "params": { "signatures": ["2/4", "3/4", "4/4"] }
+    },
+    {
+      "label": "Sixteenths, dots and rests",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "level": 2 }
+    },
+    {
+      "label": "Compound meters",
+      "params": { "signatures": ["6/8", "9/8"], "level": 2 }
+    },
+    {
+      "label": "Two bars, with triplets and syncopation",
+      "params": { "signatures": ["3/4", "4/4", "6/8"], "level": 3, "bars": 2 }
+    }
+  ]
+}

@@ -22,6 +22,7 @@ import { BackupSection } from '../ui/components/Backup/BackupSection';
 import { ClearProgressSection } from '../ui/components/Backup/ClearProgressSection';
 import { Button } from '../ui/components/Button';
 import { MidiMonitor } from '../ui/components/MidiMonitor/MidiMonitor';
+import { TapCalibration } from '../ui/components/Tap/TapCalibration';
 import styles from './Page.module.css';
 
 const AUDIO_STATUS_TEXT: Record<AudioStatus, string> = {
@@ -45,7 +46,10 @@ export function SettingsPage() {
         <MidiMonitor />
       </div>
       <div className={styles.grid}>
-        <InputSection />
+        <div>
+          <InputSection />
+          <TapCalibration />
+        </div>
         <div>
           <SoundSection />
           <MidiOutputSection />

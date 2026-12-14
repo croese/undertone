@@ -55,8 +55,11 @@ export function durationTicks(d: Duration): number {
   return d.tuplet ? (dotted * d.tuplet.normal) / d.tuplet.actual : dotted;
 }
 
-export function eventsTicks(events: readonly RhythmEvent[]): number {
-  return events.reduce((n, e) => n + durationTicks(e.duration), 0);
+/** A rhythm's length in ticks. Pass the time signature so bar rests fill their bars. */
+export function eventsTicks(events: readonly RhythmEvent[], ts?: TimeSignature): number {
+  let t = 0;
+  for (const e of events) t += lengthAt(e, t, ts);
+  return t;
 }
 
 // --- Time signatures and meter -----------------------------------------------------------------------
@@ -277,12 +280,30 @@ export function beatsOf(d: Duration, ts: TimeSignature): number {
 
 // --- Bars and beams ------------------------------------------------------------------------------------
 
-export function onsets(events: readonly RhythmEvent[]): number[] {
+/**
+ * A whole rest at the start of a bar is a bar rest: it fills the whole bar in any meter (a bar of 3/4, 6/8
+ * or 5/4 too), as the book and engravers write a silent bar.
+ */
+export function isBarRest(e: RhythmEvent, start: number, ts: TimeSignature): boolean {
+  const d = e.duration;
+  return !!e.rest && d.value === 'w' && d.dots === 0 && !d.tuplet && start % barTicks(ts) === 0;
+}
+
+/**
+ * An event's length in ticks, starting at `start`. With a time signature, a bar rest lasts the bar;
+ * without one, every event lasts its written value.
+ */
+export function lengthAt(e: RhythmEvent, start: number, ts?: TimeSignature): number {
+  return ts && isBarRest(e, start, ts) ? barTicks(ts) : durationTicks(e.duration);
+}
+
+/** Where each event starts, in ticks. Pass the time signature so bar rests fill their bars. */
+export function onsets(events: readonly RhythmEvent[], ts?: TimeSignature): number[] {
   const out: number[] = [];
   let t = 0;
   for (const e of events) {
     out.push(t);
-    t += durationTicks(e.duration);
+    t += lengthAt(e, t, ts);
   }
   return out;
 }
@@ -290,8 +311,9 @@ export function onsets(events: readonly RhythmEvent[]): number[] {
 /** Sounding notes with ties joined: start and length in ticks, and the first event's index. */
 export function soundingNotes(
   events: readonly RhythmEvent[],
+  ts?: TimeSignature,
 ): { index: number; start: number; length: number }[] {
-  const starts = onsets(events);
+  const starts = onsets(events, ts);
   const out: { index: number; start: number; length: number }[] = [];
   let tiedFrom: { index: number; start: number; length: number } | null = null;
   events.forEach((e, i) => {
@@ -314,7 +336,7 @@ export function soundingNotes(
 export function bars(events: readonly RhythmEvent[], ts: TimeSignature): number[][] {
   const bar = barTicks(ts);
   const out: number[][] = [];
-  onsets(events).forEach((start, i) => {
+  onsets(events, ts).forEach((start, i) => {
     const n = Math.floor(start / bar);
     while (out.length <= n) out.push([]);
     (out[n] as number[]).push(i);
@@ -329,7 +351,7 @@ export function bars(events: readonly RhythmEvent[], ts: TimeSignature): number[
 export function beamGroups(events: readonly RhythmEvent[], ts: TimeSignature): number[][] {
   const beat = beatTicksOf(ts);
   const bar = barTicks(ts);
-  const starts = onsets(events);
+  const starts = onsets(events, ts);
   const tuplets = tupletGroups(events);
   const groups: number[][] = [];
   let current: number[] = [];
@@ -381,7 +403,7 @@ export function isAcceptedBeamGroup(
   const first = group[0];
   const last = group.at(-1);
   if (first === undefined || last === undefined) return true;
-  const starts = onsets(events);
+  const starts = onsets(events, ts);
   const beat = beatTicksOf(ts);
   const bar = barTicks(ts);
   const start = starts[first] as number;
@@ -411,7 +433,41 @@ export type NotationIssue =
    * A note starting off the beat runs over a beat the reader needs to see: the middle of a quadruple bar
    * (beat 3 of 4/4), or any beat in a compound meter. Write it as two tied notes.
    */
-  | { kind: 'hiddenBeat'; index: number; beat: number };
+  | { kind: 'hiddenBeat'; index: number; beat: number }
+  /**
+   * A rest runs over a beat (`beat`, 1-based, the first one it hides): a silence across a beat is written
+   * as two rests, one each side (§4.6). Allowed: a bar rest, a half rest on beat 1 or 3 of 4/4, and a
+   * dotted rest that fills one compound beat.
+   */
+  | { kind: 'restHidesBeat'; index: number; beat: number }
+  /**
+   * A tuplet group that isn't whole: two triplet eighths, say, where three fill a quarter (M5b: written
+   * rhythms). `start` and `end` are event indices.
+   */
+  | { kind: 'incompleteTuplet'; start: number; end: number };
+
+/**
+ * The first beat (1-based) a rest hides, or null. `pos` is where it starts in its bar. Bar rests, and the
+ * standard shortcuts, hide nothing: a half rest on beat 1 or 3 of 4/4 (never across the middle) and a
+ * dotted rest one compound beat long on the beat.
+ */
+function restHidesBeat(e: RhythmEvent, pos: number, ts: TimeSignature): number | null {
+  if (e.duration.tuplet || isBarRest(e, pos, ts)) return null;
+  const beat = beatTicksOf(ts);
+  const end = pos + durationTicks(e.duration);
+  const first = Math.floor(pos / beat) + 1; // the first beat boundary after the start
+  // Within one beat, which includes a dotted-quarter rest on a beat of 6/8 (one whole compound beat).
+  if (first * beat >= end) return null;
+  const d = e.duration;
+  const quarter = valueTicks('q');
+  const halfIn44 =
+    ts.beats === 4 &&
+    ts.unit === 4 &&
+    d.value === 'h' &&
+    d.dots === 0 &&
+    (pos === 0 || pos === 2 * quarter);
+  return halfIn44 ? null : first + 1;
+}
 
 /**
  * What's wrong with how a rhythm is written in a time signature, meant to fill `bars` bars (by default as
@@ -427,18 +483,23 @@ export function notationIssues(
   const bar = barTicks(ts);
   const meter = meterOf(ts);
   const beat = beatTicksOf(ts);
-  const starts = onsets(events);
-  const total = eventsTicks(events);
+  const starts = onsets(events, ts);
+  const total = eventsTicks(events, ts);
   const expected = (options.bars ?? Math.max(1, Math.ceil(total / bar))) * bar;
   if (total > expected) issues.push({ kind: 'tooLong', ticks: total, expected });
   if (total < expected) issues.push({ kind: 'tooShort', ticks: total, expected });
 
   events.forEach((e, i) => {
     const s = starts[i] as number;
-    const end = s + durationTicks(e.duration);
+    const end = s + lengthAt(e, s, ts);
     const barStart = Math.floor(s / bar) * bar;
     if (end > barStart + bar) {
       issues.push({ kind: 'acrossBarline', index: i });
+      return;
+    }
+    if (e.rest) {
+      const hidden = restHidesBeat(e, s - barStart, ts);
+      if (hidden !== null) issues.push({ kind: 'restHidesBeat', index: i, beat: hidden });
       return;
     }
     if (e.duration.tuplet || (s - barStart) % beat === 0) return; // tuplets, and notes on a beat
@@ -451,6 +512,16 @@ export function notationIssues(
       }
     }
   });
+  for (const g of tupletGroups(events)) {
+    // A whole group lasts `normal` of its shortest value: a triplet of eighths (or of a quarter and an
+    // eighth) lasts two eighths.
+    const group = events.slice(g.start, g.end + 1);
+    const span = eventsTicks(group);
+    const shortest = Math.min(...group.map((e) => valueTicks(e.duration.value)));
+    if (span !== shortest * g.tuplet.normal) {
+      issues.push({ kind: 'incompleteTuplet', start: g.start, end: g.end });
+    }
+  }
   for (const group of options.beams ?? []) {
     if (!isAcceptedBeamGroup(events, group, ts)) {
       issues.push({ kind: 'beamAcrossBeat', group: [...group] });
@@ -461,7 +532,7 @@ export function notationIssues(
 
 /** Does a rhythm exactly fill whole bars, written correctly? */
 export function isWellWritten(events: readonly RhythmEvent[], ts: TimeSignature): boolean {
-  return eventsTicks(events) % barTicks(ts) === 0 && notationIssues(events, ts).length === 0;
+  return eventsTicks(events, ts) % barTicks(ts) === 0 && notationIssues(events, ts).length === 0;
 }
 
 // --- Timing --------------------------------------------------------------------------------------------
@@ -478,7 +549,7 @@ export function rhythmTiming(
   bpm: number,
 ): { index: number; start: number; length: number }[] {
   const spt = secondsPerTick(ts, bpm);
-  return soundingNotes(events).map((n) => ({
+  return soundingNotes(events, ts).map((n) => ({
     index: n.index,
     start: n.start * spt,
     length: n.length * spt,

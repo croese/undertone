@@ -8,6 +8,7 @@ import type { CheckResult } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { TapTimeline } from '../Tap/TapTimeline';
 import { exportNotes } from './exportNotes';
 import { formatSeconds } from './formatDue';
 import styles from './Drill.module.css';
@@ -58,6 +59,7 @@ export function FeedbackPanel({
         )}
       </p>
       <p className={styles.message}>{feedback.message}</p>
+      {feedback.taps && <TapTimeline taps={feedback.taps} />}
       <div className={styles.feedbackStaves}>
         <div>
           <h3 className={styles.staffLabel}>Answer</h3>
@@ -72,7 +74,9 @@ export function FeedbackPanel({
         </div>
         {feedback.given && !result.correct && (
           <div>
-            <h3 className={styles.staffLabel}>Yours (wrong notes marked)</h3>
+            <h3 className={styles.staffLabel}>
+              Yours ({feedback.given.rhythm ? 'problems' : 'wrong notes'} marked)
+            </h3>
             <Staff
               clef={feedback.given.clef}
               keySignature={feedback.given.keySignature}
