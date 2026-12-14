@@ -10,12 +10,15 @@ import { ChordNamer } from './ChordNamer';
 import { DeeperDive } from './DeeperDive';
 import { DiatonicChords } from './DiatonicChords';
 import { Example } from './Example';
+import { FigureConverter } from './FigureConverter';
+import { HarmonicFlowchart } from './HarmonicFlowchart';
 import { IntervalExplorer } from './IntervalExplorer';
 import { Keys } from './Keys';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { NoteExplorer } from './NoteExplorer';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
+import { TonicizationVisualizer } from './TonicizationVisualizer';
 import { Metronome } from '../Rhythm/Metronome';
 
 export const LESSON_COMPONENTS: MDXComponents = {
@@ -25,6 +28,8 @@ export const LESSON_COMPONENTS: MDXComponents = {
   DeeperDive,
   DiatonicChords,
   Example,
+  FigureConverter,
+  HarmonicFlowchart,
   IntervalExplorer,
   Keys,
   KeySignatureExplorer,
@@ -32,4 +37,5 @@ export const LESSON_COMPONENTS: MDXComponents = {
   NoteExplorer,
   RhythmExample,
   ScaleBuilder,
+  TonicizationVisualizer,
 };

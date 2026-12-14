@@ -1,5 +1,5 @@
 import { key } from './key';
-import { figuresFor, parseFigures, realizeFigures } from './figuredBass';
+import { figuresFor, intervalsAboveBass, parseFigures, realizeFigures } from './figuredBass';
 import { parseRoman } from './roman';
 import { formatPitchName, parsePitchName } from './pitch';
 
@@ -94,5 +94,13 @@ describe('figuresFor', () => {
         );
       }
     }
+  });
+});
+
+describe('intervalsAboveBass', () => {
+  it('gives the full figures of each inversion, low to high', () => {
+    expect(intervalsAboveBass(false, 1)).toEqual([3, 6]);
+    expect(intervalsAboveBass(true, 2)).toEqual([3, 4, 6]);
+    expect(intervalsAboveBass(true, 3)).toEqual([2, 4, 6]);
   });
 });

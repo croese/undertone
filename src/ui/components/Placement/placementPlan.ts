@@ -2,7 +2,7 @@
  * The placement test (M4b; PLAN §6, DECISIONS "M4b decisions"): an adaptive check, chapter by chapter in
  * course order, of each lesson's core skill.
  *
- * - Each lesson gets up to two one-question checks (one in chapter 4): a **read** question, then a **hear** question when one of
+ * - Each lesson gets up to two one-question checks (one in chapters 4, 9 and 16–18): a **read** question, then a **hear** question when one of
  *   its drills has a hear mode (otherwise a second read question, from another of its drills if there is
  *   one). The lesson's try-it drill and level come first. A lesson whose drills only write and play (the
  *   major scale) gets one write question. Drills answered by tapping or writing a rhythm
@@ -63,10 +63,11 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): Pl
 }
 
 /**
- * Chapters with one question per lesson (M5b, DECISIONS.md "M5b decisions"): chapter 4's six lessons at two
- * each would take the test past its 60-question budget.
+ * Chapters with one question per lesson: chapter 4 (M5b, DECISIONS.md "M5b decisions"), whose six lessons at
+ * two each would have passed the 60-question budget, and the harmony chapters 9 and 16–18 (M6a decisions:
+ * one each, with the budget raised to 80).
  */
-const ONE_QUESTION = new Set([4]);
+const ONE_QUESTION = new Set([4, 9, 16, 17, 18]);
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(

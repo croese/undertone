@@ -327,7 +327,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion); M4b
   adds `ChordExplorer` (any triad, sus or seventh chord: members, symbol, stacked 3rds, inversions and figures),
   `ChordNamer` (the Sandbox's live namer), `DiatonicChords` (the chord ladder with a `KeyPicker`) and
-  `CadencePlayer` (PAC, IAC, HC, PC and DC voiced in four parts, the cadence drill's voicing).
+  `CadencePlayer` (PAC, IAC, HC, PC and DC voiced in four parts, the cadence drill's voicing); M6a adds
+  `HarmonicFlowchart` (the key's chords by function; after each choice the usual next chords stay lit),
+  `FigureConverter` (a chord and an inversion: bass, full intervals, figures as written, numeral) and
+  `TonicizationVisualizer` (a secondary chord built step by step from its target, with its outside notes).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
   `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
@@ -455,7 +458,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Area | Status |
 |---|---|
 | Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (MIDI out in M3b; latency calibration in M5b) |
-| Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (rhythm in StaffEntry in M5b; chromatic Roman numerals → M6; multi-voice → M7) |
+| Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (rhythm in StaffEntry in M5b; secondary and borrowed numerals in M6a; multi-voice → M7) |
 | Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
@@ -464,7 +467,9 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | **built** |
 | Rhythm engine, rhythm on the staff, timed playback, metronome, rhythm drills, lessons (ch. 4) (M5a) | **built** |
 | Tapping and latency calibration, rhythm in StaffEntry, writing and dictation drills, ch. 4 placement (M5b) | **built** |
-| Harmony (M6) | planned |
+| Harmony part 1: progression and function, figured bass, secondary chords, progression builder, lessons (ch. 9, 16–18) (M6a) | **built** |
+| Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | planned |
+| Harmony part 3: modulation, pivot-chord finder (M6c) | planned |
 | Voice-leading checker (M7) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

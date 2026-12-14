@@ -89,12 +89,20 @@ export function flowchartIssue(from: RomanAnalysis, to: RomanAnalysis): string |
   if (toDegree === undefined) return null;
   if (from.degree === toDegree && to.applied === undefined) return null; // a chord repeated or re-voiced
   if (from.degree === 1) return null;
+  // Minor's subtonic VII leads to III (§9.4.1), as V/III; vii° leads home.
+  if (isSubtonic(from)) {
+    return toDegree === 3 ? null : `In the minor flowchart, ${from.text} leads to III.`;
+  }
   const usual = FLOWCHART[from.degree] ?? [];
   if (usual.includes(toDegree)) return null;
   // A pre-dominant may go to the cadential I⁶₄, which belongs to the dominant.
   if ((from.degree === 2 || from.degree === 4) && isCadentialSixFour(to)) return null;
   return `${from.text} → ${to.text} goes against the usual flow (${FUNCTION_NAMES[BY_DEGREE[from.degree] ?? 'tonic']} → ${FUNCTION_NAMES[BY_DEGREE[toDegree] ?? 'tonic']}).`;
 }
+
+/** Minor's subtonic VII (not a borrowed ♭VII in major, which popular music uses freely, §9.6). */
+const isSubtonic = (a: RomanAnalysis) =>
+  a.degree === 7 && a.numeral === 'VII' && a.chromatic === undefined;
 
 const NUMERAL_DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 

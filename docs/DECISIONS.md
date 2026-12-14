@@ -26,7 +26,21 @@ Asked and decided by the user (§10b):
   iv and ♭VII for borrowed chords; N6 for the Neapolitan (also shown as ♭II6); It+6, Fr+6 and Ger+6. Figures stay
   stacked (V⁶₅/V). *Alt:* ♭II⁶ first, and It⁶, Fr⁴₃, Ger⁶₅ (common in other textbooks).
 
+Asked and decided while building M6a (§10b):
+- **Placement: one question per harmony lesson, budget 80.** Chapters 1–8 already used 59 of the 60 questions;
+  chapters 9 and 16–18 get one question each (read where a drill reads, otherwise hear): 59 → 79, about 13
+  minutes for someone who knows everything. *Alt:* two per lesson with the budget at 95; harmony left out of the
+  placement test.
+
 Settled while building (M6a, not user-facing choices):
+- **The progression builder's text is its one source of truth.** Palette buttons and played chords add numerals
+  to it, removing a chord rewrites it; so a progression keeps its numerals when the key changes. It's a fourth
+  Sandbox tab, not a page of its own.
+- **Minor's subtonic VII leads to III in the flowchart** (book §9.4.1), not home like vii°; a borrowed ♭VII in
+  major isn't held to that (§9.6: it stands for any function but tonic).
+- **The palette doesn't mark the usual next chords after I** (I goes anywhere, so every button would be marked).
+- **Lesson grouping:** 20 lessons for 23 sections: 9.1 with 9.2 (harmonic rhythm), 16.1 with 16.2, 17.1 with
+  17.2. Lessons for 9.3 and 9.6–9.8 have hear-only try-its: their progressions have no read drill.
 - **Borrowed chords in major are named from M6a**, not M6b: chapter 9.6 (the subtonic ♭VII in popular music)
   needs ♭VII, and the progression builder should accept it. A major key's chord made of the parallel natural
   minor's notes is named as in minor, with ♭ on lowered roots (♭III, iv, ♭VI, ♭VII, ii°). The order is diatonic,

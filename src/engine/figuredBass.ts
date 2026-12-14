@@ -102,7 +102,7 @@ export function realizeFigures(
 }
 
 /** The intervals above the bass each chord member sits at, by inversion: root position 3 5 7, … */
-function intervalsAboveBass(seventh: boolean, inversion: number): number[] {
+export function intervalsAboveBass(seventh: boolean, inversion: number): number[] {
   const triad = [
     [3, 5],
     [3, 6],

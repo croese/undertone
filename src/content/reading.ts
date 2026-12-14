@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a harmony pages on 2026-12-14). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -69,6 +69,14 @@ const mt21c = (path: string, title: string): ReadingLink => ({
   title,
   url: MT21C + path,
 });
+
+const omtHarmony = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_HARMONY + path,
+});
+const MOUNT_HARMONY = '02%3A_Diatonic_Polyphony_and_Functional_Harmony/';
+const MOUNT_CHROMATIC = '03%3A_Modulation_and_Chromatic_Harmony/';
 
 /** Pages reused by several topics. */
 const P = {
@@ -137,6 +145,44 @@ const P = {
     '1.19%3A_Roman_Numerals_and_SATB_Chord_Construction',
     'Roman Numerals and SATB Chord Construction',
   ),
+  omtPredominants: omtHarmony(
+    '4.03%3A_Strengthening_Endings_with_Strong_Predominants',
+    'Strengthening Endings with Strong Predominants',
+  ),
+  omtCadentialSixFour: omtHarmony(
+    '4.05%3A_Strengthening_Endings_with_Cadential_6_4',
+    'Strengthening Endings with Cadential 6/4',
+  ),
+  omtPhraseModel: omtHarmony(
+    '4.07%3A_Performing_Harmonic_Analysis_Using_the_Phrase_Model',
+    'Performing Harmonic Analysis Using the Phrase Model',
+  ),
+  omtSixFours: omtHarmony(
+    '4.09%3A_6_4_Chords_as_Forms_of_Prolongation',
+    '6/4 Chords as Forms of Prolongation',
+  ),
+  omtTonicization: omtHarmony('4.14%3A_Tonicization', 'Tonicization'),
+  mountFunction: mount(
+    MOUNT_HARMONY + '2.12%3A_Phrases_Cadences_and_Harmonic_Function',
+    'Phrases, Cadences, and Harmonic Function',
+  ),
+  mountPredominant: mount(
+    MOUNT_HARMONY + '2.14%3A_The_Pre-Dominant_Function',
+    'The Pre-Dominant Function',
+  ),
+  mountSequences: mount(
+    MOUNT_HARMONY + '2.15%3A_Diatonic_Descending-fifth_Sequences',
+    'Diatonic Descending-fifth Sequences',
+  ),
+  mountFiguredBass: mount(MOUNT_HARMONY + '2.11%3A_Figured_Bass', 'Figured Bass'),
+  mountFullyDiminished: mount(
+    MOUNT_HARMONY + '2.10%3A_Fully-diminished_Seventh_Chords',
+    'Fully-diminished Seventh Chords',
+  ),
+  mountApplied: mount(MOUNT_CHROMATIC + '3.01%3A_Applied_Chords', 'Applied Chords'),
+  mountMixture: mount(MOUNT_CHROMATIC + '3.03%3A_Mixture', 'Mixture'),
+  mt21cMajorHarmony: mt21c('beg/beg03.html', 'Major Diatonic Harmony'),
+  mt21cChromatic: mt21c('adv/adv01.html', 'Chromatic Harmony'),
   omtCadences: {
     source: 'omt',
     title: 'Introduction to Harmony, Cadences, and Phrase Endings',
@@ -239,6 +285,25 @@ export const READING = {
   cadences: [P.omtCadences, P.sjCadence, P.mountCadences, P.mt21cAnalysis],
   sevenths: [P.omtSevenths, P.omtFigures, P.sjBeyondTriads, P.mountSevenths, P.mt21cSevenths],
   romanSevenths: [P.omtSevenths, P.omtRoman, P.mountSevenths, P.mt21cAnalysis],
+  circleProgression: [P.omtPhraseModel, P.mountSequences, P.mountFunction, P.mt21cMajorHarmony],
+  harmonicFunction: [
+    P.omtCadences,
+    P.omtPredominants,
+    P.omtPhraseModel,
+    P.mountFunction,
+    P.mountPredominant,
+    P.mt21cAnalysis,
+  ],
+  popProgressions: [P.omtPhraseModel, P.mountMixture, P.mountFunction, P.mt21cMajorHarmony],
+  figuredBass: [P.omtFigures, P.mountFiguredBass, P.mt21cTriads],
+  sixFour: [P.omtCadentialSixFour, P.omtSixFours, P.mountFiguredBass, P.mt21cTriads],
+  secondaryDominants: [P.omtTonicization, P.mountApplied, P.mt21cChromatic],
+  secondaryDiminished: [
+    P.omtTonicization,
+    P.mountApplied,
+    P.mountFullyDiminished,
+    P.mt21cChromatic,
+  ],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

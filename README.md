@@ -30,6 +30,20 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 6, part 1)
+
+- **Chapters 9 and 16–18** (_Course_): 20 harmony lessons. Try the **harmonic flowchart** (lesson 9.4: click
+  chords and watch which ones usually come next), the **figures converter** (16.1–16.2) and the **tonicization
+  visualizer** (17.1–17.2 and 18.1: pick a chord to tonicize and see the secondary chord built step by step).
+- **Progression builder** (_Sandbox_ → Progressions): type `I vi ii6 V7 I`, add chords from the palette, or tick
+  "Add each chord as I let go" and play chords on your keyboard. Change the key, press Play, change the tempo,
+  then save it with **MIDI** (or drag that button into a DAW).
+- **Harmony drills** (_Drills_ → Chapters 9, 16–18): function, complete-the-progression, progressions by ear,
+  figured bass (read and realize on the grand staff), six-fours, and secondary chords in read, write, play and
+  hear modes.
+- **Live Namer** (_Sandbox_): play D–F♯–A–C in C major and it says V7/V; play B♭–D–F and it says ♭VII.
+- **Placement test**: now goes on into chapters 9 and 16–18, one question per lesson.
+
 ## What to try (milestone 5, part 2)
 
 - **Tap the rhythm** (_Drills_ → Chapter 4 → Tap what you see): press Start or the space bar, listen to the

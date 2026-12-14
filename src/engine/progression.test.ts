@@ -38,6 +38,11 @@ describe('harmonicFunction (book §9.4)', () => {
     expect(harmonicFunction(a('VI', c))).toBe('tonicProlongation');
     expect(harmonicFunction(a('vii°7', c))).toBe('dominant');
     expect(harmonicFunction(a('VII', c))).toBeNull();
+    // In the minor flowchart VII goes to III.
+    expect(flowchartIssue(a('VII', c), a('III', c))).toBeNull();
+    expect(flowchartIssue(a('VII', c), a('i', c))).toBe(
+      'In the minor flowchart, VII leads to III.',
+    );
   });
 
   it('calls a cadential six-four before V dominant, and secondary chords dominant', () => {
