@@ -277,7 +277,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   `CadencePlayer` (PAC, IAC, HC, PC and DC voiced in four parts, the cadence drill's voicing).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
-  `Backup/BackupReminder` (Home: progress but no backup in 30 days).
+  `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
+  (Settings: clear progress, optionally the settings, after offering a backup) and `Drill/ResetDrill` (drill
+  page: forget one drill). Both use `state/clearProgress.ts`.
 - *Planned:* `Metronome`, …
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 

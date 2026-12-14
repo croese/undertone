@@ -50,6 +50,16 @@ restore (M4) covers that.
 - `backupStore` remembers the last backup (download, or the restored file's date); Home shows a reminder when
   there's progress and no backup for 30 days (`backupIsDue`).
 
+### Clearing progress
+[`state/clearProgress.ts`](../../src/state/clearProgress.ts) (M4b), used by Settings → Clear progress and each
+drill page's "Reset this drill":
+- `clearProgress({ keepSettings })` empties the progress tables in one transaction. It also deletes the
+  `lessons` and `placement` rows of `settings` (`PROGRESS_ROWS`). Without `keepSettings`, every settings row goes
+  except `backup`. Custom sets are kept: they're your content, not progress.
+- `resetStoresAfterClear` resets the persisted stores to `getInitialState()`. Rehydrating isn't enough: a
+  `persist` store whose row is missing keeps its in-memory state. It then reloads `progressStore`.
+- `resetDrill(drillId)` deletes one drill's items, sessions, attempts and mistakes.
+
 **A new table** must be added to `BackupTables`, the zod schema, and both restore modes (decide how it merges).
 
 Inspect it: DevTools → Application → IndexedDB → undertone → settings, srsItems, sessions …

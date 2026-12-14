@@ -5,10 +5,8 @@
 import { useId, useState } from 'react';
 import {
   BackupError,
-  backupFileName,
   type BackupFile,
   describeBackup,
-  exportBackup,
   parseBackup,
   reloadStores,
   restoreBackup,
@@ -16,8 +14,8 @@ import {
 } from '../../../state/backup';
 import { useBackupStore } from '../../../state/backupStore';
 import { Button } from '../Button';
-import { downloadFile } from '../MidiExport/downloadFile';
 import styles from '../../../pages/Page.module.css';
+import { downloadBackup } from './downloadBackup';
 import { formatBackupDate } from './formatBackupDate';
 
 type Status = { ok: boolean; text: string } | null;
@@ -32,14 +30,7 @@ export function BackupSection() {
   const [status, setStatus] = useState<Status>(null);
 
   const download = async () => {
-    const now = Date.now();
-    const file = await exportBackup(undefined, now);
-    downloadFile(
-      new TextEncoder().encode(JSON.stringify(file)),
-      backupFileName(now),
-      'application/json',
-    );
-    noteBackup(now);
+    await downloadBackup();
     setStatus({ ok: true, text: 'Backup downloaded.' });
   };
 
