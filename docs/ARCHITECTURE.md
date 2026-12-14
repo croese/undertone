@@ -108,7 +108,7 @@ Guide: [guides/engine.md](guides/engine.md).
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
 | `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
 | `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
-| `tapTiming.ts` | Tapped rhythms (M5b): `gradeTaps` matches taps to onsets within ⅛ of a beat (at least 35 ms); `estimateLatency` is the median offset of taps from clicks, for calibration. |
+| `tapTiming.ts` | Tapped rhythms (M5b): `gradeTaps` matches taps to onsets within ⅛ of a beat (at least 35 ms), in order: the matching with the most hits, then the least total error, since neighbouring windows can overlap; `estimateLatency` is the median offset of taps from clicks, for calibration. |
 | `keyTracker.ts` | Auto-detects the key from recent notes: fading pitch-class weights + `estimateKey`, with a margin so it doesn't flicker. |
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.

@@ -8,6 +8,8 @@ import {
   parseRhythm,
   type RhythmEvent,
 } from '../../engine/rhythm';
+import { tapWindow } from '../../engine/tapTiming';
+import { drillById } from '../drills';
 import { createRng } from '../framework/rng';
 import type { Answer, Question } from '../framework/types';
 import { signature } from './rhythmShared';
@@ -48,6 +50,29 @@ describe('rhythmTap', () => {
     const quiet = rhythmTapGenerator.generate(createRng(3), tapParams({ clicks: false }), 'play');
     if (quiet.input.kind !== 'taps') throw new Error('taps expected');
     expect(quiet.input.clicks).toHaveLength(4);
+  });
+
+  it('accepts a steady tapper 0.9 of a window late or early, in every tap drill tier', () => {
+    for (const id of ['rhythm.tap-reading', 'rhythm.tap-back']) {
+      const drill = drillById(id);
+      if (!drill) throw new Error(`no drill ${id}`);
+      for (const tier of drill.tiers) {
+        for (let seed = 0; seed < 60; seed++) {
+          const mode = drill.modes[0] as 'play' | 'hear';
+          const q = rhythmTapGenerator.generate(createRng(seed), tier.params as never, mode);
+          const solution = rhythmTapGenerator.solve(q);
+          if (solution.kind !== 'taps' || q.input.kind !== 'taps') throw new Error('taps expected');
+          for (const shift of [0.9, -0.9]) {
+            const w = tapWindow(q.input.beatSeconds);
+            const times = solution.times.map((t) => t + shift * w);
+            const result = rhythmTapGenerator.check(q, taps(times));
+            expect(result.correct, `${id} "${tier.label}" ${formatRhythm(q.data.rhythm)}`).toBe(
+              true,
+            );
+          }
+        }
+      }
+    }
   });
 
   it('accepts its own solution in every mode and drill setting', () => {

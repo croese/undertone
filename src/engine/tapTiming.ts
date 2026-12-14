@@ -3,8 +3,11 @@
  * seconds on any one clock, with the rhythm (or the first click) wherever the caller puts it.
  *
  * Grading is tempo-relative: a tap counts for a note when it lands within an eighth of a beat of it (at
- * least 35 ms, so fast tempos stay possible). Consecutive notes are at least a sixteenth (a quarter of a
- * beat) apart in the drills, so the windows never overlap and each tap can belong to one note only.
+ * least 35 ms, so fast tempos stay possible). Neighbouring windows can overlap: a compound-meter sixteenth
+ * is a sixth of a beat after the note before it, less than two windows. So taps are matched to notes in
+ * order (the first tap to the first note it can reach, never crossing), choosing the matching that hits the
+ * most notes and then has the smallest total error. A steady tapper who is late by most of a window is
+ * graded on their own notes, not shifted onto the next ones.
  */
 
 /** How far (seconds) a tap may be from its note: ⅛ of a beat, at least 35 ms. */
@@ -31,6 +34,76 @@ export interface TapGrade {
   correct: boolean;
 }
 
+/**
+ * The order-preserving matching of taps to onsets (within `window`) with the most matches, then the
+ * smallest total |error|: note index → tap index. Dynamic programming over both lists in time order, like
+ * an edit distance: each step skips a note (missed), skips a tap (extra) or pairs them.
+ */
+function matchInOrder(
+  onsets: readonly number[],
+  taps: readonly number[],
+  window: number,
+): Map<number, number> {
+  const notes = onsets.map((t, i) => ({ t, i })).sort((x, y) => x.t - y.t);
+  const hits = taps.map((t, i) => ({ t, i })).sort((x, y) => x.t - y.t);
+  const width = hits.length + 1;
+  // count/error at a * width + b: the best for the first a notes and the first b taps.
+  const count = new Array<number>((notes.length + 1) * width).fill(0);
+  const error = new Array<number>((notes.length + 1) * width).fill(0);
+  const get = (arr: number[], a: number, b: number) => arr[a * width + b] ?? 0;
+  /** The pair (a-1, b-1)'s error if it's within the window, or null. */
+  const pair = (a: number, b: number): number | null => {
+    const e = Math.abs((hits[b - 1]?.t ?? 0) - (notes[a - 1]?.t ?? 0));
+    return e <= window + 1e-9 ? e : null;
+  };
+  /** Is (c1, e1) better than (c2, e2)? More hits first, then less error. */
+  const better = (c1: number, e1: number, c2: number, e2: number) =>
+    c1 > c2 || (c1 === c2 && e1 < e2 - 1e-12);
+  for (let a = 0; a <= notes.length; a++) {
+    for (let b = 0; b <= hits.length; b++) {
+      if (a === 0 && b === 0) continue;
+      let c = -1;
+      let e = 0;
+      if (a > 0) [c, e] = [get(count, a - 1, b), get(error, a - 1, b)];
+      if (b > 0 && better(get(count, a, b - 1), get(error, a, b - 1), c, e)) {
+        [c, e] = [get(count, a, b - 1), get(error, a, b - 1)];
+      }
+      const pe = a > 0 && b > 0 ? pair(a, b) : null;
+      if (pe !== null) {
+        const pc = get(count, a - 1, b - 1) + 1;
+        const pr = get(error, a - 1, b - 1) + pe;
+        if (better(pc, pr, c, e)) [c, e] = [pc, pr];
+      }
+      count[a * width + b] = c;
+      error[a * width + b] = e;
+    }
+  }
+  // Walk back from the end to read off the pairs.
+  const tapOf = new Map<number, number>();
+  let a = notes.length;
+  let b = hits.length;
+  while (a > 0 && b > 0) {
+    const pe = pair(a, b);
+    if (
+      pe !== null &&
+      get(count, a, b) === get(count, a - 1, b - 1) + 1 &&
+      Math.abs(get(error, a, b) - get(error, a - 1, b - 1) - pe) < 1e-9
+    ) {
+      tapOf.set(notes[a - 1]?.i ?? 0, hits[b - 1]?.i ?? 0);
+      a--;
+      b--;
+    } else if (
+      get(count, a, b) === get(count, a - 1, b) &&
+      get(error, a, b) === get(error, a - 1, b)
+    ) {
+      a--;
+    } else {
+      b--;
+    }
+  }
+  return tapOf;
+}
+
 /** Match taps to the notes' onsets (both in seconds, same clock, latency already removed). */
 export function gradeTaps(
   onsets: readonly number[],
@@ -38,22 +111,8 @@ export function gradeTaps(
   beatSeconds: number,
 ): TapGrade {
   const window = tapWindow(beatSeconds);
-  // Every (tap, note) pair within the window, closest first; each note and tap is used once.
-  const pairs: { tap: number; onset: number; distance: number }[] = [];
-  taps.forEach((t, ti) => {
-    onsets.forEach((o, oi) => {
-      const distance = Math.abs(t - o);
-      if (distance <= window + 1e-9) pairs.push({ tap: ti, onset: oi, distance });
-    });
-  });
-  pairs.sort((a, b) => a.distance - b.distance);
-  const tapOf = new Map<number, number>();
-  const usedTaps = new Set<number>();
-  for (const p of pairs) {
-    if (tapOf.has(p.onset) || usedTaps.has(p.tap)) continue;
-    tapOf.set(p.onset, p.tap);
-    usedTaps.add(p.tap);
-  }
+  const tapOf = matchInOrder(onsets, taps, window);
+  const usedTaps = new Set(tapOf.values());
   const matches = onsets.map((onset, oi) => {
     const ti = tapOf.get(oi);
     const tap = ti === undefined ? null : (taps[ti] as number);

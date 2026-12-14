@@ -16,6 +16,13 @@ Asked and decided by the user (§10b):
   description ("dotted quarter, eighth, half"); all three kinds.
 - **Dictation is graded on onsets**, plus correct notation. A note written shorter with a rest after it is mentioned
   in the feedback but not wrong, since piano notes fade (the same rule as tapping). *Alt:* onsets and lengths.
+- **Tap grading matches in order** (PR review): a note's window can overlap its neighbour's (compound-meter
+  sixteenths are a sixth of a beat apart, under two windows), and closest-pair matching then gave a steady tapper
+  most of a window late the next note's tap: 147 of 300 "Compound meters" questions in Tap it back marked wrong,
+  with feedback like "Beat 1: 427 ms late" beside a 52 ms average. `gradeTaps` now takes the order-preserving
+  matching with the most hits, then the least total error (dynamic programming, like an edit distance). *Alt:*
+  cap each window at half the gap to its neighbours (simpler, but it narrows the window exactly where notes are
+  fast).
 
 Settled while building (not user-facing choices):
 - **Latency calibration isn't in MidiService** (PLAN §5 lists it there). A tap's time only means something against
@@ -55,9 +62,8 @@ Asked and decided by the user (§10b): host the app now, pulled forward from the
   - *Alt:* Cloudflare Pages or Netlify: about the same as Vercel.
   - Vercel's free Hobby plan is for non-commercial use, which fits.
 - **Address: `*.vercel.app` for now**; a custom domain (a subdomain of the user's domain) can be added later.
-  *Update 2026-12-14:* the user added `undertone.ethas.net`, now the address the docs link.
   Progress is stored per origin, so a change of address means one backup and restore (noted in Settings and the
-  CI/CD guide).
+  CI/CD guide). *Update 2026-12-14:* the user added `undertone.ethas.net`, now the address the docs link.
 - **Production deploys from `main`**, not from tags: `main` is protected by required CI checks, and the tag-based
   GitHub Release zip stays as is. *Alt:* deploy production only on `v*` tags (slower to see merged work).
 - **Credits in the app:** Settings → About and credits (MIT code, CC BY-SA lessons, CC BY 3.0 piano samples), since

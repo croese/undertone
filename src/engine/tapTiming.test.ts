@@ -46,6 +46,58 @@ describe('gradeTaps', () => {
     expect(g.extra).toEqual([-0.03]);
   });
 
+  describe('in order, where windows overlap', () => {
+    // 6/8 at 60 bpm: a dotted-quarter beat of 1 s, window 125 ms, a sixteenth 1/6 s (167 ms) long.
+    const compound = 1;
+    const w = tapWindow(compound);
+    const sixth = 1 / 6;
+    const cases: Record<string, number[]> = {
+      '16 16 8 8': [0, sixth, 2 * sixth, 4 * sixth],
+      '8. 16 8': [0, 3 * sixth, 4 * sixth],
+      '16 16 8 8 twice': [
+        0,
+        sixth,
+        2 * sixth,
+        4 * sixth,
+        1,
+        1 + sixth,
+        1 + 2 * sixth,
+        1 + 4 * sixth,
+      ],
+    };
+    for (const [name, notes] of Object.entries(cases)) {
+      for (const shift of [0.9, 0.75, -0.9]) {
+        it(`grades "${name}" tapped ${String(shift)} of a window off as right`, () => {
+          const g = gradeTaps(
+            notes,
+            notes.map((t) => t + shift * w),
+            compound,
+          );
+          expect(g.correct).toBe(true);
+          for (const m of g.matches) expect(m.error).toBeCloseTo(shift * w);
+          expect(g.meanError).toBeCloseTo(shift * w);
+        });
+      }
+    }
+
+    it('never matches out of order, and a left-out note is missed, not hidden', () => {
+      const notes = cases['16 16 8 8'] as number[];
+      // The second note is left out; the rest are late by 0.9 of a window.
+      const tapped = [0, 2, 3].map((k) => (notes[k] as number) + 0.9 * w);
+      const g = gradeTaps(notes, tapped, 1);
+      expect(g.correct).toBe(false);
+      expect(g.matches.filter((m) => m.tap === null)).toHaveLength(1);
+      expect(g.extra).toEqual([]);
+      const used = g.matches.flatMap((m) => (m.tap === null ? [] : [m.tap]));
+      expect(used).toEqual(tapped);
+    });
+
+    it('takes taps in any order', () => {
+      const g = gradeTaps([0, 0.5], [0.51, 0.01], 1);
+      expect(g.matches.map((m) => m.tap)).toEqual([0.01, 0.51]);
+    });
+  });
+
   it('is right only with every note hit and nothing extra', () => {
     expect(gradeTaps([], [], beat).correct).toBe(true);
     expect(gradeTaps([0], [], beat).correct).toBe(false);

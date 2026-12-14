@@ -83,6 +83,9 @@ bar) and asks the engine's `notationIssues` what is wrong, so the answer and the
   [`TapAnswer`](../../src/ui/components/Drill/TapAnswer.tsx) answers with the tap times in seconds from the
   rhythm's first beat, minus the calibrated latency, and `check` grades them with the engine's `gradeTaps`: a tap
   counts within an eighth of a beat (at least 35 ms) of its note, and every note needs one, with no extra taps.
+  Taps go to notes in order (the matching with the most hits, then the least error), because windows can
+  overlap: compound-meter sixteenths are a sixth of a beat apart, so a steady tapper late by most of a window
+  would otherwise be given the next note.
   The feedback names the first few problems ("Beat 2: 300 ms late", "After beat 3: no tap"), the average lean, and
   carries `taps` for the timeline in the feedback panel. The confusion is `tapping: in time → late | early | missed
   | extra`.
