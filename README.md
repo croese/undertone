@@ -10,7 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Early days: milestone 0 (scaffold and input/output) is in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–3 and the first part of milestone 4 (lessons for chapters 1–3 and 5) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -25,6 +25,17 @@ npm run dev          # http://localhost:5173
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 4, part 1)
+
+- **Course** (_Course_ in the menu): the book's chapters with their lessons and drills, and how far you've got
+  (lessons started and done, how well each drill has stuck). Chapters 1, 2, 3 and 5 have lessons; the rest say
+  which milestone brings them.
+- **Lessons**: one per book section, with worked examples on the staff (click ▶ to hear them), shortcuts, common
+  mistakes, a "deeper dive", an interactive widget (play notes, build scales, explore key signatures and intervals)
+  and a five-question try-it that marks the lesson done. Each links to the book section and to other free books.
+- **Backup** (_Settings_ → Backup): download your progress as a file, and restore it here or in another browser,
+  merging with what's there or replacing it. Home reminds you if you haven't backed up in a month.
 
 ## What to try (milestone 3, part 2)
 
