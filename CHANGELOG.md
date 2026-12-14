@@ -33,6 +33,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 ### Fixed
 
 - Home lists rhythm among the drills and says the placement test covers chapters 1–8.
+- Rests that hide a beat are now notation errors (except a half rest on beat 1 or 3 of 4/4 and a dotted rest
+  filling a compound beat), and a whole rest fills a bar of any meter, as the chapter 4 lesson says.
 
 ## [0.5.0] - Milestone 4: lessons, course map, placement test, custom sets, backup and restore
 
