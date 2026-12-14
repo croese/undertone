@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.6.0] - Milestone 5: rhythm, meter, tapping and rhythmic dictation
+
 ### Added
 
 - Rhythm on the staff: note values, dots, ties, rests, triplets and duplets, beams by the beat, bar lines and time
@@ -13,8 +15,24 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   writing rhythms clearly, with playable rhythm examples and a metronome.
 - Rhythm drills: counting beats, ties and dots, meter by sight and by ear, which time signature, triplets and
   duplets, notation errors, and hearing rhythms (pick the notated rhythm you heard).
+- Tapping drills: tap what you see and tap back what you hear, on the space bar or a MIDI keyboard,
+  with a count-in and an optional click. Each tap is graded against a window that scales with the tempo, and a
+  timeline shows every tap: in time, late, early, missed or extra.
+- Tap timing calibration (Settings → Tap timing): tap along with clicks and the measured delay is taken off every
+  tap.
+- Writing rhythms on the staff: a value palette and MuseScore-style keys (3–7 for values, `.` dot, `0` rest, `T`
+  tie, `U` triplet or duplet), with a beat count that says when the bar is full.
+- Rhythm writing drills: finish the bar (any well-written ending counts) and rewrite a rhythm clearly (the same
+  sound, without hidden beats or notes across the bar line).
+- Rhythmic dictation: hear a rhythm and write it. Note starts are graded; a note held for a different length is
+  mentioned but not marked wrong.
+- The placement test now covers chapter 4, with one question per lesson.
 - Hosting on Vercel: production from `main`, a preview URL for each PR.
 - Settings → About and credits (licenses for the code, lessons and piano samples).
+
+### Fixed
+
+- Home lists rhythm among the drills and says the placement test covers chapters 1–8.
 
 ## [0.5.0] - Milestone 4: lessons, course map, placement test, custom sets, backup and restore
 

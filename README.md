@@ -10,7 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–4 (with lessons for chapters 1–3 and 5–8) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–5 (with lessons for chapters 1–8) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -29,6 +29,19 @@ your browser, separately for each web address).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 5, part 2)
+
+- **Tap the rhythm** (_Drills_ → Chapter 4 → Tap what you see): press Start or the space bar, listen to the
+  count-in, then tap on the space bar or a MIDI key. The feedback shows each tap on a timeline.
+- **Tap it back** (Chapter 4): hear a rhythm, then tap it back.
+- **Calibrate tap timing** (_Settings_ → Tap timing): tap along with 16 clicks; the measured delay is taken off
+  every tap. The tapping drills link to it.
+- **Write rhythms**: _Finish the bar_ and _Rewrite it clearly_ use a rhythm staff. Pick a value with the palette or
+  the keys 3–7 (16th to whole), `.` adds a dot, `0` a rest, `T` a tie and `U` a triplet; the count below says when
+  the bar is full.
+- **Rhythmic dictation**: hear a rhythm and write it.
+- **Placement test** (Home or _Course_): now includes one question for each chapter 4 lesson.
+
 ## What to try (milestone 5, part 1)
 
 - **Chapter 4 lessons** (_Course_ → Chapter 4): time signatures, note and rest values, dots and ties, meter,
@@ -38,7 +51,6 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 - **Rhythm drills** (_Drills_ → Chapter 4): count beats, find the note for tied notes, name a triplet's length,
   name the meter by sight and by ear (6/8 or 3/4?), pick the time signature for two bars drawn without it, spot
   what's wrong with a bar, and pick the rhythm you heard from three notated ones.
-- Tapping rhythms, writing them on the staff, rhythmic dictation and chapter 4 in the placement test come in part 2.
 
 ## What to try (milestone 4, part 2)
 
