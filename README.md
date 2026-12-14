@@ -10,7 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–3 and the first part of milestone 4 (lessons for chapters 1–3 and 5) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–4 (with lessons for chapters 1–3 and 5–8) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -25,6 +25,21 @@ npm run dev          # http://localhost:5173
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 4, part 2)
+
+- **Lessons for chapters 6–8**: triads, lead-sheet symbols, inversions, sus chords, Roman numerals, diatonic chords
+  in major and minor, cadences and seventh chords. New widgets: a chord explorer (pick a quality and inversion),
+  a live chord namer for what you play, the diatonic chords of any key, and a cadence player. A new **sus chords**
+  drill (chapter 6).
+- **Placement test** (_Course_ → "Take the placement test", or the "New here?" card on a fresh Home): a few
+  questions per lesson. Lessons you pass show **Placed out** and count as done, and their drills join your reviews
+  about three weeks out. Try answering a chapter right and the next one wrong: it stops there.
+- **Custom sets** (_Drills_ → "Make a custom set", or "Start a custom set with this drill" on a drill page): pick
+  drills, levels and modes, then run the set like Practice today. Export a set as a file and import it in another
+  browser.
+- **Clear progress** (_Settings_ → Clear progress): start over, keeping your settings or not, after an offer to
+  download a backup first. **Reset this drill…** on a drill page forgets just that drill.
 
 ## What to try (milestone 4, part 1)
 

@@ -394,7 +394,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
 | Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | **built** |
 | Lessons (ch. 1–3, 5), course map, backup and restore (M4a) | **built** |
-| Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | planned |
+| Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | **built** |
 | Rhythm (M5) | planned |
 | Harmony (M6) | planned |
 | Voice-leading checker (M7) | planned |

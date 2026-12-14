@@ -5,9 +5,21 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
-## [0.5.0] - Milestone 4, part 1: lessons, course map, backup and restore
+## [0.5.0] - Milestone 4: lessons, course map, placement test, custom sets, backup and restore
 
 ### Added
+
+- Lessons for chapters 6, 7 and 8 (12 lessons): triads, lead-sheet symbols, inversions, sus chords, Roman
+  numerals, diatonic chords in major and minor, cadences, seventh chords and IV over 5̂. New widgets: chord
+  explorer, live chord namer, diatonic chords of a key, cadence player.
+- A sus chords drill (sus2 and sus4: read, write and play).
+- Placement test: an optional adaptive check, a few questions per lesson in course order, that stops after the
+  first chapter where fewer than half the lessons pass. Passed lessons show "Placed out" and count as done; their
+  drills join the review schedule about three weeks out. Offered on Home to new users and linked from the course map.
+- Custom practice sets: make a set from any drills, levels and modes, and run it like Practice today (it counts
+  towards reviews and mastery). Import and export sets as JSON files; backups include them.
+- Clear progress (Settings), keeping the settings or not, after offering a backup; and "Reset this drill" on each
+  drill page.
 
 - Lessons for chapters 1, 2, 3 and 5 of the book (15 lessons, one per section): worked examples on the staff with
   playback, methods and shortcuts, common mistakes, a deeper dive, an interactive widget (note explorer, scale
@@ -20,6 +32,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ### Fixed
 
+- The chord explorer draws high chords (G7) on the staff rather than below it.
 - Drills are listed under the book sections they belong to (several had the wrong section number).
 - Staffs wait for the music font before drawing, so key signatures no longer overlap the clef on a first load.
 
