@@ -33,7 +33,7 @@ git tag v0.1.0 && git push origin v0.1.0
 
 **Hosting (Vercel).** The app is a static site with all progress in the browser, so any static host works.
 Vercel's GitHub integration (set up once in Vercel's dashboard; no tokens in the repo) builds every push:
-- **Production** deploys from `main`, to the project's `*.vercel.app` address (a custom domain can be added in
+- **Production** deploys from `main`, to <https://undertone-rho.vercel.app/> (a custom domain can be added in
   Vercel → Settings → Domains).
 - **Previews:** each PR gets its own URL, posted on the PR. By default only people signed in to the Vercel
   account can open them.
