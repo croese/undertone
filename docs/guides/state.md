@@ -8,7 +8,8 @@ wiring in [`src/app/wiring.ts`](../../src/app/wiring.ts).
 ## 2. How it works
 - [`inputStore`](../../src/state/inputStore.ts): live, not persisted: MIDI status, devices, held/sounding/latched,
   sustain, latch, the computer-keyboard octave, audio status, the last 40 events, the last chord and sequence.
-- [`settingsStore`](../../src/state/settingsStore.ts): persisted user settings (see [storage.md](storage.md)).
+- [`settingsStore`](../../src/state/settingsStore.ts): persisted user settings (see [storage.md](storage.md)). M5b
+  adds `tapLatencyMs` (`null` until calibrated), read directly by the tapping components (no service needs it).
 - **Only `wiring.ts` writes `inputStore`.** It subscribes to MidiService (`onStateChange` for snapshots,
   `subscribe` for events) and AudioService, and subscribes to `settingsStore` to push changes into the services.
 - Components **read** with selectors and **act** through services:

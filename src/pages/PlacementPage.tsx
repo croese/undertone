@@ -83,12 +83,13 @@ export function PlacementPage() {
           <h2>How it works</h2>
           <ul className={styles.list}>
             <li>
-              Up to two questions per lesson, usually one to read and one to hear. Get both right to
-              pass the lesson. If you don’t know, skip: a wrong guess only costs that lesson.
+              Up to two questions per lesson, usually one to read and one to hear (one for the
+              rhythm lessons of chapter 4). Get them right to pass the lesson. If you don’t know,
+              skip: a wrong guess only costs that lesson.
             </li>
             <li>
               The test stops after the first chapter where you pass fewer than half the lessons
-              (chapters 1–3 and 5–8 so far, {questionCount} questions at most).
+              (chapters 1–8 so far, {questionCount} questions at most).
             </li>
             <li>
               Lessons you pass show as <strong>Placed out</strong> on the course map. Their drills

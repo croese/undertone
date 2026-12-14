@@ -38,6 +38,12 @@ coverage gates (engine ≥ 90%, overall ≥ 70%), plus a few Playwright end-to-e
   play and write, then the review date and the Drills page).
   First time: `npx playwright install chromium`. `npx playwright test --ui` shows the browser step by step;
   `npx playwright show-report` opens the last report.
+- **Tapping** (M5b): component tests ([`Tap.test.tsx`](../../src/ui/components/Tap/Tap.test.tsx)) stub
+  `audio.playTimed` so it calls `onStart` straight away with `performance.now()` as the origin, tap on the fake
+  MIDI service with exact times (`midi.press(60, 'onscreen', 100, origin + 2000)`), and move fake `setTimeout`s on
+  to end the run. Grading itself is pure (`engine/tapTiming.test.ts`). In e2e
+  ([`tapping.spec.ts`](../../tests/e2e/tapping.spec.ts)) the real audio clock runs, so the specs only check that
+  taps are collected and graded, not how accurate Playwright's key presses are.
 - **Coverage** (`npm test`): v8 coverage, thresholds in `vite.config.ts`. The HTML report is in `coverage/`
   (and uploaded by CI).
 

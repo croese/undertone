@@ -18,11 +18,12 @@ content/drills/*.json ──▶ exercises/ (pure) ──▶ ui/components/Drill/
 **Generators** ([`src/exercises/generators/`](../../src/exercises/generators/)) are the code for one question type:
 `note` (name, octave, write, play a single note), `keySignature`, `scale`, `interval`, `sightReading`, the
 harmony generators (`chord`, `roman`, `scaleDegree`, `cadence`) and the rhythm ones (`meter`, `noteValue`,
-`rhythmErrors`, `rhythmHearing`). Each
+`rhythmErrors`, `rhythmHearing`, and in M5b `rhythmTap` and `rhythmWrite`). Each
 implements the `Generator` interface ([`framework/types.ts`](../../src/exercises/framework/types.ts)):
 - `parse(params)`: validates the drill's params with a zod schema and fills defaults.
 - `generate(rng, params, mode)` → a `Question`: `prompt` (text, optional staff, optional sounds), `input` (what to
-  collect: `choice`, `staff`, `notes`, `steps` (a played sequence) or `keySignature` (placed accidentals)) and
+  collect: `choice`, `staff`, `notes`, `steps` (a played sequence), `keySignature` (placed accidentals), and from
+  M5b `taps` (tapped times) or `rhythm` (a written rhythm)) and
   `data` (the generator's own record, used by `check`).
 - `solve(question)` → the right answer. Tests use it to answer every drill.
 
@@ -74,6 +75,32 @@ notes: a count-in bar of clicks, then the rhythm on C5. For meter by ear there a
 each downbeat, so the beat and its division have to be heard from the rhythm. The notation-error drill makes a
 bar wrong on purpose (a dot added, a note dropped, a beam no convention would write, such as across the middle of 4/4 or 6/8 in twos, an off-beat note across the middle of the
 bar) and asks the engine's `notationIssues` what is wrong, so the answer and the checker can't disagree.
+
+**Tapping and writing rhythms** (M5b).
+- [`rhythmTap.ts`](../../src/exercises/generators/rhythmTap.ts): *play* mode shows a rhythm to tap (rhythm
+  sight-reading); *hear* mode plays it, then you tap it back. The question's `taps` input carries the clicks (a
+  count-in bar, and the beats unless the tier turns them off), where the rhythm starts and how long to listen.
+  [`TapAnswer`](../../src/ui/components/Drill/TapAnswer.tsx) answers with the tap times in seconds from the
+  rhythm's first beat, minus the calibrated latency, and `check` grades them with the engine's `gradeTaps`: a tap
+  counts within an eighth of a beat (at least 35 ms) of its note, and every note needs one, with no extra taps.
+  The feedback names the first few problems ("Beat 2: 300 ms late", "After beat 3: no tap"), the average lean, and
+  carries `taps` for the timeline in the feedback panel. The confusion is `tapping: in time → late | early | missed
+  | extra`.
+- [`rhythmWrite.ts`](../../src/exercises/generators/rhythmWrite.ts), answered on StaffEntry's rhythm-only staff
+  ([notation guide](notation.md#writing-rhythm-m5b)):
+  - *write*, task `complete`: the start of a well-written bar, cut on a beat with 1–3 beats left. Any ending is
+    right if the given notes stay, the bar adds up and the engine finds no notation issue.
+  - *write*, task `rewrite`: a bar with a note hiding a beat (the notation-error drill's `hiddenBeatBar`), or two
+    bars with a note across the bar line. Right if it sounds exactly the same (`soundingNotes`: starts and lengths)
+    and has no issues.
+  - *hear* (dictation): right if every note starts in the right place and it's written correctly. A different
+    length (a quarter written as an eighth and an eighth rest) is mentioned but not wrong, because piano notes
+    fade (DECISIONS "M5b decisions"). The confusion is the first beat heard wrong, as rhythm text
+    (`rhythmDictation: 8. 16 → 8 16 16`).
+  Problems are explained one sentence each and the columns marked; written rhythms are always auto-beamed, so beam
+  issues can't come up.
+- Both set `placement: false` on the generator: the placement test skips them (it checks knowledge, before tap
+  timing is calibrated).
 
 **Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords
 are checked for spelling first, then wrong or missing notes, then the bass note (the inversion); played chords by

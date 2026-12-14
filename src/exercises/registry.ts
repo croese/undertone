@@ -12,6 +12,8 @@ import { noteGenerator } from './generators/note';
 import { noteValueGenerator } from './generators/noteValue';
 import { rhythmErrorsGenerator } from './generators/rhythmErrors';
 import { rhythmHearingGenerator } from './generators/rhythmHearing';
+import { rhythmTapGenerator } from './generators/rhythmTap';
+import { rhythmWriteGenerator } from './generators/rhythmWrite';
 import { romanGenerator } from './generators/roman';
 import { scaleGenerator } from './generators/scale';
 import { scaleDegreeGenerator } from './generators/scaleDegree';
@@ -32,5 +34,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     noteValueGenerator,
     rhythmErrorsGenerator,
     rhythmHearingGenerator,
+    rhythmTapGenerator,
+    rhythmWriteGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

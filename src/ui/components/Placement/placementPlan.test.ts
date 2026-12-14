@@ -21,11 +21,9 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 }
 
 describe('placementPlan', () => {
-  it('covers every chapter with lessons, in course order (chapter 4 joins in M5b)', () => {
-    expect(plan.map((c) => c.chapter)).toEqual([1, 2, 3, 5, 6, 7, 8]);
-    expect(plan.flatMap((c) => c.lessons).length).toBe(
-      LESSONS.filter((l) => l.chapter !== 4).length,
-    );
+  it('covers every chapter with lessons, in course order', () => {
+    expect(plan.map((c) => c.chapter)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
 
   it('asks one or two read/hear questions per lesson (write only where nothing else exists), from drills that have those modes', () => {
@@ -33,7 +31,9 @@ describe('placementPlan', () => {
       for (const { lesson, questions } of lessons) {
         expect(questions.length).toBeGreaterThanOrEqual(1);
         expect(questions.length).toBeLessThanOrEqual(2);
-        expect(['read', 'write']).toContain(questions[0]?.mode);
+        // Read first; hear only for a lesson with no read drill (note values: rhythms by ear).
+        const first = lesson.id === 'note-values' ? ['hear'] : ['read', 'write'];
+        expect(first).toContain(questions[0]?.mode);
         for (const q of questions) {
           const drill = DRILLS.find((d) => d.id === q.drillId);
           expect(drill?.modes, `${lesson.id}: ${q.drillId}`).toContain(q.mode);
@@ -50,6 +50,16 @@ describe('placementPlan', () => {
     expect(triads?.questions.map((q) => q.mode)).toEqual(['read', 'hear']);
   });
 
+  it('asks one question per rhythm lesson, never a tapping or writing one (M5b)', () => {
+    const rhythm = plan.find((c) => c.chapter === 4);
+    expect(rhythm?.lessons).toHaveLength(6);
+    for (const { questions } of rhythm?.lessons ?? []) {
+      expect(questions).toHaveLength(1);
+      const drill = DRILLS.find((d) => d.id === questions[0]?.drillId);
+      expect(drill?.generator.placement).not.toBe(false);
+    }
+  });
+
   it('takes about ten minutes for someone who knows everything', () => {
     const questions = plan.flatMap((c) => c.lessons).flatMap((l) => l.questions).length;
     expect(questions).toBeGreaterThan(30);
@@ -62,7 +72,7 @@ describe('placementProgress', () => {
     const result = answerAll(plan, () => true);
     expect(result).toEqual({
       kind: 'done',
-      placed: LESSONS.filter((l) => l.chapter !== 4).map((l) => l.id),
+      placed: LESSONS.map((l) => l.id),
       stoppedAt: null,
     });
   });

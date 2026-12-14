@@ -1,0 +1,137 @@
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+.pad {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5rem;
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.pad[data-phase='countIn'] {
+  border-style: solid;
+}
+
+.pad[data-phase='tapping'] {
+  border-style: solid;
+  border-color: var(--color-accent);
+}
+
+.padText {
+  font-size: var(--text-md);
+}
+
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  opacity: 0;
+  animation: pulse 180ms ease-out;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.timeline {
+  margin: 0;
+  max-width: 600px;
+}
+
+.timeline svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.axis {
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+
+.beat {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.bar {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+
+.window {
+  fill: var(--color-accent);
+  opacity: 0.15;
+}
+
+.onset {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.hit {
+  fill: var(--color-success);
+}
+
+.missed {
+  fill: none;
+  stroke: var(--color-danger);
+  stroke-width: 2;
+}
+
+.extra {
+  stroke: var(--color-danger);
+  stroke-width: 2.5;
+  fill: none;
+}
+
+.caption {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.legend {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

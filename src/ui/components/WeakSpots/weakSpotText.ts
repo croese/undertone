@@ -13,6 +13,10 @@ const TOPICS: Record<string, string> = {
   'roman:minor': 'Roman numerals in minor keys',
   'degree:major': 'Scale degrees in major keys',
   'degree:minor': 'Scale degrees in minor keys',
+  rhythmNotation: 'Rhythm notation errors',
+  rhythmWriting: 'Writing rhythms',
+  rhythmDictation: 'Rhythmic dictation',
+  tapping: 'Tapping rhythms',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

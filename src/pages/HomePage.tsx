@@ -100,8 +100,8 @@ export function HomePage() {
         <section className={styles.card}>
           <h2>Drills</h2>
           <p>
-            Pick one topic and mode yourself: notes, scales, key signatures, intervals, chords,
-            Roman numerals and cadences so far (chapters 1–3 and 5–8).
+            Pick one topic and mode yourself: notes, scales, key signatures, rhythm, intervals,
+            chords, Roman numerals and cadences so far (chapters 1–8).
           </p>
           <Link className={styles.cta} to="/drills">
             Browse drills

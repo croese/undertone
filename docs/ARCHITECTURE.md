@@ -5,7 +5,7 @@ marked *planned*. The coding agent keeps this file current (see `docs/PLAN.md` �
 For *what* to build and *when*, see `docs/PLAN.md`. For *why* things changed, see `docs/DECISIONS.md`.
 For a guided, plain-language walkthrough of each area, see `docs/guides/` (one per area; linked below as they're written).
 
-_Last checked against code: 2026-12-13 (M3b)_
+_Last checked against code: 2026-12-14 (M5b)_
 
 ---
 
@@ -107,7 +107,8 @@ Guide: [guides/engine.md](guides/engine.md).
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
 | `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
-| `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6), timing. |
+| `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
+| `tapTiming.ts` | Tapped rhythms (M5b): `gradeTaps` matches taps to onsets within ⅛ of a beat (at least 35 ms); `estimateLatency` is the median offset of taps from clicks, for calibration. |
 | `keyTracker.ts` | Auto-detects the key from recent notes: fading pitch-class weights + `estimateKey`, with a margin so it doesn't flicker. |
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
@@ -125,7 +126,8 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   `sendSustain` on a channel, and `stopOutput` ends the notes it started (on a change of output, channel or echo,
   and on dispose). Loopback ports (IAC Driver): listening to all inputs skips the chosen output's own input (same
   name and manufacturer), and incoming messages that exactly repeat one sent within 50 ms are dropped (see the
-  [MIDI guide](guides/midi-and-input.md)). *Planned:* latency calibration (M5).
+  [MIDI guide](guides/midi-and-input.md)). Latency calibration (M5b) isn't in MidiService: taps are timed in the UI
+  (`ui/components/Tap/useTapRun.ts`) from event timestamps, and the engine's `estimateLatency` measures the offset.
 - **MIDI files** (M3b) — `midiFile.ts` writes Standard MIDI Files (format 0: track name, tempo, 4/4, notes;
   our own writer instead of `@tonejs/midi`, see DECISIONS.md "M3b decisions") and turns played steps into timed
   notes (`stepsToNotes`, the same timing as `AudioService.playSteps`). `takeRecorder.ts` records note events
@@ -150,7 +152,8 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   **Timed playback** (M5): `playTimed(notes, clicks)` and `startClicks(clicks)` book notes and metronome clicks on
   the audio clock through `scheduler.ts` (a 25 ms timer books everything due in the next 120 ms at its exact audio
   time), so rhythms are steady and can be stopped. Clicks are a short square-wave `Tone.Synth`, always built in;
-  MIDI out gets the notes on timers.
+  MIDI out gets the notes on timers. `playTimed`'s `onStart` (M5b) reports when time 0 is heard on the
+  `performance.now()` clock (from `getOutputTimestamp`, else `outputLatency`), so taps can be lined up with it.
 
 ```ts
 type NoteEvent =
@@ -205,12 +208,22 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/rhythmErrors.ts` | Is the bar written correctly? Too long, too short, a beam that hides the beat (in any convention), a note hiding a beat (book §4.6), decided by the engine's `notationIssues`. |
 | `generators/rhythmHearing.ts` | A bar played after a count-in; pick it from three notated bars that differ by a beat. |
 
+*Built (M5b):*
+| Module | What it does |
+|---|---|
+| `generators/rhythmTap.ts` | Tap what you see (play) and tap it back (hear): a `taps` input (clicks, count-in, length), graded by the engine's `gradeTaps`; feedback carries `taps` for a timeline. |
+| `generators/rhythmWrite.ts` | Write rhythms on a one-line staff (`rhythm` input): finish a bar, rewrite an unclear rhythm (hidden beat, across the bar line), and dictation (hear: onsets must match, lengths are mentioned). |
+
+Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
+`rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
+
 Rhythm questions carry `timed` sound (`TimedSound`: notes and clicks in seconds, played by `AudioService.playTimed`)
 instead of `audio` steps; notation columns carry `duration`, `rest`, `tie`, and `Notation.rhythm` the time
 signature, a rhythm-only staff, explicit beams or a hidden time signature. A choice option can carry a `staff`.
 
 *Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
-(interval, chord, cadence, scale, roman, scaleDegree, and in M5 meter and rhythmErrors); `framework/drill.ts` `focusDrill` builds the targeted drill
+(interval, chord, cadence, scale, roman, scaleDegree, and in M5 meter and rhythmErrors; not the M5b tapping and
+writing generators); `framework/drill.ts` `focusDrill` builds the targeted drill
 (that tier, narrowed, no harder tiers).
 
 Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (placed accidentals). Every generator
@@ -224,7 +237,7 @@ runs, grades and counts towards mastery like Practice today. Its JSON file forma
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
 |---|---|---|
-| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); *planned:* latency | yes (IndexedDB) |
+| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); tap latency in ms, `null` until calibrated (M5b) | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices and outputs, output connected, loopback inputs left out / chosen input loops back, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
 | `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4); `recordPlacement` seeds placed-out drill tiers (M4b) | IndexedDB tables (not `persist`) |
@@ -311,7 +324,12 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   the lesson widget `Lesson/RhythmExample` (which plays through the engine's `rhythmPlayback`). In drills,
   `PromptView` and `FeedbackPanel` play a question's `timed` sound, and `ChoiceAnswer` draws an option's `staff`
   in its button ("which rhythm did you hear?").
-- M4b: `Placement/placementPlan.ts` (pure: the placement test's questions per lesson and its adaptive scoring).
+- *Built (M5b), tapping and writing rhythms:* `StaffEntry` gets a rhythm mode (`rhythm` prop: a palette and number
+  keys for values, dot, rest, tie, triplet; a rhythm-only staff; `rhythmStatus` counts the beats); `Drill/RhythmAnswer`
+  and `Drill/TapAnswer`; `Tap/useTapRun` (clicks, then taps on Space or any key, timed on the performance clock),
+  `Tap/TapTimeline` (taps against the rhythm, in `FeedbackPanel`) and `Tap/TapCalibration` (Settings → Tap timing).
+- M4b: `Placement/placementPlan.ts` (pure: the placement test's questions per lesson and its adaptive scoring;
+  from M5b chapter 4 too, one question per lesson, never from a `placement: false` generator).
 - M4b: `Practice/BlockSession` (runs a list of blocks: Practice today, Review due and custom sets) and
   `CustomSets/customSetFile.ts` (pure: a set's blocks, the JSON file format and its checks).
 - Pages: Home, Course map, Lesson, Placement test (M4b), Drill, Practice, Custom sets: list, edit, run (M4b),
@@ -357,6 +375,12 @@ events (run in `app/wiring.ts`). The dock's "Playing:" line spells with the same
 action → `entryReducer` (pitch from `pitchAtPosition`, using the key signature) → `onChange(columns)`. Keys map to
 actions in `entryInput.ts`; played chords arrive as MidiService `chord` events and are spelled with `spellNotes`.
 While a StaffEntry has focus, the QWERTY adapter ignores keys from inside it (`data-note-entry`).
+
+**Tapping a rhythm (M5b):** Start, Space or a key → `useTapRun` → `audio.playTimed([], clicks, { onStart })` →
+`onStart(originMs)` → timers switch the pad to "Tap!" at the count-in's end and finish after the rhythm's length →
+taps from `keydown` (Space, capture phase) and MidiService `noteOn`, both `performance.now()` ms → times =
+`(tap − origin)/1000 − countIn − latency` → `{ kind: 'taps', times }` → `rhythmTapGenerator.check` → `gradeTaps` →
+`FeedbackPanel` with `TapTimeline`.
 
 **MIDI export (M3b):** a component builds timed notes (`stepsToNotes` from what it plays, or `TakeRecorder` from
 what you played) → `MidiExport` → `writeMidiFile` → bytes → a download through a temporary link, or, when dragged,
@@ -415,8 +439,8 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 
 | Area | Status |
 |---|---|
-| Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (MIDI out in M3b; latency calibration → M5) |
-| Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (chromatic Roman numerals → M6; rhythm in StaffEntry → M5; multi-voice → M7) |
+| Scaffold, MidiService, AudioService, on-screen/QWERTY input (M0) | **built** (MIDI out in M3b; latency calibration in M5b) |
+| Engine core, Staff, StaffEntry, Live Namer (M1) | **built** (rhythm in StaffEntry in M5b; chromatic Roman numerals → M6; multi-voice → M7) |
 | Exercise framework, drill data, SRS, mistakes, Practice today, interval drills, e2e (M2a) | **built** |
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
@@ -424,7 +448,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Lessons (ch. 1–3, 5), course map, backup and restore (M4a) | **built** |
 | Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | **built** |
 | Rhythm engine, rhythm on the staff, timed playback, metronome, rhythm drills, lessons (ch. 4) (M5a) | **built** |
-| Tapping and latency calibration, rhythm in StaffEntry, dictation, ch. 4 placement (M5b) | planned |
+| Tapping and latency calibration, rhythm in StaffEntry, writing and dictation drills, ch. 4 placement (M5b) | **built** |
 | Harmony (M6) | planned |
 | Voice-leading checker (M7) | planned |
 | Analysis & form (M8) | planned |

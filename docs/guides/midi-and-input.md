@@ -75,6 +75,23 @@ range), gets a hint about the octave buttons (`withOctaveHint` in `exercises/gen
 `ChoiceAnswer` listens in the **capture** phase on `window` and stops the event when a key matches an option, so the
 QWERTY adapter (a bubble listener on `window`) never sees it. Other keys still play.
 
+**Tapping rhythms** (M5b). [`useTapRun`](../../src/ui/components/Tap/useTapRun.ts) runs one tapping attempt for the
+rhythm drills and the calibration: it plays the clicks with `AudioService.playTimed`, then records a tap for every
+<kbd>Space</kbd> (a capture-phase `keydown` on `window`, so a focused button doesn't also click) and every `noteOn`,
+from any source. Times line up because both clocks are the same: key events' `timeStamp` and MIDI events' `time`
+are `performance.now()` milliseconds, and `playTimed`'s `onStart` says when its time 0 is heard on that clock (see
+the [audio guide](audio.md)). A tap's time in the rhythm is `(tap − origin)/1000 − countIn`. Taps more than half a
+beat before the rhythm (tapping along to the count-in) are dropped. When idle, the first Space or key starts the
+run.
+
+**Tap latency calibration** (M5b, Settings → Tap timing). There is always some delay between a click being
+*scheduled* and a tap *arriving*: audio output (Bluetooth headphones can add 150 ms or more), the keyboard or MIDI
+interface, and the tapper's habit. [`TapCalibration`](../../src/ui/components/Tap/TapCalibration.tsx) plays 16 clicks
+at 100 bpm; the engine's `estimateLatency` pairs each tap with the nearest click (within half a beat), skips the
+first bar and takes the median offset (the median ignores stray taps; the median distance from it says how
+steady the taps were). "Use 45 ms" saves `tapLatencyMs` in settings, and `TapAnswer` takes it off every tap. One
+value covers every input: the output side is usually the biggest part, and it's the same for all of them.
+
 **MIDI output** (M3b). MidiService also lists `MIDIAccess.outputs`; `selectOutput(id)` picks one, and
 `sendNote(midi, velocity, channel)` / `sendSustain` send to it (a note-on is `0x90 | channel−1`, a note-off
 `0x80 | channel−1`, sustain CC64 `0xB0 | channel−1, 64, 0 or 127`). It remembers the notes it started, so
