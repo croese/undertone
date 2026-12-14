@@ -4,6 +4,24 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · Staffs wait for the music font (M4a review)
+
+- **Bug:** on a cold first load, staffs could be drawn before VexFlow's Bravura font had loaded. Glyphs were then
+  measured with fallback widths: the first key-signature accidental overlapped the clef and the rest were unevenly
+  spaced (A major and A♭ major in "Major key signatures"). A reload was fine, because the font was cached.
+- **Fix:** `loadStaffRenderer` resolves only after `document.fonts.load` of Bravura and Academico. Every staff
+  (Staff, StaffEntry, KeySignatureEntry) draws through it, so none draws early. It waits at most 3 s, and it
+  continues if a font fails, so a staff is never blank. *Alt:* redraw when the font arrives. Rejected: the staff
+  would visibly jump, and every component would need to listen for it.
+- **Tests:** unit tests check that the loader doesn't resolve before the fonts, imports and waits only once,
+  survives a failed or never-loading font, and works without the font API (jsdom). I couldn't reproduce the race
+  locally, even with the CPU slowed 20×: the font is embedded in the JS chunk, so it decodes almost at once on a
+  fast machine. So there is no e2e for it.
+- **Lesson fix:** the two signature examples in "Major key signatures" show each key's tonic. They had used E4 as
+  a placeholder, which A♭ major has to mark with a ♮.
+
+---
+
 ## 2026-12-13 · Lesson sources and terminology (PLAN §8)
 
 How lessons are written: for each chapter, read the Puget Sound section, then what OMT, Mount, Schmidt-Jones and

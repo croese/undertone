@@ -17,7 +17,10 @@ notation *rules*, so they're in the engine ([`notation.ts`](../../src/engine/not
 ### Drawing (Staff)
 1. [`Staff.tsx`](../../src/ui/components/Staff/Staff.tsx) measures its width (`ResizeObserver`) and calls
    `loadStaffRenderer()`, which does `import('./renderStaff')` once. Vite puts that module and VexFlow in a separate
-   chunk, downloaded the first time a staff is shown.
+   chunk, downloaded the first time a staff is shown. The loader then waits for the Bravura and Academico fonts
+   (`document.fonts.load`, at most 3 s): VexFlow starts loading them on import but doesn't wait, and a staff
+   drawn before Bravura is ready is measured with the wrong glyph widths (key-signature accidentals overlap the
+   clef). StaffEntry and KeySignatureEntry draw through `Staff`, so they wait too.
 2. `renderStaff(container, model, colours)` builds the picture with VexFlow's low-level API:
    - a `Renderer` with the SVG backend, one `Stave` per clef (two for a grand staff, joined by a brace
      `StaveConnector`), `addClef`, and `addKeySignature('flats_2')` (we pass the count, so spelling never depends on

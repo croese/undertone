@@ -21,6 +21,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 ### Fixed
 
 - Drills are listed under the book sections they belong to (several had the wrong section number).
+- Staffs wait for the music font before drawing, so key signatures no longer overlap the clef on a first load.
 
 ## [0.4.0] - Milestone 3: chords, functional ear training, weak spots and MIDI export
 
