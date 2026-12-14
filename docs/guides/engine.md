@@ -103,7 +103,9 @@ every value down to a 32nd, double-dotted or inside a triplet, duplet or quadrup
 - `parseRhythm('q. 8 3[8 8 8] h~ 8 r8')`: the text format used in drill JSON, lessons and tests (`.` dots, `r`
   rests, `~` ties, `3[…]` / `2[…]` / `4[…]` tuplets).
 - `beamGroups` beams eighths and shorter within one beat ("beam to show the beat", §4.6), and each tuplet on its own.
-- `notationIssues` lists what's wrong: too long or short, a note across a bar line, a beam across a beat, or a
+- `notationIssues` lists what's wrong: too long or short, a note across a bar line, a beam that hides the beat in
+  every convention (`isAcceptedBeamGroup` lets through beams within a beat and whole-beat beams that don't cross
+  the middle of a quadruple bar, such as half-bar beaming in 4/4), or a
   note starting off the beat that hides the middle of a quadruple bar (or any beat in a compound meter). A
   quarter on the "and" of 1 in 2/4 is fine: the book accepts that division-level syncopation.
 - `rhythmTiming` turns events into seconds at a tempo in the meter's beat (ties joined, rests dropped).

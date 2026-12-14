@@ -11,10 +11,12 @@ import { z } from 'zod';
 import {
   barTicks,
   beamGroups,
+  beatTicksOf,
   type Duration,
   durationName,
   durationTicks,
   eventsTicks,
+  isAcceptedBeamGroup,
   meterOf,
   type NotationIssue,
   notationIssues,
@@ -23,6 +25,8 @@ import {
   type RhythmEvent,
   singleValue,
   type TimeSignature,
+  tupletGroups,
+  valueTicks,
 } from '../../engine/rhythm';
 import { pick, randomInt, type Rng } from '../framework/rng';
 import type {
@@ -137,22 +141,44 @@ function shorter(v: Duration['value']): Duration['value'] {
   return NOTE_VALUES[Math.min(NOTE_VALUES.length - 1, NOTE_VALUES.indexOf(v) + 1)] ?? v;
 }
 
-/** Join two neighbouring beam groups from different beats. */
+/**
+ * Beam part of the bar wrongly: pick a run of consecutive beamable notes that no convention would beam
+ * together (`isAcceptedBeamGroup`: across the middle of 4/4, a compound beat beamed in twos, a simple
+ * meter beamed in threes…), and beam the rest by the beat. Merging whole beats isn't planted, since four
+ * eighths in 2/4 or half-bar beaming in 4/4 are standard engraving.
+ */
 function wrongBeams(
   events: readonly RhythmEvent[],
   ts: TimeSignature,
   rng: Rng,
 ): number[][] | null {
-  const groups = beamGroups(events, ts);
-  const pairs = groups
-    .map((g, k) => [g, groups[k + 1]] as const)
-    .filter((p): p is readonly [number[], number[]] => {
-      const [a, b] = p;
-      return b !== undefined && b[0] === (a.at(-1) ?? -2) + 1;
-    });
-  if (pairs.length === 0) return null;
-  const [a, b] = pick(rng, pairs);
-  return groups.flatMap((g) => (g === b ? [] : g === a ? [[...a, ...b]] : [g]));
+  const beat = beatTicksOf(ts);
+  const starts = onsets(events);
+  const tuplets = tupletGroups(events);
+  // Notes the engine could beam: eighths and shorter, not rests or tuplets, not over a beat.
+  const beamable = events.map((e, i) => {
+    const start = starts[i] ?? 0;
+    const end = start + durationTicks(e.duration);
+    return (
+      !e.rest &&
+      !tuplets.some((g) => i >= g.start && i <= g.end) &&
+      valueTicks(e.duration.value) <= valueTicks('8') &&
+      Math.floor(start / beat) === Math.floor((end - 1) / beat)
+    );
+  });
+  const candidates: number[][] = [];
+  for (let i = 0; i < events.length; i++) {
+    for (let j = i + 1; j < events.length && beamable[i] && beamable[j]; j++) {
+      const group = Array.from({ length: j - i + 1 }, (_, k) => i + k);
+      if (!isAcceptedBeamGroup(events, group, ts)) candidates.push(group);
+    }
+  }
+  if (candidates.length === 0) return null;
+  const wrong = pick(rng, candidates);
+  const rest = beamGroups(events, ts)
+    .map((g) => g.filter((i) => !wrong.includes(i)))
+    .filter((g) => g.length > 1);
+  return [...rest, wrong].sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0));
 }
 
 /** Off-beat patterns that run over a beat the reader needs to see, with how many beats they fill. */
@@ -258,8 +284,11 @@ function generate(rng: Rng, params: RhythmErrorsParams, mode: Mode): Question<Rh
     ...ERRORS.filter((e) => params.errors.includes(e)),
   ];
   let found: Omit<RhythmErrorsData, 'bpm' | 'choices'> | null = null;
+  // Keep the outcome for a run of attempts (some bars can't take a planted error), so retries don't
+  // tilt the mix towards the outcomes that are easy to build.
+  let outcome: Outcome = pick(rng, choices);
   for (let attempt = 0; attempt < 100 && !found; attempt++) {
-    const outcome = pick(rng, choices);
+    if (attempt > 0 && attempt % 20 === 0) outcome = pick(rng, choices);
     const pool =
       outcome === 'hiddenBeat'
         ? params.signatures.filter((s) => canHide(signature(s)))
@@ -310,8 +339,13 @@ function explain(d: RhythmErrorsData): string {
       const total = eventsTicks(d.rhythm) / beatTicks;
       return `The notes add up to ${formatBeats(total)} ${beatName.replaceAll(' ', '-')} beats, but a bar of ${d.signature} holds ${formatBeats(bar)}.`;
     }
-    case 'beam':
-      return `A beam joins notes from different beats, so the reader can't see where beat ${beamedBeat(d, beatTicks)} starts. In ${d.signature}, beam by the beat: ${withArticle(beatName)}.`;
+    case 'beam': {
+      const beat = beamedBeat(d, beatTicks);
+      const middle = meter?.grouping === 'quadruple' && beat === '3';
+      return middle
+        ? `A beam runs across the middle of the bar, so the reader can't see where beat 3 starts. In ${d.signature}, beam by the beat (${withArticle(beatName)}), or at most by half bar.`
+        : `A beam joins notes from different beats, so the reader can't see where beat ${beat} starts. In ${d.signature}, beam by the beat: ${withArticle(beatName)}.`;
+    }
     case 'hiddenBeat': {
       const issue = classify(d.rhythm, ts).issue;
       const beat = issue?.kind === 'hiddenBeat' ? issue.beat : 0;

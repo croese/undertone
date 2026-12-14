@@ -72,7 +72,7 @@ compound ones), written for a quarter or dotted-quarter beat and scaled to the t
 only if the engine says it is written correctly. Rhythms are notated on a one-line staff and sound as `timed`
 notes: a count-in bar of clicks, then the rhythm on C5. For meter by ear there are no clicks; a low C sounds on
 each downbeat, so the beat and its division have to be heard from the rhythm. The notation-error drill makes a
-bar wrong on purpose (a dot added, a note dropped, two beams joined, an off-beat note across the middle of the
+bar wrong on purpose (a dot added, a note dropped, a beam no convention would write, such as across the middle of 4/4 or 6/8 in twos, an off-beat note across the middle of the
 bar) and asks the engine's `notationIssues` what is wrong, so the answer and the checker can't disagree.
 
 **Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords

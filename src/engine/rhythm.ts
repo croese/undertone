@@ -136,7 +136,7 @@ export function barTicks(ts: TimeSignature): number {
 }
 
 /** Beat length in ticks; for meters without a classification, the bottom number's value. */
-function beatTicksOf(ts: TimeSignature): number {
+export function beatTicksOf(ts: TimeSignature): number {
   return meterOf(ts)?.beatTicks ?? valueTicks(unitValue(ts.unit));
 }
 
@@ -365,13 +365,47 @@ export function beamGroups(events: readonly RhythmEvent[], ts: TimeSignature): n
 
 // --- Notation checks (§4.6) ----------------------------------------------------------------------------
 
+/**
+ * Whether a beam group (consecutive event indices) is accepted in some common engraving convention. The
+ * book beams one beat at a time (§4.6), but many engravers also beam whole beats together: four eighths in
+ * 2/4, beats 1–2 or 3–4 of 4/4, 4+2 or a whole bar of 3/4. So a group is accepted when it stays inside one
+ * beat, or runs from a beat to a later beat in the same bar without crossing the middle of a quadruple bar.
+ * Anything else (beamed across the middle of 4/4, a compound meter beamed in twos, a simple meter beamed in
+ * threes) hides the beat in every convention.
+ */
+export function isAcceptedBeamGroup(
+  events: readonly RhythmEvent[],
+  group: readonly number[],
+  ts: TimeSignature,
+): boolean {
+  const first = group[0];
+  const last = group.at(-1);
+  if (first === undefined || last === undefined) return true;
+  const starts = onsets(events);
+  const beat = beatTicksOf(ts);
+  const bar = barTicks(ts);
+  const start = starts[first] as number;
+  const lastEvent = events[last];
+  const end = (starts[last] as number) + (lastEvent ? durationTicks(lastEvent.duration) : 0);
+  if (Math.floor(start / beat) === Math.floor((end - 1) / beat)) return true;
+  const barStart = Math.floor(start / bar) * bar;
+  const from = start - barStart;
+  const to = end - barStart;
+  if (from % beat !== 0 || to % beat !== 0 || to > bar) return false;
+  const quadruple = meterOf(ts)?.grouping === 'quadruple';
+  return !(quadruple && from < bar / 2 && to > bar / 2);
+}
+
 export type NotationIssue =
   /** The rhythm lasts longer or shorter than its bars: `ticks` is the whole rhythm, `expected` the bars. */
   | { kind: 'tooLong'; ticks: number; expected: number }
   | { kind: 'tooShort'; ticks: number; expected: number }
   /** A note or rest runs over a bar line (it should be split and tied). */
   | { kind: 'acrossBarline'; index: number }
-  /** A beam joins notes from different beats, so the beat can't be seen. */
+  /**
+   * A beam joins notes from different beats so that the beat can't be seen, in any convention (see
+   * `isAcceptedBeamGroup`: half-bar beaming in 4/4 isn't an issue).
+   */
   | { kind: 'beamAcrossBeat'; group: number[] }
   /**
    * A note starting off the beat runs over a beat the reader needs to see: the middle of a quadruple bar
@@ -418,8 +452,9 @@ export function notationIssues(
     }
   });
   for (const group of options.beams ?? []) {
-    const beats = new Set(group.map((i) => Math.floor((starts[i] ?? 0) / beat)));
-    if (beats.size > 1) issues.push({ kind: 'beamAcrossBeat', group: [...group] });
+    if (!isAcceptedBeamGroup(events, group, ts)) {
+      issues.push({ kind: 'beamAcrossBeat', group: [...group] });
+    }
   }
   return issues;
 }

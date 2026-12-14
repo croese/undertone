@@ -6,6 +6,7 @@ import {
   durationTicks,
   eventsTicks,
   formatRhythm,
+  isAcceptedBeamGroup,
   isWellWritten,
   meterName,
   meterOf,
@@ -252,7 +253,9 @@ describe('notation error questions', () => {
     expect(classify(parseRhythm('q q q q'), ts).outcome).toBe('correct');
     expect(classify(parseRhythm('q q q q q'), ts).outcome).toBe('tooLong');
     expect(classify(parseRhythm('q q q'), ts).outcome).toBe('tooShort');
-    expect(classify(parseRhythm('8 8 8 8 h'), ts, [[0, 1, 2, 3]]).outcome).toBe('beam');
+    // Half-bar beaming is a convention, not an error; across the middle it is.
+    expect(classify(parseRhythm('8 8 8 8 h'), ts, [[0, 1, 2, 3]]).outcome).toBe('correct');
+    expect(classify(parseRhythm('q 8 8 8 8 q'), ts, [[1, 2, 3, 4]]).outcome).toBe('beam');
     expect(classify(parseRhythm('q. h 8'), ts).outcome).toBe('hiddenBeat');
     expect(classify(parseRhythm('q q q'), signature('6/8')).outcome).toBe('hiddenBeat');
   });
@@ -280,6 +283,46 @@ describe('notation error questions', () => {
       }
     }
     expect([...seen].sort()).toEqual(['beam', 'correct', 'hiddenBeat', 'tooLong', 'tooShort']);
+  });
+
+  it('never plants a beam grouping that some convention accepts', () => {
+    const seen = new Set<string>();
+    let planted = 0;
+    for (const level of [1, 2, 3] as const) {
+      const p = rhythmErrorsGenerator.parse({
+        signatures: ['2/4', '3/4', '4/4', '3/8', '6/8', '9/8', '12/8', '2/2'],
+        errors: ['beam'],
+        level,
+      });
+      const rng = createRng(level * 7);
+      for (let i = 0; i < 200; i++) {
+        const d = rhythmErrorsGenerator.generate(rng, p, 'read').data;
+        if (d.outcome !== 'beam') continue; // a lone error comes with "correct" bars too
+        planted++;
+        const ts = signature(d.signature);
+        const beams = d.beams ?? [];
+        const wrong = beams.filter((g) => !isAcceptedBeamGroup(d.rhythm, g, ts));
+        // Exactly one group is wrong, and it's the marked one; every other group stays inside a beat.
+        expect(wrong).toEqual([d.marked]);
+        const byBeat = beamGroups(d.rhythm, ts);
+        for (const g of beams.filter((b) => b !== wrong[0])) {
+          expect(byBeat.some((b) => g.every((i) => b.includes(i)))).toBe(true);
+        }
+        seen.add(d.signature);
+      }
+    }
+    expect(planted).toBeGreaterThan(200);
+    expect(seen.size).toBeGreaterThan(5);
+  });
+
+  it('explains a beam across the middle of 4/4', () => {
+    const q = rhythmErrorsGenerator.generate(createRng(1), params, 'read');
+    const d = { ...q.data, outcome: 'beam' as const, signature: '4/4' };
+    const rhythm = parseRhythm('q 8 8 8 8 q');
+    const middle = { ...q, data: { ...d, rhythm, beams: [[1, 2, 3, 4]], marked: [1, 2, 3, 4] } };
+    expect(rhythmErrorsGenerator.check(middle, choice('correct')).feedback.message).toContain(
+      'across the middle of the bar',
+    );
   });
 
   it('says how many beats the bar has and holds', () => {

@@ -8,6 +8,7 @@ import {
   eventsTicks,
   formatRhythm,
   formatTimeSignature,
+  isAcceptedBeamGroup,
   isWellWritten,
   meterName,
   meterOf,
@@ -166,6 +167,29 @@ describe('notation issues (§4.6)', () => {
       { kind: 'beamAcrossBeat', group: [1, 2] },
     ]);
     expect(notationIssues(r, ts('4/4'), { beams: beamGroups(r, ts('4/4')) })).toEqual([]);
+    // Half-bar beaming in 4/4 is a common convention, not an issue.
+    expect(notationIssues(r, ts('4/4'), { beams: [[0, 1, 2, 3]] })).toEqual([]);
+  });
+
+  it('accepts beam groupings that some convention uses, and nothing else', () => {
+    const eighths = (n: number) => parseRhythm(Array.from({ length: n }, () => '8').join(' '));
+    const accepted = (n: number, sig: string, group: number[]) =>
+      isAcceptedBeamGroup(eighths(n), group, ts(sig));
+    // Inside one beat (the book's rule).
+    expect(accepted(8, '4/4', [2, 3])).toBe(true);
+    expect(accepted(6, '6/8', [3, 4, 5])).toBe(true);
+    // Whole beats: all of 2/4, either half of 4/4, 4+2 or the whole bar in 3/4.
+    expect(accepted(4, '2/4', [0, 1, 2, 3])).toBe(true);
+    expect(accepted(8, '4/4', [0, 1, 2, 3])).toBe(true);
+    expect(accepted(8, '4/4', [4, 5, 6, 7])).toBe(true);
+    expect(accepted(6, '3/4', [0, 1, 2, 3])).toBe(true);
+    expect(accepted(6, '3/4', [0, 1, 2, 3, 4, 5])).toBe(true);
+    // Wrong in every convention: across the middle of 4/4, compound in twos, simple in threes.
+    expect(accepted(8, '4/4', [2, 3, 4, 5])).toBe(false);
+    expect(accepted(8, '4/4', [0, 1, 2, 3, 4, 5, 6, 7])).toBe(false);
+    expect(accepted(6, '6/8', [2, 3])).toBe(false);
+    expect(accepted(6, '3/4', [0, 1, 2])).toBe(false);
+    expect(accepted(4, '2/4', [1, 2])).toBe(false);
   });
 });
 

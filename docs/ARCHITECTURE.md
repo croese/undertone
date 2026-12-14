@@ -202,7 +202,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/rhythmShared.ts` | Random well-written bars from one-beat cells (three levels), rhythm notation on a one-line staff, the sound of a rhythm (count-in and clicks, or a low note on each downbeat). |
 | `generators/meter.ts` | Name the meter of a time signature (read, hear), or pick the time signature for two bars drawn without it. |
 | `generators/noteValue.ts` | Beats a note lasts in a time signature; the single note equal to tied notes; the plain note a triplet or duplet lasts. |
-| `generators/rhythmErrors.ts` | Is the bar written correctly? Too long, too short, a beam across the beat, a note hiding a beat (book §4.6), decided by the engine's `notationIssues`. |
+| `generators/rhythmErrors.ts` | Is the bar written correctly? Too long, too short, a beam that hides the beat (in any convention), a note hiding a beat (book §4.6), decided by the engine's `notationIssues`. |
 | `generators/rhythmHearing.ts` | A bar played after a count-in; pick it from three notated bars that differ by a beat. |
 
 Rhythm questions carry `timed` sound (`TimedSound`: notes and clicks in seconds, played by `AudioService.playTimed`)
