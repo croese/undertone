@@ -1,0 +1,71 @@
+## Show the beat
+
+The same rhythm can be written several ways, and some are much easier to read than others. The rule behind
+most rhythm notation is simple: **show where each beat begins**, so the reader can match it to the beat they're
+tapping or the conductor's hand.
+
+**Beams** do most of that work: beam the notes **one beat at a time**.
+
+<RhythmExample rhythm="8 8 8 8 8 8 8 8" time="4/4" beams="0-2 3-5 6-7" play={false} caption="Hard to read: beamed in threes, as if it were compound." />
+
+<RhythmExample rhythm="8 8 8 8 8 8 8 8" time="4/4" labels="1|+|2|+|3|+|4|+" caption="Beamed by the beat: every beam starts on a beat." />
+
+In compound meters, the beat is a dotted note, so eighths are beamed in **threes**. Beamed in twos, 6/8 would
+look like 3/4.
+
+<RhythmExample rhythm="8 8 8 8 8 8" time="6/8" beams="0-1 2-3 4-5" play={false} caption="6/8 beamed in twos: it looks like 3/4." />
+
+<RhythmExample rhythm="8 8 8 8 8 8" time="6/8" labels="1|la|li|2|la|li" caption="Beamed in threes: two dotted-quarter beats." />
+
+## Keep the middle of the bar visible
+
+In 4/4 the bar has two halves, and beat 3 starts the second. A note that starts **off the beat** and runs over
+beat 3 hides it: write it as two notes **tied** at beat 3 instead. In compound meters, do the same at **every**
+beat.
+
+<RhythmExample rhythm="q. h 8" time="4/4" play={false} caption="Where is beat 3? It's hidden inside the half note." />
+
+<RhythmExample rhythm="q. 8~ q. 8" time="4/4" labels="1|+|3|+" caption="The same sound, with the half note split and tied at beat 3." />
+
+<RhythmExample rhythm="q 8~ 8 q" time="6/8" labels="1|li|2|la" caption="6/8: a quarter written across beat 2 would hide it, so it's split into tied eighths." />
+
+## Syncopation
+
+**Syncopation** stresses the weak parts of the music: notes on weak beats, or between beats, while a nearby
+strong beat is held over or silent. It's everywhere in popular music, and it's the exception to showing every
+beat: some syncopated figures are so common that they're written without ties.
+
+<RhythmExample rhythm="8 q 8 q q" time="4/4" labels="1|+|+|3|4" caption="Eighth, quarter, eighth: the quarter hides beat 2, but this figure is accepted, because the tied version is harder to read." />
+
+<RhythmExample rhythm="q h q" time="4/4" labels="1|2|4" caption="A half note on beat 2 hides beat 3, but it starts on a beat, so it's fine." />
+
+The rule about beat 3 is for notes that start **between** beats. A note starting on a beat may run over the
+next one.
+
+## Does it add up?
+
+Every bar must contain exactly what the time signature says: in 3/4, three quarter-notes' worth, counting rests,
+dots and tuplets. Check each bar by counting beats, especially after adding dots or triplets.
+
+### Common mistakes
+
+- **Beaming across the beat**, especially in 6/8 (beamed in twos) and 4/4 (beamed in threes).
+- **Hiding beat 3** with a note that starts off the beat in 4/4.
+- **Bars that don't add up**: a forgotten dot, or a triplet counted as three ordinary notes.
+
+<DeeperDive title="what style guides allow">
+
+Notation rules are conventions, and they vary a little. Many engravers beam **four eighths** together in each
+half of a 4/4 bar (beats 1–2 and 3–4), since that still shows the middle of the bar; the book beams by the beat,
+and Undertone's drills follow the book. Lead sheets in popular music often write an off-beat quarter across beat 3
+without a tie (eighth, three quarters, eighth), because the pattern is familiar; formal notation ties it.
+
+Rests follow the same idea as notes: a rest shouldn't hide a beat either, so a silence that crosses a beat is
+written as two rests, one on each side of it. A whole bar of silence is always a whole rest, whatever the time
+signature.
+
+</DeeperDive>
+
+<RhythmExample rhythm="8 8 8 8 q 8 8 q. 8~ q. 8" time="4/4" labels="1|+|2|+|3|4|+|1|+|3|+" caption="Two well-written bars: count them, then play them to check." />
+
+Count each bar before you press Play. Then look at how the beams and the tie show you every beat.
