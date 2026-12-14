@@ -13,6 +13,7 @@
  * - Persisted store rows: this browser's settings and backup date stay; the opened-lessons maps are
  *   joined (earliest open wins), and so are the placement test's placed lessons (the later result wins);
  *   rows missing here are added.
+ * - Custom sets (M4b): by id, the copy changed most recently wins.
  *
  * After a restore the caller reloads the stores (`reloadStores`).
  */
@@ -20,12 +21,14 @@ import { z } from 'zod';
 import { useBackupStore } from './backupStore';
 import {
   type AttemptRow,
+  type CustomSetRow,
   db as defaultDb,
   type MistakeRow,
   type PersistedStoreRow,
   type SessionRow,
   type UndertoneDB,
 } from './db';
+import { useCustomSetStore } from './customSetStore';
 import { useLessonStore } from './lessonStore';
 import { usePlacementStore } from './placementStore';
 import { useProgressStore } from './progressStore';
@@ -40,6 +43,8 @@ export interface BackupTables {
   sessions: SessionRow[];
   attempts: AttemptRow[];
   mistakes: MistakeRow[];
+  /** M4b (Dexie v3). Files from before it have none. */
+  customSets: CustomSetRow[];
 }
 
 export interface BackupFile {
@@ -130,6 +135,20 @@ const schema = z.object({
         })
         .loose(),
     ),
+    customSets: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            name: z.string(),
+            questions: z.number().int(),
+            entries: z.array(z.object({ drillId: z.string(), tier: z.number().int(), mode })),
+            createdAt: z.number(),
+            updatedAt: z.number(),
+          })
+          .loose(),
+      )
+      .default([]),
   }),
 });
 
@@ -153,6 +172,7 @@ export async function exportBackup(
       sessions: await db.sessions.toArray(),
       attempts: await db.attempts.toArray(),
       mistakes: await db.mistakes.toArray(),
+      customSets: await db.customSets.toArray(),
     },
   }));
 }
@@ -250,7 +270,13 @@ export async function restoreBackup(
       await db.sessions.bulkAdd(tables.sessions);
       await db.attempts.bulkAdd(tables.attempts);
       await db.mistakes.bulkAdd(tables.mistakes);
+      await db.customSets.bulkAdd(tables.customSets);
       return;
+    }
+
+    for (const set of tables.customSets) {
+      const mine = await db.customSets.get(set.id);
+      if (!mine || set.updatedAt > mine.updatedAt) await db.customSets.put(set);
     }
 
     for (const row of tables.settings) {
@@ -303,7 +329,7 @@ export async function reloadStores(): Promise<void> {
   if (!(await defaultDb.settings.get('placement'))) {
     usePlacementStore.setState(usePlacementStore.getInitialState(), true);
   }
-  await useProgressStore.getState().load();
+  await Promise.all([useProgressStore.getState().load(), useCustomSetStore.getState().load()]);
 }
 
 /** Show the "back up your progress" reminder: there is progress, and no backup for this long. */

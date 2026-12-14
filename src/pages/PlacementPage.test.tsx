@@ -54,9 +54,12 @@ describe('Placement page', () => {
         : screen.getByRole('button', { name: /^Check/ }),
     );
     await user.click(screen.getByRole('button', { name: 'Finish' }));
-    while (!screen.queryByRole('heading', { name: 'Placement test: results' })) {
-      await user.click(await screen.findByRole('button', { name: 'I don’t know this' }));
+    for (;;) {
+      const skip = screen.queryByRole('button', { name: 'I don’t know this' });
+      if (!skip) break;
+      await user.click(skip);
     }
+    await screen.findByRole('heading', { name: 'Placement test: results' });
 
     expect(screen.getByText(/No lessons placed out this time/)).toHaveTextContent(
       'The test stopped in Chapter 1: Basic Concepts.',

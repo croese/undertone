@@ -198,7 +198,9 @@ Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (place
 also has `solve(question)`, the right answer, used by tests that answer every drill. Drill tiers can set
 `targetMs` (timed drills: slow right answers count half).
 
-User-made sets (M4) will use the same JSON format.
+Custom sets (M4b) don't define new drills: a set lists built-in drill tiers and modes (one block each), so it
+runs, grades and counts towards mastery like Practice today. Its JSON file format is in
+`ui/components/CustomSets/customSetFile.ts`.
 
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
@@ -209,6 +211,7 @@ User-made sets (M4) will use the same JSON format.
 | `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4); `recordPlacement` seeds placed-out drill tiers (M4b) | IndexedDB tables (not `persist`) |
 | `lessonStore` | when each lesson was first opened (M4): a lesson is *started* once opened, *done* once its try-it is finished (from `progressStore.lessonRecords`) | yes (`settings` table, row `lessons`) |
 | `placementStore` | the placement test's last result and every lesson placed out of (M4b): placed lessons show *Placed out* and count as done | yes (`settings` table, row `placement`) |
+| `customSetStore` | custom practice sets (M4b), loaded at startup; `save`, `remove`, `importSets` | `customSets` table (not `persist`) |
 | `backupStore` | when the last backup was downloaded or restored (M4), for the "Last backup" reminder | yes (`settings` table, row `backup`) |
 
 Backup and restore (M4, `state/backup.ts`): the whole database as one versioned JSON file, checked with zod before
@@ -285,7 +288,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   page: forget one drill). Both use `state/clearProgress.ts`.
 - *Planned:* `Metronome`, …
 - M4b: `Placement/placementPlan.ts` (pure: the placement test's questions per lesson and its adaptive scoring).
-- Pages: Home, Course map, Lesson, Placement test (M4b), Drill, Practice, Weak Spots, Sandbox, Settings.
+- M4b: `Practice/BlockSession` (runs a list of blocks: Practice today, Review due and custom sets) and
+  `CustomSets/customSetFile.ts` (pure: a set's blocks, the JSON file format and its checks).
+- Pages: Home, Course map, Lesson, Placement test (M4b), Drill, Practice, Custom sets: list, edit, run (M4b),
+  Weak Spots, Sandbox, Settings.
 
 ### Content (`src/content/`)
 - `curriculum.ts` (M4) — the book's 35 chapters (title, link, the milestone that brings them) and the lessons:
@@ -343,12 +349,12 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 | `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2); targeted weak-spot sessions use item id `weak:<key>` (M3b), lesson try-its `lesson:<lesson id>` (M4) |
 | `attempts` | auto; indexes sessionId, drillId, date | one answered question: question id, correct, ms (built, v2) |
 | `mistakes` | auto; indexes sessionId, drillId, topic, date | one wrong answer: topic, expected, given (built, v2) |
-| `customDrills` | id | user-made drill sets (same JSON format) |
+| `customSets` | id (a UUID) | a custom practice set: name, questions per block, entries (drill, tier, mode), created and updated dates (M4b, v3) |
 
 The browser is asked to keep this database (persistent storage, M3b) after the first saved session, and it can be
 downloaded as a backup file and restored (M4).
 The database is `undertone`, defined in `src/state/db.ts` with Dexie: v1 `settings` (M0), v2 the progress tables
-(M2). Placement results are a `settings` row (M4b), not a table; `customDrills` arrives in M4b. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
+(M2), v3 `customSets` (M4b). Placement results are a `settings` row (M4b), not a table. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
 A persisted store's own shape changes bump its `persist` `version` and add a `migrate`.
 
 ---

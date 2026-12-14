@@ -26,6 +26,7 @@ import { sameKey } from '../engine/key';
 import { KeyTracker } from '../engine/keyTracker';
 import { useInputStore } from '../state/inputStore';
 import { useKeyStore } from '../state/keyStore';
+import { useCustomSetStore } from '../state/customSetStore';
 import { useProgressStore } from '../state/progressStore';
 import { useSettingsStore, type SettingsState } from '../state/settingsStore';
 
@@ -217,6 +218,7 @@ export function connectServices({ midi, audio }: Services, win: Window = window)
   void midi.init();
   // Progress (SRS items) for Home's "Review due" and the practice pages.
   void useProgressStore.getState().load();
+  void useCustomSetStore.getState().load();
 
   // --- Once there's progress worth keeping (a session is saved), ask the browser not to clear it when
   // the disk runs low. Once per app start; Settings → Storage shows the result and can ask again.

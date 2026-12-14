@@ -75,9 +75,18 @@ describe('clearProgress', () => {
     expect(await ids()).toEqual(['backup', 'settings']);
   });
 
-  it('can delete settings too, but never the backup date', async () => {
+  it('can delete settings too, but never the backup date or custom sets', async () => {
+    await db.customSets.put({
+      id: 's',
+      name: 'Mine',
+      questions: 8,
+      entries: [],
+      createdAt: 1,
+      updatedAt: 1,
+    });
     await clearProgress({ keepSettings: false }, db);
     expect(await ids()).toEqual(['backup']);
+    expect(await db.customSets.count()).toBe(1);
   });
 });
 

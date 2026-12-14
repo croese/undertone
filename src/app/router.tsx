@@ -8,6 +8,9 @@ import { HomePage } from '../pages/HomePage';
 import { LessonPage } from '../pages/LessonPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PracticePage } from '../pages/PracticePage';
+import { CustomSetEditPage } from '../pages/CustomSetEditPage';
+import { CustomSetRunPage } from '../pages/CustomSetRunPage';
+import { CustomSetsPage } from '../pages/CustomSetsPage';
 import { PlacementPage } from '../pages/PlacementPage';
 import { SandboxPage } from '../pages/SandboxPage';
 import { SettingsPage } from '../pages/SettingsPage';
@@ -23,6 +26,10 @@ export const routes: RouteObject[] = [
       { path: 'placement', element: <PlacementPage /> },
       { path: 'drills', element: <DrillsPage /> },
       { path: 'drills/:id', element: <DrillPage /> },
+      { path: 'sets', element: <CustomSetsPage /> },
+      { path: 'sets/new', element: <CustomSetEditPage /> },
+      { path: 'sets/:id', element: <CustomSetRunPage /> },
+      { path: 'sets/:id/edit', element: <CustomSetEditPage /> },
       { path: 'weak-spots', element: <WeakSpotsPage /> },
       { path: 'course', element: <CoursePage /> },
       { path: 'course/:id', element: <LessonPage /> },

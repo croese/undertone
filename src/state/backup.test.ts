@@ -104,6 +104,13 @@ describe('exportBackup and parseBackup', () => {
     expect(back.tables.attempts).toHaveLength(1);
   });
 
+  it('reads a file from before custom sets (Dexie v2) as having none', async () => {
+    const file = await exportBackup(db);
+    const old = { ...file, dbVersion: 2, tables: { ...file.tables } } as Record<string, unknown>;
+    delete (old.tables as Record<string, unknown>).customSets;
+    expect(parseBackup(JSON.stringify(old), db).tables.customSets).toEqual([]);
+  });
+
   it('refuses text that is not a backup', () => {
     expect(() => parseBackup('not json', db)).toThrow(BackupError);
     expect(() => parseBackup('{"hello":1}', db)).toThrow('isn’t an Undertone backup');
@@ -189,6 +196,33 @@ describe('restoreBackup', () => {
       last: result(T0 + DAY, ['b']),
       placed: ['a', 'b'],
     });
+  });
+
+  it('custom sets: replace takes the file’s, merge keeps the newer copy of each', async () => {
+    const set = (id: string, name: string, updatedAt: number) => ({
+      id,
+      name,
+      questions: 8,
+      entries: [{ drillId: 'notes.treble', tier: 0, mode: 'read' as const }],
+      createdAt: T0,
+      updatedAt,
+    });
+    await db.customSets.bulkPut([set('a', 'Mine, newer', T0 + DAY), set('b', 'Mine, older', T0)]);
+    const file = await exportBackup(db);
+    file.tables.customSets = [
+      set('a', 'Theirs, older', T0),
+      set('b', 'Theirs, newer', T0 + DAY),
+      set('c', 'Theirs only', T0),
+    ];
+    await restoreBackup(file, 'merge', db);
+    expect((await db.customSets.toArray()).map((s) => s.name).sort()).toEqual([
+      'Mine, newer',
+      'Theirs only',
+      'Theirs, newer',
+    ]);
+    await restoreBackup(file, 'replace', db);
+    expect(await db.customSets.count()).toBe(3);
+    expect((await db.customSets.get('a'))?.name).toBe('Theirs, older');
   });
 
   it('merge: restoring the same backup twice adds nothing the second time', async () => {

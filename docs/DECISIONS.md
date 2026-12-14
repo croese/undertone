@@ -33,6 +33,14 @@ Asked and decided by the user (§10b):
   of drill tier and mode entries. A set runs like Practice today, one block per entry, and each block grades
   its own SRS item. Sets import and export as JSON. Backup merge adds sets by id. *Alt:* a `settings` row (no
   migration, but merging needs its own code); practice-only sets (wouldn't count toward mastery).
+  Details settled while building it:
+  - Ids are UUIDs and are kept in exported files, so importing a set again updates it instead of adding a copy.
+  - An imported entry this version doesn't have (an unknown drill, level or mode) is left out, and the import
+    says how many were. A set left with no entries is skipped. This lets a file from a newer app mostly work.
+  - Each set has one block length for all its blocks: 5, 8 (the Practice today length, the default), 10 or 15
+    questions. A set has at most 40 blocks.
+  - Practice today's block runner moved into a shared `BlockSession` component, so sets run exactly like it.
+  - Clear progress keeps custom sets: they're the user's content, not progress.
 
 ---
 

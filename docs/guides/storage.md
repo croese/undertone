@@ -14,6 +14,8 @@ finished sessions, every answer, and mistakes. Backup and restore (M4) move it a
   | `attempts` | `++id`, `sessionId`, `drillId`, `date` | answered question |
   | `mistakes` | `++id`, `sessionId`, `drillId`, `topic`, `date` | wrong answer as a confusion (`M3 → m3`) |
   (`++id` = auto-incremented key.)
+  Version 3 (M4b) adds `customSets` (key `id`, a UUID): the user's practice sets, read and written only by
+  [`customSetStore`](../../src/state/customSetStore.ts).
 - [`progressRepo.ts`](../../src/state/progressRepo.ts) is the only code that touches those tables. `saveSession`
   writes all four in **one transaction**, so a session is saved completely or not at all. `saveFocusSession` (M3b)
   saves a targeted weak-spot session the same way but without an SRS item: its `itemId` is `weak:` plus the weak
@@ -46,7 +48,8 @@ restore (M4) covers that.
   recently; sessions are matched on item, date, drill, mode and tier, and new ones get new ids, with their
   attempts and mistakes re-pointed (children of skipped sessions are skipped, so merging twice adds nothing);
   settings rows keep this browser's `settings` and `backup`, join the `lessons` opened maps and the `placement`
-  placed lessons (the later result is kept as the last one), and add missing rows.
+  placed lessons (the later result is kept as the last one), and add missing rows. Custom sets (M4b) merge by
+  id: the copy changed most recently wins. A file from before v3 has no `customSets`; it reads as none.
 - `reloadStores` then calls `persist.rehydrate()` on the persisted stores and `progressStore.load()`. After a
   replace, a store whose row the file didn't have is reset to its initial state (rehydrating would keep it).
 - `backupStore` remembers the last backup (download, or the restored file's date); Home shows a reminder when

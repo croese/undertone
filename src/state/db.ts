@@ -59,12 +59,32 @@ export interface MistakeRow {
   date: number;
 }
 
+/** One drill tier in one mode: a block of a custom set (M4b). */
+export interface CustomSetEntry {
+  drillId: string;
+  tier: number;
+  mode: Mode;
+}
+
+/** A user-made practice set (M4b): run like Practice today, one block per entry. */
+export interface CustomSetRow {
+  /** A random UUID, kept on export so importing a set again updates it. */
+  id: string;
+  name: string;
+  /** Questions per block. */
+  questions: number;
+  entries: CustomSetEntry[];
+  createdAt: number;
+  updatedAt: number;
+}
+
 export class UndertoneDB extends Dexie {
   settings!: EntityTable<PersistedStoreRow, 'id'>;
   srsItems!: EntityTable<SrsItem, 'id'>;
   sessions!: EntityTable<SessionRow, 'id'>;
   attempts!: EntityTable<AttemptRow, 'id'>;
   mistakes!: EntityTable<MistakeRow, 'id'>;
+  customSets!: EntityTable<CustomSetRow, 'id'>;
 
   constructor(name = 'undertone') {
     super(name);
@@ -77,6 +97,10 @@ export class UndertoneDB extends Dexie {
       sessions: '++id, itemId, date',
       attempts: '++id, sessionId, drillId, date',
       mistakes: '++id, sessionId, drillId, topic, date',
+    });
+    // M4b: custom practice sets. A new table only, so no upgrade function is needed.
+    this.version(3).stores({
+      customSets: 'id',
     });
   }
 }

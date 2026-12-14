@@ -186,7 +186,14 @@ function DrillView({ drill }: { drill: Drill }) {
           </Button>
         </section>
       )}
-      {phase.kind === 'setup' && !target && <ResetDrill drillId={drill.id} title={drill.title} />}
+      {phase.kind === 'setup' && !target && (
+        <>
+          <p className={styles.muted}>
+            <Link to={`/sets/new?drill=${drill.id}`}>Start a custom set with this drill</Link>
+          </p>
+          <ResetDrill drillId={drill.id} title={drill.title} />
+        </>
+      )}
       {phase.kind === 'running' && <DrillRunner plan={phase.plan} onFinish={finish} />}
       {phase.kind === 'done' && (
         <>
