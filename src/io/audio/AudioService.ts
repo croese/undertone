@@ -330,8 +330,15 @@ export class AudioService {
    * `playSteps` sends them; clicks are always built in. Waits for audio to start if it hasn't (the call
    * usually comes from a click, which starts it). Stops anything `playSteps`/`playTimed` started before.
    * Returns a canceller.
+   *
+   * `onStart` gets the moment time 0 will be heard, on the `performance.now()` clock (the clock of key and
+   * MIDI event timestamps), once playback is booked: tapping drills line taps up with the rhythm this way.
    */
-  playTimed(notes: readonly TimedNote[], clicks: readonly Click[] = []): () => void {
+  playTimed(
+    notes: readonly TimedNote[],
+    clicks: readonly Click[] = [],
+    { onStart }: { onStart?: (originMs: number) => void } = {},
+  ): () => void {
     const events = [
       ...notes.map((n) => ({
         at: n.start,
@@ -346,7 +353,7 @@ export class AudioService {
         },
       })),
     ].sort((a, b) => a.at - b.at);
-    return this.runTimed(events);
+    return this.runTimed(events, onStart);
   }
 
   /** Clicks forever (any `Iterable`, e.g. `metronomeClicks`), until the returned function is called. */
@@ -371,14 +378,16 @@ export class AudioService {
   private timedSink = new Map<number, NoteSink>();
   private timedTimers: ReturnType<typeof setTimeout>[] = [];
 
-  private runTimed(events: Iterable<TimedEvent>): () => void {
+  private runTimed(events: Iterable<TimedEvent>, onStart?: (originMs: number) => void): () => void {
     this.stopSteps();
     let handle: { stop: () => void } | null = null;
     let cancelled = false;
     const begin = () => {
       const Tone = this.toneModule;
       if (cancelled || !Tone || !this.started) return;
-      handle = schedule(events, { clock: () => Tone.getContext().currentTime });
+      const scheduled = schedule(events, { clock: () => Tone.getContext().currentTime });
+      handle = scheduled;
+      onStart?.(this.toPerformanceMs(scheduled.origin));
     };
     if (this.started) begin();
     else void this.unlock().then(begin);
@@ -395,6 +404,25 @@ export class AudioService {
     };
     this.stopSteps = stop;
     return stop;
+  }
+
+  /**
+   * When audio-clock `time` will be heard, in `performance.now()` ms. `getOutputTimestamp` pairs the sample
+   * now leaving the speakers with its performance time, so it includes the output latency the browser knows
+   * about; without it (or before audio flows), `outputLatency` is added to the current time. Latency the
+   * browser can't see (Bluetooth headphones, a slow MIDI keyboard) is what tap calibration measures.
+   */
+  private toPerformanceMs(time: number): number {
+    const context = this.toneModule?.getContext() as
+      { currentTime: number; rawContext?: Partial<AudioContext> } | undefined;
+    if (!context) return performance.now();
+    const raw = context.rawContext;
+    const stamp = raw?.getOutputTimestamp?.();
+    if (stamp?.contextTime !== undefined && stamp.performanceTime) {
+      return stamp.performanceTime + (time - stamp.contextTime) * 1000;
+    }
+    const latency = raw?.outputLatency ?? raw?.baseLatency ?? 0;
+    return performance.now() + (time - context.currentTime + latency) * 1000;
   }
 
   private bookNote(note: TimedNote, time: number): void {

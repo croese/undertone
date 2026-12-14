@@ -411,7 +411,12 @@ export type NotationIssue =
    * A note starting off the beat runs over a beat the reader needs to see: the middle of a quadruple bar
    * (beat 3 of 4/4), or any beat in a compound meter. Write it as two tied notes.
    */
-  | { kind: 'hiddenBeat'; index: number; beat: number };
+  | { kind: 'hiddenBeat'; index: number; beat: number }
+  /**
+   * A tuplet group that isn't whole: two triplet eighths, say, where three fill a quarter (M5b: written
+   * rhythms). `start` and `end` are event indices.
+   */
+  | { kind: 'incompleteTuplet'; start: number; end: number };
 
 /**
  * What's wrong with how a rhythm is written in a time signature, meant to fill `bars` bars (by default as
@@ -451,6 +456,16 @@ export function notationIssues(
       }
     }
   });
+  for (const g of tupletGroups(events)) {
+    // A whole group lasts `normal` of its shortest value: a triplet of eighths (or of a quarter and an
+    // eighth) lasts two eighths.
+    const group = events.slice(g.start, g.end + 1);
+    const span = eventsTicks(group);
+    const shortest = Math.min(...group.map((e) => valueTicks(e.duration.value)));
+    if (span !== shortest * g.tuplet.normal) {
+      issues.push({ kind: 'incompleteTuplet', start: g.start, end: g.end });
+    }
+  }
   for (const group of options.beams ?? []) {
     if (!isAcceptedBeamGroup(events, group, ts)) {
       issues.push({ kind: 'beamAcrossBeat', group: [...group] });

@@ -142,6 +142,14 @@ describe('notation issues (§4.6)', () => {
     expect(isWellWritten(parseRhythm('q. 8 8 8'), ts('6/8'))).toBe(true);
   });
 
+  it('finds tuplet groups that are not whole (M5b)', () => {
+    expect(isWellWritten(parseRhythm('3[8 8 8] q h'), ts('4/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('3[q 8] q h'), ts('4/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('2[8 8] q.'), ts('6/8'))).toBe(true);
+    const issues = notationIssues(parseRhythm('3[8 8] q q q'), ts('4/4'));
+    expect(issues).toContainEqual({ kind: 'incompleteTuplet', start: 0, end: 1 });
+  });
+
   it('finds wrong lengths, notes across bar lines and hidden beats', () => {
     expect(notationIssues(parseRhythm('q q q q q'), ts('4/4'), { bars: 1 })).toEqual([
       { kind: 'tooLong', ticks: 5 * valueTicks('q'), expected: barTicks(ts('4/4')) },

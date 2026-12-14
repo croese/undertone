@@ -361,6 +361,21 @@ describe('AudioService: playback route (MIDI out)', () => {
     vi.useRealTimers();
   });
 
+  it('says when timed playback starts, on the performance clock (M5b)', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    const now = performance.now();
+    const onStart = vi.fn();
+    audio.playTimed([], [{ at: 0, level: 'bar' }], { onStart });
+    // No output timestamp in the fake: now + the scheduler's 0.1 s delay.
+    expect(onStart).toHaveBeenCalledOnce();
+    expect(onStart.mock.calls[0]?.[0]).toBeCloseTo(now + 100, -1);
+    vi.useRealTimers();
+  });
+
   it('runs clicks until stopped, after starting audio if needed', async () => {
     vi.useFakeTimers();
     const fake = fakeTone();
