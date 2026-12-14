@@ -4,6 +4,30 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · M6 decisions (harmony, chapters 9 and 16–23)
+
+Asked and decided by the user (§10b):
+- **Three parts, one version.** The chapters have 48 book sections between them (practice pages left out), plus
+  three tools.
+  - M6a: chapter 9 (progression and function), 16 (figured bass) and 17–18 (secondary chords); chromatic
+    Roman numerals in the engine; the progression builder.
+  - M6b: chapters 19–21 (mixture, the Neapolitan, augmented sixths), and melodic dictation with rhythm (carried
+    over from M5).
+  - M6c: chapters 22–23 (modulation, enharmonic modulation) and the pivot-chord finder.
+  - One version (0.7.0) and one tag, after M6c.
+  - *Alt:* two parts (the second about 30 lessons); by layer (all tools first, then all lessons).
+- **One lesson per book section**, as for chapters 1–8, with the shortest sections folded into a neighbour:
+  about 40 lessons. *Alt:* one per topic (about 20; coarser progress, looser links to the book).
+- **The progression builder takes chords three ways:** a palette of the key's chords (diatonic first; secondary,
+  borrowed, Neapolitan and augmented sixths as their chapters land), typed Roman numerals (`I vi ii6 V7/V V`),
+  and chords played in on the keyboard (MIDI or on-screen, named as in the Live Namer). *Alt:* palette and
+  typing only; playing in only.
+- **Chromatic chords are labelled as in the book:** V7/V, vii°7/V and viiø7/V for secondary chords; ♭VI, ♭III,
+  iv and ♭VII for borrowed chords; N6 for the Neapolitan (also shown as ♭II6); It+6, Fr+6 and Ger+6. Figures stay
+  stacked (V⁶₅/V). *Alt:* ♭II⁶ first, and It⁶, Fr⁴₃, Ger⁶₅ (common in other textbooks).
+
+---
+
 ## 2026-12-14 · M5b decisions (tapping, writing rhythms, chapter 4 placement)
 
 Asked and decided by the user (§10b):
