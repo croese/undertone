@@ -58,8 +58,8 @@ describe('romanNumeral (diatonic, book ch. 7–8)', () => {
   it('returns null for sus chords, and chromatic chords that are no secondary chord', () => {
     expect(rn('Csus4', 'C', 'major')).toBeNull();
     expect(rn('C6', 'C', 'major')).toBeNull();
-    expect(romanNumeral(makeChord(parsePitchName('E♭'), 'maj'), key('C', 'major'))).toBeNull();
-    const [chord] = withRomanNumerals([makeChord(parsePitchName('E♭'), 'maj')], key('C', 'major'));
+    expect(romanNumeral(makeChord(parsePitchName('F♯'), 'maj'), key('C', 'major'))).toBeNull();
+    const [chord] = withRomanNumerals([makeChord(parsePitchName('F♯'), 'maj')], key('C', 'major'));
     expect(chord?.roman).toBeUndefined();
   });
 
@@ -176,6 +176,29 @@ describe('secondary chords (book ch. 17–18)', () => {
   it('names a dim7 played on a keyboard as the secondary chord the key suggests', () => {
     const [played] = identifyChord([66, 69, 72, 75], C);
     expect(played && romanNumeral(played, C)?.text).toBe('vii°7/V');
+  });
+});
+
+describe('mode mixture in major (book ch. 19; ♭VII for ch. 9.6)', () => {
+  it('names chords borrowed from the parallel minor, with ♭ for lowered roots', () => {
+    expect(
+      ['B♭', 'Fm', 'A♭', 'E♭', 'D°', 'Dø7', 'Cm', 'Gm'].map((s) => rn(s, 'C', 'major')),
+    ).toEqual(['♭VII', 'iv', '♭VI', '♭III', 'ii°', 'iiø7', 'i', 'v']);
+    expect(romanNumeral(parseChordSymbol('B♭'), key('C', 'major'))?.chromatic).toBe('mixture');
+    expect(rn('A♭/C', 'C', 'major')).toBe('♭VI6');
+  });
+
+  it('prefers a secondary reading, and borrows nothing in minor yet', () => {
+    expect(rn('E', 'C', 'major')).toBe('V/vi');
+    expect(rn('F♯', 'C', 'major')).toBeNull();
+    expect(rn('C', 'C', 'minor')).toBe('V/iv');
+  });
+
+  it('reads borrowed numerals back', () => {
+    const C = key('C', 'major');
+    expect(
+      ['♭VII', 'iv', '♭VI', '♭III', 'ii°', 'bVI'].map((t) => parseRoman(t, C)?.symbol),
+    ).toEqual(['B♭', 'Fm', 'A♭', 'E♭', 'D°', 'A♭']);
   });
 });
 

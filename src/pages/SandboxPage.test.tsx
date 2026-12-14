@@ -88,9 +88,9 @@ describe('Sandbox Live Namer', () => {
     hold(62, 66, 69);
     expect(screen.getByLabelText('V/V')).toBeInTheDocument(); // a secondary dominant (M6a)
     release(62, 66, 69);
-    hold(63, 67, 70);
+    hold(66, 70, 73);
     expect(screen.getByText('not diatonic in C major')).toBeInTheDocument();
-    release(63, 67, 70);
+    release(66, 70, 73);
     hold(60, 61, 62);
     expect(screen.getByText(/not a triad or seventh chord/)).toBeInTheDocument();
     release(60, 61, 62);

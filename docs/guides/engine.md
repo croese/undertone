@@ -79,6 +79,11 @@ major target). The analysis carries `applied` ("V" in V7/V) and the text `V6/5/i
 secondary at once (F7 in C minor is IV7, with the raised 6̂, or V7/VII) is named diatonically by `romanNumeral`;
 `secondaryReadings` lists the other names, since only where it goes decides (book §17.3).
 
+**Borrowed chords (mode mixture, book ch. 19).** Last, a chord in a major key whose notes all come from the
+parallel *natural* minor is named as it would be in minor, with ♭ before a root that's lower than in major:
+♭III, iv, ♭VI, ♭VII, ii°, iiø7 (`mixtureReading`, `chromatic: 'mixture'`). It arrived in M6a because chapter 9.6
+(the subtonic ♭VII in pop) needs it; minor keys' borrowed major tonic (the Picardy third) waits for M6b.
+
 **Reading numerals (M6a).** `parseRoman('V6/5/ii', key)` is the reverse: numeral, case, mark (° or `o`, ø, +,
 M), figures (`65` or `6/5`), and an optional target after a slash. A slash then a digit is a figure, a slash then
 a letter a target, so `V6/5/ii` is unambiguous. In minor, lower-case vii sits on the raised 7̂ and VII on the

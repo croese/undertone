@@ -51,7 +51,12 @@ export interface RomanAnalysis {
    * vii°7/ii. Undefined for diatonic chords.
    */
   applied?: string;
-  /** One-line text form: "V6/5", "viiø7", "IVM7", "ii°6", "V6/5/ii". */
+  /**
+   * How a chromatic chord got its name: a secondary chord (ch. 17–18) or a chord borrowed from the
+   * parallel minor (mode mixture, ch. 19: ♭VI, iv). Undefined for diatonic chords.
+   */
+  chromatic?: 'secondary' | 'mixture';
+  /** One-line text form: "V6/5", "viiø7", "IVM7", "ii°6", "V6/5/ii", "♭VII". */
   text: string;
 }
 
@@ -87,7 +92,7 @@ export function romanNumeral(
 ): RomanAnalysis | null {
   if (isLeadSheetOnly(chord.quality)) return null;
   if (!chord.tones.every((tone) => isInKey(tone, key)))
-    return secondaryReadings(chord, key)[0] ?? null;
+    return secondaryReadings(chord, key)[0] ?? mixtureReading(chord, key);
   return diatonicAnalysis(chord, key);
 }
 
@@ -215,6 +220,33 @@ export function secondaryChord(
   return makeChord(degreeNote(major, shape.degree), shape.quality, inversion);
 }
 
+/**
+ * A major key's chord borrowed from its parallel minor (mode mixture, book ch. 19): named as in minor, with
+ * ♭ before a root that's lower than in major: ♭III, iv, ♭VI, ♭VII, ii°, iiø7, i. The book's chapter 9.6
+ * already needs ♭VII (the subtonic in popular music). Null when it isn't one, or in a minor key (whose
+ * borrowed major tonic, the Picardy third, comes with chapter 19 in M6b).
+ */
+export function mixtureReading(
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
+  key: KeyContext,
+): RomanAnalysis | null {
+  if (key.mode !== 'major') return null;
+  const minor = makeKey(key.tonic, 'minor');
+  // Natural minor only: the raised 6̂ and 7̂ of minor are the major key's own notes.
+  const natural = [1, 2, 3, 4, 5, 6, 7].map((d) => degreeNote(minor, d));
+  if (!chord.tones.every((t) => natural.some((n) => samePitchName(n, t)))) return null;
+  const base = diatonicAnalysis(chord, minor);
+  const degree = degreeOfLetter(key, chord.root.letter);
+  const flat = degreeNote(key, degree).accidental > chord.root.accidental ? '♭' : '';
+  const numeral = flat + base.numeral;
+  return {
+    ...base,
+    numeral,
+    chromatic: 'mixture',
+    text: numeral + base.qualityMark + base.figures.join('/'),
+  };
+}
+
 /** Every reading of a chord as a secondary chord in a key, dominants first. */
 export function secondaryReadings(
   chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
@@ -238,6 +270,7 @@ export function secondaryReadings(
         ...own,
         degree: degreeOfLetter(key, chord.root.letter),
         applied,
+        chromatic: 'secondary',
         text: `${own.text}/${applied}`,
       });
     }

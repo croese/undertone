@@ -26,6 +26,16 @@ Asked and decided by the user (§10b):
   iv and ♭VII for borrowed chords; N6 for the Neapolitan (also shown as ♭II6); It+6, Fr+6 and Ger+6. Figures stay
   stacked (V⁶₅/V). *Alt:* ♭II⁶ first, and It⁶, Fr⁴₃, Ger⁶₅ (common in other textbooks).
 
+Settled while building (M6a, not user-facing choices):
+- **Borrowed chords in major are named from M6a**, not M6b: chapter 9.6 (the subtonic ♭VII in popular music)
+  needs ♭VII, and the progression builder should accept it. A major key's chord made of the parallel natural
+  minor's notes is named as in minor, with ♭ on lowered roots (♭III, iv, ♭VI, ♭VII, ii°). The order is diatonic,
+  then secondary, then borrowed, so E major in C is V/vi. The mixture lessons and drills stay in M6b, with the
+  Picardy third.
+- **A chord that's diatonic and secondary at once is named diatonically** (F7 in C minor is IV7, using the raised
+  6̂ the engine counts as diatonic; `secondaryReadings` also gives V7/VII), since book §17.3 says only where it
+  goes decides.
+
 ---
 
 ## 2026-12-14 · M5b decisions (tapping, writing rhythms, chapter 4 placement)
