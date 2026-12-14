@@ -9,6 +9,7 @@ import { formatKey, key, keyFromDegree, keyFromSignature, signatureCount, type M
 import { PIANO_HIGHEST, PIANO_LOWEST } from './midi';
 import {
   formatPitch,
+  formatPitchName,
   parsePitch,
   parsePitchName,
   pitchClass,
@@ -24,7 +25,9 @@ import {
   parseTimeSignature,
   singleValue,
 } from './rhythm';
-import { romanNumeral } from './roman';
+import { realizeFigures } from './figuredBass';
+import { circleOfFifths, harmonicFunction } from './progression';
+import { parseRoman, romanNumeral, secondaryReadings } from './roman';
 import { scale, type ScaleType } from './scale';
 
 interface Case {
@@ -105,6 +108,37 @@ const checks: Record<string, (c: Case) => void> = {
     const [played] = identifyChord(voiceChord(chord, 3).map(pitchToMidi), k);
     expect(played?.symbol).toBe(chord.symbol);
     expect(played && romanNumeral(played, k)?.text).toBe(str(c, 'roman'));
+  },
+  romanToNotes(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const chord = parseRoman(str(c, 'roman'), k);
+    const notes = strs(c, 'notes');
+    expect(chord && formatPitchName(chord.bass)).toBe(notes[0]);
+    expect(chord?.tones.map(formatPitchName).sort()).toEqual([...notes].sort());
+    // And back: the chord's numeral is the one we started from (or, for a chord that is also diatonic,
+    // one of its secondary readings).
+    if (c.secondaryOnly) {
+      expect(chord && secondaryReadings(chord, k).map((a) => a.text)).toContain(str(c, 'roman'));
+    } else {
+      expect(chord && romanNumeral(chord, k)?.text).toBe(str(c, 'roman'));
+    }
+  },
+  circleOfFifths(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    expect(circleOfFifths(k).map((chord) => romanNumeral(chord, k)?.text)).toEqual(
+      strs(c, 'romans'),
+    );
+  },
+  function(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const chord = parseRoman(str(c, 'roman'), k);
+    const analysis = chord && romanNumeral(chord, k);
+    expect(analysis && harmonicFunction(analysis)).toBe(str(c, 'function'));
+  },
+  figures(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const notes = realizeFigures(parsePitchName(str(c, 'bass')), str(c, 'figures'), k);
+    expect(notes?.map(formatPitchName)).toEqual(strs(c, 'notes'));
   },
   meter(c) {
     const meter = meterOf(parseTimeSignature(str(c, 'timeSignature')));

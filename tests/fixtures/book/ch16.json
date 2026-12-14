@@ -1,0 +1,206 @@
+{
+  "chapter": 16,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/FiguredBassPracticeExercises.html",
+  "notes": "16.6.1-3: questions are images; the answers give lead-sheet symbols and Roman numerals with figures, so each item's key is inferred from its numeral (keyInferred). Figures cases (derived) realize a bass note and figures in a key, following section 16.2's tables and the usual rule that an accidental alone alters the third above the bass.",
+  "cases": [
+    {
+      "ref": "16.6.1.1",
+      "kind": "roman",
+      "symbol": "C/G",
+      "key": "C",
+      "mode": "major",
+      "roman": "I6/4",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.1.2",
+      "kind": "roman",
+      "symbol": "B°/D",
+      "key": "C",
+      "mode": "major",
+      "roman": "vii°6",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.1.3",
+      "kind": "roman",
+      "symbol": "Dm/A",
+      "key": "C",
+      "mode": "major",
+      "roman": "ii6/4",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.1.4",
+      "kind": "roman",
+      "symbol": "G",
+      "key": "C",
+      "mode": "major",
+      "roman": "V",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.2.1",
+      "kind": "roman",
+      "symbol": "Em7/G",
+      "key": "C",
+      "mode": "major",
+      "roman": "iii6/5",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.2.2",
+      "kind": "roman",
+      "symbol": "G7/F",
+      "key": "C",
+      "mode": "major",
+      "roman": "V4/2",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.2.3",
+      "kind": "roman",
+      "symbol": "Cmaj7/G",
+      "key": "C",
+      "mode": "major",
+      "roman": "IM4/3",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.2.4",
+      "kind": "roman",
+      "symbol": "Fmaj7",
+      "key": "C",
+      "mode": "major",
+      "roman": "IVM7",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.3.1",
+      "kind": "roman",
+      "symbol": "D°/F",
+      "key": "C",
+      "mode": "minor",
+      "roman": "ii°6",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.3.2",
+      "kind": "roman",
+      "symbol": "A♯°7/G",
+      "key": "B",
+      "mode": "minor",
+      "roman": "vii°4/2",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.3.3",
+      "kind": "roman",
+      "symbol": "Eø7",
+      "key": "F",
+      "mode": "major",
+      "roman": "viiø7",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.6.3.4",
+      "kind": "roman",
+      "symbol": "Dmaj7/F♯",
+      "key": "D",
+      "mode": "major",
+      "roman": "IM6/5",
+      "keyInferred": true
+    },
+    {
+      "ref": "16.2.a",
+      "kind": "figures",
+      "bass": "C",
+      "figures": "",
+      "key": "C",
+      "mode": "major",
+      "notes": ["C", "E", "G"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.b",
+      "kind": "figures",
+      "bass": "E",
+      "figures": "6",
+      "key": "C",
+      "mode": "major",
+      "notes": ["E", "G", "C"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.c",
+      "kind": "figures",
+      "bass": "G",
+      "figures": "6/4",
+      "key": "C",
+      "mode": "major",
+      "notes": ["G", "C", "E"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.d",
+      "kind": "figures",
+      "bass": "G",
+      "figures": "7",
+      "key": "C",
+      "mode": "major",
+      "notes": ["G", "B", "D", "F"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.e",
+      "kind": "figures",
+      "bass": "B",
+      "figures": "6/5",
+      "key": "C",
+      "mode": "major",
+      "notes": ["B", "D", "F", "G"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.f",
+      "kind": "figures",
+      "bass": "D",
+      "figures": "4/3",
+      "key": "C",
+      "mode": "major",
+      "notes": ["D", "F", "G", "B"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.g",
+      "kind": "figures",
+      "bass": "F",
+      "figures": "4/2",
+      "key": "C",
+      "mode": "major",
+      "notes": ["F", "G", "B", "D"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.h",
+      "kind": "figures",
+      "bass": "E",
+      "figures": "♯",
+      "key": "A",
+      "mode": "minor",
+      "notes": ["E", "G♯", "B"],
+      "derived": true
+    },
+    {
+      "ref": "16.2.i",
+      "kind": "figures",
+      "bass": "G♯",
+      "figures": "6",
+      "key": "A",
+      "mode": "minor",
+      "notes": ["G♯", "B", "E"],
+      "derived": true
+    }
+  ]
+}

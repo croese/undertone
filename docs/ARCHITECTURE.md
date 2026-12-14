@@ -101,7 +101,9 @@ Guide: [guides/engine.md](guides/engine.md).
 | `scale.ts` | Scales as interval lists (major, three minors, modes, pentatonics, blues, bebop, whole-tone, octatonic); scale-degree names. |
 | `key.ts` | `KeyContext`; signatures by line-of-fifths arithmetic; relative/parallel keys; a key's note collection (minor includes raised 6̂/7̂); key from a degree name; Krumhansl–Kessler key finding. |
 | `chord.ts` | Chord templates, lead-sheet symbols (parse + print), close voicing, and `identifyChord`: every reading of a note set, spelled from the key and ranked. |
-| `roman.ts` | Diatonic Roman numerals with figured-bass inversions (chromatic functions in M6); `diatonicChord` builds the triad or seventh on a degree (M3). |
+| `roman.ts` | Roman numerals with figured-bass inversions: diatonic (M1) and secondary chords, V7/V or vii°7/ii (M6a); `diatonicChord` builds the triad or seventh on a degree (M3), `secondaryChord` a secondary chord (M6a); `parseRoman` reads a numeral ("V6/5/ii") in a key. Mixture, the Neapolitan and augmented sixths come in M6b. |
+| `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a). |
+| `figuredBass.ts` | Figured bass (book ch. 16, M6a): a bass note and figures → the notes above it in a key, with accidentals. |
 | `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, close upper voices, smooth motion, a chosen top note at the end (M3). |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
@@ -113,7 +115,7 @@ Guide: [guides/engine.md](guides/engine.md).
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* voiceLeading (M7), postTonal (M9). Chromatic Roman numerals (M6).
+*Planned:* voiceLeading (M7), postTonal (M9). Mixture, Neapolitan and augmented-sixth numerals (M6b).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing

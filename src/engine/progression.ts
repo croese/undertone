@@ -1,0 +1,145 @@
+/**
+ * Harmonic progression and function (book ch. 9, M6a): what each chord does in a key, the harmonic
+ * flowchart of usual next chords, the circle-of-fifths progression, and reading a progression written as
+ * Roman numerals ("I vi ii6 V7 I").
+ *
+ * Functions follow book §9.4: tonic (I), tonic prolongation (vi, iii), pre-dominant (IV, ii) and dominant
+ * (V, vii°). The flowchart moves T → (TP) → PD → D → T. Its two named exceptions are allowed too: the
+ * plagal IV → I and the deceptive V → vi. A cadential I⁶₄ before V is part of the dominant (§9.4, 16.3).
+ * Secondary chords (ch. 17–18) are dominants of their target, so they lead to it.
+ */
+import type { ChordId } from './chord';
+import type { KeyContext } from './key';
+import { diatonicChord, parseRoman, type RomanAnalysis, romanNumeral } from './roman';
+
+export type HarmonicFunction = 'tonic' | 'tonicProlongation' | 'predominant' | 'dominant';
+
+export const FUNCTION_NAMES: Record<HarmonicFunction, string> = {
+  tonic: 'tonic',
+  tonicProlongation: 'tonic prolongation',
+  predominant: 'pre-dominant',
+  dominant: 'dominant',
+};
+
+/** Function by the root's scale degree (book §9.4). */
+const BY_DEGREE: Record<number, HarmonicFunction> = {
+  1: 'tonic',
+  2: 'predominant',
+  3: 'tonicProlongation',
+  4: 'predominant',
+  5: 'dominant',
+  6: 'tonicProlongation',
+  7: 'dominant',
+};
+
+/** Is this the cadential six-four: a tonic triad in second inversion (§16.3)? */
+export function isCadentialSixFour(a: RomanAnalysis): boolean {
+  return a.applied === undefined && a.degree === 1 && a.figures.join('/') === '6/4';
+}
+
+/**
+ * A chord's harmonic function in a key, or null where the book's flowchart doesn't place it: the
+ * subtonic VII in minor (which works as V/III, or in popular music as a dominant substitute, §9.6).
+ * Secondary chords are dominants (of their target). With `next`, a cadential I⁶₄ going to V is dominant.
+ */
+export function harmonicFunction(a: RomanAnalysis, next?: RomanAnalysis): HarmonicFunction | null {
+  if (a.applied !== undefined) return 'dominant';
+  if (isCadentialSixFour(a) && next?.degree === 5 && next.applied === undefined) return 'dominant';
+  if (a.degree === 7 && a.numeral === 'VII') return null;
+  return BY_DEGREE[a.degree] ?? null;
+}
+
+/**
+ * The flowchart's usual next chords from a diatonic chord, by scale degree (book §9.4.1): I goes anywhere;
+ * iii → vi or IV; vi → ii or IV; IV → ii, V or vii° (or back to I, plagal); ii → V or vii°; V → I (or vi,
+ * deceptive); vii° → I. A cadential I⁶₄ goes to V.
+ */
+export const FLOWCHART: Record<number, readonly number[]> = {
+  1: [2, 3, 4, 5, 6, 7],
+  3: [6, 4],
+  6: [2, 4],
+  4: [2, 5, 7, 1],
+  2: [5, 7],
+  5: [1, 6],
+  7: [1],
+};
+
+/** Why a step from one chord to the next goes against the flowchart, or null if it's a usual one. */
+export function flowchartIssue(from: RomanAnalysis, to: RomanAnalysis): string | null {
+  // A secondary chord resolves to its target; a chord may move to a secondary chord of a chord it could
+  // move to (V/V stands in front of V, so ii → V/V is as usual as ii → V).
+  if (from.applied !== undefined) {
+    return to.applied === undefined && targetDegreeOf(from) === to.degree
+      ? null
+      : `${from.text} usually resolves to ${from.applied}.`;
+  }
+  const toDegree = to.applied === undefined ? to.degree : targetDegreeOf(to);
+  if (isCadentialSixFour(from)) {
+    return to.degree === 5 && to.applied === undefined
+      ? null
+      : `The cadential ${from.text} goes to V.`;
+  }
+  if (toDegree === undefined) return null;
+  if (from.degree === toDegree && to.applied === undefined) return null; // a chord repeated or re-voiced
+  if (from.degree === 1) return null;
+  const usual = FLOWCHART[from.degree] ?? [];
+  if (usual.includes(toDegree)) return null;
+  // A pre-dominant may go to the cadential I⁶₄, which belongs to the dominant.
+  if ((from.degree === 2 || from.degree === 4) && isCadentialSixFour(to)) return null;
+  return `${from.text} → ${to.text} goes against the usual flow (${FUNCTION_NAMES[BY_DEGREE[from.degree] ?? 'tonic']} → ${FUNCTION_NAMES[BY_DEGREE[toDegree] ?? 'tonic']}).`;
+}
+
+const NUMERAL_DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/** The degree of a secondary chord's target ("V" in V7/V → 5). */
+function targetDegreeOf(a: RomanAnalysis): number | undefined {
+  if (a.applied === undefined) return undefined;
+  const numeral = /(VII|VI|V|IV|III|II|I)$/i.exec(a.applied)?.[1];
+  return numeral ? NUMERAL_DEGREES.indexOf(numeral.toUpperCase()) + 1 : undefined;
+}
+
+/** The circle-of-fifths progression (book §9.1): roots fall by fifths through every degree, I to I. */
+export function circleOfFifths(key: KeyContext): ChordId[] {
+  return [1, 4, 7, 3, 6, 2, 5, 1].map((degree) =>
+    // In minor the circle passes through the subtonic VII (it's on its way to III), not vii°.
+    key.mode === 'minor' && degree === 7
+      ? (parseRoman('VII', key) as ChordId)
+      : diatonicChord(key, degree),
+  );
+}
+
+export interface ProgressionChord {
+  /** The numeral as written. */
+  text: string;
+  chord: ChordId;
+  analysis: RomanAnalysis;
+  /** Length in beats (written `V7:2`); 1 when not given. */
+  beats: number;
+}
+
+export type ParsedProgression =
+  { ok: true; chords: ProgressionChord[] } | { ok: false; error: string; index: number };
+
+/**
+ * Reads a progression written as Roman numerals separated by spaces or dashes: "I vi ii6 V7 I",
+ * "I–IV–V7/V–V". A chord may carry a length in beats: "I:2". Bar lines ("|") are ignored.
+ */
+export function parseProgression(text: string, key: KeyContext): ParsedProgression {
+  const tokens = text.split(/[\s|–—,-]+/).filter((t) => t.length > 0);
+  const chords: ProgressionChord[] = [];
+  for (const [index, token] of tokens.entries()) {
+    const m = /^(.*?)(?::(\d+(?:\.\d+)?))?$/.exec(token);
+    const numeral = m?.[1] ?? token;
+    const beats = m?.[2] ? Number(m[2]) : 1;
+    const chord = parseRoman(numeral, key);
+    const analysis = chord ? romanNumeral(chord, key) : null;
+    if (!chord || !analysis) {
+      return { ok: false, error: `"${numeral}" isn't a Roman numeral this app knows.`, index };
+    }
+    if (!(beats > 0 && beats <= 16)) {
+      return { ok: false, error: `"${token}": a chord lasts 1 to 16 beats.`, index };
+    }
+    chords.push({ text: numeral, chord, analysis, beats });
+  }
+  return { ok: true, chords };
+}

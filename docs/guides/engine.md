@@ -68,7 +68,36 @@ Inversion = which chord member is lowest; `figuredBass` turns that into "6", "6/
 ### Roman numerals ([`roman.ts`](../../src/engine/roman.ts))
 For a chord whose notes are all in the key: the degree is the root's letter distance from the tonic, the case
 comes from the quality (upper = major/augmented, lower = minor/diminished), then the marks ° ø + M and the
-figures: `V6/5`, `viiø7`, `IVM7`. The UI stacks the figures (V⁶₅). Chromatic chords return `null` until M6.
+figures: `V6/5`, `viiø7`, `IVM7`. The UI stacks the figures (V⁶₅).
+
+**Secondary chords (M6a, book ch. 17–18).** A chord with a note outside the key gets a second try: is it the
+V, V7, vii°, vii°7 or viiø7 *of* a diatonic chord? Only major and minor chords can be tonicized
+(`tonicizable`): ii, iii, IV, V, vi in major; III, iv, V, VI and the subtonic VII in minor. `secondaryChord(key,
+target, type)` builds one from the target's root: the dominant is a fifth above it, the leading tone a half step
+below, and the chord quality fills in the rest (so vii°7/x always has the target's ♭6̂, viiø7/x only exists for a
+major target). The analysis carries `applied` ("V" in V7/V) and the text `V6/5/ii`. A chord that's diatonic and
+secondary at once (F7 in C minor is IV7, with the raised 6̂, or V7/VII) is named diatonically by `romanNumeral`;
+`secondaryReadings` lists the other names, since only where it goes decides (book §17.3).
+
+**Reading numerals (M6a).** `parseRoman('V6/5/ii', key)` is the reverse: numeral, case, mark (° or `o`, ø, +,
+M), figures (`65` or `6/5`), and an optional target after a slash. A slash then a digit is a figure, a slash then
+a letter a target, so `V6/5/ii` is unambiguous. In minor, lower-case vii sits on the raised 7̂ and VII on the
+subtonic, as the book writes them.
+
+### Progressions and function ([`progression.ts`](../../src/engine/progression.ts), M6a)
+Book §9.4's four functions by the root's degree: tonic (I), tonic prolongation (vi, iii), pre-dominant (IV, ii),
+dominant (V, vii°). Secondary chords are dominants of their target; a cadential I⁶₄ before V is dominant; the
+subtonic VII in minor has no function in the flowchart (it's V/III, or a pop dominant substitute, §9.6).
+`FLOWCHART` lists the usual next chords per degree, and `flowchartIssue(from, to)` explains a step against it
+("V → IV goes against the usual flow (dominant → pre-dominant)"), allowing the plagal IV → I and deceptive V → vi.
+`circleOfFifths(key)` is §9.1's progression (I IV vii° iii vi ii V I; VII instead of vii° in minor), and
+`parseProgression('I vi ii6 V7:2 I', key)` reads a progression for the builder, with lengths in beats.
+
+### Figured bass ([`figuredBass.ts`](../../src/engine/figuredBass.ts), M6a)
+`realizeFigures(bass, '6/5', key)` → the notes above a bass: figures are intervals above it, counted by letter,
+each note taking the key signature, so in A minor `E 7` is E G B D and `E ♯7` raises the D. A lone accidental
+alters the third (`E ♯` = E G♯ B, the dominant in minor). The abbreviations (6 = 6/3, 6/5 = 6/5/3 …) expand
+first.
 
 The other way round (M3), `diatonicChord(key, degree, seventh, inversion)` builds the chord on a degree by
 stacking every other scale note. In minor it uses the raised leading tone for chords on 5̂ and 7̂ (V, vii°),
@@ -147,6 +176,8 @@ every value down to a 32nd, double-dotted or inside a triplet, duplet or quadrup
 - **Add a scale:** one entry in `SCALE_INTERVALS`.
 - **New chapter:** add `tests/fixtures/book/chNN.json` first (see the existing files' `notes` for how cases are
   chosen), watch them fail, then implement.
+- **Add a chromatic chord kind (M6b):** extend `romanNumeral`'s fallback after `secondaryReadings`, give the
+  analysis a way to say what it is (as `applied` does), and teach `parseRoman` its prefix (♭VI, N6, It+6).
 - **Pitfalls:** the octave belongs to the letter (C♭4 is MIDI 59); minor keys accept raised 6̂/7̂; ranking changes
   can quietly change what the Live Namer shows, so `book.test.ts` checks both written and played (MIDI) input.
 
