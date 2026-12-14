@@ -1,0 +1,208 @@
+import {
+  barTicks,
+  bars,
+  beamGroups,
+  beatsOf,
+  durationName,
+  durationTicks,
+  eventsTicks,
+  formatRhythm,
+  formatTimeSignature,
+  isAcceptedBeamGroup,
+  isWellWritten,
+  meterName,
+  meterOf,
+  notationIssues,
+  parseRhythm,
+  parseTimeSignature,
+  rhythmTiming,
+  scaleRhythm,
+  singleValue,
+  soundingNotes,
+  tupletGroups,
+  valueTicks,
+  WHOLE,
+} from './rhythm';
+
+const ts = parseTimeSignature;
+
+describe('durations', () => {
+  it('counts ticks exactly, with dots and tuplets', () => {
+    expect(valueTicks('q')).toBe(WHOLE / 4);
+    expect(durationTicks({ value: 'h', dots: 1 })).toBe(valueTicks('h') + valueTicks('q'));
+    expect(durationTicks({ value: 'q', dots: 2 })).toBe(
+      valueTicks('q') + valueTicks('8') + valueTicks('16'),
+    );
+    expect(eventsTicks(parseRhythm('3[8 8 8]'))).toBe(valueTicks('q'));
+    // Every value down to a 32nd, dotted twice or in a triplet, is a whole number of ticks.
+    for (const text of ['32..', '3[32 32 32]', '2[32 32]', '4[32 32 32 32]']) {
+      for (const e of parseRhythm(text))
+        expect(Number.isInteger(durationTicks(e.duration))).toBe(true);
+    }
+  });
+
+  it('names values and finds a single value for a sum', () => {
+    expect(durationName({ value: 'q', dots: 1 })).toBe('dotted quarter note');
+    expect(durationName({ value: 'h', dots: 2 }, true)).toBe('double-dotted half rest');
+    expect(durationName(parseRhythm('3[8 8 8]')[0]?.duration ?? { value: 'w', dots: 0 })).toBe(
+      'triplet eighth note',
+    );
+    expect(singleValue(valueTicks('q') * 3)).toEqual({ value: 'h', dots: 1 });
+    expect(singleValue(valueTicks('q') * 5)).toBeNull();
+  });
+
+  it('counts beats in a meter', () => {
+    expect(beatsOf({ value: 'q', dots: 1 }, ts('4/4'))).toBe(1.5);
+    expect(beatsOf({ value: 'q', dots: 1 }, ts('6/8'))).toBe(1);
+    expect(beatsOf({ value: 'h', dots: 0 }, ts('2/2'))).toBe(1);
+  });
+});
+
+describe('time signatures and meter', () => {
+  it('parses and classifies', () => {
+    expect(formatTimeSignature(ts('12/8'))).toBe('12/8');
+    expect(() => ts('3/5')).toThrow();
+    expect(() => ts('x')).toThrow();
+    const m = meterOf(ts('9/8'));
+    expect(m && meterName(m)).toBe('compound triple');
+    expect(m?.beat).toEqual({ value: 'q', dots: 1 });
+    expect(m?.divisionTicks).toBe(valueTicks('8'));
+    expect(meterOf(ts('2/2'))?.beat).toEqual({ value: 'h', dots: 0 });
+    expect(meterOf(ts('5/4'))).toBeNull();
+    expect(barTicks(ts('6/8'))).toBe(valueTicks('h') + valueTicks('q'));
+  });
+});
+
+describe('rhythm text', () => {
+  it('round-trips rests, dots, ties and tuplets', () => {
+    for (const text of ['q. 8 3[8 8 8] h~ 8 r8', 'r16 16 8. 2[8 8]', '4[8 8 8 8] rq.']) {
+      expect(formatRhythm(parseRhythm(text))).toBe(text);
+    }
+    expect(parseRhythm('rq')[0]).toEqual({ duration: { value: 'q', dots: 0 }, rest: true });
+  });
+
+  it('rejects bad input', () => {
+    for (const bad of ['x', 'q...', '3[8 8', '8]', '3[3[8]]']) {
+      expect(() => parseRhythm(bad)).toThrow();
+    }
+  });
+
+  it('scales a rhythm to other note values', () => {
+    expect(formatRhythm(scaleRhythm(parseRhythm('q. 8 3[8 8 8] r16'), 1))).toBe('h. q 3[q q q] r8');
+    expect(formatRhythm(scaleRhythm(parseRhythm('q 8'), -1))).toBe('8 16');
+    expect(() => scaleRhythm(parseRhythm('w'), 1)).toThrow();
+  });
+
+  it('splits tuplet groups', () => {
+    expect(tupletGroups(parseRhythm('3[8 8 8] 3[8 8 8] q')).map((g) => [g.start, g.end])).toEqual([
+      [0, 2],
+      [3, 5],
+    ]);
+  });
+});
+
+describe('bars, beams and sounding notes', () => {
+  it('puts events in bars and joins ties', () => {
+    const r = parseRhythm('h h~ q q h');
+    expect(bars(r, ts('4/4'))).toEqual([
+      [0, 1],
+      [2, 3, 4],
+    ]);
+    expect(soundingNotes(r).map((n) => n.length)).toEqual([
+      valueTicks('h'),
+      valueTicks('h') + valueTicks('q'),
+      valueTicks('q'),
+      valueTicks('h'),
+    ]);
+    expect(soundingNotes(parseRhythm('q rq q'))).toHaveLength(2);
+  });
+
+  it('beams within beats (dotted beats in compound meters)', () => {
+    expect(beamGroups(parseRhythm('8 8 8 8 q 16 16 16 16'), ts('4/4'))).toEqual([
+      [0, 1],
+      [2, 3],
+      [5, 6, 7, 8],
+    ]);
+    expect(beamGroups(parseRhythm('8 8 8 8 8 8'), ts('6/8'))).toEqual([
+      [0, 1, 2],
+      [3, 4, 5],
+    ]);
+    expect(beamGroups(parseRhythm('8. 16 r8 8 3[8 8 8] q'), ts('4/4'))).toEqual([
+      [0, 1],
+      [4, 5, 6],
+    ]);
+  });
+});
+
+describe('notation issues (§4.6)', () => {
+  it('accepts well-written rhythms, including division-level syncopation', () => {
+    expect(isWellWritten(parseRhythm('q q h'), ts('4/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('8 q 8'), ts('2/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('8 q 8 h'), ts('4/4'))).toBe(true);
+    expect(isWellWritten(parseRhythm('q. 8 8 8'), ts('6/8'))).toBe(true);
+  });
+
+  it('finds wrong lengths, notes across bar lines and hidden beats', () => {
+    expect(notationIssues(parseRhythm('q q q q q'), ts('4/4'), { bars: 1 })).toEqual([
+      { kind: 'tooLong', ticks: 5 * valueTicks('q'), expected: barTicks(ts('4/4')) },
+    ]);
+    expect(notationIssues(parseRhythm('q q q'), ts('4/4'))[0]?.kind).toBe('tooShort');
+    expect(notationIssues(parseRhythm('h. h q'), ts('4/4'))).toContainEqual({
+      kind: 'acrossBarline',
+      index: 1,
+    });
+    // 4/4: a quarter on the "and" of 2 hides the middle of the bar.
+    expect(notationIssues(parseRhythm('q 8 q 8 q'), ts('4/4'))).toEqual([
+      { kind: 'hiddenBeat', index: 2, beat: 3 },
+    ]);
+    // 6/8: a quarter on the third eighth hides beat 2.
+    expect(notationIssues(parseRhythm('q q q'), ts('6/8'))).toEqual([
+      { kind: 'hiddenBeat', index: 1, beat: 2 },
+    ]);
+  });
+
+  it('finds beams that cross a beat', () => {
+    const r = parseRhythm('8 8 8 8 h');
+    expect(notationIssues(r, ts('4/4'), { beams: [[1, 2]] })).toEqual([
+      { kind: 'beamAcrossBeat', group: [1, 2] },
+    ]);
+    expect(notationIssues(r, ts('4/4'), { beams: beamGroups(r, ts('4/4')) })).toEqual([]);
+    // Half-bar beaming in 4/4 is a common convention, not an issue.
+    expect(notationIssues(r, ts('4/4'), { beams: [[0, 1, 2, 3]] })).toEqual([]);
+  });
+
+  it('accepts beam groupings that some convention uses, and nothing else', () => {
+    const eighths = (n: number) => parseRhythm(Array.from({ length: n }, () => '8').join(' '));
+    const accepted = (n: number, sig: string, group: number[]) =>
+      isAcceptedBeamGroup(eighths(n), group, ts(sig));
+    // Inside one beat (the book's rule).
+    expect(accepted(8, '4/4', [2, 3])).toBe(true);
+    expect(accepted(6, '6/8', [3, 4, 5])).toBe(true);
+    // Whole beats: all of 2/4, either half of 4/4, 4+2 or the whole bar in 3/4.
+    expect(accepted(4, '2/4', [0, 1, 2, 3])).toBe(true);
+    expect(accepted(8, '4/4', [0, 1, 2, 3])).toBe(true);
+    expect(accepted(8, '4/4', [4, 5, 6, 7])).toBe(true);
+    expect(accepted(6, '3/4', [0, 1, 2, 3])).toBe(true);
+    expect(accepted(6, '3/4', [0, 1, 2, 3, 4, 5])).toBe(true);
+    // Wrong in every convention: across the middle of 4/4, compound in twos, simple in threes.
+    expect(accepted(8, '4/4', [2, 3, 4, 5])).toBe(false);
+    expect(accepted(8, '4/4', [0, 1, 2, 3, 4, 5, 6, 7])).toBe(false);
+    expect(accepted(6, '6/8', [2, 3])).toBe(false);
+    expect(accepted(6, '3/4', [0, 1, 2])).toBe(false);
+    expect(accepted(4, '2/4', [1, 2])).toBe(false);
+  });
+});
+
+describe('timing', () => {
+  it('times notes by the meter’s beat', () => {
+    expect(rhythmTiming(parseRhythm('q q~ 8 r8'), ts('4/4'), 120)).toEqual([
+      { index: 0, start: 0, length: 0.5 },
+      { index: 1, start: 0.5, length: 0.75 },
+    ]);
+    // 6/8 at 60: the dotted quarter is one second.
+    const starts = rhythmTiming(parseRhythm('q. 8 8 8'), ts('6/8'), 60).map((n) => n.start);
+    [0, 1, 4 / 3, 5 / 3].forEach((t, i) => {
+      expect(starts[i]).toBeCloseTo(t, 9);
+    });
+  });
+});

@@ -58,6 +58,6 @@ describe('curriculum', () => {
     expect(first && neighbours(first.id).previous).toBeUndefined();
     expect(first && neighbours(first.id).next).toBe(LESSONS[1]);
     expect(neighbours('nope')).toEqual({});
-    expect(lessonsOfChapter(4)).toEqual([]);
+    expect(lessonsOfChapter(9)).toEqual([]);
   });
 });

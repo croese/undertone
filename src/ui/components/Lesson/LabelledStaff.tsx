@@ -9,8 +9,9 @@
 import { useMemo, useState } from 'react';
 import { keyId, type KeyContext, parseKeyId } from '../../../engine/key';
 import { formatPitch, parsePitch, type Pitch } from '../../../engine/pitch';
+import { formatRhythm, parseRhythm, type RhythmEvent } from '../../../engine/rhythm';
 import { Staff } from '../Staff/Staff';
-import type { StaffClef, StaffLayout } from '../Staff/types';
+import type { StaffClef, StaffLayout, StaffRhythm } from '../Staff/types';
 import styles from './Lesson.module.css';
 
 export interface LabelledStaffProps {
@@ -21,6 +22,9 @@ export interface LabelledStaffProps {
   between?: readonly string[];
   label: string;
   width?: number;
+  /** Durations, one per column (M5). With `rhythm.rhythmOnly`, `columns` may be empty. */
+  durations?: readonly RhythmEvent[];
+  rhythm?: StaffRhythm;
 }
 
 export function LabelledStaff({
@@ -31,20 +35,28 @@ export function LabelledStaff({
   between = [],
   label,
   width,
+  durations,
+  rhythm,
 }: LabelledStaffProps) {
   const [layout, setLayout] = useState<StaffLayout | null>(null);
   const xs = layout?.columnX ?? [];
   const notesKey = columns.map((c) => c.map(formatPitch).join('+')).join(' ');
   const keyKey = keySignature ? keyId(keySignature) : '';
-  const staffColumns = useMemo(
-    () =>
-      notesKey
-        ? notesKey
-            .split(' ')
-            .map((c) => ({ notes: c.split('+').map((n) => ({ pitch: parsePitch(n) })) }))
-        : [],
-    [notesKey],
-  );
+  const rhythmKey = durations ? formatRhythm(durations) : '';
+  const staffColumns = useMemo(() => {
+    const pitched = notesKey
+      ? notesKey
+          .split(' ')
+          .map((c) => ({ notes: c.split('+').map((n) => ({ pitch: parsePitch(n) })) }))
+      : [];
+    if (!rhythmKey) return pitched;
+    return parseRhythm(rhythmKey).map((e, i) => ({
+      notes: pitched[i]?.notes ?? [],
+      duration: e.duration,
+      ...(e.rest ? { rest: true } : {}),
+      ...(e.tie ? { tie: true } : {}),
+    }));
+  }, [notesKey, rhythmKey]);
   const signature = useMemo(() => (keyKey ? parseKeyId(keyKey) : undefined), [keyKey]);
   const onLayout = (next: StaffLayout) => {
     setLayout((prev) =>
@@ -53,7 +65,8 @@ export function LabelledStaff({
         : next,
     );
   };
-  const w = width ?? Math.max(180, 70 + columns.length * 46 + (keySignature ? 60 : 0));
+  const count = Math.max(columns.length, durations?.length ?? 0);
+  const w = width ?? Math.max(180, 70 + count * 46 + (keySignature ? 60 : 0));
   const hasLabels = under.length > 0 || between.length > 0;
   return (
     <div className={styles.staffWrap}>
@@ -61,6 +74,7 @@ export function LabelledStaff({
         clef={clef}
         keySignature={signature}
         columns={staffColumns}
+        rhythm={rhythm}
         width={w}
         label={label}
         onLayout={onLayout}

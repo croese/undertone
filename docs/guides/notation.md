@@ -40,6 +40,21 @@ The drawing is hidden from screen readers. The `<figure role="img">` around it h
 [`describeStaff`](../../src/ui/components/Staff/describeStaff.ts), e.g. "Treble staff, B♭ major: E♭4 G4 (selected)".
 Note ink is `currentColor`, so light/dark themes work without redrawing.
 
+### Drawing rhythm (M5)
+When any column has a `duration`, [`renderStaff.ts`](../../src/ui/components/Staff/renderStaff.ts) draws rhythm
+instead of whole notes. The engine ([`rhythm.ts`](../../src/engine/rhythm.ts)) still decides everything:
+- each column becomes a `StaveNote` with its value and `dots` (and a `Dot` modifier per dot: VexFlow counts dots
+  in the ticks, but draws them only as modifiers); rests sit on the middle line of the clef;
+- `bars()` says where bar lines go: a `BarNote` is put between the bars in the voice;
+- `beamGroups()` (by the beat) or `rhythm.beams` (to show a beaming mistake on purpose) → `Beam`s, and
+  `tupletGroups()` → `Tuplet`s (bracketed unless beamed). Both are made *before* formatting, because they change
+  stems, flags and spacing; ties (`StaveTie`) are drawn after;
+- the voice is in `Voice.Mode.SOFT`, so a bar that's too long or short (a notation-error question) still draws;
+- `rhythm.hideTimeSignature` bars and beams by the time signature without drawing it ("which time signature?");
+- `rhythm.rhythmOnly` draws a one-line percussion staff: a percussion clef, only the middle line visible, every
+  note on it with its stem up.
+`columnX` still has one x per column (bar lines are left out), so StaffEntry hit-testing is unchanged.
+
 ### Writing (StaffEntry)
 The value is a list of **columns**: each a note or a chord. All editing is a reducer,
 [`entryModel.ts`](../../src/ui/components/StaffEntry/entryModel.ts): `(state, action, context) → state`, with an undo

@@ -38,7 +38,7 @@ export function FeedbackPanel({
     panel.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }, []);
   const { feedback } = result;
-  const notes = exportNotes(feedback.audio, feedback.context, feedback.answer);
+  const notes = exportNotes(feedback.audio, feedback.context, feedback.answer, feedback.timed);
   return (
     <section
       ref={panel}
@@ -65,7 +65,8 @@ export function FeedbackPanel({
             clef={feedback.answer.clef}
             keySignature={feedback.answer.keySignature}
             columns={feedback.answer.columns}
-            width={260}
+            rhythm={feedback.answer.rhythm}
+            width={feedback.answer.rhythm ? 420 : 260}
             label="Correct answer"
           />
         </div>
@@ -76,14 +77,17 @@ export function FeedbackPanel({
               clef={feedback.given.clef}
               keySignature={feedback.given.keySignature}
               columns={feedback.given.columns}
-              width={260}
+              rhythm={feedback.given.rhythm}
+              width={feedback.given.rhythm ? 420 : 260}
               label="Your answer"
             />
           </div>
         )}
       </div>
       <div className={styles.row}>
-        {feedback.audio.length > 0 && <Button onClick={onPlay}>▶ Hear the answer</Button>}
+        {(feedback.audio.length > 0 || feedback.timed) && (
+          <Button onClick={onPlay}>▶ Hear the answer</Button>
+        )}
         {notes && <MidiExport title={`${title}: answer`} notes={() => notes} />}
         <Button ref={next} variant="primary" onClick={onNext}>
           {last ? 'Finish' : 'Next'}

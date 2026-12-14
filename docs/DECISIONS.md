@@ -4,6 +4,71 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · Beam errors only where every convention agrees (M5a review)
+The notation-error drill planted beam errors by joining two neighbouring beat groups. Over half of those were
+standard engraving: four eighths in 2/4, half-bar beaming in 4/4 (beats 1–2 or 3–4), 4+2 in 3/4. The lesson itself
+says engravers write these, so the drill was marking accepted notation wrong (found by the user in review).
+- **The engine's checker (`notationIssues`) accepts** a beam that stays inside one beat, or that runs from a beat
+  to a later beat in the same bar without crossing the middle of a quadruple bar (`isAcceptedBeamGroup`).
+- **The drill plants only groupings no convention accepts:** across the middle of 4/4, a compound beat beamed in
+  twos, a simple meter beamed in threes, or any group that doesn't start and end on a beat. A test checks that
+  no planted beam is an accepted grouping.
+- Auto-beaming (`beamGroups`) still beams by the beat, as the book does.
+- *Alt:* keep the book's strict rule in the checker and only change what the drill plants. Rejected: the
+  checker will also grade written rhythms in M5b, and it shouldn't reject a half-bar beam there either.
+- *Alt:* accept fewer conventions (whole bars of 3/4 or 6/8 are less common). Kept them accepted: the drill
+  should only call something wrong when it's wrong for every reader.
+- Also: the drill now keeps its chosen outcome for 20 build attempts, so outcomes that fail to build more
+  often (beam errors in sparse bars) aren't under-represented.
+
+## 2026-12-14 · Chapter 4 lessons and rhythm drills (M5a)
+Sources read for each section: the book (4.1–4.6), Open Music Theory 1.08–1.11, Schmidt-Jones ch. 2, Mount
+1.01–1.04, MT21c (links only). All lesson text is original; nothing is adapted closely enough to need a footnote.
+- **Counting syllables: Open Music Theory's system** ("1 + 2 +", "1 e + a", compound and triplets "1 la li",
+  duplets "1 +"). The book has no counting system. Lessons mention "1 and a 2 and a" (Schmidt-Jones) and Takadimi.
+- **3/8 is simple triple** (book §4.7.2), with a note that it is often felt in one at fast tempos (Schmidt-Jones).
+- **Beam by the beat** (book §4.6). Lessons note that many engravers beam four eighths per half bar of 4/4;
+  drills treat any beam across a beat as an error. *(Superseded above: drills only flag beams no convention uses.)*
+- **Hidden beats:** a note starting off the beat may cross a weak beat (the book's accepted "8 q 8"), but not
+  the middle of a quadruple bar or any compound beat (OMT, MT21c). Lessons note that lead sheets often skip the
+  tie across beat 3.
+- **Rhythm drill design.** Bars are built from one-beat cells and kept only if the engine says they're well
+  written; the notation-error drill asks the engine what's wrong with the bar it made, so answers and checker
+  agree. Meter by ear plays a low note on each downbeat and no clicks (clicks would give the meter away).
+  "Which time signature?" leaves out choices the bars would look identical in (2/2 vs 4/4 without eighths).
+- **Chapter 4 stays out of the placement test until M5b** (as planned): with it, the test would pass its
+  60-question budget, and the 4.2 lesson's try-it is hear-only.
+
+## 2026-12-14 · M5 decisions (rhythm, chapter 4)
+
+Asked and decided by the user (§10b):
+- **Two parts, one version.**
+  - M5a: the rhythm engine; rhythms on the staff (durations, dots, ties, rests, tuplets, beaming); playback on
+    the audio clock; a metronome; read and hear drills (time signatures, note values, meter by sight and ear,
+    notation errors); and the chapter 4 lessons.
+  - M5b: tapping (latency calibration, tap-back, tap what you see), writing rhythms on the staff, rhythmic
+    dictation, and chapter 4 in the placement test.
+  - One version (0.6.0) and one tag, after M5b.
+  - *Alt:* one PR (a long wait and a very large review).
+- **Rhythm entry extends StaffEntry** (as PLAN M1/M5 say).
+  - Every column gets a duration (default quarter), plus rests, dots and ties.
+  - Durations are chosen from a palette, or with number keys as in notation programs.
+  - Pitch drills ignore durations. A rhythm-only setting draws on a one-line percussion staff.
+  - *Alt:* a separate rhythm-only `RhythmEntry` (simpler, but pitch-plus-rhythm dictation would need the
+    extension later anyway).
+- **Tap grading: tempo-relative.**
+  - Taps are matched to the expected onsets in order, after latency correction.
+  - A tap counts within ⅛ of a beat (at least 35 ms). Missing or extra taps are wrong, and a question is right
+    only if every onset is hit.
+  - Feedback shows the taps against the rhythm on a timeline.
+  - *Alt:* lenient with partial credit (sloppy timing passes); a fixed 50 ms window (too hard when fast, too
+    loose when slow).
+- **Tuplets: triplets and duplets.** Eighth and quarter triplets in simple meters, and duplets in compound
+  meters, as the book drills them. Other tuplets appear in the lesson only.
+  - *Alt:* triplets only; general n:m tuplets (beyond chapter 4).
+
+---
+
 ## 2026-12-14 · M4b decisions (placement test, custom sets, chapter 6–8 lessons)
 
 Asked and decided by the user (§10b):

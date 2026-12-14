@@ -328,6 +328,62 @@ describe('AudioService: playback route (MIDI out)', () => {
     vi.useRealTimers();
   });
 
+  it('plays timed notes and clicks on the audio clock (M5)', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    const out = sink();
+    audio.setPlaybackRoute({ builtIn: true, sink: out.sink });
+    const stop = audio.playTimed(
+      [
+        { midis: [60], start: 0, length: 0.5 },
+        { midis: [62], start: 0.5, length: 0.5 },
+      ],
+      [{ at: 0, level: 'bar' }],
+    );
+    // Booked straight away within the lookahead: the first note (attack + release) and the click.
+    const origin = fake.clock.now + 0.1;
+    expect(fake.calls.slice(-3)).toEqual(['sampler:on:n60', 'sampler:off:n60', 'click:1760']);
+    expect(fake.times.at(-3)).toBeCloseTo(origin);
+    expect(fake.times.at(-2)).toBeCloseTo(origin + 0.475);
+    fake.clock.now += 0.5;
+    vi.advanceTimersByTime(25);
+    expect(fake.calls.at(-2)).toBe('sampler:on:n62');
+    expect(fake.times.at(-2)).toBeCloseTo(origin + 0.5);
+    // MIDI out follows on timers.
+    vi.advanceTimersByTime(100);
+    expect(out.calls[0]).toBe('on:60:90');
+    stop();
+    vi.advanceTimersByTime(2000);
+    expect(out.calls).toEqual(['on:60:90', 'on:62:90', 'off:60', 'off:62']);
+    vi.useRealTimers();
+  });
+
+  it('runs clicks until stopped, after starting audio if needed', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    const stop = audio.startClicks(
+      (function* () {
+        for (let i = 0; ; i++) yield { at: i * 0.5, level: 'beat' as const };
+      })(),
+    );
+    await vi.waitFor(() => {
+      expect(fake.calls).toContain('click:1320');
+    });
+    fake.clock.now += 1;
+    vi.advanceTimersByTime(25);
+    const clicks = fake.calls.filter((c) => c.startsWith('click')).length;
+    expect(clicks).toBe(3);
+    stop();
+    fake.clock.now += 5;
+    vi.advanceTimersByTime(100);
+    expect(fake.calls.filter((c) => c.startsWith('click'))).toHaveLength(clicks);
+    vi.useRealTimers();
+  });
+
   it('ends notes on the old route when the route changes', () => {
     vi.useFakeTimers();
     const audio = makeService(fakeTone());

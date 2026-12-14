@@ -93,6 +93,23 @@ PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI e
 
 Drills don't need this: they know the expected answer, compare MIDI numbers, and show the expected spelling.
 
+### Rhythm and meter ([`rhythm.ts`](../../src/engine/rhythm.ts), M5)
+Durations are **ticks**, integers, so sums are exact: a whole note is `WHOLE` = 3840 ticks, a number chosen so
+every value down to a 32nd, double-dotted or inside a triplet, duplet or quadruplet, is whole. A dot adds half
+(`h.` = 2880), a tuplet scales by `normal / actual` (a triplet eighth is 480 × 2/3 = 320).
+- `meterOf(timeSignature)` follows book §4.4: a top number of 2/3/4 is *simple* (the beat is the bottom
+  number's value), 6/9/12 is *compound* (the beat is a dotted note, e.g. a dotted quarter in 6/8, and there are
+  top ÷ 3 beats). 5/4 and 7/8 return null: the book doesn't classify them.
+- `parseRhythm('q. 8 3[8 8 8] h~ 8 r8')`: the text format used in drill JSON, lessons and tests (`.` dots, `r`
+  rests, `~` ties, `3[…]` / `2[…]` / `4[…]` tuplets).
+- `beamGroups` beams eighths and shorter within one beat ("beam to show the beat", §4.6), and each tuplet on its own.
+- `notationIssues` lists what's wrong: too long or short, a note across a bar line, a beam that hides the beat in
+  every convention (`isAcceptedBeamGroup` lets through beams within a beat and whole-beat beams that don't cross
+  the middle of a quadruple bar, such as half-bar beaming in 4/4), or a
+  note starting off the beat that hides the middle of a quadruple bar (or any beat in a compound meter). A
+  quarter on the "and" of 1 in 2/4 is fine: the book accepts that division-level syncopation.
+- `rhythmTiming` turns events into seconds at a tempo in the meter's beat (ties joined, rests dropped).
+
 ### Notation, naming and key detection
 - [`notation.ts`](../../src/engine/notation.ts): staff geometry as theory. A *position* counts steps from the middle
   line (0), so `pitchAtPosition(0, 'treble', F major)` is B♭4: the key signature decides the accidental when you click

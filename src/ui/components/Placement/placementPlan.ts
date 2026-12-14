@@ -61,12 +61,20 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[]): PlacementQuesti
   return out;
 }
 
+/**
+ * Chapters the test leaves out for now. Chapter 4 (rhythm) joins in M5b, with tapping questions and a
+ * rebalanced question budget (DECISIONS.md "M5 decisions").
+ */
+const NOT_PLACED = new Set([4]);
+
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(
   lessons: readonly Lesson[],
   drills: readonly Drill[],
 ): PlacementChapter[] {
-  const chapters = [...new Set(lessons.map((l) => l.chapter))].sort((a, b) => a - b);
+  const chapters = [...new Set(lessons.map((l) => l.chapter))]
+    .filter((c) => !NOT_PLACED.has(c))
+    .sort((a, b) => a - b);
   return chapters
     .map((chapter) => ({
       chapter,

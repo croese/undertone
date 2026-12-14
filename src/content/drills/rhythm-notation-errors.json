@@ -1,0 +1,32 @@
+{
+  "id": "rhythm.notation-errors",
+  "title": "Notation errors",
+  "description": "Is the bar written correctly? Check that it adds up, that the beams show the beat, and that no off-beat note hides a beat.",
+  "chapter": 4,
+  "section": "4.6",
+  "order": 1,
+  "generator": "rhythmErrors",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Does it add up?",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "errors": ["tooLong", "tooShort"] }
+    },
+    {
+      "label": "Beaming by the beat",
+      "params": {
+        "signatures": ["2/4", "3/4", "4/4", "6/8"],
+        "errors": ["tooLong", "tooShort", "beam"]
+      }
+    },
+    {
+      "label": "All four problems",
+      "params": {
+        "signatures": ["4/4", "3/4", "6/8", "9/8", "12/8"],
+        "errors": ["tooLong", "tooShort", "beam", "hiddenBeat"],
+        "level": 2
+      }
+    }
+  ]
+}

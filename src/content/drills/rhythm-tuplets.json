@@ -1,0 +1,23 @@
+{
+  "id": "rhythm.tuplets",
+  "title": "Triplets and duplets",
+  "description": "A triplet fits three notes in the time of two, a duplet two in the time of three. Which plain note does the group last as long as?",
+  "chapter": 4,
+  "section": "4.5",
+  "order": 1,
+  "generator": "noteValue",
+  "modes": ["read"],
+  "params": {
+    "kinds": ["tuplet"]
+  },
+  "tiers": [
+    {
+      "label": "Triplets",
+      "params": {}
+    },
+    {
+      "label": "Triplets and duplets",
+      "params": { "duplets": true }
+    }
+  ]
+}

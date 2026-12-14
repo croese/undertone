@@ -47,7 +47,16 @@ describe('targeted drills: focus on a confusion', () => {
   it('covers the generators that can narrow', () => {
     const ids = new Set(cases.map((c) => c.drill.generator.id));
     expect([...ids].sort()).toEqual(
-      ['cadence', 'chord', 'interval', 'roman', 'scale', 'scaleDegree'].sort(),
+      [
+        'cadence',
+        'chord',
+        'interval',
+        'meter',
+        'rhythmErrors',
+        'roman',
+        'scale',
+        'scaleDegree',
+      ].sort(),
     );
   });
 

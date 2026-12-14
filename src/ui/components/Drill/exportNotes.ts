@@ -3,7 +3,7 @@
  * rest, question, with the same step lengths), or, for a silent prompt, its notation one column a second.
  */
 import { pitchToMidi } from '../../../engine/pitch';
-import type { Notation, PlaySteps } from '../../../exercises/framework/types';
+import type { Notation, PlaySteps, TimedSound } from '../../../exercises/framework/types';
 import { stepsToNotes, type MidiFileNote } from '../../../io/midi/midiFile';
 import { promptSound } from './useDrillSession';
 
@@ -19,12 +19,20 @@ export function notationNotes(notation: Notation): MidiFileNote[] {
   );
 }
 
+export function timedNotes(timed: TimedSound): MidiFileNote[] {
+  return timed.notes.flatMap((n) =>
+    n.midis.map((midi) => ({ midi, start: n.start, duration: n.length })),
+  );
+}
+
 /** The notes to export for a prompt or feedback, or null when there's nothing to play. */
 export function exportNotes(
   audio: PlaySteps | undefined,
   context: PlaySteps | undefined,
   notation: Notation | undefined,
+  timed?: TimedSound,
 ): MidiFileNote[] | null {
+  if (timed && timed.notes.length > 0) return timedNotes(timed);
   const hasSound = (audio?.length ?? 0) > 0 || (context?.length ?? 0) > 0;
   if (hasSound) return soundNotes(audio ?? [], context);
   if (notation && notation.columns.some((c) => c.notes.length > 0)) return notationNotes(notation);

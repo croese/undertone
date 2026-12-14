@@ -11,13 +11,15 @@ import { useTheme } from '../../useTheme';
 import { describeStaff } from './describeStaff';
 import { loadStaffRenderer } from './loadStaffRenderer';
 import type { Colours } from './renderStaff';
-import type { StaffClef, StaffColumn, StaffLayout } from './types';
+import type { StaffClef, StaffColumn, StaffLayout, StaffRhythm } from './types';
 import styles from './Staff.module.css';
 
 export interface StaffProps {
   clef: StaffClef;
   keySignature?: KeyContext;
   columns: StaffColumn[];
+  /** Time signature, rhythm-only staff, beams (M5); used when the columns have durations. */
+  rhythm?: StaffRhythm;
   /** Fixed width in px; by default the staff fills its container. */
   width?: number;
   /** Context put before the generated description, e.g. "Your answer" → "Your answer. Treble staff: …". */
@@ -39,9 +41,9 @@ function readColours(el: HTMLElement): Colours {
   };
 }
 
-const MIN_HEIGHT = { grand: 270, single: 180 };
+const MIN_HEIGHT = { grand: 270, single: 180, rhythm: 120 };
 
-export function Staff({ clef, keySignature, columns, width, label, onLayout }: StaffProps) {
+export function Staff({ clef, keySignature, columns, rhythm, width, label, onLayout }: StaffProps) {
   const box = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState(0);
   const effectiveWidth = width ?? measured;
@@ -75,7 +77,7 @@ export function Staff({ clef, keySignature, columns, width, label, onLayout }: S
         if (cancelled) return;
         const layout = renderStaff(
           el,
-          { clef, keySignature, columns, width: effectiveWidth },
+          { clef, keySignature, columns, rhythm, width: effectiveWidth },
           readColours(el),
         );
         onLayoutRef.current?.(layout);
@@ -87,9 +89,9 @@ export function Staff({ clef, keySignature, columns, width, label, onLayout }: S
     return () => {
       cancelled = true;
     };
-  }, [clef, keySignature, columns, effectiveWidth, theme]);
+  }, [clef, keySignature, columns, rhythm, effectiveWidth, theme]);
 
-  const notes = describeStaff({ clef, keySignature, columns });
+  const notes = describeStaff({ clef, keySignature, columns, rhythm });
   const description = label ? `${label}. ${notes}` : notes;
   return (
     <figure className={styles.staff} role="img" aria-label={description}>
@@ -97,7 +99,13 @@ export function Staff({ clef, keySignature, columns, width, label, onLayout }: S
         ref={box}
         className={styles.canvas}
         aria-hidden="true"
-        style={{ minHeight: clef === 'grand' ? MIN_HEIGHT.grand : MIN_HEIGHT.single }}
+        style={{
+          minHeight: rhythm?.rhythmOnly
+            ? MIN_HEIGHT.rhythm
+            : clef === 'grand'
+              ? MIN_HEIGHT.grand
+              : MIN_HEIGHT.single,
+        }}
       />
       {error ? (
         <figcaption className={styles.error}>The staff couldn't be drawn. {description}</figcaption>

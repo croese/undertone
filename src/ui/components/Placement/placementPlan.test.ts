@@ -21,9 +21,11 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 }
 
 describe('placementPlan', () => {
-  it('covers every chapter with lessons, in course order (no chapter 4 yet)', () => {
+  it('covers every chapter with lessons, in course order (chapter 4 joins in M5b)', () => {
     expect(plan.map((c) => c.chapter)).toEqual([1, 2, 3, 5, 6, 7, 8]);
-    expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
+    expect(plan.flatMap((c) => c.lessons).length).toBe(
+      LESSONS.filter((l) => l.chapter !== 4).length,
+    );
   });
 
   it('asks one or two read/hear questions per lesson (write only where nothing else exists), from drills that have those modes', () => {
@@ -58,7 +60,11 @@ describe('placementPlan', () => {
 describe('placementProgress', () => {
   it('goes through everything when every answer is right', () => {
     const result = answerAll(plan, () => true);
-    expect(result).toEqual({ kind: 'done', placed: LESSONS.map((l) => l.id), stoppedAt: null });
+    expect(result).toEqual({
+      kind: 'done',
+      placed: LESSONS.filter((l) => l.chapter !== 4).map((l) => l.id),
+      stoppedAt: null,
+    });
   });
 
   it('stops after the first chapter with fewer than half its lessons passed', () => {

@@ -1,0 +1,44 @@
+.metronome {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.controls select,
+.controls input[type='range'] {
+  vertical-align: middle;
+}
+
+.meter {
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.lights {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.light {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+}
+
+.light[data-first='true'] {
+  border-color: var(--color-accent);
+}
+
+.light[data-on='true'] {
+  background: var(--color-accent);
+}

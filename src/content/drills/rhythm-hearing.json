@@ -1,0 +1,29 @@
+{
+  "id": "rhythm.hearing",
+  "title": "Hearing rhythms",
+  "description": "A bar of clicks, then a rhythm: pick the one you heard from three that differ by a beat.",
+  "chapter": 4,
+  "section": "4.2",
+  "order": 1,
+  "generator": "rhythmHearing",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Quarters, eighths and halves",
+      "params": { "signatures": ["2/4", "3/4", "4/4"] }
+    },
+    {
+      "label": "Sixteenths, dots and rests",
+      "params": { "signatures": ["2/4", "3/4", "4/4"], "level": 2 }
+    },
+    {
+      "label": "Compound meters",
+      "params": { "signatures": ["6/8", "9/8"] }
+    },
+    {
+      "label": "Triplets, duplets and syncopation",
+      "params": { "signatures": ["3/4", "4/4", "6/8"], "level": 3 }
+    }
+  ]
+}

@@ -27,10 +27,19 @@ export function fakeTone(opts: { samplerFails?: boolean } = {}) {
       calls.push(`${this.kind}:releaseAll`);
     }
   }
+  const clock = { now: 100 };
   let samplerOpts: { onload: () => void; onerror: () => void } | null = null;
   const Tone = {
     start: vi.fn(() => Promise.resolve()),
-    Synth: { name: 'Synth' },
+    Synth: class {
+      toDestination() {
+        return this;
+      }
+      triggerAttackRelease(note: number, _duration: number, time?: number) {
+        calls.push(`click:${String(note)}`);
+        times.push(time);
+      }
+    },
     PolySynth: class extends Voice {
       constructor() {
         super('synth');
@@ -45,11 +54,14 @@ export function fakeTone(opts: { samplerFails?: boolean } = {}) {
     Frequency: (midi: number) => ({ toNote: () => `n${midi}` }),
     /** The audio clock right now, with no lookAhead (fake: always 42). */
     immediate: () => 42,
+    /** The audio context; `clock.now` is its time (advance it in tests). */
+    getContext: () => ({ currentTime: clock.now }),
   };
   return {
     Tone,
     calls,
     times,
+    clock,
     finishLoading: () => {
       if (opts.samplerFails) samplerOpts?.onerror();
       else samplerOpts?.onload();

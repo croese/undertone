@@ -26,6 +26,17 @@ npm run dev          # http://localhost:5173
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 5, part 1)
+
+- **Chapter 4 lessons** (_Course_ → Chapter 4): time signatures, note and rest values, dots and ties, meter,
+  tuplets and writing rhythms clearly. Every rhythm on the page has a ▶ Play button that counts in a bar first.
+- **Metronome** (in the lessons): pick a time signature and tempo, turn on "Click the divisions too", and count
+  along. The first click of each bar is higher.
+- **Rhythm drills** (_Drills_ → Chapter 4): count beats, find the note for tied notes, name a triplet's length,
+  name the meter by sight and by ear (6/8 or 3/4?), pick the time signature for two bars drawn without it, spot
+  what's wrong with a bar, and pick the rhythm you heard from three notated ones.
+- Tapping rhythms, writing them on the staff, rhythmic dictation and chapter 4 in the placement test come in part 2.
+
 ## What to try (milestone 4, part 2)
 
 - **Lessons for chapters 6–8**: triads, lead-sheet symbols, inversions, sus chords, Roman numerals, diatonic chords
