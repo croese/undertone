@@ -27,7 +27,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Rhythmic dictation: hear a rhythm and write it. Note starts are graded; a note held for a different length is
   mentioned but not marked wrong.
 - The placement test now covers chapter 4, with one question per lesson.
-- Hosting on Vercel: production from `main`, a preview URL for each PR.
+- Hosting on Vercel at <https://undertone.ethas.net/>: production from `main`, a preview URL for each PR.
 - Settings → About and credits (licenses for the code, lessons and piano samples).
 
 ### Fixed

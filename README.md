@@ -23,8 +23,9 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Or use it online, with nothing to install: **<https://undertone-rho.vercel.app/>** (progress is still saved only in
-your browser, separately for each web address).
+Or use it online, with nothing to install: **<https://undertone.ethas.net/>** (progress is still saved only in
+your browser, separately for each web address: if you used <https://undertone-rho.vercel.app/> before, move your
+progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.

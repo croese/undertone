@@ -55,6 +55,7 @@ Asked and decided by the user (§10b): host the app now, pulled forward from the
   - *Alt:* Cloudflare Pages or Netlify: about the same as Vercel.
   - Vercel's free Hobby plan is for non-commercial use, which fits.
 - **Address: `*.vercel.app` for now**; a custom domain (a subdomain of the user's domain) can be added later.
+  *Update 2026-12-14:* the user added `undertone.ethas.net`, now the address the docs link.
   Progress is stored per origin, so a change of address means one backup and restore (noted in Settings and the
   CI/CD guide).
 - **Production deploys from `main`**, not from tags: `main` is protected by required CI checks, and the tag-based
