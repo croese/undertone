@@ -14,7 +14,9 @@ import { IntervalExplorer } from './IntervalExplorer';
 import { Keys } from './Keys';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { NoteExplorer } from './NoteExplorer';
+import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
+import { Metronome } from '../Rhythm/Metronome';
 
 export const LESSON_COMPONENTS: MDXComponents = {
   CadencePlayer,
@@ -26,6 +28,8 @@ export const LESSON_COMPONENTS: MDXComponents = {
   IntervalExplorer,
   Keys,
   KeySignatureExplorer,
+  Metronome,
   NoteExplorer,
+  RhythmExample,
   ScaleBuilder,
 };

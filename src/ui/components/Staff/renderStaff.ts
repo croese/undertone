@@ -7,12 +7,17 @@
  */
 import {
   Accidental,
+  BarNote,
+  Beam,
+  Dot,
   Formatter,
   GhostNote,
   Renderer,
   Stave,
   StaveConnector,
   StaveNote,
+  StaveTie,
+  Tuplet,
   Voice,
   type Note,
 } from 'vexflow/bravura';
@@ -24,6 +29,13 @@ import {
   sortForStaff,
 } from '../../../engine/notation';
 import type { Pitch } from '../../../engine/pitch';
+import {
+  bars,
+  beamGroups,
+  formatTimeSignature,
+  type RhythmEvent,
+  tupletGroups,
+} from '../../../engine/rhythm';
 import type {
   NoteMark,
   StaffColumn,
@@ -67,9 +79,25 @@ function makeNote(
   colours: Colours,
 ): Note {
   if (notes.length === 0) return new GhostNote({ duration: 'w' });
+  return makeStaveNote(notes, clef, model, colours);
+}
+
+/** A note or chord (at least one note), as a whole note unless a duration is given. */
+function makeStaveNote(
+  notes: readonly StaffNote[],
+  clef: Clef,
+  model: StaffModel,
+  colours: Colours,
+  duration?: { value: string; dots: number },
+): StaveNote {
   const sorted = sortForStaff(notes.map((n) => n.pitch));
   const ordered = sorted.map((p) => notes.find((n) => n.pitch === p) as StaffNote);
-  const note = new StaveNote({ keys: sorted.map(vexKey), duration: 'w', clef });
+  const note = new StaveNote({
+    keys: sorted.map(vexKey),
+    duration: duration?.value ?? 'w',
+    dots: duration?.dots ?? 0,
+    clef,
+  });
   // VexFlow draws ledger lines grey by default, which disappears on the dark theme.
   note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
   displayedAccidentals(sorted, model.keySignature).forEach((symbol, index) => {
@@ -79,6 +107,49 @@ function makeNote(
     const colour = n.mark ? colours.marks[n.mark] : colours.ink;
     note.setKeyStyle(index, { fillStyle: colour, strokeStyle: colour });
   });
+  return note;
+}
+
+/** A key on the middle line of each clef: where rests and rhythm-only notes sit. */
+const MIDDLE_LINE: Record<Clef, string> = { treble: 'b/4', bass: 'd/3', alto: 'c/4', tenor: 'a/3' };
+const QUARTER = { value: 'q', dots: 0 } as const;
+
+function styleAll(note: StaveNote, colour: string) {
+  note.setStyle({ fillStyle: colour, strokeStyle: colour });
+}
+
+/**
+ * A note or rest with a duration (M5). Pitches come from the column, except on rhythm-only staffs, where
+ * every note sits on the one line. Dots are added as modifiers (VexFlow counts them in the ticks too).
+ */
+function makeRhythmNote(
+  column: StaffColumn,
+  notes: readonly StaffNote[],
+  clef: Clef,
+  model: StaffModel,
+  colours: Colours,
+): Note {
+  const d = column.duration ?? QUARTER;
+  const rhythmOnly = model.rhythm?.rhythmOnly === true;
+  const silent = column.rest === true || (!rhythmOnly && notes.length === 0);
+  if (silent && !column.rest) {
+    // The other staff of a grand staff has this column's notes: keep the time, draw nothing.
+    return new GhostNote({ duration: d.value, dots: d.dots });
+  }
+  let note: StaveNote;
+  if (column.rest || rhythmOnly) {
+    note = new StaveNote({
+      keys: [MIDDLE_LINE[clef]],
+      duration: `${d.value}${column.rest ? 'r' : ''}`,
+      dots: d.dots,
+      clef,
+      ...(rhythmOnly ? { stemDirection: 1 } : {}),
+    });
+    if (column.mark) styleAll(note, colours.marks[column.mark]);
+  } else {
+    note = makeStaveNote(notes, clef, model, colours, d);
+  }
+  for (let i = 0; i < d.dots; i++) Dot.buildAndAttach([note], { all: true });
   return note;
 }
 
@@ -99,7 +170,8 @@ export function renderStaff(
   container.replaceChildren();
   const grand = model.clef === 'grand';
   const clefs: Clef[] = grand ? ['treble', 'bass'] : [model.clef as Clef];
-  const height = TOP + clefs.length * STAVE_GAP + 60;
+  // A rhythm-only staff has one line and no ledger lines: it needs less room below.
+  const height = model.rhythm?.rhythmOnly ? TOP + 90 : TOP + clefs.length * STAVE_GAP + 60;
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(model.width, height);
   const context = renderer.getContext();
@@ -114,8 +186,15 @@ export function renderStaff(
       TOP + index * STAVE_GAP,
       staveWidth - (grand ? 20 : 0),
     );
-    stave.addClef(clef);
-    if (spec) stave.addKeySignature(spec);
+    if (model.rhythm?.rhythmOnly) {
+      stave.addClef('percussion');
+      stave.setConfigForLines([0, 1, 2, 3, 4].map((line) => ({ visible: line === 2 })));
+    } else {
+      stave.addClef(clef);
+      if (spec) stave.addKeySignature(spec);
+    }
+    const ts = model.rhythm?.timeSignature;
+    if (ts) stave.addTimeSignature(formatTimeSignature(ts));
     stave.setContext(context).draw();
     return stave;
   });
@@ -126,12 +205,67 @@ export function renderStaff(
     }
   }
 
+  const rhythmic = model.columns.some((c) => c.duration);
   const columns = model.columns.length > 0 ? model.columns : [{ notes: [] }];
-  const voices = clefs.map((clef) => {
+  const events: RhythmEvent[] = columns.map((c) => ({
+    duration: c.duration ?? QUARTER,
+    ...(c.rest ? { rest: true } : {}),
+    ...(c.tie ? { tie: true } : {}),
+  }));
+  const ts = model.rhythm?.timeSignature;
+  const barStarts = new Set(
+    rhythmic && ts
+      ? bars(events, ts)
+          .slice(1)
+          .map((b) => b[0] ?? -1)
+      : [],
+  );
+
+  /** Per staff: every column's note, and the tickables with bar lines between bars. */
+  const parts = clefs.map((clef) => {
+    const notes = columns.map((column) => {
+      const part = partFor(column, clef, grand);
+      return rhythmic
+        ? makeRhythmNote(column, part, clef, model, colours)
+        : makeNote(part, clef, model, colours);
+    });
+    const tickables: Note[] = [];
+    notes.forEach((n, i) => {
+      if (barStarts.has(i)) tickables.push(new BarNote());
+      tickables.push(n);
+    });
+    return { clef, notes, tickables };
+  });
+
+  // Beams and tuplets are made before formatting: they change stems, flags and spacing.
+  const beams: Beam[] = [];
+  const tuplets: Tuplet[] = [];
+  if (rhythmic) {
+    const groups = model.rhythm?.beams ?? (ts ? beamGroups(events, ts) : []);
+    for (const { notes } of parts) {
+      for (const group of groups) {
+        const members = group
+          .map((i) => notes[i])
+          .filter((n): n is StaveNote => n instanceof StaveNote && !n.isRest());
+        if (members.length > 1) beams.push(new Beam(members));
+      }
+      for (const g of tupletGroups(events)) {
+        const members = notes.slice(g.start, g.end + 1);
+        tuplets.push(
+          new Tuplet(members, {
+            numNotes: g.tuplet.actual,
+            notesOccupied: g.tuplet.normal,
+            bracketed: !groups.some((b) => b[0] === g.start && b.at(-1) === g.end),
+          }),
+        );
+      }
+    }
+  }
+
+  const voices = parts.map(({ tickables }) => {
     const voice = new Voice({ numBeats: 4 * columns.length, beatValue: 4 });
-    voice.addTickables(
-      columns.map((column) => makeNote(partFor(column, clef, grand), clef, model, colours)),
-    );
+    if (rhythmic) voice.setMode(Voice.Mode.SOFT);
+    voice.addTickables(tickables);
     return voice;
   });
   const startX = Math.max(...staves.map((s) => s.getNoteStartX()));
@@ -142,8 +276,22 @@ export function renderStaff(
   voices.forEach((v, index) => {
     v.draw(context, staves[index]);
   });
+  for (const b of beams) b.setContext(context).draw();
+  for (const t of tuplets) t.setContext(context).draw();
+  if (rhythmic) {
+    for (const { notes } of parts) {
+      columns.forEach((c, i) => {
+        const [from, to] = [notes[i], notes[i + 1]];
+        if (!c.tie || !(from instanceof StaveNote) || !(to instanceof StaveNote)) return;
+        const indexes = from.getKeys().map((_, k) => k);
+        new StaveTie({ firstNote: from, lastNote: to, firstIndexes: indexes, lastIndexes: indexes })
+          .setContext(context)
+          .draw();
+      });
+    }
+  }
 
-  const columnX = (voices[0] as Voice).getTickables().map((t) => t.getAbsoluteX() + 8);
+  const columnX = (parts[0]?.notes ?? []).map((t) => t.getAbsoluteX() + 8);
   const staveLayouts: StaveLayout[] = staves.map((stave, index) => ({
     clef: clefs[index] as Clef,
     middleY: stave.getYForLine(2),

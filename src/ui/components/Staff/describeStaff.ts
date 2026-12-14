@@ -1,6 +1,7 @@
 /** Text description of a staff for screen readers (the SVG itself is hidden from assistive tech). */
 import { formatKey } from '../../../engine/key';
 import { formatPitch } from '../../../engine/pitch';
+import { durationName, formatTimeSignature } from '../../../engine/rhythm';
 import type { NoteMark, StaffModel } from './types';
 
 const CLEF_NAMES = {
@@ -17,9 +18,28 @@ const MARK_WORDS: Record<NoteMark, string> = {
   expected: 'expected',
 };
 
+function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>): string {
+  const ts = model.rhythm?.timeSignature;
+  const head = `${model.rhythm?.rhythmOnly ? 'Rhythm' : `${CLEF_NAMES[model.clef]} staff`}${ts ? ` in ${formatTimeSignature(ts)}` : ''}`;
+  if (model.columns.length === 0) return `${head}, empty`;
+  const body = model.columns
+    .map((c) => {
+      const pitches =
+        c.rest || model.rhythm?.rhythmOnly
+          ? ''
+          : ` ${c.notes.map((n) => formatPitch(n.pitch)).join(' ')}`;
+      const name = c.duration ? durationName(c.duration, c.rest) : 'note';
+      const marks = c.mark ?? c.notes.find((n) => n.mark)?.mark;
+      return `${name}${pitches}${c.tie ? ' tied to' : ''}${marks ? ` (${MARK_WORDS[marks]})` : ''}`;
+    })
+    .join(', ');
+  return `${head}: ${body}`;
+}
+
 export function describeStaff(
-  model: Pick<StaffModel, 'clef' | 'keySignature' | 'columns'>,
+  model: Pick<StaffModel, 'clef' | 'keySignature' | 'columns' | 'rhythm'>,
 ): string {
+  if (model.columns.some((c) => c.duration)) return describeRhythm(model);
   const head = `${CLEF_NAMES[model.clef]} staff${model.keySignature ? `, ${formatKey(model.keySignature)}` : ''}`;
   const columns = model.columns.filter((c) => c.notes.length > 0);
   if (columns.length === 0) return `${head}, empty`;

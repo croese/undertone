@@ -22,9 +22,32 @@
  * is ready are queued and start as soon as it is, if still held.
  */
 
+import { schedule, type TimedEvent } from './scheduler';
+
 export type AudioStatus = 'locked' | 'loading' | 'sampler' | 'synth-fallback' | 'unavailable';
 
 type ToneModule = typeof import('tone');
+
+/** A note (or chord) at a time, in seconds from the start (M5). */
+export interface TimedNote {
+  midis: readonly number[];
+  start: number;
+  length: number;
+  velocity?: number;
+}
+
+/** A metronome click: the first beat of a bar is accented, divisions are quieter. */
+export interface Click {
+  at: number;
+  level: 'bar' | 'beat' | 'division';
+}
+
+interface ClickVoice {
+  triggerAttackRelease(note: number, duration: number, time?: number, velocity?: number): unknown;
+}
+
+const CLICK_PITCH: Record<Click['level'], number> = { bar: 1760, beat: 1320, division: 990 };
+const CLICK_VELOCITY: Record<Click['level'], number> = { bar: 1, beat: 0.75, division: 0.4 };
 
 interface Voice {
   triggerAttack(note: string | number, time?: number, velocity?: number): unknown;
@@ -76,6 +99,7 @@ export class AudioService {
   private preloading: Promise<ToneModule | null> | null = null;
   private sampler: Voice | null = null;
   private synth: Voice | null = null;
+  private clickVoice: ClickVoice | null = null;
   private samplesLoaded = false;
   private samplesFailed = false;
   /** Audio context running (after a user gesture). */
@@ -299,6 +323,129 @@ export class AudioService {
     });
     this.stopSteps = stop;
     return stop;
+  }
+
+  /**
+   * Play notes and metronome clicks at exact times on the audio clock (M5: rhythms). Notes go where
+   * `playSteps` sends them; clicks are always built in. Waits for audio to start if it hasn't (the call
+   * usually comes from a click, which starts it). Stops anything `playSteps`/`playTimed` started before.
+   * Returns a canceller.
+   */
+  playTimed(notes: readonly TimedNote[], clicks: readonly Click[] = []): () => void {
+    const events = [
+      ...notes.map((n) => ({
+        at: n.start,
+        run: (time: number) => {
+          this.bookNote(n, time);
+        },
+      })),
+      ...clicks.map((c) => ({
+        at: c.at,
+        run: (time: number) => {
+          this.bookClick(c, time);
+        },
+      })),
+    ].sort((a, b) => a.at - b.at);
+    return this.runTimed(events);
+  }
+
+  /** Clicks forever (any `Iterable`, e.g. `metronomeClicks`), until the returned function is called. */
+  startClicks(clicks: Iterable<Click>): () => void {
+    const book = (c: Click, time: number) => {
+      this.bookClick(c, time);
+    };
+    function* events() {
+      for (const c of clicks)
+        yield {
+          at: c.at,
+          run: (time: number) => {
+            book(c, time);
+          },
+        };
+    }
+    return this.runTimed(events());
+  }
+
+  /** What timed playback started, so stopping can silence it: built-in notes, MIDI-out notes, timers. */
+  private timedBuiltIn = new Set<number>();
+  private timedSink = new Map<number, NoteSink>();
+  private timedTimers: ReturnType<typeof setTimeout>[] = [];
+
+  private runTimed(events: Iterable<TimedEvent>): () => void {
+    this.stopSteps();
+    let handle: { stop: () => void } | null = null;
+    let cancelled = false;
+    const begin = () => {
+      const Tone = this.toneModule;
+      if (cancelled || !Tone || !this.started) return;
+      handle = schedule(events, { clock: () => Tone.getContext().currentTime });
+    };
+    if (this.started) begin();
+    else void this.unlock().then(begin);
+    const stop = () => {
+      cancelled = true;
+      handle?.stop();
+      for (const t of this.timedTimers) globalThis.clearTimeout(t);
+      this.timedTimers = [];
+      for (const m of this.timedBuiltIn) this.noteOff(m);
+      this.timedBuiltIn.clear();
+      for (const [m, sink] of this.timedSink) sink.noteOff(m);
+      this.timedSink.clear();
+      if (this.stopSteps === stop) this.stopSteps = () => undefined;
+    };
+    this.stopSteps = stop;
+    return stop;
+  }
+
+  private bookNote(note: TimedNote, time: number): void {
+    const Tone = this.toneModule;
+    if (!Tone) return;
+    const velocity = note.velocity ?? 90;
+    const voice = this.route.builtIn ? this.voice() : null;
+    for (const m of note.midis) {
+      const name = Tone.Frequency(m, 'midi').toNote();
+      if (!voice) continue;
+      voice.triggerAttack(name, time, velocity / 127);
+      voice.triggerRelease(name, time + note.length * 0.95);
+      this.timedBuiltIn.add(m);
+    }
+    const sink = this.route.sink;
+    if (!sink) return;
+    // MIDI out has no audio clock: a timer is close enough for an external synth.
+    const wait = Math.max(0, (time - Tone.getContext().currentTime) * 1000);
+    this.timedTimers.push(
+      globalThis.setTimeout(() => {
+        for (const m of note.midis) {
+          sink.noteOn(m, velocity);
+          this.timedSink.set(m, sink);
+        }
+      }, wait),
+      globalThis.setTimeout(
+        () => {
+          for (const m of note.midis) {
+            sink.noteOff(m);
+            this.timedSink.delete(m);
+          }
+        },
+        wait + note.length * 950,
+      ),
+    );
+  }
+
+  private bookClick(click: Click, time: number): void {
+    const Tone = this.toneModule;
+    if (!Tone) return;
+    this.clickVoice ??= new Tone.Synth({
+      oscillator: { type: 'square' },
+      envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.01 },
+      volume: -14,
+    }).toDestination();
+    this.clickVoice.triggerAttackRelease(
+      CLICK_PITCH[click.level],
+      0.03,
+      time,
+      CLICK_VELOCITY[click.level],
+    );
   }
 
   /** Cancels the current `playSteps`, if any. */

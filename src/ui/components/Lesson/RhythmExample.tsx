@@ -1,0 +1,92 @@
+/**
+ * A rhythm in a lesson (M5): notes with durations on a one-line staff (or on a clef with `notes`), a
+ * time signature, labels under the notes (counts like "1 & 2 &"), and a play button that counts in a bar
+ * with the metronome and plays it.
+ *
+ * <RhythmExample rhythm="q. 8 3[8 8 8] q" time="4/4" labels="1|2 &|3 trip let|4" caption="…" />
+ * Rhythm syntax: engine/rhythm.ts `parseRhythm`. `beams="1-2 3-4"` beams those notes (0-based) instead
+ * of beaming by the beat: for showing beaming mistakes.
+ */
+import { useMemo } from 'react';
+import { useServices } from '../../../app/useServices';
+import { pitchToMidi } from '../../../engine/pitch';
+import { durationName, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
+import { Button } from '../Button';
+import { rhythmPlayback } from '../Rhythm/rhythmPlayback';
+import type { StaffClef, StaffRhythm } from '../Staff/types';
+import { LabelledStaff } from './LabelledStaff';
+import { parseColumns, parseLabels } from './notesText';
+import styles from './Lesson.module.css';
+
+export interface RhythmExampleProps {
+  rhythm: string;
+  time: string;
+  /** Pitches, one column per note or rest (rests' pitches are ignored); none = a one-line staff. */
+  notes?: string;
+  clef?: StaffClef;
+  labels?: string;
+  caption?: string;
+  /** Beats a minute (the meter's beat). */
+  bpm?: number;
+  beams?: string;
+  /** Hide the play button (for rhythms written wrongly on purpose). */
+  play?: boolean;
+}
+
+function parseBeams(text: string | undefined): number[][] | undefined {
+  if (!text) return undefined;
+  return text.split(/\s+/).map((range) => {
+    const [from = 0, to = from] = range.split('-').map(Number);
+    return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  });
+}
+
+export function RhythmExample({
+  rhythm,
+  time,
+  notes,
+  clef = 'treble',
+  labels,
+  caption,
+  bpm = 80,
+  beams,
+  play = true,
+}: RhythmExampleProps) {
+  const { audio } = useServices();
+  const events = useMemo(() => parseRhythm(rhythm), [rhythm]);
+  const ts = useMemo(() => parseTimeSignature(time), [time]);
+  const columns = notes ? parseColumns(notes) : [];
+  const staffRhythm = useMemo<StaffRhythm>(
+    () => ({ timeSignature: ts, rhythmOnly: !notes, beams: parseBeams(beams) }),
+    [ts, notes, beams],
+  );
+  const spoken = `${time}: ${events.map((e) => durationName(e.duration, e.rest)).join(', ')}`;
+
+  const onPlay = () => {
+    const pitches = columns.map((c) => c.map(pitchToMidi));
+    const p = rhythmPlayback(events, ts, bpm, { pitches });
+    audio.playTimed(p.notes, p.clicks);
+  };
+
+  return (
+    <figure className={styles.example}>
+      <LabelledStaff
+        columns={columns}
+        durations={events}
+        rhythm={staffRhythm}
+        clef={clef}
+        under={parseLabels(labels)}
+        label={caption ? `${caption} (${spoken})` : spoken}
+        width={Math.max(220, 110 + events.length * 40)}
+      />
+      <figcaption className={styles.caption}>
+        {play && (
+          <Button onClick={onPlay} aria-label={`Play: ${caption ?? spoken}`}>
+            ▶ Play
+          </Button>
+        )}{' '}
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}

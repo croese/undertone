@@ -146,6 +146,10 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   **Playback route** (M3b): `playChord`/`playSteps` go to the built-in piano, a `NoteSink` (MIDI out) or both
   (`setPlaybackRoute`, set by `app/wiring.ts` from Settings; MIDI out falls back to built-in when unplugged). Live
   notes stay built-in; echoing your playing to MIDI out is wired separately in `wiring.ts`.
+  **Timed playback** (M5): `playTimed(notes, clicks)` and `startClicks(clicks)` book notes and metronome clicks on
+  the audio clock through `scheduler.ts` (a 25 ms timer books everything due in the next 120 ms at its exact audio
+  time), so rhythms are steady and can be stopped. Clicks are a short square-wave `Tone.Synth`, always built in;
+  MIDI out gets the notes on timers.
 
 ```ts
 type NoteEvent =
@@ -287,7 +291,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
   (Settings: clear progress, optionally the settings, after offering a backup) and `Drill/ResetDrill` (drill
   page: forget one drill). Both use `state/clearProgress.ts`.
-- *Planned:* `Metronome`, …
+- *Built (M5a), rhythm:* `Staff` draws durations when columns have them (`StaffColumn.duration`, `rest`, `tie`;
+  `StaffModel.rhythm`: time signature, a one-line rhythm-only staff, explicit beams): stems, flags, dots, ties,
+  tuplets (VexFlow `Tuplet`), beams by the beat (engine `beamGroups`) and bar lines. `Rhythm/Metronome`,
+  `Rhythm/rhythmPlayback.ts` (a rhythm → timed notes and clicks, with a count-in bar) and the lesson widget
+  `Lesson/RhythmExample`.
 - M4b: `Placement/placementPlan.ts` (pure: the placement test's questions per lesson and its adaptive scoring).
 - M4b: `Practice/BlockSession` (runs a list of blocks: Practice today, Review due and custom sets) and
   `CustomSets/customSetFile.ts` (pure: a set's blocks, the JSON file format and its checks).
