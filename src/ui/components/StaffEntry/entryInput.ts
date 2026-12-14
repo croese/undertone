@@ -1,15 +1,35 @@
 /** Turns StaffEntry's key presses and clicks into entryModel actions. Pure, so it's tested directly. */
 import type { Letter } from '../../../engine/pitch';
+import type { NoteValue } from '../../../engine/rhythm';
 import type { StaffLayout } from '../Staff/types';
 import type { EntryAction } from './entryModel';
 
 const LETTERS = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
 
-/** Map a key press to an action, or null to let the key through. */
+/** Number keys for note values, as in MuseScore (M5b): 5 a quarter, 4 an eighth, 6 a half… */
+export const VALUE_KEYS: Readonly<Record<string, NoteValue>> = {
+  '2': '32',
+  '3': '16',
+  '4': '8',
+  '5': 'q',
+  '6': 'h',
+  '7': 'w',
+};
+
+/** Map a key press to an action, or null to let the key through. `rhythm`: the rhythm keys work too. */
 export function keyToAction(
   e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'metaKey' | 'ctrlKey'>,
+  { rhythm = false }: { rhythm?: boolean } = {},
 ): EntryAction | null {
   const k = e.key;
+  if (rhythm && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const value = VALUE_KEYS[k];
+    if (value) return { type: 'duration', value };
+    if (k === '.') return { type: 'dot' };
+    if (k === '0') return { type: 'rest' };
+    if (k === 't' || k === 'T') return { type: 'tie' };
+    if (k === 'u' || k === 'U') return { type: 'tuplet' };
+  }
   if (e.metaKey || e.ctrlKey) {
     if (k.toLowerCase() === 'z') return { type: e.shiftKey ? 'redo' : 'undo' };
     if (k.toLowerCase() === 'y') return { type: 'redo' };

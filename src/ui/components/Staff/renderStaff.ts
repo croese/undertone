@@ -132,8 +132,9 @@ function makeRhythmNote(
   const d = column.duration ?? QUARTER;
   const rhythmOnly = model.rhythm?.rhythmOnly === true;
   const silent = column.rest === true || (!rhythmOnly && notes.length === 0);
-  if (silent && !column.rest) {
-    // The other staff of a grand staff has this column's notes: keep the time, draw nothing.
+  // The other staff of a grand staff has this column's notes, or (no duration) it's StaffEntry's free
+  // slot for the next note: keep the space, draw nothing.
+  if ((silent && !column.rest) || column.duration === undefined) {
     return new GhostNote({ duration: d.value, dots: d.dots });
   }
   let note: StaveNote;

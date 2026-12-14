@@ -5,6 +5,12 @@
  *
  * Spelling rules come from the engine: clicks use the key signature (`pitchAtPosition`), MIDI uses
  * PLAN §5 context spelling (`spellNotes`), and "respell" cycles through `midiToPitchCandidates`.
+ *
+ * Rhythm (M5b, with `EntryContext.rhythm`): every column also has a duration, a rest flag and a tie, kept
+ * in `rhythm` beside `columns` (same index). New notes take the *input value* (picked with the palette or
+ * number keys, as in notation programs). On a rhythm-only staff the pitch doesn't matter: each column
+ * holds one placeholder note, a number key adds a note of that value, and Space or a played key adds
+ * another of the same. A rest keeps its column's notes, so turning the rest off brings them back.
  */
 import type { KeyContext } from '../../../engine/key';
 import {
@@ -23,6 +29,15 @@ import {
   samePitch,
   staffStep,
 } from '../../../engine/pitch';
+import {
+  DUPLET,
+  type Duration,
+  meterOf,
+  type NoteValue,
+  type RhythmEvent,
+  type TimeSignature,
+  TRIPLET,
+} from '../../../engine/rhythm';
 import { spellNotes } from '../../../engine/spelling';
 
 export interface Selection {
@@ -31,13 +46,41 @@ export interface Selection {
   note: number;
 }
 
+/** A column's rhythm (M5b). */
+export interface ColumnRhythm {
+  duration: Duration;
+  rest?: boolean;
+  /** Tied to the next column. */
+  tie?: boolean;
+}
+
+/** The value new notes get: a note value, in a tuplet or not (triplet, or duplet in compound meters). */
+export interface RhythmInput {
+  value: NoteValue;
+  tuplet: boolean;
+}
+
+interface Snapshot {
+  columns: Pitch[][];
+  rhythm: ColumnRhythm[];
+}
+
 export interface EntryState {
   columns: Pitch[][];
+  /** Each column's rhythm, by index (empty unless the context has `rhythm`). */
+  rhythm: ColumnRhythm[];
   /** The column new notes go into. Always valid when columns exist (0 when empty). */
   column: number;
   selected: Selection | null;
-  undo: Pitch[][][];
-  redo: Pitch[][][];
+  input: RhythmInput;
+  undo: Snapshot[];
+  redo: Snapshot[];
+}
+
+export interface RhythmContext {
+  timeSignature: TimeSignature;
+  /** A one-line staff: durations only. */
+  rhythmOnly: boolean;
 }
 
 export interface EntryContext {
@@ -48,7 +91,12 @@ export interface EntryContext {
   maxNotesPerColumn: number;
   /** Most columns allowed. */
   maxColumns: number;
+  /** Write rhythm too (M5b). */
+  rhythm?: RhythmContext;
 }
+
+/** Where a rhythm-only staff's notes sit (any pitch would do: only durations count). */
+export const RHYTHM_PITCH: Pitch = { letter: 'B', accidental: 0, octave: 4 };
 
 export type EntryAction =
   /** A click on a line or space. `clef` is the clicked staff's clef (grand staff: treble or bass). */
@@ -69,10 +117,45 @@ export type EntryAction =
   | { type: 'clear' }
   | { type: 'undo' }
   | { type: 'redo' }
-  | { type: 'set'; columns: Pitch[][] };
+  | { type: 'set'; columns: Pitch[][] }
+  /**
+   * Rhythm (M5b). `duration`: pick the input value; on a rhythm-only staff, also add a note of it after
+   * the selected one (or at the end); otherwise also give it to the selected column.
+   */
+  | { type: 'duration'; value: NoteValue }
+  /** The selected column: add a dot (a second, then none), make it a rest or a note, tie it to the next. */
+  | { type: 'dot' }
+  | { type: 'rest' }
+  | { type: 'tie' }
+  /** Turn tuplet input (triplets; duplets in compound meters) on or off for new notes. */
+  | { type: 'tuplet' };
 
-export function initialEntry(columns: Pitch[][] = []): EntryState {
-  return { columns, column: Math.max(0, columns.length - 1), selected: null, undo: [], redo: [] };
+export const DEFAULT_INPUT: RhythmInput = { value: 'q', tuplet: false };
+
+/**
+ * The starting state: `columns` of notes, or for a rhythm-only staff the `events` (given notes and rests).
+ * With `events`, each column gets that event's rhythm.
+ */
+export function initialEntry(columns: Pitch[][] = [], events?: readonly RhythmEvent[]): EntryState {
+  const cols = events && columns.length === 0 ? events.map(() => [RHYTHM_PITCH]) : columns;
+  const rhythm = (events ?? []).map(toColumnRhythm);
+  return {
+    columns: cols,
+    rhythm,
+    column: Math.max(0, cols.length - 1),
+    selected: null,
+    input: DEFAULT_INPUT,
+    undo: [],
+    redo: [],
+  };
+}
+
+function toColumnRhythm(e: RhythmEvent): ColumnRhythm {
+  return {
+    duration: e.duration,
+    ...(e.rest ? { rest: true } : {}),
+    ...(e.tie ? { tie: true } : {}),
+  };
 }
 
 const UNDO_LIMIT = 100;
@@ -83,14 +166,62 @@ function commit(
   columns: Pitch[][],
   column: number,
   selected: Selection | null,
+  rhythm: ColumnRhythm[] = state.rhythm,
 ): EntryState {
   return {
+    ...state,
     columns,
+    rhythm,
     column,
     selected,
-    undo: [...state.undo, state.columns].slice(-UNDO_LIMIT),
+    undo: [...state.undo, { columns: state.columns, rhythm: state.rhythm }].slice(-UNDO_LIMIT),
     redo: [],
   };
+}
+
+/** The duration new notes get from the input value. */
+function inputDuration(state: EntryState, ctx: EntryContext): Duration {
+  const compound = ctx.rhythm && meterOf(ctx.rhythm.timeSignature)?.kind === 'compound';
+  return {
+    value: state.input.value,
+    dots: 0,
+    ...(state.input.tuplet ? { tuplet: compound ? DUPLET : TRIPLET } : {}),
+  };
+}
+
+/** Rhythms for columns up to `length`, new ones from the input value (unchanged without rhythm). */
+function rhythmFor(state: EntryState, ctx: EntryContext, length: number): ColumnRhythm[] {
+  if (!ctx.rhythm) return state.rhythm;
+  const out = state.rhythm.slice(0, length);
+  while (out.length < length) out.push({ duration: inputDuration(state, ctx) });
+  return out;
+}
+
+/** Rhythm-only staff: insert a note (input value) after the selected column, or at the end. */
+function insertRhythmNote(state: EntryState, ctx: EntryContext): EntryState {
+  if (state.columns.length >= ctx.maxColumns) return state;
+  const at = state.selected ? state.selected.column + 1 : state.columns.length;
+  const columns = [...state.columns.slice(0, at), [RHYTHM_PITCH], ...state.columns.slice(at)];
+  const rhythm = [
+    ...state.rhythm.slice(0, at),
+    { duration: inputDuration(state, ctx) },
+    ...state.rhythm.slice(at),
+  ];
+  return commit(state, columns, at, { column: at, note: 0 }, rhythm);
+}
+
+/** Change the selected column's rhythm (or, with nothing selected, the last column's). */
+function changeRhythm(
+  state: EntryState,
+  ctx: EntryContext,
+  change: (r: ColumnRhythm) => ColumnRhythm,
+): EntryState {
+  if (!ctx.rhythm) return state;
+  const index = state.selected?.column ?? state.columns.length - 1;
+  const current = state.rhythm[index];
+  if (!current || (state.columns[index] ?? []).length === 0) return state;
+  const rhythm = state.rhythm.map((r, i) => (i === index ? change(r) : r));
+  return commit(state, state.columns, index, state.selected ?? { column: index, note: 0 }, rhythm);
 }
 
 function withColumn(columns: Pitch[][], index: number, notes: Pitch[]): Pitch[][] {
@@ -110,10 +241,13 @@ function addNote(state: EntryState, ctx: EntryContext, column: number, pitch: Pi
   else if (notes.length > ctx.maxNotesPerColumn) return state;
   const columns = withColumn(state.columns, column, notes);
   const sorted = columns[column] as Pitch[];
-  return commit(state, columns, column, {
+  return commit(
+    state,
+    columns,
     column,
-    note: sorted.findIndex((p) => samePitch(p, pitch)),
-  });
+    { column, note: sorted.findIndex((p) => samePitch(p, pitch)) },
+    rhythmFor(state, ctx, columns.length),
+  );
 }
 
 function selectedPitch(state: EntryState): Pitch | null {
@@ -156,6 +290,15 @@ export function entryReducer(
 ): EntryState {
   switch (action.type) {
     case 'toggleAt': {
+      if (ctx.rhythm?.rhythmOnly) {
+        // Any height: the column is what counts. Click a note to select it, again to remove it.
+        if (action.column >= state.columns.length)
+          return insertRhythmNote({ ...state, selected: null }, ctx);
+        const sel = state.selected;
+        if (sel?.column === action.column)
+          return entryReducer(state, { type: 'deleteSelected' }, ctx);
+        return { ...state, column: action.column, selected: { column: action.column, note: 0 } };
+      }
       const pitch = pitchAtPosition(action.position, action.clef ?? ctx.clef, ctx.key);
       const notes = state.columns[action.column] ?? [];
       // Clicking an existing note's line/space selects it; clicking it again removes it.
@@ -179,6 +322,7 @@ export function entryReducer(
       return addNote(state, ctx, Math.min(action.column, state.columns.length), pitch);
     }
     case 'addLetter': {
+      if (ctx.rhythm?.rhythmOnly) return state;
       // One note per column (a melody or scale): each letter is the next note while there's room,
       // rather than replacing the one just typed (or a given starting note).
       const full = (state.columns[state.column] ?? []).length > 0;
@@ -190,16 +334,21 @@ export function entryReducer(
     }
     case 'addMidi': {
       if (action.midis.length === 0) return state;
+      // A rhythm-only staff takes any played key as one more note of the input value.
+      if (ctx.rhythm?.rhythmOnly) return insertRhythmNote(state, ctx);
       // MIDI entry fills a new column (or the current one if it's still empty).
       const target =
         (state.columns[state.column] ?? []).length === 0 ? state.column : state.columns.length;
       if (target >= ctx.maxColumns) return state;
       const pitches = spellNotes(action.midis, ctx.key).slice(0, ctx.maxNotesPerColumn);
       const columns = withColumn(state.columns, target, pitches);
-      return commit(state, columns, target, {
-        column: target,
-        note: (columns[target] as Pitch[]).length - 1,
-      });
+      return commit(
+        state,
+        columns,
+        target,
+        { column: target, note: (columns[target] as Pitch[]).length - 1 },
+        rhythmFor(state, ctx, columns.length),
+      );
     }
     case 'moveStep':
     case 'moveOctave': {
@@ -243,21 +392,40 @@ export function entryReducer(
     }
     case 'deleteSelected': {
       const sel = state.selected;
+      if (ctx.rhythm?.rhythmOnly) {
+        // Remove the whole column; select the one before, so the next note goes in its place.
+        const index = sel?.column ?? state.columns.length - 1;
+        if (index < 0 || index >= state.columns.length) return state;
+        const columns = state.columns.filter((_, i) => i !== index);
+        const rhythm = state.rhythm.filter((_, i) => i !== index);
+        const previous = index - 1;
+        return commit(
+          state,
+          columns,
+          Math.max(0, previous),
+          previous >= 0 ? { column: previous, note: 0 } : null,
+          rhythm,
+        );
+      }
       if (!sel) return state;
       const notes = (state.columns[sel.column] as Pitch[]).filter((_, i) => i !== sel.note);
       let columns = withColumn(state.columns, sel.column, notes);
       let column = sel.column;
       // An emptied column disappears unless it's the last one (where the next note goes).
+      let rhythm = state.rhythm;
       if (notes.length === 0 && sel.column < columns.length - 1) {
         columns = columns.filter((_, i) => i !== sel.column);
+        rhythm = rhythm.filter((_, i) => i !== sel.column);
         column = Math.min(column, columns.length - 1);
       }
       const remaining = columns[column] ?? [];
       const selected =
         remaining.length > 0 ? { column, note: Math.min(sel.note, remaining.length - 1) } : null;
-      return commit(state, columns, column, selected);
+      return commit(state, columns, column, selected, rhythm);
     }
     case 'newColumn': {
+      // Rhythm-only: Space adds another note of the input value.
+      if (ctx.rhythm?.rhythmOnly) return insertRhythmNote(state, ctx);
       const current = state.columns[state.column] ?? [];
       if (current.length === 0 || state.columns.length >= ctx.maxColumns) return state;
       const column = state.columns.length;
@@ -282,26 +450,28 @@ export function entryReducer(
       return { ...state, selected: { column: state.column, note } };
     }
     case 'clear':
-      return state.columns.length === 0 ? state : commit(state, [], 0, null);
+      return state.columns.length === 0 ? state : commit(state, [], 0, null, []);
     case 'undo': {
       const previous = state.undo.at(-1);
       if (!previous) return state;
       return {
-        columns: previous,
-        column: Math.max(0, previous.length - 1),
+        ...state,
+        ...previous,
+        column: Math.max(0, previous.columns.length - 1),
         selected: null,
         undo: state.undo.slice(0, -1),
-        redo: [...state.redo, state.columns],
+        redo: [...state.redo, { columns: state.columns, rhythm: state.rhythm }],
       };
     }
     case 'redo': {
       const next = state.redo.at(-1);
       if (!next) return state;
       return {
-        columns: next,
-        column: Math.max(0, next.length - 1),
+        ...state,
+        ...next,
+        column: Math.max(0, next.columns.length - 1),
         selected: null,
-        undo: [...state.undo, state.columns],
+        undo: [...state.undo, { columns: state.columns, rhythm: state.rhythm }],
         redo: state.redo.slice(0, -1),
       };
     }
@@ -311,8 +481,52 @@ export function entryReducer(
         action.columns.map(sortForStaff),
         Math.max(0, action.columns.length - 1),
         null,
+        rhythmFor({ ...state, rhythm: [] }, ctx, action.columns.length),
       );
+    case 'duration': {
+      if (!ctx.rhythm) return state;
+      const next = { ...state, input: { ...state.input, value: action.value } };
+      if (ctx.rhythm.rhythmOnly) return insertRhythmNote(next, ctx);
+      if (!state.selected) return next;
+      return changeRhythm(next, ctx, (r) => ({
+        ...r,
+        duration: { ...r.duration, value: action.value, dots: 0 },
+      }));
+    }
+    case 'dot':
+      return changeRhythm(state, ctx, (r) => ({
+        ...r,
+        duration: { ...r.duration, dots: ((r.duration.dots + 1) % 3) as 0 | 1 | 2 },
+      }));
+    case 'rest':
+      // A rest can't be tied, so making one drops the tie.
+      return changeRhythm(state, ctx, (r) =>
+        r.rest ? { duration: r.duration } : { duration: r.duration, rest: true },
+      );
+    case 'tie':
+      return changeRhythm(state, ctx, (r) =>
+        r.rest ? r : r.tie ? { duration: r.duration } : { duration: r.duration, tie: true },
+      );
+    case 'tuplet':
+      return ctx.rhythm
+        ? { ...state, input: { ...state.input, tuplet: !state.input.tuplet } }
+        : state;
   }
+}
+
+/**
+ * The rhythm as written (M5b): one event per column, without trailing empty columns. Columns without a
+ * rhythm (there shouldn't be any) count as quarter notes.
+ */
+export function entryRhythm(state: EntryState): RhythmEvent[] {
+  return entryValue(state).map((_, i) => {
+    const r = state.rhythm[i];
+    return {
+      duration: r?.duration ?? { value: 'q', dots: 0 },
+      ...(r?.rest ? { rest: true } : {}),
+      ...(r?.tie ? { tie: true } : {}),
+    };
+  });
 }
 
 /** Columns without trailing empties, for reporting the value to a parent. */
