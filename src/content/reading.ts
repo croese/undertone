@@ -1,0 +1,149 @@
+/**
+ * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
+ * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
+ *
+ * Every URL here was checked to exist (December 2026). Where a source has no page of its own for a topic,
+ * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
+ * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
+ */
+
+export type SourceId = 'hutchinson' | 'omt' | 'schmidtJones' | 'mount' | 'mt21c';
+
+export interface Source {
+  id: SourceId;
+  /** Short credit, e.g. "Open Music Theory (Gotham et al.)". */
+  name: string;
+  license: string;
+}
+
+export const SOURCES: Record<SourceId, Source> = {
+  hutchinson: {
+    id: 'hutchinson',
+    name: 'Music Theory for the 21st-Century Classroom (Hutchinson)',
+    license: 'GNU FDL',
+  },
+  omt: { id: 'omt', name: 'Open Music Theory 2e (Gotham et al.)', license: 'CC BY-SA 4.0' },
+  schmidtJones: {
+    id: 'schmidtJones',
+    name: 'Understanding Basic Music Theory (Schmidt-Jones)',
+    license: 'CC BY 3.0',
+  },
+  mount: { id: 'mount', name: 'Fundamentals, Function, and Form (Mount)', license: 'CC BY-NC 4.0' },
+  mt21c: { id: 'mt21c', name: 'Music Theory 21c (Acevedo & Rush)', license: 'CC BY-NC-SA 4.0' },
+};
+
+export interface ReadingLink {
+  source: SourceId;
+  /** The page's title in that source. */
+  title: string;
+  url: string;
+}
+
+const OMT =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/';
+const SJ =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/';
+const MOUNT =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Fundamentals_Function_and_Form_(Mount)/';
+const MT21C = 'https://tobyrush.com/book/text/';
+
+const omt = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT + path,
+});
+const sj = (path: string, title: string): ReadingLink => ({
+  source: 'schmidtJones',
+  title,
+  url: SJ + path,
+});
+const mount = (path: string, title: string): ReadingLink => ({
+  source: 'mount',
+  title,
+  url: MOUNT + path,
+});
+const mt21c = (path: string, title: string): ReadingLink => ({
+  source: 'mt21c',
+  title,
+  url: MT21C + path,
+});
+
+/** Pages reused by several topics. */
+const P = {
+  omtNotation: omt(
+    '1.02%3A_Notation_of_Notes_Clefs_and_Ledger_Lines',
+    'Notation of Notes, Clefs, and Ledger Lines',
+  ),
+  omtClefs: omt('1.03%3A_Reading_Clefs', 'Reading Clefs'),
+  omtKeyboard: omt('1.04%3A_The_Keyboard_and_the_Grand_Staff', 'The Keyboard and the Grand Staff'),
+  omtSteps: omt(
+    '1.05%3A_Half_Steps_Whole_Steps_and_Accidentals',
+    'Half Steps, Whole Steps, and Accidentals',
+  ),
+  omtAspn: omt(
+    '1.06%3A_American_Standard_Pitch_Notation_(ASPN)',
+    'American Standard Pitch Notation (ASPN)',
+  ),
+  omtMajor: omt(
+    '1.12%3A_Major_Scales_Scale_Degrees_and_Key_Signatures',
+    'Major Scales, Scale Degrees, and Key Signatures',
+  ),
+  omtMinor: omt(
+    '1.13%3A_Minor_Scales_Scale_Degrees_and_Key_Signatures',
+    'Minor Scales, Scale Degrees, and Key Signatures',
+  ),
+  omtIntervals: omt('1.15%3A_Intervals', 'Intervals'),
+  sjStaff: sj('01%3A_Notation_-_Pitch/1.01%3A_The_Staff', 'The Staff'),
+  sjClef: sj('01%3A_Notation_-_Pitch/1.02%3A_Clef', 'Clef'),
+  sjAccidentals: sj(
+    '01%3A_Notation_-_Pitch/1.03%3A_Pitch-_Sharp_Flat_and_Natural_Notes',
+    'Pitch: Sharp, Flat, and Natural Notes',
+  ),
+  sjKeySig: sj('01%3A_Notation_-_Pitch/1.04%3A_Key_Signature', 'Key Signature'),
+  sjEnharmonic: sj('01%3A_Notation_-_Pitch/1.05%3A_Enharmonic_Spelling', 'Enharmonic Spelling'),
+  sjOctaves: sj(
+    '06%3A_Notes_and_Scales/6.01%3A_Octaves_and_the_Major-Minor_Tonal_System',
+    'Octaves and the Major-Minor Tonal System',
+  ),
+  /** Sections 6.2–6.5 have no reachable page of their own: link the chapter. */
+  sjNotesScales: sj('06%3A_Notes_and_Scales', 'Notes and Scales (chapter)'),
+  mountPitch: mount('01%3A_Fundamentals/1.05%3A_Pitch', 'Pitch'),
+  mountMajor: mount('01%3A_Fundamentals/1.06%3A_Major_Scales', 'Major Scales'),
+  mountMinor: mount('01%3A_Fundamentals/1.07%3A_Minor_Scales', 'Minor Scales'),
+  mountMajorKeys: mount(
+    '01%3A_Fundamentals/1.08%3A_Major_Keys_and_Key_Signatures',
+    'Major Keys and Key Signatures',
+  ),
+  mountMinorKeys: mount(
+    '01%3A_Fundamentals/1.09%3A_Minor_Keys_and_Key_Signatures',
+    'Minor Keys and Key Signatures',
+  ),
+  mountCircle: mount('01%3A_Fundamentals/1.10%3A_The_Circle_of_Fifths', 'The Circle of Fifths'),
+  mountIntervals: mount(
+    '02%3A_Diatonic_Polyphony_and_Functional_Harmony/2.01%3A_Intervals',
+    'Intervals',
+  ),
+  mt21cNotation: mt21c('not/not01.html', 'Notating Music: Pitch'),
+  mt21c12tet: mt21c('ftt/ftt01.html', 'Twelve-Tone Equal Temperament'),
+  mt21cMajor: mt21c('ftt/ftt02.html', 'Major Scales & Key Signatures'),
+  mt21cMinor: mt21c('ftt/ftt03.html', 'Minor Scales & Modes'),
+  mt21cIntervals: mt21c('ftt/ftt04.html', 'Intervals'),
+};
+
+/** Further reading by topic. Lessons pick one topic (curriculum.ts). Order: open sources first. */
+export const READING = {
+  pitch: [P.omtKeyboard, P.sjStaff, P.mountPitch, P.mt21cNotation],
+  notation: [P.omtNotation, P.omtClefs, P.sjStaff, P.sjClef, P.mountPitch, P.mt21cNotation],
+  registers: [P.omtAspn, P.sjOctaves, P.mountPitch, P.mt21cNotation],
+  accidentals: [P.omtSteps, P.sjAccidentals, P.mountPitch, P.mt21cNotation],
+  enharmonics: [P.omtSteps, P.sjEnharmonic, P.mountPitch, P.mt21c12tet],
+  steps: [P.omtSteps, P.sjNotesScales, P.mountMajor, P.mt21c12tet],
+  majorScale: [P.omtMajor, P.sjNotesScales, P.mountMajor, P.mt21cMajor],
+  majorKeys: [P.omtMajor, P.sjKeySig, P.mountMajorKeys, P.mountCircle, P.mt21cMajor],
+  minorScales: [P.omtMinor, P.sjNotesScales, P.mountMinor, P.mt21cMinor],
+  minorKeys: [P.omtMinor, P.sjKeySig, P.mountMinorKeys, P.mountCircle, P.mt21cMinor],
+  degreeNames: [P.omtMajor, P.omtMinor, P.mountMajor, P.mt21cMajor],
+  intervals: [P.omtIntervals, P.sjNotesScales, P.mountIntervals, P.mt21cIntervals],
+} satisfies Record<string, ReadingLink[]>;
+
+export type ReadingTopic = keyof typeof READING;

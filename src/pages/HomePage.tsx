@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { dueItems } from '../srs/practice';
 import { useProgressStore } from '../state/progressStore';
+import { BackupReminder } from '../ui/components/Backup/BackupReminder';
 import { formatDue } from '../ui/components/Drill/formatDue';
 import { pairLabel, topicLabel } from '../ui/components/WeakSpots/weakSpotText';
 import { useNow } from '../ui/useNow';
@@ -22,6 +23,7 @@ export function HomePage() {
         Learn music theory by reading, writing, hearing and playing it, with a MIDI keyboard or
         without one.
       </p>
+      <BackupReminder />
       <div className={styles.grid}>
         <section className={styles.card}>
           <h2>Practice today</h2>

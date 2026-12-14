@@ -9,3 +9,5 @@ docs/assets
 
 # Hand-written docs (plan, architecture, decisions, guides): keep authors' formatting and compact tables
 docs/**/*.md
+# Lessons (MDX): Prettier's MDX parser predates MDX 3 and can re-flow prose and JSX
+src/content/lessons/**/*.mdx

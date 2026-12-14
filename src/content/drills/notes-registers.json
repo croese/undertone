@@ -3,7 +3,7 @@
   "title": "Octave registers",
   "description": "Which octave a note is in. Octave numbers change at C: middle C is C4, and the B just below it is B3.",
   "chapter": 1,
-  "section": "1.2",
+  "section": "1.3",
   "order": 1,
   "generator": "note",
   "modes": ["read"],

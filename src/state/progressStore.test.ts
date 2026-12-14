@@ -37,6 +37,7 @@ describe('progressStore', () => {
       items: new Map(),
       mistakes: [],
       focusSessions: [],
+      lessonRecords: [],
       scheduler: createFsrsScheduler({ fuzz: false }),
     });
   });
@@ -125,5 +126,30 @@ describe('progressStore', () => {
     expect(useProgressStore.getState().focusSessions).toEqual([
       { key, accuracy: 1, date: T0 + DAY },
     ]);
+  });
+
+  it('saves a lesson try-it without an SRS item, keeps its mistakes, and loads it back', async () => {
+    await useProgressStore
+      .getState()
+      .recordLessonSession(playSession(3), 'identifying-intervals', T0);
+    expect(await db.srsItems.count()).toBe(0);
+    const saved = await db.sessions
+      .where('itemId')
+      .equals('lesson:identifying-intervals')
+      .toArray();
+    expect(saved).toHaveLength(1);
+    const state = useProgressStore.getState();
+    expect(state.lessonRecords).toEqual([
+      { lessonId: 'identifying-intervals', accuracy: 0.75, date: T0 },
+    ]);
+    expect(state.mistakes).toHaveLength(1);
+
+    useProgressStore.setState({ lessonRecords: [] });
+    await useProgressStore.getState().load(T0);
+    expect(useProgressStore.getState().lessonRecords).toEqual([
+      { lessonId: 'identifying-intervals', accuracy: 0.75, date: T0 },
+    ]);
+    // Lesson sessions aren't targeted (weak-spot) sessions.
+    expect(useProgressStore.getState().focusSessions).toEqual([]);
   });
 });

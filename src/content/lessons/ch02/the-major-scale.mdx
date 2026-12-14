@@ -1,0 +1,75 @@
+## What a scale is
+
+A **scale** is a set of notes in order, from one note up to the same note an octave higher. The note it starts
+from is the **tonic**: the "home" note the music tends to return to. We number the notes of the scale from the
+tonic: these are **scale degrees**, written with a caret: 1̂, 2̂, 3̂ and so on.
+
+## The major-scale pattern
+
+Every major scale has the same pattern of steps:
+
+**W W H W W W H** (whole, whole, half, whole, whole, whole, half)
+
+so the two **half steps** fall between **3̂–4̂** and **7̂–8̂**. Starting on C, that's the white keys, as the last
+lesson showed.
+
+<Example notes="C4 D4 E4 F4 G4 A4 B4 C5" steps="W|W|H|W|W|W|H" labels="1̂|2̂|3̂|4̂|5̂|6̂|7̂|8̂" caption="C major: all white keys." />
+
+Start anywhere else and you need sharps or flats to keep the pattern.
+
+## Building a major scale on any note
+
+1. **Write the letters**, starting from the tonic, each letter once: for D, that's D E F G A B C D.
+2. **Fix each step** from the bottom up so it matches W W H W W W H, adding sharps or flats:
+   - D–E: whole ✓
+   - E–F is a half step, but we need a whole step: **F♯**
+   - F♯–G: half ✓
+   - G–A, A–B: whole ✓
+   - B–C is a half step, but we need a whole step: **C♯**
+   - C♯–D: half ✓
+
+<Example notes="D4 E4 F#4 G4 A4 B4 C#5 D5" steps="W|W|H|W|W|W|H" caption="D major: two sharps, F♯ and C♯." />
+
+<Example notes="F4 G4 A4 Bb4 C5 D5 E5 F5" steps="W|W|H|W|W|W|H" caption="F major: A–B would be a whole step, so B♭." />
+
+### Another way: two halves
+
+Split the pattern in the middle: **W W H**, then a **W**, then **W W H** again. Each four-note half is a
+**tetrachord**, and in a major scale both have the same shape. So you can build the lower tetrachord from the
+tonic (C D E F), skip up a whole step, and build the same shape again (G A B C).
+
+<Example notes="D4 E4 F#4 G4 A4 B4 C#5 D5" steps="W|W|H|W|W|W|H" caption="D major as two tetrachords, D E F♯ G and A B C♯ D, joined by the whole step G–A." />
+
+Either way, step 1 is the important one: **every letter appears once**. That's why D major has F♯ rather than G♭, and why
+F major has B♭ rather than A♯.
+
+### Shortcuts
+
+- **A major scale never mixes sharps and flats.** If you've written both, something has gone wrong.
+- **Tonics with a flat** (F, B♭, E♭…) give flat scales; most others give sharp scales (G, D, A, E, B, F♯, C♯).
+  F is the one natural tonic with a flat.
+- **Check the half steps**: 3̂–4̂ and 7̂–8̂ should be neighbouring keys. 7̂ is always a half step below the tonic.
+
+### Common mistakes
+
+- **Using a letter twice** (D E G♭…): spell with every letter once, then fix the accidentals.
+- **Fixing the wrong note.** Work upward and change only the upper note of each step; the tonic never changes.
+- **Forgetting E–F and B–C** are already half steps: a step that needs to be whole there needs a sharp on the
+  upper note (or a flat on the lower).
+- **Dropping the tonic's accidental at the top.** B♭ major ends on B♭, not B: the top note is the tonic again.
+
+The top note is the tonic an octave up. Some books number it 8̂, others 1̂ again; both mean the same note.
+
+<DeeperDive title="two matching halves">
+
+The upper tetrachord of C major (G A B C) is also the lower tetrachord of G major, whose own upper half needs one sharp: D E F♯ G. Keep going and each new scale, a fifth
+higher, adds one sharp. That's the circle of fifths, which the next lesson uses to build key signatures.
+
+Why does the major scale sound the way it does? Its two half steps pull strongly: 7̂ leans up to 8̂ (that's why
+it's called the leading tone) and 4̂ leans down to 3̂. Those pulls make the tonic sound like home.
+
+</DeeperDive>
+
+<ScaleBuilder />
+
+Try a few tonics. Check where the half steps fall, and notice which tonics give sharps and which give flats.

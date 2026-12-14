@@ -4,6 +4,70 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · Staffs wait for the music font (M4a review)
+
+- **Bug:** on a cold first load, staffs could be drawn before VexFlow's Bravura font had loaded. Glyphs were then
+  measured with fallback widths: the first key-signature accidental overlapped the clef and the rest were unevenly
+  spaced (A major and A♭ major in "Major key signatures"). A reload was fine, because the font was cached.
+- **Fix:** `loadStaffRenderer` resolves only after `document.fonts.load` of Bravura and Academico. Every staff
+  (Staff, StaffEntry, KeySignatureEntry) draws through it, so none draws early. It waits at most 3 s, and it
+  continues if a font fails, so a staff is never blank. *Alt:* redraw when the font arrives. Rejected: the staff
+  would visibly jump, and every component would need to listen for it.
+- **Tests:** unit tests check that the loader doesn't resolve before the fonts, imports and waits only once,
+  survives a failed or never-loading font, and works without the font API (jsdom). I couldn't reproduce the race
+  locally, even with the CPU slowed 20×: the font is embedded in the JS chunk, so it decodes almost at once on a
+  fast machine. So there is no e2e for it.
+- **Lesson fix:** the two signature examples in "Major key signatures" show each key's tonic. They had used E4 as
+  a placeholder, which A♭ major has to mark with a ♮.
+
+---
+
+## 2026-12-13 · Lesson sources and terminology (PLAN §8)
+
+How lessons are written: for each chapter, read the Puget Sound section, then what OMT, Mount, Schmidt-Jones and
+Hutchinson cover on the same topic (LibreTexts copies where the original sites refuse automated fetches). Lessons
+are original text; ideas the book lacks (tetrachord method, white-key interval shortcuts, the "last flat is 4̂"
+rule, closely related keys…) come from the comparison. No text is adapted, so no footnotes are needed yet.
+
+Where the sources disagree, the lessons follow the book and name the alternative:
+- **Half step** = any two keyboard-adjacent notes, diatonic (E–F) or chromatic (C–C♯). *Alt:* Mount keeps "half
+  step" for the diatonic kind only. Semitone and whole tone given as synonyms.
+- **Accidental** = the sign (♯ ♭ ♮), not the note. *Alt:* Schmidt-Jones also uses it for an altered note.
+- **Middle C = C4** (scientific pitch notation). Other octave-numbering systems mentioned, not used.
+- **Augmented and diminished written + and °** (as the book and `formatInterval`). *Alt:* A and d (OMT, Mount),
+  aug and dim; named in lesson 5.5.
+- **8̂ vs 1̂**: the top note of a scale is the tonic again; the lessons write 1̂ and note that some books write 8̂.
+- **Leading tone** (half step below the tonic) vs **subtonic** (whole step below, natural minor).
+- **Natural minor**, also given as pure, diatonic or Aeolian minor.
+- **Finding interval quality**: the major-scale method first; counting half steps only as a check (the book's
+  table), since OMT warns that counting alone can't give the size. White-key exceptions as a shortcut.
+
+---
+
+## 2026-12-13 · M4 decisions (lessons layer and course map)
+
+Asked and decided by the user (§10b):
+- **M4 ships as two PRs.** M4a: MDX lesson pipeline, lesson page, course map, backup and restore, and lessons
+  for chapters 1, 2, 3 and 5. M4b: lessons for chapters 6, 7 and 8, the placement test, custom practice sets,
+  and clearing progress (added to the plan by the user). *Alt:* all lessons first (backup later); one PR.
+  *Why:* backup protects progress before more of it builds up; the placement test needs every ch. 1–8 lesson.
+- **One lesson per book section** (practice-exercise sections excepted; a very short section such as 6.6 Summary
+  can fold into a neighbour): about 29 lessons for ch. 1–3 and 5–8, each 5–10 minutes. *Alt:* one per chapter
+  (long pages, coarse progress); grouped by topic (no 1:1 link to the book).
+- **Custom practice sets are playlists of existing drills** (each with a mode and level), run as one mixed
+  session, imported/exported as JSON. *Alt:* also override a drill's parameters (per-generator forms); a raw
+  JSON drill editor.
+- **MDX with `remark-gfm`** (plus `@types/mdx`) on top of the planned `@mdx-js/rollup`: standard Markdown
+  footnotes (for attribution, PLAN §8) and tables. *Alt:* our own `<Footnote>`/`<Table>` components.
+- **Mastery comes from memory strength (FSRS)**, per drill: *new* (never done), *learning*, *familiar* (next
+  review at least 7 days away), *mastered* (stability at least 21 days). A chapter shows the share of its drills
+  mastered. *Alt:* recent accuracy (one good session = mastered, ignores forgetting); highest tier passed.
+- **A lesson is done once its try-it drill is finished** (any score). The try-it session is saved like a targeted
+  weak-spot session: item id `lesson:<id>`, no SRS grade, so no schema change and backups include it. A lesson
+  that was opened but not tried shows as *started*. *Alt:* done when opened; a "Mark as done" button.
+- **Chapter 4 (rhythm) and chapters 9–35 get lessons in the milestones that build their drills** (M5–M9), as
+  the plan has it; the course map lists every chapter and says which milestone brings it.
+
 ## 2026-12-13 · MIDI loopback: don't hear our own output (M3b review)
 
 With a loopback output like the macOS IAC Driver, the app heard its own MIDI playback as input: play-mode drills

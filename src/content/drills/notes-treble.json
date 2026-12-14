@@ -3,7 +3,7 @@
   "title": "Treble clef notes",
   "description": "Name, write and play notes on the treble staff. Lines from the bottom: E G B D F; spaces: F A C E.",
   "chapter": 1,
-  "section": "1.1",
+  "section": "1.2",
   "order": 1,
   "generator": "note",
   "modes": ["read", "write", "play"],

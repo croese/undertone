@@ -6,6 +6,7 @@ import {
   scale,
   SCALE_TYPES,
   scaleIntervals,
+  stepLabels,
   stepPattern,
 } from './scale';
 
@@ -63,5 +64,35 @@ describe('scale-degree names (ch. 3.3)', () => {
     expect(parseDegreeName('Leading-tone')).toEqual({ degree: 7, lowered: false });
     expect(parseDegreeName('subtonic')).toEqual({ degree: 7, lowered: true });
     expect(() => parseDegreeName('sub-mediant-ish')).toThrow();
+  });
+});
+
+describe('stepLabels', () => {
+  it('labels each step, back up to the tonic', () => {
+    expect(stepLabels(scale(parsePitch('C4'), 'major'))).toEqual([
+      'W',
+      'W',
+      'H',
+      'W',
+      'W',
+      'W',
+      'H',
+    ]);
+    expect(stepLabels(scale(parsePitch('A4'), 'harmonicMinor'))).toEqual([
+      'W',
+      'H',
+      'W',
+      'W',
+      'H',
+      'W+H',
+      'H',
+    ]);
+    expect(stepLabels(scale(parsePitch('C4'), 'majorPentatonic'))).toEqual([
+      'W',
+      'W',
+      'm3',
+      'W',
+      'm3',
+    ]);
   });
 });

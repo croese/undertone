@@ -5,6 +5,24 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.5.0] - Milestone 4, part 1: lessons, course map, backup and restore
+
+### Added
+
+- Lessons for chapters 1, 2, 3 and 5 of the book (15 lessons, one per section): worked examples on the staff with
+  playback, methods and shortcuts, common mistakes, a deeper dive, an interactive widget (note explorer, scale
+  builder, key-signature explorer, interval explorer with inversion), a short try-it drill, and further reading in
+  other free textbooks.
+- Course map: every chapter with its lessons (not started, started, done) and how well each drill has stuck (new,
+  learning, familiar, mastered, from the review schedule); later chapters show which milestone brings them.
+- Backup and restore (Settings → Backup): download all progress as a JSON file and restore it, merging with this
+  browser's progress or replacing it. A reminder on Home when there's no recent backup.
+
+### Fixed
+
+- Drills are listed under the book sections they belong to (several had the wrong section number).
+- Staffs wait for the music font before drawing, so key signatures no longer overlap the clef on a first load.
+
 ## [0.4.0] - Milestone 3: chords, functional ear training, weak spots and MIDI export
 
 ### Added
