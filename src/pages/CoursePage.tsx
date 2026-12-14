@@ -59,7 +59,7 @@ function ChapterCard({ chapter, levels }: { chapter: Chapter; levels: Map<string
           </>
         )}
         <a href={chapter.bookUrl} target="_blank" rel="noreferrer">
-          Read chapter {chapter.number} in the book
+          Chapter {chapter.number} in the book (optional)
         </a>
       </p>
       {lessons.length > 0 ? (
@@ -111,8 +111,8 @@ export function CoursePage() {
         <a href={BOOK_URL} target="_blank" rel="noreferrer">
           <em>Music Theory for the 21st-Century Classroom</em>
         </a>{' '}
-        by Robert Hutchinson, one lesson per section. {doneCount} of {allLessons.length} lessons
-        done.
+        by Robert Hutchinson, one lesson per section. The lessons stand on their own: reading the
+        book alongside is optional. {doneCount} of {allLessons.length} lessons done.
       </p>
       <p className={styles.muted}>
         Mastery comes from your review schedule: <strong>Learning</strong> while reviews are days

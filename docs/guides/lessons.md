@@ -3,7 +3,9 @@
 ## 1. What it does
 The **lessons layer** (PLAN §1, M4): one short lesson per book section, each with the core idea, an optional
 deeper dive, interactive examples and a widget, a five-question **try-it** drill, the drills to practise next, and
-further reading. The **course map** (`/course`) lists the book's chapters with each lesson's status and each
+further reading. A lesson covers everything in its book section, so reading the book is optional: its link is
+the first item under Further reading, not a prerequisite above the lesson. Keep it that way when writing a lesson:
+check the book section's points are all in it. The **course map** (`/course`) lists the book's chapters with each lesson's status and each
 drill's mastery. See ARCHITECTURE §3 "Content" and "UI".
 
 ## 2. How it works

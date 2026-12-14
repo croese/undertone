@@ -266,7 +266,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   (`Trend`, labels, `targeted.ts`), `useWeakSpots`; targeted runs on `DrillPage` (`?focus=`) and in Practice today;
   a weak-spots card on Home.
 - *Built (M4a), lessons:* `LessonPage` (`/course/:id`: book sections, the MDX text, `Lesson/TryIt`, the lesson's
-  drills with mastery, further reading, previous/next), `CoursePage` (`/course`: chapters, lessons with status,
+  drills with mastery, further reading with the book section first (optional: lessons stand alone), previous/next), `CoursePage` (`/course`: chapters, lessons with status,
   drill mastery, later chapters by milestone; `Course/courseProgress.ts`). `Lesson/` holds what lesson MDX can use
   (`lessonComponents.ts`): `Example` (a staff with labels under notes or between them, and a play button;
   `LabelledStaff`), `Keys` (a small piano), `DeeperDive`, and the widgets `NoteExplorer` (what you play, in any

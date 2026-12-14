@@ -1,7 +1,8 @@
 /**
- * One lesson (PLAN §8 "How to write each lesson", step 3): the book sections it covers, the lesson text
- * (MDX: core idea, deeper dives, widgets), the try-it drill, the drills to practise next, and further
- * reading in other sources. Opening it marks it started; finishing the try-it marks it done.
+ * One lesson (PLAN §8 "How to write each lesson", step 3): the lesson text (MDX: core idea, deeper dives,
+ * widgets), the try-it drill, the drills to practise next, and further reading. Lessons stand alone, so the
+ * book section is optional reading, listed first under Further reading rather than above the lesson.
+ * Opening it marks it started; finishing the try-it marks it done.
  */
 import { Suspense, use, useEffect } from 'react';
 import { Link, useParams } from 'react-router';
@@ -72,11 +73,6 @@ function LessonView({ lesson }: { lesson: Lesson }) {
         <span className={styles.status} data-status={status}>
           {LESSON_STATUS_LABEL[status]}
         </span>
-        {lesson.sections.map((s) => (
-          <a key={s.number} href={s.url} target="_blank" rel="noreferrer">
-            Book §{s.number} {s.title}
-          </a>
-        ))}
       </div>
 
       <div className={styles.prose}>
@@ -112,6 +108,10 @@ function LessonView({ lesson }: { lesson: Lesson }) {
 
       <section aria-labelledby="reading-h">
         <h2 id="reading-h">Further reading</h2>
+        <p className={page.muted}>
+          Optional: this lesson covers everything in its book section. The book adds examples from
+          real music; the other books explain the same ideas in their own way.
+        </p>
         <ul className={styles.reading}>
           {lesson.sections.map((s) => (
             <li key={s.number}>
