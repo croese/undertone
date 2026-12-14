@@ -102,7 +102,9 @@ describe('TapAnswer', () => {
     act(() => {
       vi.advanceTimersByTime(5000);
     });
-    expect((onAnswer.mock.calls[0]?.[0] as number[]).map((t) => Math.round(t * 1000))).toEqual([0]);
+    expect((onAnswer.mock.calls[0]?.[0] as number[]).map((t) => Math.round(t * 1000) + 0)).toEqual([
+      0,
+    ]);
   });
 
   it('starts over without answering', () => {
