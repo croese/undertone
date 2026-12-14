@@ -404,8 +404,12 @@ flowchart LR
   E --> F[PR into main, user tests & merges]
   F --> G[user pushes v* tag]
   G --> H[release.yml: check, build, zip, GitHub Release]
+  E -. Vercel: every PR .-> P[preview URL]
+  F -. Vercel: merge to main .-> Q[production URL]
 ```
-Local hooks and CI call the same npm scripts (`check` is the full gate). Details: PLAN §10a.
+Local hooks and CI call the same npm scripts (`check` is the full gate). Details: PLAN §10a. Vercel's GitHub
+integration builds the static site (`vercel.json`) on its own, beside CI: previews for PRs, production from
+`main`, which only changes through PRs that passed CI. Details: [guides/ci-cd.md](guides/ci-cd.md).
 
 ## 8. Status
 

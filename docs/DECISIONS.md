@@ -4,6 +4,22 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · Static hosting on Vercel
+Asked and decided by the user (§10b): host the app now, pulled forward from the roadmap (PLAN §1 non-goals, §11).
+- **Vercel**, through its GitHub integration: production from `main`, a preview URL per PR. `vercel.json` sets
+  the build and an SPA rewrite to `index.html`. No accounts or server: progress stays in the browser.
+  - *Alt:* GitHub Pages (PLAN's earlier plan). Needs a `/undertone/` base path and a 404.html workaround for
+    browser routing, and has no per-PR previews.
+  - *Alt:* Cloudflare Pages or Netlify: about the same as Vercel.
+  - Vercel's free Hobby plan is for non-commercial use, which fits.
+- **Address: `*.vercel.app` for now**; a custom domain (a subdomain of the user's domain) can be added later.
+  Progress is stored per origin, so a change of address means one backup and restore (noted in Settings and the
+  CI/CD guide).
+- **Production deploys from `main`**, not from tags: `main` is protected by required CI checks, and the tag-based
+  GitHub Release zip stays as is. *Alt:* deploy production only on `v*` tags (slower to see merged work).
+- **Credits in the app:** Settings → About and credits (MIT code, CC BY-SA lessons, CC BY 3.0 piano samples), since
+  a public site distributes the samples and lesson text.
+
 ## 2026-12-14 · Beam errors only where every convention agrees (M5a review)
 The notation-error drill planted beam errors by joining two neighbouring beat groups. Over half of those were
 standard engraving: four eighths in 2/4, half-bar beaming in 4/4 (beats 1–2 or 3–4), 4+2 in 3/4. The lesson itself

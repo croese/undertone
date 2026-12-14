@@ -53,6 +53,7 @@ export function SettingsPage() {
           <BackupSection />
           <ClearProgressSection />
           <AppearanceSection />
+          <AboutSection />
         </div>
       </div>
     </>
@@ -499,7 +500,9 @@ function StorageSection() {
         </>
       )}
       <p className={styles.muted}>
-        Clearing site data for this page deletes it, so download a backup now and then.
+        Clearing site data for this page deletes it, so download a backup now and then. Each web
+        address keeps its own progress: to move to another one, download a backup here and restore
+        it there.
       </p>
     </section>
   );
@@ -525,6 +528,38 @@ function AppearanceSection() {
           <option value="dark">Dark</option>
         </select>
       </div>
+    </section>
+  );
+}
+
+function AboutSection() {
+  return (
+    <section className={styles.card} aria-labelledby="about-h">
+      <h2 id="about-h">About and credits</h2>
+      <p className={styles.muted}>
+        Undertone follows{' '}
+        <a href="https://musictheory.pugetsound.edu/mt21c/MusicTheory.html">
+          Music Theory for the 21st-Century Classroom
+        </a>{' '}
+        by Robert Hutchinson. Source code:{' '}
+        <a href="https://github.com/croese/undertone">github.com/croese/undertone</a>.
+      </p>
+      <ul className={styles.muted}>
+        <li>
+          Code: <a href="https://github.com/croese/undertone/blob/main/LICENSE">MIT License</a>.
+        </li>
+        <li>
+          Lessons: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+          Sources are listed in each lesson’s Further reading.
+        </li>
+        <li>
+          Piano sound:{' '}
+          <a href="https://github.com/croese/undertone/blob/main/public/samples/piano/ATTRIBUTION.md">
+            Salamander Grand Piano
+          </a>{' '}
+          by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+        </li>
+      </ul>
     </section>
   );
 }

@@ -49,7 +49,7 @@ the computer keyboard. Input options, all emitting the same note events as MIDI:
 - No accounts, no server. Progress stored in the browser (IndexedDB).
 
 ### Non-goals (v1) — roadmap items (§11)
-Hosting, accounts/sync, mobile-optimized UI, packaged desktop app, visual polish beyond clean & usable.
+Accounts/sync, mobile-optimized UI, packaged desktop app, visual polish beyond clean & usable.
 
 ---
 
@@ -554,7 +554,8 @@ commit that passes locally passes in CI. Define these in `package.json`:
 - Versioning: tag each merged milestone (`v0.1.0` = M0, `v0.2.0` = M1, …; semver, pre-1.0 during v1).
   The agent prepares the CHANGELOG entry and the version bump in the milestone PR. **The user pushes the tag**
   (or asks the agent to), so nothing is released without their say-so.
-- Later (roadmap): add a GitHub Pages deploy job to the same pipeline when hosting is wanted.
+- Hosting (pulled forward from the roadmap, see DECISIONS "Static hosting on Vercel"): Vercel's GitHub
+  integration deploys `main` to production and every PR to a preview URL. Config: `vercel.json`.
 
 **Repo hygiene**
 - `.gitignore`: `node_modules/`, `dist/`, coverage, Playwright reports, `.env*`, OS/editor files.
@@ -612,7 +613,7 @@ on non-obvious logic (especially spelling and theory rules, citing the book sect
 the relevant guide if it didn't already make it clear.
 
 ## 11. Roadmap (post-v1)
-- Hosted version (static hosting) + optional account sync.
+- Optional account sync (static hosting is done: Vercel, see §10a).
 - Packaged desktop app (Electron — Chromium supports Web MIDI; note Tauri's macOS/Linux webviews do not).
 - Visual design polish, theming, mobile layout.
 - Analyze MIDI from KeyStep's sequencer/arpeggiator or from imported MIDI files.
