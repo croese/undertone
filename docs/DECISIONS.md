@@ -4,6 +4,28 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · Lesson sources and terminology (PLAN §8)
+
+How lessons are written: for each chapter, read the Puget Sound section, then what OMT, Mount, Schmidt-Jones and
+Hutchinson cover on the same topic (LibreTexts copies where the original sites refuse automated fetches). Lessons
+are original text; ideas the book lacks (tetrachord method, white-key interval shortcuts, the "last flat is 4̂"
+rule, closely related keys…) come from the comparison. No text is adapted, so no footnotes are needed yet.
+
+Where the sources disagree, the lessons follow the book and name the alternative:
+- **Half step** = any two keyboard-adjacent notes, diatonic (E–F) or chromatic (C–C♯). *Alt:* Mount keeps "half
+  step" for the diatonic kind only. Semitone and whole tone given as synonyms.
+- **Accidental** = the sign (♯ ♭ ♮), not the note. *Alt:* Schmidt-Jones also uses it for an altered note.
+- **Middle C = C4** (scientific pitch notation). Other octave-numbering systems mentioned, not used.
+- **Augmented and diminished written + and °** (as the book and `formatInterval`). *Alt:* A and d (OMT, Mount),
+  aug and dim; named in lesson 5.5.
+- **8̂ vs 1̂**: the top note of a scale is the tonic again; the lessons write 1̂ and note that some books write 8̂.
+- **Leading tone** (half step below the tonic) vs **subtonic** (whole step below, natural minor).
+- **Natural minor**, also given as pure, diatonic or Aeolian minor.
+- **Finding interval quality**: the major-scale method first; counting half steps only as a check (the book's
+  table), since OMT warns that counting alone can't give the size. White-key exceptions as a shortcut.
+
+---
+
 ## 2026-12-13 · M4 decisions (lessons layer and course map)
 
 Asked and decided by the user (§10b):
