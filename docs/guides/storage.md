@@ -2,7 +2,7 @@
 
 ## 1. What it does
 Saves data in the browser so it survives reloads. No server. Settings (M0), and progress (M2): SRS items,
-finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITECTURE.md#5-storage-indexeddb).
+finished sessions, every answer, and mistakes. Backup and restore (M4) move it all through a JSON file. See [ARCHITECTURE §5](../ARCHITECTURE.md#5-storage-indexeddb).
 
 ## 2. How it works
 - [`src/state/db.ts`](../../src/state/db.ts) defines the `undertone` database with Dexie. Version 1 has one table,
@@ -34,6 +34,24 @@ finished sessions, every answer, and mistakes. See [ARCHITECTURE §5](../ARCHITE
 Settings → Your progress shows the result. Persisted data is still deleted if you clear the site's data; backup and
 restore (M4) covers that.
 
+### Backup and restore
+[`state/backup.ts`](../../src/state/backup.ts) (M4), used by Settings → Backup:
+- `exportBackup` reads every table in one read transaction into
+  `{ app: 'undertone', kind: 'backup', formatVersion: 1, dbVersion, exportedAt, tables: { settings, srsItems, … } }`.
+  All values are plain JSON (SRS cards are numbers), so `JSON.stringify` is enough.
+- `parseBackup` checks the file with a zod schema and refuses one from a newer `formatVersion` or Dexie
+  `dbVersion`. Older is fine: schema versions only add. Errors are `BackupError`s with a message for the user.
+- `restoreBackup(file, mode)` writes in **one read-write transaction**, so a failure changes nothing.
+  *Replace* clears every table and adds the file's rows (ids kept). *Merge*: SRS items keep the copy reviewed most
+  recently; sessions are matched on item, date, drill, mode and tier, and new ones get new ids, with their
+  attempts and mistakes re-pointed (children of skipped sessions are skipped, so merging twice adds nothing);
+  settings rows keep this browser's `settings` and `backup`, join the `lessons` opened maps, and add missing rows.
+- `reloadStores` then calls `persist.rehydrate()` on the persisted stores and `progressStore.load()`.
+- `backupStore` remembers the last backup (download, or the restored file's date); Home shows a reminder when
+  there's progress and no backup for 30 days (`backupIsDue`).
+
+**A new table** must be added to `BackupTables`, the zod schema, and both restore modes (decide how it merges).
+
 Inspect it: DevTools → Application → IndexedDB → undertone → settings, srsItems, sessions …
 
 ## 3. Why it's built this way
@@ -54,6 +72,8 @@ Inspect it: DevTools → Application → IndexedDB → undertone → settings, s
 - SRS card fields come from ts-fsrs; `srs/scheduler.ts` converts them to plain numbers, so a ts-fsrs upgrade that
   changes its card shape only touches that file.
 - Renaming or reshaping a setting: bump `SETTINGS_VERSION` and write `migrate(old, version)`.
+- Backups: a schema change (new `db.version`) makes old backups older, which is fine; never make `parseBackup`
+  accept rows it can't write. Changing the file layout itself bumps `BACKUP_FORMAT_VERSION`.
 - Tests use `fake-indexeddb` (loaded in [`src/test/setup.ts`](../../src/test/setup.ts)); see `settingsStore.test.ts`
   and `progressStore.test.ts`. Clear the tables in `beforeEach`.
 

@@ -1,7 +1,7 @@
 /**
  * Settings: MIDI device picker and monitor, the "press middle C" check, input and sound options, and
  * MIDI output (M3b: device, channel, where app playback goes, keyboard echo), and whether the browser
- * keeps your progress (persistent storage, M3b).
+ * keeps your progress (persistent storage, M3b), and backup and restore (M4).
  * Changes save to IndexedDB automatically (settingsStore).
  */
 import { useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ import {
 } from '../io/storage/persistence';
 import { useInputStore } from '../state/inputStore';
 import { type PlaybackOutput, useSettingsStore, type ThemeSetting } from '../state/settingsStore';
+import { BackupSection } from '../ui/components/Backup/BackupSection';
 import { Button } from '../ui/components/Button';
 import { MidiMonitor } from '../ui/components/MidiMonitor/MidiMonitor';
 import styles from './Page.module.css';
@@ -48,6 +49,7 @@ export function SettingsPage() {
           <SoundSection />
           <MidiOutputSection />
           <StorageSection />
+          <BackupSection />
           <AppearanceSection />
         </div>
       </div>
@@ -495,8 +497,7 @@ function StorageSection() {
         </>
       )}
       <p className={styles.muted}>
-        Clearing site data for this page deletes it. Backup and restore are coming in a later
-        version.
+        Clearing site data for this page deletes it, so download a backup now and then.
       </p>
     </section>
   );

@@ -208,6 +208,11 @@ User-made sets (M4) will use the same JSON format.
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
 | `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4) | IndexedDB tables (not `persist`) |
 | `lessonStore` | when each lesson was first opened (M4): a lesson is *started* once opened, *done* once its try-it is finished (from `progressStore.lessonRecords`) | yes (`settings` table, row `lessons`) |
+| `backupStore` | when the last backup was downloaded or restored (M4), for the "Last backup" reminder | yes (`settings` table, row `backup`) |
+
+Backup and restore (M4, `state/backup.ts`): the whole database as one versioned JSON file, checked with zod before
+anything is written; restore replaces or merges in one transaction, then reloads the stores. See
+[guides/storage.md](guides/storage.md#backup-and-restore).
 
 A running drill session is component state (`useDrillSession`), not a store: only the drill page needs it.
 
@@ -268,6 +273,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   clef, with registers and enharmonics), `ScaleBuilder` (major and minor forms with W/H steps and degrees),
   `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion).
   Guide: [guides/lessons.md](guides/lessons.md).
+- *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
+  `Backup/BackupReminder` (Home: progress but no backup in 30 days).
 - *Planned:* `Metronome`, …
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 
@@ -322,7 +329,7 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 
 | Store | Key | Contents |
 |---|---|---|
-| `settings` | store name (`"settings"`, `"lessons"`) | `{ id, state, version }`: a persisted store's data and its schema version: the settings (built, Dexie schema v1), lessons opened (M4) |
+| `settings` | store name (`"settings"`, `"lessons"`, `"backup"`) | `{ id, state, version }`: a persisted store's data and its schema version: the settings (built, Dexie schema v1), lessons opened and last backup date (M4) |
 | `srsItems` | `drillId/tier/mode`; index drillId | SRS item: FSRS card (plain numbers), introduced, last accuracy, next tier unlocked (built, v2) |
 | `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2); targeted weak-spot sessions use item id `weak:<key>` (M3b), lesson try-its `lesson:<lesson id>` (M4) |
 | `attempts` | auto; indexes sessionId, drillId, date | one answered question: question id, correct, ms (built, v2) |
@@ -330,7 +337,8 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 | `placement` | chapter/skill | placed-out flags |
 | `customDrills` | id | user-made drill sets (same JSON format) |
 
-The browser is asked to keep this database (persistent storage, M3b) after the first saved session.
+The browser is asked to keep this database (persistent storage, M3b) after the first saved session, and it can be
+downloaded as a backup file and restored (M4).
 The database is `undertone`, defined in `src/state/db.ts` with Dexie: v1 `settings` (M0), v2 the progress tables
 (M2). `placement` and `customDrills` arrive in M4. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
 A persisted store's own shape changes bump its `persist` `version` and add a `migrate`.
@@ -370,7 +378,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
 | Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | **built** |
-| Lessons (ch. 1–3, 5), course map (M4a) | **built** |
+| Lessons (ch. 1–3, 5), course map, backup and restore (M4a) | **built** |
 | Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | planned |
 | Rhythm (M5) | planned |
 | Harmony (M6) | planned |
