@@ -152,4 +152,22 @@ describe('progressStore', () => {
     // Lesson sessions aren't targeted (weak-spot) sessions.
     expect(useProgressStore.getState().focusSessions).toEqual([]);
   });
+
+  it('seeds placed-out items three weeks out, leaving practised ones alone', async () => {
+    const practised = await useProgressStore.getState().recordSession(playSession(4), T0);
+    const added = await useProgressStore.getState().recordPlacement(
+      [
+        { drillId: 'intervals.seconds-thirds', tier: 0, mode: 'read' },
+        { drillId: 'notes.treble', tier: 1, mode: 'hear' },
+      ],
+      T0 + DAY,
+    );
+    expect(added).toBe(1);
+    const items = useProgressStore.getState().items;
+    expect(items.get(practised.item.id)).toEqual(practised.item);
+    const placed = items.get('notes.treble/1/hear');
+    expect(placed?.card.lastReview).toBe(T0 + DAY);
+    expect(placed?.card.scheduledDays).toBeGreaterThanOrEqual(21);
+    expect(await db.srsItems.get('notes.treble/1/hear')).toEqual(placed);
+  });
 });

@@ -106,6 +106,14 @@ export async function saveSession(
   );
 }
 
+/** Save SRS items made outside a session (the placement test's placed items) in one transaction. */
+export async function saveItems(
+  items: readonly SrsItem[],
+  database: UndertoneDB = db,
+): Promise<void> {
+  await database.srsItems.bulkPut([...items]);
+}
+
 /**
  * Save a targeted (weak-spot) session: the session, attempts and mistakes, but no SRS item. `key` is the
  * weak spot's key (srs/weakSpots.ts); the session's accuracy decides whether it clears it.

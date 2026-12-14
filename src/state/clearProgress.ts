@@ -10,6 +10,7 @@
  */
 import { db as defaultDb, type UndertoneDB } from './db';
 import { useLessonStore } from './lessonStore';
+import { usePlacementStore } from './placementStore';
 import { useProgressStore } from './progressStore';
 import { useSettingsStore } from './settingsStore';
 
@@ -61,6 +62,7 @@ export async function resetStoresAfterClear({
   keepSettings: boolean;
 }): Promise<void> {
   useLessonStore.setState(useLessonStore.getInitialState(), true);
+  usePlacementStore.setState(usePlacementStore.getInitialState(), true);
   if (!keepSettings) useSettingsStore.setState(useSettingsStore.getInitialState(), true);
   await useProgressStore.getState().load();
 }

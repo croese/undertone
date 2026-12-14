@@ -51,6 +51,7 @@
 }
 
 .status[data-status='done'],
+.status[data-status='placed'],
 .status[data-level='mastered'] {
   border-color: var(--color-success);
   color: var(--color-success);

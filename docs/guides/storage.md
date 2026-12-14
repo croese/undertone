@@ -45,8 +45,10 @@ restore (M4) covers that.
   *Replace* clears every table and adds the file's rows (ids kept). *Merge*: SRS items keep the copy reviewed most
   recently; sessions are matched on item, date, drill, mode and tier, and new ones get new ids, with their
   attempts and mistakes re-pointed (children of skipped sessions are skipped, so merging twice adds nothing);
-  settings rows keep this browser's `settings` and `backup`, join the `lessons` opened maps, and add missing rows.
-- `reloadStores` then calls `persist.rehydrate()` on the persisted stores and `progressStore.load()`.
+  settings rows keep this browser's `settings` and `backup`, join the `lessons` opened maps and the `placement`
+  placed lessons (the later result is kept as the last one), and add missing rows.
+- `reloadStores` then calls `persist.rehydrate()` on the persisted stores and `progressStore.load()`. After a
+  replace, a store whose row the file didn't have is reset to its initial state (rehydrating would keep it).
 - `backupStore` remembers the last backup (download, or the restored file's date); Home shows a reminder when
   there's progress and no backup for 30 days (`backupIsDue`).
 

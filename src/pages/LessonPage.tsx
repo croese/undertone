@@ -12,6 +12,7 @@ import { READING, SOURCES } from '../content/reading';
 import { DRILLS } from '../exercises/drills';
 import { MASTERY_LABEL } from '../srs/mastery';
 import { useLessonStore } from '../state/lessonStore';
+import { usePlacementStore } from '../state/placementStore';
 import { useProgressStore } from '../state/progressStore';
 import {
   drillLevels,
@@ -51,8 +52,9 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   const opened = useLessonStore((s) => s.opened);
   const records = useProgressStore((s) => s.lessonRecords);
   const items = useProgressStore((s) => s.items);
+  const placed = usePlacementStore((s) => s.placed);
   const chapter = chapterByNumber(lesson.chapter);
-  const status = lessonStatus(lesson.id, opened, records);
+  const status = lessonStatus(lesson.id, opened, records, placed);
   const drills = drillsOfLesson(lesson, DRILLS);
   const levels = drillLevels(drills, items);
   const { previous, next } = neighbours(lesson.id);

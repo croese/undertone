@@ -8,6 +8,7 @@ import { HomePage } from '../pages/HomePage';
 import { LessonPage } from '../pages/LessonPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PracticePage } from '../pages/PracticePage';
+import { PlacementPage } from '../pages/PlacementPage';
 import { SandboxPage } from '../pages/SandboxPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { WeakSpotsPage } from '../pages/WeakSpotsPage';
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'practice', element: <PracticePage /> },
+      { path: 'placement', element: <PlacementPage /> },
       { path: 'drills', element: <DrillsPage /> },
       { path: 'drills/:id', element: <DrillPage /> },
       { path: 'weak-spots', element: <WeakSpotsPage /> },

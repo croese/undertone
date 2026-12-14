@@ -22,6 +22,13 @@ Asked and decided by the user (§10b):
   for M5). Each lesson gets two questions from its drills, in read and hear modes. Both right passes the lesson.
   The test stops after the first chapter where fewer than half the lessons pass. *Alt:* per chapter, 80% to pass
   (coarser); all four modes (about 15 minutes).
+  Details settled while building it (not user-facing choices):
+  - The lesson's try-it drill and level come first. A lesson with no hear drill gets a second read question. The
+    major scale lesson, whose drills only write and play, gets one write question.
+  - "I don't know this" counts as wrong. Guessing isn't encouraged: a wrong guess only costs that lesson.
+  - Answers aren't saved as sessions or mistakes: one question is too little to grade a drill or mark a weak spot.
+  - Seeding skips drill tiers that already have an item, so a placement never overwrites real practice. A retake
+    only adds placed lessons.
 - **Custom sets: a new table, graded.** Dexie schema v3 adds `customSets`, one row per set: a name and a list
   of drill tier and mode entries. A set runs like Practice today, one block per entry, and each block grades
   its own SRS item. Sets import and export as JSON. Backup merge adds sets by id. *Alt:* a `settings` row (no

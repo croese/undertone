@@ -11,7 +11,8 @@
  * - Sessions: the same session (item, date, drill, mode, tier) is kept once. Its attempts and
  *   mistakes come along with new ids pointing at the new session id.
  * - Persisted store rows: this browser's settings and backup date stay; the opened-lessons maps are
- *   joined (earliest open wins); rows missing here are added.
+ *   joined (earliest open wins), and so are the placement test's placed lessons (the later result wins);
+ *   rows missing here are added.
  *
  * After a restore the caller reloads the stores (`reloadStores`).
  */
@@ -26,6 +27,7 @@ import {
   type UndertoneDB,
 } from './db';
 import { useLessonStore } from './lessonStore';
+import { usePlacementStore } from './placementStore';
 import { useProgressStore } from './progressStore';
 import { useSettingsStore } from './settingsStore';
 import type { SrsItem } from '../srs/items';
@@ -201,6 +203,7 @@ function mergeSettingsRow(
   incoming: PersistedStoreRow,
 ): PersistedStoreRow | null {
   if (!current) return incoming;
+  if (incoming.id === 'placement') return mergePlacementRow(current, incoming);
   if (incoming.id !== 'lessons') return null; // keep ours
   const ours = (current.state as { opened?: Record<string, number> } | null)?.opened ?? {};
   const theirs = (incoming.state as { opened?: Record<string, number> } | null)?.opened ?? {};
@@ -211,6 +214,25 @@ function mergeSettingsRow(
     opened[lesson] = mine === undefined ? at : Math.min(mine, at);
   }
   return { ...current, state: { ...(current.state as object), opened } };
+}
+
+interface PlacementRowState {
+  last?: { at?: unknown } | null;
+  placed?: unknown;
+}
+
+function mergePlacementRow(
+  current: PersistedStoreRow,
+  incoming: PersistedStoreRow,
+): PersistedStoreRow {
+  const ours = (current.state ?? {}) as PlacementRowState;
+  const theirs = (incoming.state ?? {}) as PlacementRowState;
+  const strings = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  const at = (s: PlacementRowState) => (typeof s.last?.at === 'number' ? s.last.at : -1);
+  const placed = [...new Set([...strings(ours.placed), ...strings(theirs.placed)])];
+  const last = at(theirs) > at(ours) ? theirs.last : (ours.last ?? null);
+  return { ...current, state: { ...(current.state as object), last, placed } };
 }
 
 /** Write a checked backup into the database. One transaction: it all happens or none of it does. */
@@ -271,8 +293,16 @@ export async function reloadStores(): Promise<void> {
   await Promise.all([
     useSettingsStore.persist.rehydrate(),
     useLessonStore.persist.rehydrate(),
+    usePlacementStore.persist.rehydrate(),
     useBackupStore.persist.rehydrate(),
   ]);
+  // Rehydrating keeps the in-memory state when a row is missing (a replace from a backup without it).
+  if (!(await defaultDb.settings.get('lessons'))) {
+    useLessonStore.setState(useLessonStore.getInitialState(), true);
+  }
+  if (!(await defaultDb.settings.get('placement'))) {
+    usePlacementStore.setState(usePlacementStore.getInitialState(), true);
+  }
   await useProgressStore.getState().load();
 }
 

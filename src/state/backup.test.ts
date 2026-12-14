@@ -1,5 +1,6 @@
 import { db as appDb, type SessionRow, UndertoneDB } from './db';
 import { useLessonStore } from './lessonStore';
+import { usePlacementStore } from './placementStore';
 import { useProgressStore } from './progressStore';
 import {
   backupFileName,
@@ -172,6 +173,24 @@ describe('restoreBackup', () => {
     });
   });
 
+  it('merge: joins placed lessons and keeps the latest placement result', async () => {
+    const result = (at: number, placed: string[]) => ({ at, placed, stoppedAt: null });
+    await db.settings.put({
+      id: 'placement',
+      state: { last: result(T0, ['a']), placed: ['a'] },
+      version: 1,
+    });
+    const file = await exportBackup(db);
+    file.tables.settings = [
+      { id: 'placement', state: { last: result(T0 + DAY, ['b']), placed: ['b'] }, version: 1 },
+    ];
+    await restoreBackup(file, 'merge', db);
+    expect((await db.settings.get('placement'))?.state).toEqual({
+      last: result(T0 + DAY, ['b']),
+      placed: ['a', 'b'],
+    });
+  });
+
   it('merge: restoring the same backup twice adds nothing the second time', async () => {
     await fill(db, T0, T0);
     const file = await exportBackup(db);
@@ -199,6 +218,16 @@ describe('reloadStores', () => {
     expect(useLessonStore.getState().opened).toEqual({ x: T0 });
     expect(useProgressStore.getState().items.has('notes.treble/0/read')).toBe(true);
     await Promise.all([appDb.settings.clear(), appDb.srsItems.clear()]);
+  });
+
+  it('resets the lesson and placement stores when their rows are gone', async () => {
+    useLessonStore.setState({ opened: { x: T0 } });
+    usePlacementStore.getState().record({ at: T0, placed: ['a'], stoppedAt: 2 });
+    await appDb.settings.clear();
+    await reloadStores();
+    expect(useLessonStore.getState().opened).toEqual({});
+    expect(usePlacementStore.getState()).toMatchObject({ last: null, placed: [] });
+    await appDb.settings.clear();
   });
 });
 

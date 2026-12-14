@@ -8,20 +8,31 @@ import type { LessonRecord } from '../../../state/progressRepo';
 import type { SrsItem } from '../../../srs/items';
 import { drillMastery, type MasteryLevel } from '../../../srs/mastery';
 
-export type LessonStatus = 'new' | 'started' | 'done';
+export type LessonStatus = 'new' | 'started' | 'placed' | 'done';
 
+/**
+ * Done (try-it finished) beats placed (passed in the placement test), which beats started (opened).
+ * Placed lessons count as done on the course map.
+ */
 export function lessonStatus(
   lessonId: string,
   opened: Readonly<Record<string, number>>,
   records: readonly LessonRecord[],
+  placed: readonly string[] = [],
 ): LessonStatus {
   if (records.some((r) => r.lessonId === lessonId)) return 'done';
+  if (placed.includes(lessonId)) return 'placed';
   return opened[lessonId] !== undefined ? 'started' : 'new';
+}
+
+export function countsAsDone(status: LessonStatus): boolean {
+  return status === 'done' || status === 'placed';
 }
 
 export const LESSON_STATUS_LABEL: Record<LessonStatus, string> = {
   new: 'Not started',
   started: 'Started',
+  placed: 'Placed out',
   done: 'Done',
 };
 

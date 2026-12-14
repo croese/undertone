@@ -11,7 +11,7 @@ beforeEach(async () => {
   await db.settings.bulkPut([
     { id: 'settings', state: { theme: 'dark' }, version: 1 },
     { id: 'lessons', state: { opened: { a: 1 } }, version: 1 },
-    { id: 'placement', state: { results: {} }, version: 1 },
+    { id: 'placement', state: { last: null, placed: ['a'] }, version: 1 },
     { id: 'backup', state: { lastBackupAt: 5 }, version: 1 },
   ]);
 });
