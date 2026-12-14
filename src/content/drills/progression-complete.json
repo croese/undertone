@@ -1,0 +1,37 @@
+{
+  "id": "progression.complete",
+  "title": "Complete the progression",
+  "description": "One chord is missing. Pick the one that fits the harmonic flowchart on both sides: tonic → pre-dominant → dominant → tonic.",
+  "chapter": 9,
+  "section": "9.4",
+  "order": 2,
+  "generator": "progression",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Major: I, ii, IV, V",
+      "params": {
+        "progressions": ["I IV V I", "I ii V I", "I ii6 V I", "I IV V7 I"]
+      }
+    },
+    {
+      "label": "Major, with tonic prolongation",
+      "params": {
+        "progressions": [
+          "I vi IV V I",
+          "I vi ii V I",
+          "I iii vi IV V I",
+          "I vi ii6 V7 I",
+          "I IV ii V I"
+        ]
+      }
+    },
+    {
+      "label": "Minor keys",
+      "params": {
+        "progressions": ["i iv V i", "i VI iv V i", "i ii°6 V i", "i VI ii°6 V7 i", "i iv V7 i"]
+      }
+    }
+  ]
+}

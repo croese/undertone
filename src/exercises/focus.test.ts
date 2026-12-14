@@ -20,6 +20,7 @@ function answerKey(q: Question, a: Answer): string {
   if (a.kind !== 'choice') return JSON.stringify(a);
   if (q.generator === 'roman') return a.id.split('/')[0] ?? a.id;
   if (q.generator === 'scaleDegree') return a.id.replace('s', '');
+  if (q.generator === 'secondary') return a.id.split('|').slice(0, 2).join('|');
   if (q.generator === 'chord') {
     try {
       return parseChordSymbol(a.id).quality;
@@ -56,6 +57,7 @@ describe('targeted drills: focus on a confusion', () => {
         'roman',
         'scale',
         'scaleDegree',
+        'secondary',
       ].sort(),
     );
   });

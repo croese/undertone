@@ -1,0 +1,40 @@
+{
+  "id": "secondary.dominants",
+  "title": "Secondary dominants",
+  "description": "V and V7 of a chord other than the tonic: V7/V, V/vi, V7/IV. Find the target, then the chord a 5th above it.",
+  "chapter": 17,
+  "section": "17.4",
+  "order": 1,
+  "generator": "secondary",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "V7/V and V/V, major keys",
+      "params": {
+        "targets": [5],
+        "types": ["V", "V7"]
+      }
+    },
+    {
+      "label": "V and V7 of every chord, major keys",
+      "params": {}
+    },
+    {
+      "label": "With inversions",
+      "params": {
+        "types": ["V7"],
+        "maxInversion": 3,
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Minor keys",
+      "params": {
+        "keyModes": ["minor"],
+        "maxInversion": 3,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "progression.function",
+  "title": "Harmonic function",
+  "description": "What a chord does in its key (book §9.4): tonic (I), tonic prolongation (vi, iii), pre-dominant (IV, ii) or dominant (V, vii°).",
+  "chapter": 9,
+  "section": "9.4",
+  "order": 1,
+  "generator": "function",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Major: I, IV, V and vi",
+      "params": {
+        "degrees": [1, 4, 5, 6]
+      }
+    },
+    {
+      "label": "Major: all seven chords",
+      "params": {}
+    },
+    {
+      "label": "With inversions and seventh chords",
+      "params": {
+        "maxInversion": 1,
+        "sevenths": "mixed",
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Minor keys",
+      "params": {
+        "keyModes": ["minor"],
+        "degrees": [1, 2, 3, 4, 5, 6]
+      }
+    }
+  ]
+}

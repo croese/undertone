@@ -216,6 +216,15 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/rhythmTap.ts` | Tap what you see (play) and tap it back (hear): a `taps` input (clicks, count-in, length), graded by the engine's `gradeTaps`; feedback carries `taps` for a timeline. |
 | `generators/rhythmWrite.ts` | Write rhythms on a one-line staff (`rhythm` input): finish a bar, rewrite an unclear rhythm (hidden beat, across the bar line), and dictation (hear: onsets must match, lengths are mentioned). |
 
+*Built (M6a):*
+| Module | What it does |
+|---|---|
+| `generators/harmonicFunction.ts` | A chord's function in its key (tonic, tonic prolongation, pre-dominant, dominant; book §9.4), by sight or by ear. |
+| `generators/progression.ts` | Complete the progression (one chord missing; exactly one offered chord fits the flowchart) and progressions by ear, from lists of numerals in the drill JSON. |
+| `generators/figuredBass.ts` | Inversion figures for a chord (read), and realizing a bass note with figures and their accidentals on a grand staff (write). |
+| `generators/sixFour.ts` | Cadential, passing, pedal or arpeggiated six-four, from a short progression on the staff or by ear. |
+| `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
+
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
 
@@ -224,8 +233,8 @@ instead of `audio` steps; notation columns carry `duration`, `rest`, `tie`, and 
 signature, a rhythm-only staff, explicit beams or a hidden time signature. A choice option can carry a `staff`.
 
 *Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
-(interval, chord, cadence, scale, roman, scaleDegree, and in M5 meter and rhythmErrors; not the M5b tapping and
-writing generators); `framework/drill.ts` `focusDrill` builds the targeted drill
+(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, in M6a secondary; not the M5b
+tapping and writing generators, nor the M6a function, progression, figured bass and six-four ones); `framework/drill.ts` `focusDrill` builds the targeted drill
 (that tier, narrowed, no harder tiers).
 
 Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (placed accidentals). Every generator

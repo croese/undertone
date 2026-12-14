@@ -7,17 +7,21 @@
  * "♭7", "♮3"); an accidental alone alters the third above the bass ("♯" over V in minor raises the leading
  * tone), as in §16.5. Figures are written top to bottom with "/" ("6/5"); "65" works too.
  */
+import { type ChordId, figuredBassFor } from './chord';
 import { signatureAccidental, signatureCount, type KeyContext } from './key';
 import { letterAt, letterIndex, type PitchName } from './pitch';
 
 /** The intervals each abbreviation stands for, low to high. */
 const EXPAND: Record<string, readonly number[]> = {
   '': [3, 5],
+  '5': [3, 5],
   '5/3': [3, 5],
   '6': [3, 6],
   '6/3': [3, 6],
   '6/4': [4, 6],
   '7': [3, 5, 7],
+  '7/5': [3, 5, 7],
+  '7/3': [3, 5, 7],
   '7/5/3': [3, 5, 7],
   '6/5': [3, 5, 6],
   '6/5/3': [3, 5, 6],
@@ -95,4 +99,53 @@ export function realizeFigures(
   const parsed = parseFigures(figures);
   if (!parsed) return null;
   return [bass, ...parsed.map((f) => noteAbove(bass, f.number, f.alter, key))];
+}
+
+/** The intervals above the bass each chord member sits at, by inversion: root position 3 5 7, … */
+function intervalsAboveBass(seventh: boolean, inversion: number): number[] {
+  const triad = [
+    [3, 5],
+    [3, 6],
+    [4, 6],
+  ];
+  const sevenths = [
+    [3, 5, 7],
+    [3, 5, 6],
+    [3, 4, 6],
+    [2, 4, 6],
+  ];
+  return (seventh ? sevenths : triad)[inversion] ?? [];
+}
+
+/**
+ * The figures for a chord in a key (book 16.2, 16.5): the inversion's abbreviation, plus an accidental for
+ * every note the key signature doesn't give. An altered note the abbreviation leaves out is added: a lone
+ * accidental for the 3rd ("♯" for V in minor, "7/♯" for V7), otherwise the number with its accidental
+ * ("♯6/4/3" for V⁴₃ in minor). Top figure first, "/" between.
+ */
+export function figuresFor(
+  chord: Pick<ChordId, 'tones' | 'inversion' | 'quality' | 'bass'>,
+  key: KeyContext,
+): string {
+  const seventh = chord.tones.length === 4;
+  const above = intervalsAboveBass(seventh, chord.inversion);
+  const abbreviation = figuredBassFor(chord.quality, chord.inversion);
+  const shown = abbreviation === '' ? [] : abbreviation.split('/').map(Number);
+  const count = signatureCount(key);
+  const figures = new Map<number, string>(shown.map((n) => [n, String(n)]));
+  for (const number of above) {
+    const letter = letterAt(letterIndex(chord.bass.letter) + number - 1);
+    const tone = chord.tones.find((t) => t.letter === letter);
+    if (!tone || tone.accidental === signatureAccidental(count, letter)) continue;
+    const symbol = tone.accidental === 0 ? '♮' : tone.accidental > 0 ? '♯' : '♭';
+    figures.set(number, number === 3 && !figures.has(3) ? symbol : symbol + String(number));
+  }
+  return [...figures.entries()]
+    .sort(([a, x], [b, y]) => {
+      // A lone accidental (the 3rd) goes at the bottom.
+      const lone = (n: number, text: string) => (n === 3 && !/\d/.test(text) ? -1 : n);
+      return lone(b, y) - lone(a, x);
+    })
+    .map(([, text]) => text)
+    .join('/');
 }

@@ -1,0 +1,41 @@
+{
+  "id": "figures.realize",
+  "title": "Figured bass: realize the figures",
+  "description": "A bass note and its figures: write the chord above the bass. Accidentals in the figures change notes from the key signature.",
+  "chapter": 16,
+  "section": "16.5",
+  "order": 1,
+  "generator": "figuredBass",
+  "modes": ["write"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Triads in major keys",
+      "params": {}
+    },
+    {
+      "label": "Seventh chords",
+      "params": {
+        "sevenths": "only",
+        "maxInversion": 3
+      }
+    },
+    {
+      "label": "Minor keys: the raised leading tone",
+      "params": {
+        "keyModes": ["minor"],
+        "sevenths": "mixed",
+        "maxInversion": 3
+      }
+    },
+    {
+      "label": "With secondary dominants",
+      "params": {
+        "keyModes": ["major", "minor"],
+        "sevenths": "mixed",
+        "maxInversion": 3,
+        "secondary": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "secondary.leading-tone",
+  "title": "Secondary leading-tone chords",
+  "description": "vii°, vii°7 and viiø7 of a chord other than the tonic: their root is a half step below the chord they lead to.",
+  "chapter": 18,
+  "section": "18.3",
+  "order": 1,
+  "generator": "secondary",
+  "modes": ["read", "write", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "vii°7/V and vii°7 of other chords, major keys",
+      "params": {
+        "types": ["vii°7"]
+      }
+    },
+    {
+      "label": "vii°, vii°7 and viiø7",
+      "params": {
+        "types": ["vii°", "vii°7", "viiø7"]
+      }
+    },
+    {
+      "label": "With inversions, minor keys too",
+      "params": {
+        "types": ["vii°7", "viiø7"],
+        "keyModes": ["major", "minor"],
+        "maxInversion": 3,
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Dominants and leading-tone chords together",
+      "params": {
+        "types": ["V7", "vii°7", "viiø7"],
+        "keyModes": ["major", "minor"],
+        "maxInversion": 3,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}
