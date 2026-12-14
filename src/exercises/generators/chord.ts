@@ -1,5 +1,6 @@
 /**
- * Triads and seventh chords (book ch. 6 and 8), outside any key:
+ * Triads, sus chords and seventh chords (book ch. 6 and 8), outside any key. Sus chords (6.5) are
+ * always in root position, as in the book:
  * - read:  a chord on the staff → its quality, its inversion, or its lead-sheet symbol (`ask`).
  * - hear:  a chord plays (together, then note by note) → its quality, or its inversion.
  * - write: "Write a D minor triad, first inversion" (or "Write Dm/F") → the notes on the staff.
@@ -10,6 +11,7 @@ import {
   type ChordId,
   chordTones,
   inversionName,
+  isSusChord,
   makeChord,
   parseChordSymbol,
 } from '../../engine/chord';
@@ -37,7 +39,19 @@ import {
 } from './harmony';
 import { parseWith } from './shared';
 
-const QUALITIES = ['maj', 'min', 'dim', 'aug', 'dom7', 'maj7', 'min7', 'hdim7', 'dim7'] as const;
+const QUALITIES = [
+  'maj',
+  'min',
+  'dim',
+  'aug',
+  'sus2',
+  'sus4',
+  'dom7',
+  'maj7',
+  'min7',
+  'hdim7',
+  'dim7',
+] as const;
 
 export const chordParamsSchema = z.strictObject({
   qualities: z.array(z.enum(QUALITIES)).min(1),
@@ -95,7 +109,7 @@ function randomChord(rng: Rng, params: ChordParams): ChordId {
     const tones = chordTones(root, quality);
     if (tones.some((t) => Math.abs(t.accidental) > 2)) continue;
     if (tones.filter((t) => Math.abs(t.accidental) === 2).length > 1) continue;
-    const maxInversion = Math.min(params.maxInversion, tones.length - 1);
+    const maxInversion = isSusChord(quality) ? 0 : Math.min(params.maxInversion, tones.length - 1);
     return makeChord(root, quality, randomInt(rng, maxInversion + 1));
   }
 }
@@ -104,10 +118,13 @@ function symbolChoices(rng: Rng, params: ChordParams, chord: ChordId): string[] 
   const out = new Set([chord.symbol]);
   // Same root, other qualities; then the same chord with another note in the bass.
   for (const q of shuffle(rng, params.qualities)) {
-    const inversion = Math.min(chord.inversion, chordTones(chord.root, q).length - 1);
+    const inversion = isSusChord(q)
+      ? 0
+      : Math.min(chord.inversion, chordTones(chord.root, q).length - 1);
     out.add(makeChord(chord.root, q, inversion).symbol);
   }
-  for (let inv = 0; inv < chord.tones.length && inv <= params.maxInversion; inv++) {
+  const inversions = isSusChord(chord.quality) ? 1 : chord.tones.length;
+  for (let inv = 0; inv < inversions && inv <= params.maxInversion; inv++) {
     out.add(makeChord(chord.root, chord.quality, inv).symbol);
   }
   return shuffle(rng, [...out].slice(0, 6));

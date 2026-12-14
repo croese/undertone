@@ -271,7 +271,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   (`lessonComponents.ts`): `Example` (a staff with labels under notes or between them, and a play button;
   `LabelledStaff`), `Keys` (a small piano), `DeeperDive`, and the widgets `NoteExplorer` (what you play, in any
   clef, with registers and enharmonics), `ScaleBuilder` (major and minor forms with W/H steps and degrees),
-  `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion).
+  `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion); M4b
+  adds `ChordExplorer` (any triad, sus or seventh chord: members, symbol, stacked 3rds, inversions and figures),
+  `ChordNamer` (the Sandbox's live namer), `DiatonicChords` (the chord ladder with a `KeyPicker`) and
+  `CadencePlayer` (PAC, IAC, HC, PC and DC voiced in four parts, the cadence drill's voicing).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
   `Backup/BackupReminder` (Home: progress but no backup in 30 days).

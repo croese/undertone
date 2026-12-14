@@ -4,6 +4,31 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · M4b decisions (placement test, custom sets, chapter 6–8 lessons)
+
+Asked and decided by the user (§10b):
+- **One PR** for the rest of M4: lessons for chapters 6–8, the placement test, custom sets and Clear progress.
+  v0.5.0 is tagged after it merges. The M4a PR bumped the version and added the 0.5.0 changelog section too
+  early. The M4b PR renames that section to cover all of M4. From now on, a milestone split into parts gets one
+  version and one tag, after its last part. *Alt:* a third PR (M4c) for placement and custom sets.
+- **Chapter 6–8 lessons:** one per book section, as in M4a. That makes 12: 6.1–6.5, 7.1–7.4 and 8.1–8.3. The
+  "Summary" and "Practice Exercises" pages aren't lessons.
+- **Placed out = marked and seeded.** A lesson passed in the placement test shows "Placed out", which counts as
+  done on the course map. Each read or hear drill tier it tested gets an SRS item, reviewed as if known well, with
+  the next review about three weeks away: light review (PLAN §6). Results are kept in a `placement` row of the
+  `settings` table: no schema change, and backups already carry it. *Alt:* mark only (placed-out drills would
+  come back as new material); seed only (lessons would look not started).
+- **Placement test shape: per lesson, adaptive.** Chapters go in course order: 1–3, then 5–8 (chapter 4 waits
+  for M5). Each lesson gets two questions from its drills, in read and hear modes. Both right passes the lesson.
+  The test stops after the first chapter where fewer than half the lessons pass. *Alt:* per chapter, 80% to pass
+  (coarser); all four modes (about 15 minutes).
+- **Custom sets: a new table, graded.** Dexie schema v3 adds `customSets`, one row per set: a name and a list
+  of drill tier and mode entries. A set runs like Practice today, one block per entry, and each block grades
+  its own SRS item. Sets import and export as JSON. Backup merge adds sets by id. *Alt:* a `settings` row (no
+  migration, but merging needs its own code); practice-only sets (wouldn't count toward mastery).
+
+---
+
 ## 2026-12-13 · Staffs wait for the music font (M4a review)
 
 - **Bug:** on a cold first load, staffs could be drawn before VexFlow's Bravura font had loaded. Glyphs were then
@@ -41,6 +66,25 @@ Where the sources disagree, the lessons follow the book and name the alternative
 - **Natural minor**, also given as pure, diatonic or Aeolian minor.
 - **Finding interval quality**: the major-scale method first; counting half steps only as a check (the book's
   table), since OMT warns that counting alone can't give the size. White-key exceptions as a shortcut.
+
+Added for chapters 6–8 (M4b):
+- **Chord symbols** as in the book: D, Dm, D°, D+; Cmaj7, C7, Cm7, Cø7, C°7. *Alt:* mi/min/− for minor (OMT
+  uses "mi"), o/dim, aug, M7/Δ7, m7♭5 and dim7. All of these are named in the lessons.
+- **Inversions**: slash chords first (the book's way in ch. 6), with figured bass (6, 6/4; 7, 6/5, 4/3, 4/2)
+  introduced alongside. The drills and Roman numerals already use figures, and OMT and Mount teach them here.
+  The book's "I/3rd" is mentioned.
+- **Roman numerals for sevenths** as in the book (8.3): a plain 7 is a minor 7th, M7 a major 7th, plus ø7 and °7.
+- **Minor-key chords**: natural minor, with the raised 7̂ in V and vii° (and V7, vii°7). VII and the other forms
+  are explained. This is what the drills and the chord ladder already use.
+- **Cadences**: the book's four (authentic, half, plagal, deceptive), plus PAC and IAC now, since the cadence
+  drill uses them (the book adds them in 13.1). The British names (perfect, imperfect, interrupted) are named as
+  alternatives, and the Phrygian half cadence is mentioned.
+- **Sus chords** (6.5): sus4 = root, P4, P5, and plain "sus" also means sus4; sus2 = root, M2, P5 (also
+  written "sus9"). Always in root position, as in the book, so the chord drill's new `sus2` and `sus4`
+  qualities never invert. The `triads.sus` drill covers read, write and play. It has no hear mode, because
+  Csus2 and Gsus4 share their notes.
+- **IV/5̂** (8.2) is explained by its contents over the bass (the 7th, 9th and sus4 of V). G9sus4 and G11 are
+  named as jazz spellings.
 
 ---
 
