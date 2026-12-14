@@ -16,6 +16,8 @@ Asked and decided by the user (§10b):
   description ("dotted quarter, eighth, half"); all three kinds.
 - **Dictation is graded on onsets**, plus correct notation. A note written shorter with a rest after it is mentioned
   in the feedback but not wrong, since piano notes fade (the same rule as tapping). *Alt:* onsets and lengths.
+- **Melodic dictation with rhythm (PLAN §7.6) is deferred to a later milestone** (listed under M6 in PLAN §9).
+  M5b's dictation is rhythm-only; StaffEntry's pitched rhythm mode is ready for it. *Alt:* build it in M5b.
 - **Tap grading matches in order** (PR review): a note's window can overlap its neighbour's (compound-meter
   sixteenths are a sixth of a beat apart, under two windows), and closest-pair matching then gave a steady tapper
   most of a window late the next note's tap: 147 of 300 "Compound meters" questions in Tap it back marked wrong,
@@ -56,8 +58,6 @@ Settled while building (not user-facing choices):
   targeted drill is the same drill and tier.
 - **Where the drills sit:** Finish the bar in 4.1 (filling the bar), Tap what you see and dictation in 4.2, Tap it
   back in 4.4, Rewrite it clearly in 4.6.
-- **Not done (PLAN §7.6):** melodic dictation with rhythm. Dictation is rhythm-only; StaffEntry's pitched rhythm mode
-  is ready for it.
 
 ## 2026-12-14 · Static hosting on Vercel
 Asked and decided by the user (§10b): host the app now, pulled forward from the roadmap (PLAN §1 non-goals, §11).
