@@ -67,7 +67,7 @@ export function ChoiceAnswer({
                 columns={o.staff.columns}
                 rhythm={o.staff.rhythm}
                 width={340}
-                label={o.longLabel ?? o.label}
+                label={o.label}
               />
               <span>{o.label}</span>
             </span>
