@@ -5,7 +5,7 @@
 
 [![CI](https://github.com/croese/undertone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/croese/undertone/actions/workflows/ci.yml)
 
-An interactive, locally-run app for learning music theory, through reading, writing, hearing and playing,
+An interactive app for learning music theory, run locally or online, through reading, writing, hearing and playing,
 with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
@@ -22,6 +22,9 @@ browser.
 npm install
 npm run dev          # http://localhost:5173
 ```
+
+Or use it online, with nothing to install: **<https://undertone-rho.vercel.app/>** (progress is still saved only in
+your browser, separately for each web address).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.

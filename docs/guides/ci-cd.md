@@ -31,6 +31,20 @@ git switch main && git pull
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
+**Hosting (Vercel).** The app is a static site with all progress in the browser, so any static host works.
+Vercel's GitHub integration (set up once in Vercel's dashboard; no tokens in the repo) builds every push:
+- **Production** deploys from `main`, to <https://undertone-rho.vercel.app/> (a custom domain can be added in
+  Vercel → Settings → Domains).
+- **Previews:** each PR gets its own URL, posted on the PR. By default only people signed in to the Vercel
+  account can open them.
+- [`vercel.json`](../../vercel.json): `npm ci`, `npm run build`, serve `dist/`; any path that isn't a file
+  rewrites to `index.html` (browser routing, so reloading `/settings` works); hashed `/assets/*` are cached for
+  a year. Node comes from `engines.node` in `package.json`.
+- Vercel doesn't run the tests; CI does, and `main` only changes through PRs that passed it.
+- **Progress belongs to an address.** IndexedDB is kept per origin, so localhost, each preview URL and the
+  production URL each have their own progress. To move it, download a backup on one and restore it on the
+  other (Settings). Do that before redirecting an old address to a new one.
+
 ## 3. Why it's built this way
 Same scripts everywhere means "passes locally" equals "passes in CI". Releases rebuild from a clean checkout
 with checks, so nothing ships that skipped tests.

@@ -13,6 +13,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   writing rhythms clearly, with playable rhythm examples and a metronome.
 - Rhythm drills: counting beats, ties and dots, meter by sight and by ear, which time signature, triplets and
   duplets, notation errors, and hearing rhythms (pick the notated rhythm you heard).
+- Hosting on Vercel: production from `main`, a preview URL for each PR.
+- Settings → About and credits (licenses for the code, lessons and piano samples).
 
 ## [0.5.0] - Milestone 4: lessons, course map, placement test, custom sets, backup and restore
 
