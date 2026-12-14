@@ -106,11 +106,12 @@ Guide: [guides/engine.md](guides/engine.md).
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
+| `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6), timing. |
 | `keyTracker.ts` | Auto-detects the key from recent notes: fading pitch-class weights + `estimateKey`, with a margin so it doesn't flicker. |
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* rhythm (M5), voiceLeading (M7), postTonal (M9). Chromatic Roman numerals (M6).
+*Planned:* voiceLeading (M7), postTonal (M9). Chromatic Roman numerals (M6).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing

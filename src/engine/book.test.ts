@@ -15,6 +15,15 @@ import {
   pitchToMidi,
   type Pitch,
 } from './pitch';
+import {
+  durationTicks,
+  eventsTicks,
+  meterName,
+  meterOf,
+  parseRhythm,
+  parseTimeSignature,
+  singleValue,
+} from './rhythm';
 import { romanNumeral } from './roman';
 import { scale, type ScaleType } from './scale';
 
@@ -96,6 +105,16 @@ const checks: Record<string, (c: Case) => void> = {
     const [played] = identifyChord(voiceChord(chord, 3).map(pitchToMidi), k);
     expect(played?.symbol).toBe(chord.symbol);
     expect(played && romanNumeral(played, k)?.text).toBe(str(c, 'roman'));
+  },
+  meter(c) {
+    const meter = meterOf(parseTimeSignature(str(c, 'timeSignature')));
+    expect(meter && meterName(meter)).toBe(str(c, 'meter'));
+  },
+  valueSum(c) {
+    const [answer] = parseRhythm(str(c, 'answer'));
+    const sum = eventsTicks(parseRhythm(str(c, 'values')));
+    expect(answer && durationTicks(answer.duration)).toBe(sum);
+    expect(singleValue(sum)).toEqual(answer?.duration);
   },
 };
 

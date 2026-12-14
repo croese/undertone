@@ -1,0 +1,29 @@
+{
+  "chapter": 4,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, chapter 4 text, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/BasicsOfRhythmPracticeExercises.html",
+  "notes": "4.7.2 and 4.7.4 give a time signature and its meter. 4.7.3 shows the values to add only as an image, so the inputs here are `derived`: a sum we chose that gives the book's answer. 4.4 cases are the examples in the text. 4.3 and 4.5 cases are the facts the text states (a dot adds half; triplet = three eighths in a quarter; duplet and quadruplet = two or four eighths in a dotted quarter). Rhythm strings: w h q 8 16 32, '.' per dot, a leading 'r' for a rest, '3[...]' a triplet, '2[...]' a duplet, '4[...]' a quadruplet.",
+  "cases": [
+    { "ref": "4.4 text", "kind": "meter", "timeSignature": "2/8", "meter": "simple duple" },
+    { "ref": "4.4 text", "kind": "meter", "timeSignature": "3/2", "meter": "simple triple" },
+    { "ref": "4.4 text", "kind": "meter", "timeSignature": "4/4", "meter": "simple quadruple" },
+    { "ref": "4.4 text", "kind": "meter", "timeSignature": "6/16", "meter": "compound duple" },
+    { "ref": "4.4 text", "kind": "meter", "timeSignature": "6/8", "meter": "compound duple" },
+    { "ref": "4.7.2.a", "kind": "meter", "timeSignature": "12/16", "meter": "compound quadruple" },
+    { "ref": "4.7.2.b", "kind": "meter", "timeSignature": "3/2", "meter": "simple triple" },
+    { "ref": "4.7.2.c", "kind": "meter", "timeSignature": "3/8", "meter": "simple triple" },
+    { "ref": "4.7.2.d", "kind": "meter", "timeSignature": "4/2", "meter": "simple quadruple" },
+    { "ref": "4.7.4.1", "kind": "meter", "timeSignature": "4/2", "meter": "simple quadruple" },
+    { "ref": "4.7.4.2", "kind": "meter", "timeSignature": "9/16", "meter": "compound triple" },
+    { "ref": "4.7.4.3", "kind": "meter", "timeSignature": "3/4", "meter": "simple triple" },
+    { "ref": "4.7.3.1", "kind": "valueSum", "derived": true, "values": "q 8", "answer": "q." },
+    { "ref": "4.7.3.2", "kind": "valueSum", "derived": true, "values": "16 16", "answer": "8" },
+    { "ref": "4.7.3.3", "kind": "valueSum", "derived": true, "values": "16 16 16", "answer": "8." },
+    { "ref": "4.7.3.4", "kind": "valueSum", "derived": true, "values": "q 8 8", "answer": "h" },
+    { "ref": "4.3 text", "kind": "valueSum", "values": "h q", "answer": "h." },
+    { "ref": "4.3 text", "kind": "valueSum", "values": "q 8 16", "answer": "q.." },
+    { "ref": "4.5 text", "kind": "valueSum", "values": "3[8 8 8]", "answer": "q" },
+    { "ref": "4.5 text", "kind": "valueSum", "values": "2[8 8]", "answer": "q." },
+    { "ref": "4.5 text", "kind": "valueSum", "values": "4[8 8 8 8]", "answer": "q." }
+  ]
+}

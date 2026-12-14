@@ -4,6 +4,36 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · M5 decisions (rhythm, chapter 4)
+
+Asked and decided by the user (§10b):
+- **Two parts, one version.**
+  - M5a: the rhythm engine; rhythms on the staff (durations, dots, ties, rests, tuplets, beaming); playback on
+    the audio clock; a metronome; read and hear drills (time signatures, note values, meter by sight and ear,
+    notation errors); and the chapter 4 lessons.
+  - M5b: tapping (latency calibration, tap-back, tap what you see), writing rhythms on the staff, rhythmic
+    dictation, and chapter 4 in the placement test.
+  - One version (0.6.0) and one tag, after M5b.
+  - *Alt:* one PR (a long wait and a very large review).
+- **Rhythm entry extends StaffEntry** (as PLAN M1/M5 say).
+  - Every column gets a duration (default quarter), plus rests, dots and ties.
+  - Durations are chosen from a palette, or with number keys as in notation programs.
+  - Pitch drills ignore durations. A rhythm-only setting draws on a one-line percussion staff.
+  - *Alt:* a separate rhythm-only `RhythmEntry` (simpler, but pitch-plus-rhythm dictation would need the
+    extension later anyway).
+- **Tap grading: tempo-relative.**
+  - Taps are matched to the expected onsets in order, after latency correction.
+  - A tap counts within ⅛ of a beat (at least 35 ms). Missing or extra taps are wrong, and a question is right
+    only if every onset is hit.
+  - Feedback shows the taps against the rhythm on a timeline.
+  - *Alt:* lenient with partial credit (sloppy timing passes); a fixed 50 ms window (too hard when fast, too
+    loose when slow).
+- **Tuplets: triplets and duplets.** Eighth and quarter triplets in simple meters, and duplets in compound
+  meters, as the book drills them. Other tuplets appear in the lesson only.
+  - *Alt:* triplets only; general n:m tuplets (beyond chapter 4).
+
+---
+
 ## 2026-12-14 · M4b decisions (placement test, custom sets, chapter 6–8 lessons)
 
 Asked and decided by the user (§10b):
