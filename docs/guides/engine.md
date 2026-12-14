@@ -97,6 +97,9 @@ subtonic VII in minor has no function in the flowchart (it's V/III, or a pop dom
 ("V → IV goes against the usual flow (dominant → pre-dominant)"), allowing the plagal IV → I and deceptive V → vi.
 `circleOfFifths(key)` is §9.1's progression (I IV vii° iii vi ii V I; VII instead of vii° in minor), and
 `parseProgression('I vi ii6 V7:2 I', key)` reads a progression for the builder, with lengths in beats.
+`progressionPalette(key)` lists the builder's buttons in groups (triads, sevenths, common inversions, secondary
+dominants and leading-tone chords, and in major the chords borrowed from minor); each button's text reads back
+through `parseProgression` as the same chord, which a test checks in four keys.
 
 ### Figured bass ([`figuredBass.ts`](../../src/engine/figuredBass.ts), M6a)
 `realizeFigures(bass, '6/5', key)` → the notes above a bass: figures are intervals above it, counted by letter,

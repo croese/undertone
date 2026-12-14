@@ -10,7 +10,14 @@
  */
 import type { ChordId } from './chord';
 import type { KeyContext } from './key';
-import { diatonicChord, parseRoman, type RomanAnalysis, romanNumeral } from './roman';
+import {
+  diatonicChord,
+  parseRoman,
+  type RomanAnalysis,
+  romanNumeral,
+  secondaryChord,
+  tonicizableDegrees,
+} from './roman';
 
 export type HarmonicFunction = 'tonic' | 'tonicProlongation' | 'predominant' | 'dominant';
 
@@ -142,4 +149,74 @@ export function parseProgression(text: string, key: KeyContext): ParsedProgressi
     chords.push({ text: numeral, chord, analysis, beats });
   }
   return { ok: true, chords };
+}
+
+export interface PaletteGroup {
+  name: string;
+  chords: ProgressionChord[];
+}
+
+/** Inversions worth a button of their own: the first-inversion chords and the cadential six-four. */
+const PALETTE_INVERSIONS: [degree: number, seventh: boolean, inversion: number][] = [
+  [1, false, 1],
+  [2, false, 1],
+  [4, false, 1],
+  [1, false, 2],
+  [5, true, 1],
+  [5, true, 3],
+];
+
+/** Major keys' borrowed chords from the parallel minor that chapter 9 needs or that are common. */
+const PALETTE_BORROWED = ['iv', '♭III', '♭VI', '♭VII'];
+
+/**
+ * The chords the progression builder offers as buttons, in groups: the diatonic triads, the diatonic
+ * sevenths on 2̂, 5̂ and 7̂, common inversions, secondary dominants and leading-tone chords of every chord
+ * that can be tonicized (only where they aren't also diatonic, so each button names one thing) and, in a
+ * major key, chords borrowed from minor. Each chord's `text` is its numeral as the app writes it, and
+ * reads back through `parseProgression`.
+ */
+export function progressionPalette(key: KeyContext): PaletteGroup[] {
+  const entry = (chord: ChordId | null): ProgressionChord | null => {
+    const analysis = chord && romanNumeral(chord, key);
+    return chord && analysis ? { text: analysis.text, chord, analysis, beats: 1 } : null;
+  };
+  const group = (name: string, chords: (ChordId | null)[]): PaletteGroup => ({
+    name,
+    chords: chords.map(entry).filter((c): c is ProgressionChord => c !== null),
+  });
+  const secondary = (type: 'V7' | 'vii°7') =>
+    tonicizableDegrees(key)
+      .map((d) => secondaryChord(key, d, type))
+      .filter((c) => romanNumeral(c, key)?.applied !== undefined);
+  const groups = [
+    group(
+      'Triads',
+      [1, 2, 3, 4, 5, 6, 7].map((d) => diatonicChord(key, d)),
+    ),
+    group(
+      'Seventh chords',
+      [2, 5, 7].map((d) => diatonicChord(key, d, true)),
+    ),
+    group(
+      'Inversions',
+      PALETTE_INVERSIONS.map(([d, seventh, inv]) => diatonicChord(key, d, seventh, inv)),
+    ),
+    group('Secondary dominants', secondary('V7')),
+    group('Secondary leading-tone chords', secondary('vii°7')),
+  ];
+  if (key.mode === 'major') {
+    groups.push(
+      group(
+        'Borrowed from minor',
+        PALETTE_BORROWED.map((t) => parseRoman(t, key)),
+      ),
+    );
+  } else {
+    // Minor's subtonic VII (§9.6), next to its raised-7̂ vii°.
+    const triads = groups[0];
+    const subtonic = entry(parseRoman('VII', key));
+    if (triads && subtonic) triads.chords.push(subtonic);
+  }
+  return groups.filter((g) => g.chords.length > 0);
 }

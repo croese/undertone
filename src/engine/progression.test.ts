@@ -1,10 +1,11 @@
-import { key } from './key';
+import { key, type KeyContext } from './key';
 import {
   circleOfFifths,
   flowchartIssue,
   harmonicFunction,
   isCadentialSixFour,
   parseProgression,
+  progressionPalette,
 } from './progression';
 import { parseRoman, romanNumeral } from './roman';
 
@@ -120,5 +121,41 @@ describe('parseProgression', () => {
       index: 2,
     });
     expect(parseProgression('I:0', C)).toMatchObject({ ok: false, index: 0 });
+  });
+});
+
+describe('progressionPalette', () => {
+  const a = key('A', 'minor');
+  const texts = (key: KeyContext) =>
+    Object.fromEntries(progressionPalette(key).map((g) => [g.name, g.chords.map((c) => c.text)]));
+
+  it('offers the diatonic, secondary and borrowed chords of a major key', () => {
+    expect(texts(C)).toEqual({
+      Triads: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
+      'Seventh chords': ['ii7', 'V7', 'viiø7'],
+      Inversions: ['I6', 'ii6', 'IV6', 'I6/4', 'V6/5', 'V4/2'],
+      'Secondary dominants': ['V7/ii', 'V7/iii', 'V7/IV', 'V7/V', 'V7/vi'],
+      'Secondary leading-tone chords': ['vii°7/ii', 'vii°7/iii', 'vii°7/IV', 'vii°7/V', 'vii°7/vi'],
+      'Borrowed from minor': ['iv', '♭III', '♭VI', '♭VII'],
+    });
+  });
+
+  it('adds the subtonic in minor and leaves out secondary chords that are diatonic', () => {
+    const t = texts(a);
+    expect(t.Triads).toEqual(['i', 'ii°', 'III', 'iv', 'V', 'VI', 'vii°', 'VII']);
+    // V7/III is the diatonic VII7, so it isn't offered as a secondary dominant.
+    expect(t['Secondary dominants']).not.toContain('V7/III');
+    expect(t['Borrowed from minor']).toBeUndefined();
+  });
+
+  it('writes every chord so that it reads back as itself', () => {
+    for (const k of [C, a, key('E♭', 'major'), key('F♯', 'minor')]) {
+      for (const g of progressionPalette(k)) {
+        for (const c of g.chords) {
+          const parsed = parseProgression(c.text, k);
+          expect(parsed.ok && parsed.chords[0]?.analysis.text, c.text).toBe(c.text);
+        }
+      }
+    }
   });
 });

@@ -114,6 +114,16 @@ and the checker needs to see exactly that. Its value is a list of `{ position, a
 [`RomanNumeral`](../../src/ui/components/RomanNumeral/RomanNumeral.tsx) with stacked figures (V⁶₅). The key is the
 [`KeySelect`](../../src/ui/components/KeySelect/KeySelect.tsx) choice, or "Auto", which uses `KeyTracker`.
 
+### The progression builder (Sandbox, M6a)
+[`ProgressionBuilder`](../../src/ui/components/ProgressionBuilder/ProgressionBuilder.tsx) keeps one string, the
+progression as typed ("I vi ii6 V7:2 I"), and derives the rest from it with the engine's `parseProgression`: the
+chords, their four-part voicing (`voiceProgression`, the drills' voicing), the numerals under a `LabelledStaff`,
+each chord's function, and the steps `flowchartIssue` objects to. Palette buttons and played chords add their
+numeral to the string; removing a chord writes the string again. So changing the key keeps the numerals and
+moves the chords. While the text has a mistake, the last progression that read stays on the staff.
+Played chords: the chord is the set of notes held when the last key went down, so letting go one key at a time
+doesn't shrink it; with "Add each chord as I let go" it goes in when every key is up.
+
 ## 3. Why it's built this way
 - **Lazy VexFlow** (DECISIONS.md, M1): it's twice the size of the rest of the app. `vexflow/bravura` registers one
   music font instead of six.

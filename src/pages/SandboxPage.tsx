@@ -1,6 +1,7 @@
 /**
  * Sandbox, in tabs (`?tab=`): the Live Namer (PLAN §9 M1), the circle of fifths and the diatonic chord
- * ladder (M3; they move into lessons in M4). All three share the key (keyStore).
+ * ladder (M3; they move into lessons in M4), and the progression builder (M6a). All share the key
+ * (keyStore).
  *
  * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
@@ -25,6 +26,7 @@ import { CircleOfFifths } from '../ui/components/CircleOfFifths/CircleOfFifths';
 import { KeySelect } from '../ui/components/KeySelect/KeySelect';
 import { NamerReadout } from '../ui/components/LiveNamer/NamerReadout';
 import { MidiExport } from '../ui/components/MidiExport/MidiExport';
+import { ProgressionBuilder } from '../ui/components/ProgressionBuilder/ProgressionBuilder';
 import { Recorder } from '../ui/components/Recorder/Recorder';
 import namerStyles from '../ui/components/LiveNamer/LiveNamer.module.css';
 import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
@@ -80,6 +82,7 @@ const TABS = [
   { id: 'namer', label: 'Live Namer' },
   { id: 'circle', label: 'Circle of fifths' },
   { id: 'ladder', label: 'Chord ladder' },
+  { id: 'progression', label: 'Progressions' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -133,6 +136,16 @@ export function SandboxPage() {
               The chords built on each note of the scale. Choose a rung to hear it.
             </p>
             <ChordLadder keyContext={keyContext} />
+          </section>
+        )}
+        {tab === 'progression' && (
+          <section className={styles.card} aria-label="Progression builder">
+            <p className={styles.muted}>
+              Build a progression from Roman numerals: type them, choose them below, or play them
+              in. It's voiced in four parts, follows the Sandbox key, and saves as MIDI for your
+              DAW.
+            </p>
+            <ProgressionBuilder keyContext={keyContext} />
           </section>
         )}
       </div>

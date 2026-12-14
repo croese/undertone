@@ -307,6 +307,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   answers in `FeedbackPanel` and `SessionSummary`; spelling buttons in `StaffEntry`.
 - *Built (M3a):* `CircleOfFifths`, `ChordLadder` (Sandbox tabs, `?tab=circle|ladder`); "Without the cadence" in
   `PromptView`.
+- *Built (M6a):* `ProgressionBuilder` (Sandbox tab `?tab=progression`): a progression typed as numerals, chosen
+  from a palette (the flowchart's usual next chords are marked) or played in (named as the Live Namer names it),
+  voiced in four parts on a grand staff with each chord's function and the steps against the flowchart; Play,
+  tempo, and MIDI export with the voicing and lengths. The typed text is its one source of truth.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
