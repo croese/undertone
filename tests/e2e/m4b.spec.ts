@@ -19,7 +19,7 @@ test('placement test: offered on a fresh Home, skips through to a result', async
     .getByRole('link', { name: 'Take the placement test' })
     .click();
   await page.getByRole('button', { name: 'Start the test' }).click();
-  await expect(page.getByText(/Chapter 1: Basic Concepts \(1 of 8\)/)).toBeVisible();
+  await expect(page.getByText(/Chapter 1: Basic Concepts \(1 of 12\)/)).toBeVisible();
 
   const skip = page.getByRole('button', { name: 'I don’t know this' });
   const results = page.getByRole('heading', { name: 'Placement test: results' });
