@@ -58,7 +58,7 @@ function tapTimes(d: RhythmTapData): { onsets: number[]; ts: TimeSignature; beat
   const spt = secondsPerTick(ts, d.bpm);
   return {
     ts,
-    onsets: soundingNotes(d.rhythm).map((n) => n.start * spt),
+    onsets: soundingNotes(d.rhythm, ts).map((n) => n.start * spt),
     beat: 60 / d.bpm,
   };
 }
@@ -87,7 +87,7 @@ function generate(rng: Rng, params: RhythmTapParams, mode: Mode): Question<Rhyth
       clicks: playback.clicks,
       countIn: playback.offset,
       length: playback.seconds - playback.offset + tapWindow(beat),
-      notes: soundingNotes(rhythm).length,
+      notes: soundingNotes(rhythm, ts).length,
       beatSeconds: beat,
     },
     data,
@@ -105,7 +105,7 @@ function problems(
 ): { text: string; kind: Problem; at: number }[] {
   const { ts, beat } = tapTimes(d);
   const spt = secondsPerTick(ts, d.bpm);
-  const multiBar = eventsTicks(d.rhythm) > barTicks(ts);
+  const multiBar = eventsTicks(d.rhythm, ts) > barTicks(ts);
   const where = (seconds: number) => positionText(Math.round(seconds / spt), ts, multiBar);
   const unused = new Set(grade.extra);
   const out: { text: string; kind: Problem; at: number }[] = [];
@@ -181,7 +181,7 @@ function check(q: Question<RhythmTapData>, answer: Answer): CheckResult {
         window: grade.window,
         beatSeconds: beat,
         beatsPerBar: meterOf(ts)?.beatsPerBar ?? ts.beats,
-        seconds: eventsTicks(d.rhythm) * secondsPerTick(ts, d.bpm),
+        seconds: eventsTicks(d.rhythm, ts) * secondsPerTick(ts, d.bpm),
       },
     },
     ...(confusion ? { confusion } : {}),

@@ -210,7 +210,7 @@ export function rhythmSound(
   const p = rhythmPlayback(events, ts, bpm, { countIn: false, clicks: false });
   const bar = barTicks(ts);
   const spt = secondsPerTick(ts, bpm);
-  const barCount = Math.ceil(eventsTicks(events) / bar);
+  const barCount = Math.ceil(eventsTicks(events, ts) / bar);
   const bass = Array.from({ length: barCount }, (_, b) => ({
     midis: [DOWNBEAT_MIDI],
     start: b * bar * spt,

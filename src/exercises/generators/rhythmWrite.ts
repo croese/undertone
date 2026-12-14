@@ -16,6 +16,7 @@ import {
   beatTicksOf,
   durationTicks,
   formatRhythm,
+  lengthAt,
   meterOf,
   type NotationIssue,
   notationIssues,
@@ -193,6 +194,7 @@ const ISSUE_WORDS: Record<NotationIssue['kind'], string> = {
   tooShort: 'too short',
   acrossBarline: 'a note over the bar line',
   hiddenBeat: 'a hidden beat',
+  restHidesBeat: 'a rest over the beat',
   incompleteTuplet: 'an unfinished tuplet',
   beamAcrossBeat: 'a beam over the beat',
 };
@@ -209,7 +211,7 @@ function issueText(
   ts: TimeSignature,
   multiBar: boolean,
 ): { text: string; marked: number[] } {
-  const starts = onsets(events);
+  const starts = onsets(events, ts);
   const at = (i: number) => atPosition(starts[i] ?? 0, ts, multiBar);
   const what = (i: number) => (events[i]?.rest ? 'rest' : 'note');
   const sig = `${String(ts.beats)}/${String(ts.unit)}`;
@@ -239,6 +241,11 @@ function issueText(
         marked: [issue.index],
       };
     }
+    case 'restHidesBeat':
+      return {
+        text: `The rest ${at(issue.index)} runs over beat ${String(issue.beat)}, so the beat can't be seen: write the silence as two rests, one each side of the beat.`,
+        marked: [issue.index],
+      };
     case 'incompleteTuplet': {
       const name = events[issue.start]?.duration.tuplet?.actual === 2 ? 'duplet' : 'triplet';
       return {
@@ -253,9 +260,13 @@ function issueText(
 }
 
 /** The first beat where two rhythms' onsets differ (ticks), or null. */
-function firstOnsetDifference(a: readonly RhythmEvent[], b: readonly RhythmEvent[]): number | null {
-  const sa = new Set(soundingNotes(a).map((n) => n.start));
-  const sb = new Set(soundingNotes(b).map((n) => n.start));
+function firstOnsetDifference(
+  a: readonly RhythmEvent[],
+  b: readonly RhythmEvent[],
+  ts: TimeSignature,
+): number | null {
+  const sa = new Set(soundingNotes(a, ts).map((n) => n.start));
+  const sb = new Set(soundingNotes(b, ts).map((n) => n.start));
   const diff = [...sa, ...sb].filter((t) => sa.has(t) !== sb.has(t)).sort((x, y) => x - y);
   return diff[0] ?? null;
 }
@@ -263,11 +274,11 @@ function firstOnsetDifference(a: readonly RhythmEvent[], b: readonly RhythmEvent
 /** The events of one beat, as rhythm text, or null if a note crosses into or out of it. */
 function beatText(events: readonly RhythmEvent[], ts: TimeSignature, beat: number): string | null {
   const size = beatTicksOf(ts);
-  const starts = onsets(events);
+  const starts = onsets(events, ts);
   const inBeat: RhythmEvent[] = [];
   for (const [i, e] of events.entries()) {
     const start = starts[i] ?? 0;
-    const end = start + durationTicks(e.duration);
+    const end = start + lengthAt(e, start, ts);
     if (end <= beat * size || start >= (beat + 1) * size) continue;
     if (start < beat * size || end > (beat + 1) * size) return null;
     inBeat.push(e);
@@ -295,10 +306,10 @@ function check(q: Question<RhythmWriteData>, answer: Answer): CheckResult {
   // Rewrite: the same sound (onsets and lengths). Dictation: the same onsets.
   let lengthNote = '';
   if (d.task === 'rewrite' || d.task === 'dictation') {
-    const diff = firstOnsetDifference(d.answer, events);
+    const diff = firstOnsetDifference(d.answer, events, ts);
     const sameLengths =
-      JSON.stringify(soundingNotes(d.answer).map((n) => [n.start, n.length])) ===
-      JSON.stringify(soundingNotes(events).map((n) => [n.start, n.length]));
+      JSON.stringify(soundingNotes(d.answer, ts).map((n) => [n.start, n.length])) ===
+      JSON.stringify(soundingNotes(events, ts).map((n) => [n.start, n.length]));
     if (diff !== null && events.length > 0) {
       const verb =
         d.task === 'rewrite'

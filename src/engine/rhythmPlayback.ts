@@ -52,7 +52,7 @@ export function rhythmPlayback(
   const beatsPerBar = meterOf(ts)?.beatsPerBar ?? ts.beats;
   const barSeconds = barTicks(ts) * secondsPerTick(ts, bpm);
   const offset = countIn ? barSeconds : 0;
-  const length = eventsTicks(events) * secondsPerTick(ts, bpm);
+  const length = eventsTicks(events, ts) * secondsPerTick(ts, bpm);
   const notes = rhythmTiming(events, ts, bpm).map((n) => ({
     midis: [...(pitches[n.index] ?? [RHYTHM_MIDI])],
     start: offset + n.start,

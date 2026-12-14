@@ -23,6 +23,12 @@ Asked and decided by the user (§10b):
   matching with the most hits, then the least total error (dynamic programming, like an edit distance). *Alt:*
   cap each window at half the gap to its neighbours (simpler, but it narrows the window exactly where notes are
   fast).
+- **Rests must not hide beats** (PR review; the "Writing rhythms clearly" lesson says so). `notationIssues` flags
+  a rest across a beat (`restHidesBeat`), except the standard cases: a half rest on beat 1 or 3 of 4/4 (never across
+  the middle), a dotted rest that fills one compound beat, and a whole rest for a whole bar. **A whole rest at the
+  start of a bar fills the bar in any meter** (a bar rest), so `rw` is a full bar of 3/4 or 6/8, in checks, beat
+  counts, playback and taps; the tick functions take the time signature for this. A half rest filling 2/4 or 3/4 is
+  flagged (write a whole rest). *Alt:* only check rests in the write drills.
 
 Settled while building (not user-facing choices):
 - **Latency calibration isn't in MidiService** (PLAN §5 lists it there). A tap's time only means something against

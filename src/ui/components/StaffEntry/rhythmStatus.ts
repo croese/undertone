@@ -23,7 +23,7 @@ export function rhythmStatus(
   bars = 1,
 ): RhythmStatus {
   const beat = beatTicksOf(ts);
-  const written = eventsTicks(events) / beat;
+  const written = eventsTicks(events, ts) / beat;
   const needed = (barTicks(ts) * bars) / beat;
   const beats = (n: number) => `${formatBeats(n)} ${n <= 1 ? 'beat' : 'beats'}`;
   const of = `${formatBeats(written)} of ${beats(needed)}${bars > 1 ? ` (${String(bars)} bars)` : ''}`;
