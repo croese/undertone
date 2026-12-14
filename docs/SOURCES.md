@@ -9,12 +9,20 @@ Lesson content in this project is licensed **CC BY-SA 4.0**; code is **MIT**.
 |---|---|---|---|
 | Robert Hutchinson, *Music Theory for the 21st-Century Classroom* | https://musictheory.pugetsound.edu/mt21c/MusicTheory.html | GNU FDL | **Backbone** (chapter order, topics). Structure + links only; don't copy or adapt text. |
 | Mark Gotham et al., *Open Music Theory* v2 | https://viva.pressbooks.pub/openmusictheory/ | CC BY-SA 4.0 | Main supplement. May adapt text and examples with attribution. |
-| Catherine Schmidt-Jones, *Understanding Basic Music Theory* | https://open.umn.edu/opentextbooks/textbooks/257 | CC BY | May adapt with attribution (fundamentals). |
+| Catherine Schmidt-Jones, *Understanding Basic Music Theory* | https://open.umn.edu/opentextbooks/textbooks/257 (read on LibreTexts: https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)) | CC BY 3.0 (LibreTexts copy) | May adapt with attribution (fundamentals). |
 | Andre Mount, *Fundamentals, Function, and Form* (+ student workbook) | https://milnepublishing.geneseo.edu/fundamentals-function-form/ | CC BY-NC 4.0 | Reference + "Further reading" links only. |
 | Stefanie Acevedo & Toby W. Rush, *Music Theory 21c* | https://tobyrush.com/book/ | CC BY-NC-SA 4.0 | Reference + links only. |
 | Toby W. Rush, *Music Theory for Musicians and Normal People* | https://tobyrush.com/theorypages/ | CC BY-NC-ND 4.0 | Links only. |
 | Wikipedia | https://en.wikipedia.org | CC BY-SA 4.0 | May adapt with attribution; verify against a textbook. |
 | musictheory.net, teoria.com and similar | — | Copyrighted | Links only. |
+
+## Where lessons link
+Each lesson's "Further reading" lists the matching pages of every source above (`src/content/reading.ts`), and
+only links that were checked to exist. *Open Music Theory* and Mount's book are linked on their LibreTexts copies
+(https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.) and
+https://human.libretexts.org/Bookshelves/Music/Music_Theory/Fundamentals_Function_and_Form_(Mount)), same
+text and license: their Pressbooks sites refuse automated link checks. Toby Rush's theory pages load their links
+by script, so lessons don't link them individually.
 
 ## Attribution format (adapted passages)
 Footnote on the lesson:

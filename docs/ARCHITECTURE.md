@@ -70,7 +70,7 @@ flowchart TB
 | SRS & state | `src/srs/`, `src/state/` | engine types | UI |
 | UI | `src/ui/`, `src/pages/` | everything above | — (but no theory logic in components) |
 | App (composition root) | `src/app/` | everything | — (creates services, wires them to stores, defines routes) |
-| Content | `src/content/` | (data only; MDX may import widgets) | — |
+| Content | `src/content/` | types only (e.g. `Mode`); MDX lessons import nothing: the lesson page passes them their widgets | runtime code from other layers |
 
 State and SRS may import **types** from `io/` (e.g. `CaptureMode`) and `exercises/framework` (e.g. `Mode`,
 `SessionSummary`): type-only imports, no runtime dependency (`progressStore` also calls the pure `summarize`). The engine rule is enforced by ESLint (`no-restricted-imports` on `src/engine/**`).
@@ -206,7 +206,8 @@ User-made sets (M4) will use the same JSON format.
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); *planned:* latency | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices and outputs, output connected, loopback inputs left out / chosen input loops back, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
-| `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` saves a targeted one without grading (M3b) | IndexedDB tables (not `persist`) |
+| `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4) | IndexedDB tables (not `persist`) |
+| `lessonStore` | when each lesson was first opened (M4): a lesson is *started* once opened, *done* once its try-it is finished (from `progressStore.lessonRecords`) | yes (`settings` table, row `lessons`) |
 
 A running drill session is component state (`useDrillSession`), not a store: only the drill page needs it.
 
@@ -222,6 +223,8 @@ CSS Modules (`Component.module.css` next to each component). Design tokens as CS
 limited to `src/ui/styles/` (reset, tokens, base typography).
 
 ### SRS, progress and mistakes (`src/srs/`, `src/state/`)
+- `srs/mastery.ts` (M4): a drill's mastery from FSRS memory strength (new / learning / familiar at a 7-day
+  interval / mastered at 21 days' stability), the best of its items; a chapter's share mastered.
 - `srs/scheduler.ts`: `Scheduler` interface; ts-fsrs (FSRS-6 model, no short-term steps) is the only
   implementation and the only importer of ts-fsrs. Cards are plain data (epoch ms).
 - `srs/items.ts`: SRS item = drill × tier × mode; session accuracy → rating; next-tier unlocking.
@@ -257,15 +260,27 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - *Built (M3b), weak spots:* `WeakSpotsPage` (`/weak-spots`: by topic, trend bars, Practise links), `WeakSpots/`
   (`Trend`, labels, `targeted.ts`), `useWeakSpots`; targeted runs on `DrillPage` (`?focus=`) and in Practice today;
   a weak-spots card on Home.
+- *Built (M4a), lessons:* `LessonPage` (`/course/:id`: book sections, the MDX text, `Lesson/TryIt`, the lesson's
+  drills with mastery, further reading, previous/next), `CoursePage` (`/course`: chapters, lessons with status,
+  drill mastery, later chapters by milestone; `Course/courseProgress.ts`). `Lesson/` holds what lesson MDX can use
+  (`lessonComponents.ts`): `Example` (a staff with labels under notes or between them, and a play button;
+  `LabelledStaff`), `Keys` (a small piano), `DeeperDive`, and the widgets `NoteExplorer` (what you play, in any
+  clef, with registers and enharmonics), `ScaleBuilder` (major and minor forms with W/H steps and degrees),
+  `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion).
+  Guide: [guides/lessons.md](guides/lessons.md).
 - *Planned:* `Metronome`, …
-- Widgets: lesson-ready combinations of components (e.g. Interval Explorer).
 - Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
 
 ### Content (`src/content/`)
-- `lessons/chNN/*.mdx` — lesson text with embedded widgets; links to the book's section.
+- `curriculum.ts` (M4) — the book's 35 chapters (title, link, the milestone that brings them) and the lessons:
+  id, book sections, summary, further-reading topic, try-it drill. Drills belong to the lesson whose sections
+  include the drill's `section`. Drives the course map (and the placement test in M4b).
+- `lessons/chNN/<lesson id>.mdx` (M4) — lesson text: Markdown with tables and footnotes (`remark-gfm`) and the
+  components in `ui/components/Lesson/lessonComponents.ts`. Compiled by `@mdx-js/rollup` (vite.config.ts) and
+  loaded on demand by `lessonContent.ts` (one chunk per lesson). Not formatted by Prettier.
+- `reading.ts` (M4) — "Further reading" links per topic in every source of `docs/SOURCES.md`, all checked.
 - `drills/*.json` — drill definitions.
-- `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON).
-- `curriculum.ts` — chapter → sections → lessons → drills map; drives the course map and placement test.
+- `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
 
@@ -307,9 +322,9 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 
 | Store | Key | Contents |
 |---|---|---|
-| `settings` | store name (`"settings"`) | `{ id, state, version }`: the settingsStore data and its schema version (built, Dexie schema v1) |
+| `settings` | store name (`"settings"`, `"lessons"`) | `{ id, state, version }`: a persisted store's data and its schema version: the settings (built, Dexie schema v1), lessons opened (M4) |
 | `srsItems` | `drillId/tier/mode`; index drillId | SRS item: FSRS card (plain numbers), introduced, last accuracy, next tier unlocked (built, v2) |
-| `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2); targeted weak-spot sessions use item id `weak:<key>` (M3b) |
+| `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2); targeted weak-spot sessions use item id `weak:<key>` (M3b), lesson try-its `lesson:<lesson id>` (M4) |
 | `attempts` | auto; indexes sessionId, drillId, date | one answered question: question id, correct, ms (built, v2) |
 | `mistakes` | auto; indexes sessionId, drillId, topic, date | one wrong answer: topic, expected, given (built, v2) |
 | `placement` | chapter/skill | placed-out flags |
@@ -355,7 +370,8 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Note naming/writing, key signatures, scales, sight-reading, two-step spelling (M2b) | **built** |
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
 | Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | **built** |
-| Lessons, course map, placement test, custom sets (M4) | planned |
+| Lessons (ch. 1–3, 5), course map (M4a) | **built** |
+| Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | planned |
 | Rhythm (M5) | planned |
 | Harmony (M6) | planned |
 | Voice-leading checker (M7) | planned |

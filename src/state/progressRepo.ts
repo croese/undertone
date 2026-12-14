@@ -13,6 +13,19 @@ import { db, type UndertoneDB } from './db';
  */
 export const FOCUS_PREFIX = 'weak:';
 
+/**
+ * A lesson's try-it drill (M4) is saved the same way, with this prefix and the lesson id: finishing one
+ * marks the lesson done (DECISIONS.md "M4 decisions"). Its mistakes still count towards weak spots.
+ */
+export const LESSON_PREFIX = 'lesson:';
+
+/** A finished try-it session. */
+export interface LessonRecord {
+  lessonId: string;
+  accuracy: number;
+  date: number;
+}
+
 export async function loadItems(database: UndertoneDB = db): Promise<SrsItem[]> {
   return database.srsItems.toArray();
 }
@@ -40,6 +53,16 @@ export async function loadWeakSpotData(
       date: r.date,
     })),
   };
+}
+
+/** Every finished try-it session, oldest first. */
+export async function loadLessonRecords(database: UndertoneDB = db): Promise<LessonRecord[]> {
+  const rows = await database.sessions.where('itemId').startsWith(LESSON_PREFIX).sortBy('date');
+  return rows.map((r) => ({
+    lessonId: r.itemId.slice(LESSON_PREFIX.length),
+    accuracy: r.baseAccuracy,
+    date: r.date,
+  }));
 }
 
 /** The mistakes a session's answers logged, as saved. */
@@ -94,18 +117,32 @@ export async function saveFocusSession(
   now: number,
   database: UndertoneDB = db,
 ): Promise<number> {
+  return savePracticeOnly(FOCUS_PREFIX + key, summary, records, now, database);
+}
+
+/** Save a lesson's try-it session: like a targeted session, no SRS item. */
+export async function saveLessonSession(
+  lessonId: string,
+  summary: SessionSummary,
+  records: readonly QuestionRecord[],
+  now: number,
+  database: UndertoneDB = db,
+): Promise<number> {
+  return savePracticeOnly(LESSON_PREFIX + lessonId, summary, records, now, database);
+}
+
+async function savePracticeOnly(
+  itemId: string,
+  summary: SessionSummary,
+  records: readonly QuestionRecord[],
+  now: number,
+  database: UndertoneDB,
+): Promise<number> {
   return database.transaction(
     'rw',
     [database.sessions, database.attempts, database.mistakes],
     async () =>
-      addSession(
-        database,
-        FOCUS_PREFIX + key,
-        ratingFor(summary.baseAccuracy),
-        summary,
-        records,
-        now,
-      ),
+      addSession(database, itemId, ratingFor(summary.baseAccuracy), summary, records, now),
   );
 }
 

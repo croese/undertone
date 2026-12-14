@@ -4,6 +4,30 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-13 · M4 decisions (lessons layer and course map)
+
+Asked and decided by the user (§10b):
+- **M4 ships as two PRs.** M4a: MDX lesson pipeline, lesson page, course map, backup and restore, and lessons
+  for chapters 1, 2, 3 and 5. M4b: lessons for chapters 6, 7 and 8, the placement test, custom practice sets,
+  and clearing progress (added to the plan by the user). *Alt:* all lessons first (backup later); one PR.
+  *Why:* backup protects progress before more of it builds up; the placement test needs every ch. 1–8 lesson.
+- **One lesson per book section** (practice-exercise sections excepted; a very short section such as 6.6 Summary
+  can fold into a neighbour): about 29 lessons for ch. 1–3 and 5–8, each 5–10 minutes. *Alt:* one per chapter
+  (long pages, coarse progress); grouped by topic (no 1:1 link to the book).
+- **Custom practice sets are playlists of existing drills** (each with a mode and level), run as one mixed
+  session, imported/exported as JSON. *Alt:* also override a drill's parameters (per-generator forms); a raw
+  JSON drill editor.
+- **MDX with `remark-gfm`** (plus `@types/mdx`) on top of the planned `@mdx-js/rollup`: standard Markdown
+  footnotes (for attribution, PLAN §8) and tables. *Alt:* our own `<Footnote>`/`<Table>` components.
+- **Mastery comes from memory strength (FSRS)**, per drill: *new* (never done), *learning*, *familiar* (next
+  review at least 7 days away), *mastered* (stability at least 21 days). A chapter shows the share of its drills
+  mastered. *Alt:* recent accuracy (one good session = mastered, ignores forgetting); highest tier passed.
+- **A lesson is done once its try-it drill is finished** (any score). The try-it session is saved like a targeted
+  weak-spot session: item id `lesson:<id>`, no SRS grade, so no schema change and backups include it. A lesson
+  that was opened but not tried shows as *started*. *Alt:* done when opened; a "Mark as done" button.
+- **Chapter 4 (rhythm) and chapters 9–35 get lessons in the milestones that build their drills** (M5–M9), as
+  the plan has it; the course map lists every chapter and says which milestone brings it.
+
 ## 2026-12-13 · MIDI loopback: don't hear our own output (M3b review)
 
 With a loopback output like the macOS IAC Driver, the app heard its own MIDI playback as input: play-mode drills

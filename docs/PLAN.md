@@ -440,6 +440,9 @@ updated guides (§10b), and a pull request (§10a).
   per origin, so this is also how progress moves between the dev server, preview and a release build.
   (M3b asks the browser for persistent storage with `navigator.storage.persist()` and shows the result in
   Settings.)
+- **Clear progress** (M4b, noted by the user during M4a): a Settings action that deletes progress (SRS items,
+  sessions, attempts, mistakes, lesson state), with an option to keep settings, behind a clear confirmation
+  that offers to download a backup first. Possibly per drill or chapter too ("reset this drill").
 
 ### M5 — Rhythm (Ch. 4)
 - Rhythm engine & notation; metronome; latency calibration; tap-back drills; meter ID; notation-error drills.

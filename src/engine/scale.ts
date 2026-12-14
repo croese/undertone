@@ -76,8 +76,12 @@ export function melodicMinorDescending(tonic: PitchName | Pitch): Pitch[] {
   return scale(tonic, 'naturalMinor').reverse();
 }
 
-/** The scale's step pattern as W/H/+ (augmented 2nd) etc.: major → "WWHWWWH". */
-export function stepPattern(notes: readonly Pitch[]): string {
+/**
+ * The step from each note to the next as W (whole), H (half), "W+H" (augmented 2nd, harmonic minor) or an
+ * interval name for anything larger. The last step returns to the tonic an octave up, so a 7-note scale gives
+ * 7 labels: major → W W H W W W H.
+ */
+export function stepLabels(notes: readonly Pitch[]): string[] {
   const labels: Record<string, string> = {
     m2: 'H',
     M2: 'W',
@@ -86,18 +90,20 @@ export function stepPattern(notes: readonly Pitch[]): string {
     M3: 'M3',
     A1: 'H',
   };
-  const out: string[] = [];
-  for (let n = 0; n < notes.length; n++) {
-    const a = notes[n] as Pitch;
+  return notes.map((a, n) => {
     const b =
       n + 1 < notes.length
         ? (notes[n + 1] as Pitch)
         : { ...(notes[0] as Pitch), octave: (notes[0] as Pitch).octave + 1 };
     const i = intervalBetween(a, b);
     const key = i.quality + String(i.number);
-    out.push(labels[key] ?? key);
-  }
-  return out.join('');
+    return labels[key] ?? key;
+  });
+}
+
+/** The scale's step pattern as one string: major → "WWHWWWH". */
+export function stepPattern(notes: readonly Pitch[]): string {
+  return stepLabels(notes).join('');
 }
 
 // ── Scale-degree names (book ch. 3.3) ─────────────────────────────────────────────────────────────

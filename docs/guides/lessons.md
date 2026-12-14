@@ -1,0 +1,79 @@
+# Lessons and the course map
+
+## 1. What it does
+The **lessons layer** (PLAN §1, M4): one short lesson per book section, each with the core idea, an optional
+deeper dive, interactive examples and a widget, a five-question **try-it** drill, the drills to practise next, and
+further reading. The **course map** (`/course`) lists the book's chapters with each lesson's status and each
+drill's mastery. See ARCHITECTURE §3 "Content" and "UI".
+
+## 2. How it works
+**Curriculum as data.** [`curriculum.ts`](../../src/content/curriculum.ts) lists the 35 chapters and every
+written lesson: id, book sections, one-line summary, further-reading topic, and the try-it (`drill`, `mode`,
+`tier`, 5 questions). Lesson text lives elsewhere, so the course map can show every lesson without loading any.
+A drill belongs to the lesson whose `sections` include the drill's `section` (the book section in its JSON).
+
+**MDX.** A lesson's text is `src/content/lessons/chNN/<lesson id>.mdx`: Markdown plus JSX. At build time
+`@mdx-js/rollup` (in [`vite.config.ts`](../../vite.config.ts), `enforce: 'pre'` so it runs before the React
+plugin) compiles each file into a React component; `remark-gfm` adds tables and footnotes. Lessons don't
+import anything: the lesson page renders `<Text components={LESSON_COMPONENTS} />`, and MDX looks up each
+capitalised tag (`<Example>`, `<ScaleBuilder>`) in that map
+([`lessonComponents.ts`](../../src/ui/components/Lesson/lessonComponents.ts)).
+
+**Loading.** [`lessonContent.ts`](../../src/content/lessonContent.ts) uses `import.meta.glob('./lessons/*/*.mdx')`
+without `eager`, so Vite makes one small chunk per lesson. `loadLesson(lesson)` starts the import once and
+returns the same promise every time; [`LessonPage`](../../src/pages/LessonPage.tsx) hands it to React's
+`use()` inside `<Suspense>`, which shows "Loading the lesson…" until it resolves.
+
+**Writing examples.** `<Example notes="C4 D4 E4" steps="W|W" caption="…" />`: columns separated by spaces, notes
+sounding together joined with `+` ("C4+E4+G4" is a chord), labels separated by `|`. `labels` go under notes,
+`steps` between neighbours. `keySig="D-major"` adds a key signature, `clef="bass"` (or `alto`, `tenor`,
+`grand`) changes the clef. `<Keys highlight="C4 E4" />` shows a small piano.
+
+**Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
+`lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
+with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
+mistakes count towards weak spots like any other.
+
+**Mastery** ([`srs/mastery.ts`](../../src/srs/mastery.ts)) comes from the FSRS card of each of the drill's
+items (one per tier × mode), taking the best: *new* (never done), *learning*, *familiar* (the scheduler waits at
+least 7 days), *mastered* (stability at least 21 days: FSRS expects you'd still recall it with 90% probability
+after three weeks).
+
+## 3. Why it's built this way
+- One lesson per book section, try-it marks done, mastery from FSRS, `remark-gfm`: see
+  [DECISIONS: M4 decisions](../DECISIONS.md).
+- Metadata in TypeScript, text in MDX: the course map, the tests and (in M4b) the placement test need lesson
+  metadata without loading lesson text, and TypeScript checks it. MDX frontmatter would need another plugin and
+  wouldn't be type-checked.
+- Components passed in, not imported: lessons stay plain prose, and the set of components lessons can use is in
+  one place.
+- Lesson text is original (PLAN §8): facts are checked against the sources in [SOURCES.md](../SOURCES.md), and
+  nothing is copied. If a passage is ever adapted from a CC BY or CC BY-SA source, it gets a footnote
+  (`[^1]` … `[^1]: Adapted from …`) in the format SOURCES.md gives.
+
+## 4. Tools
+- **MDX** (mdxjs.com): Markdown where you can also write JSX. Watch out: `{` starts a JavaScript expression and
+  `<` a tag, so write them as `&#123;` and `&lt;` in prose. Blank lines are needed around Markdown inside a
+  component (as in `<DeeperDive>`).
+- **remark-gfm**: GitHub-flavoured Markdown: tables (`| a | b |`), footnotes, strikethrough.
+- **React `use()`**: reads a promise during render; the nearest `<Suspense>` shows its fallback until the promise
+  resolves. The promise must be the same object on every render, hence the cache in `lessonContent.ts`.
+
+## 5. Changing it safely
+- **New lesson:** add it to `LESSONS` in `curriculum.ts` (in course order), write
+  `lessons/chNN/<id>.mdx`, and make sure its drills' `section` values match. Tests:
+  [`curriculum.test.ts`](../../src/content/curriculum.test.ts) (every lesson has a file and every file a lesson;
+  try-its exist; every drill in a chapter with lessons has a lesson) and
+  [`LessonPage.test.tsx`](../../src/pages/LessonPage.test.tsx) (renders every lesson: a typo in a component name
+  fails here).
+- **New widget:** a component in `src/ui/components/Lesson/`, added to `LESSON_COMPONENTS`. Theory goes in the
+  engine (e.g. `stepLabels` in `engine/scale.ts`), not the widget.
+- **Further reading:** only links that were checked to exist go in `reading.ts`.
+- Pitfall: `Staff` redraws whenever its `columns` or `keySignature` change identity. If you also store what its
+  `onLayout` reports, memoize them by content (see `LabelledStaff`), or draw → set state → draw loops for ever.
+- Pitfall (tests): the lesson text suspends, so render a lesson inside `await act(async () => …)`; otherwise
+  React leaves effects queued and the page looks stale.
+
+## 6. Try it yourself
+1. Add a `<Tip>` component (a highlighted box) to `lessonComponents.ts` and use it in a lesson.
+2. Give `Example` a `tempo` prop so a melody can play faster or slower than 0.7 seconds a note.
