@@ -22,6 +22,10 @@ export function DrillsPage() {
         <strong>Write</strong> (put it on the staff), <strong>Hear</strong> (name what you hear) or{' '}
         <strong>Play</strong> (play it on a keyboard). Each mode is scheduled for review on its own.
       </p>
+      <p>
+        Want your own mix? <Link to="/sets">Make a custom set</Link> from any drills, levels and
+        modes.
+      </p>
       {[...chapters].map(([chapter, drills]) => (
         <section key={chapter}>
           <h2>Chapter {chapter}</h2>

@@ -41,6 +41,8 @@ export interface ReadingLink {
 
 const OMT =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/';
+const OMT_HARMONY =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/';
 const SJ =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/';
 const MOUNT =
@@ -128,6 +130,41 @@ const P = {
   mt21cMajor: mt21c('ftt/ftt02.html', 'Major Scales & Key Signatures'),
   mt21cMinor: mt21c('ftt/ftt03.html', 'Minor Scales & Modes'),
   mt21cIntervals: mt21c('ftt/ftt04.html', 'Intervals'),
+  omtTriads: omt('1.16%3A_Triads', 'Triads'),
+  omtSevenths: omt('1.17%3A_Seventh_Chords', 'Seventh Chords'),
+  omtFigures: omt('1.18%3A_Inversion_and_Figured_Bass', 'Inversion and Figured Bass'),
+  omtRoman: omt(
+    '1.19%3A_Roman_Numerals_and_SATB_Chord_Construction',
+    'Roman Numerals and SATB Chord Construction',
+  ),
+  omtCadences: {
+    source: 'omt',
+    title: 'Introduction to Harmony, Cadences, and Phrase Endings',
+    url: OMT_HARMONY + '4.01%3A_Introduction_to_Harmony_Cadences_and_Phrase_Endings',
+  } satisfies ReadingLink,
+  sjTriads: sj('07%3A_Harmony_and_Form/7.01%3A_Triads', 'Triads'),
+  sjNamingTriads: sj('07%3A_Harmony_and_Form/7.02%3A_Naming_Triads', 'Naming Triads'),
+  sjBeyondTriads: sj(
+    '07%3A_Harmony_and_Form/7.04%3A_Beyond_Triads-_Naming_Other_Chords',
+    'Beyond Triads: Naming Other Chords',
+  ),
+  sjAnalysis: sj(
+    '07%3A_Harmony_and_Form/7.05%3A_Beginning_Harmonic_Analysis',
+    'Beginning Harmonic Analysis',
+  ),
+  sjCadence: sj('07%3A_Harmony_and_Form/7.06%3A_Candence', 'Cadence'),
+  mountTriads: mount('02%3A_Diatonic_Polyphony_and_Functional_Harmony/2.03%3A_Triads', 'Triads'),
+  mountSevenths: mount(
+    '02%3A_Diatonic_Polyphony_and_Functional_Harmony/2.08%3A_Seventh_Chords',
+    'Seventh Chords',
+  ),
+  mountCadences: mount(
+    '02%3A_Diatonic_Polyphony_and_Functional_Harmony/2.12%3A_Phrases_Cadences_and_Harmonic_Function',
+    'Phrases, Cadences, and Harmonic Function',
+  ),
+  mt21cTriads: mt21c('ftt/ftt05.html', 'Triads & Inversions'),
+  mt21cSevenths: mt21c('ftt/ftt06.html', 'Seventh Chords & Extended Harmonies'),
+  mt21cAnalysis: mt21c('ftt/ftt07.html', 'Harmonic Analysis'),
 };
 
 /** Further reading by topic. Lessons pick one topic (curriculum.ts). Order: open sources first. */
@@ -144,6 +181,14 @@ export const READING = {
   minorKeys: [P.omtMinor, P.sjKeySig, P.mountMinorKeys, P.mountCircle, P.mt21cMinor],
   degreeNames: [P.omtMajor, P.omtMinor, P.mountMajor, P.mt21cMajor],
   intervals: [P.omtIntervals, P.sjNotesScales, P.mountIntervals, P.mt21cIntervals],
+  triads: [P.omtTriads, P.sjTriads, P.sjNamingTriads, P.mountTriads, P.mt21cTriads],
+  chordSymbols: [P.omtTriads, P.sjBeyondTriads, P.mountTriads, P.mt21cTriads],
+  inversions: [P.omtFigures, P.sjTriads, P.mountTriads, P.mt21cTriads],
+  sus: [P.sjBeyondTriads, P.mt21cSevenths],
+  romanNumerals: [P.omtRoman, P.sjAnalysis, P.mountTriads, P.mt21cAnalysis],
+  cadences: [P.omtCadences, P.sjCadence, P.mountCadences, P.mt21cAnalysis],
+  sevenths: [P.omtSevenths, P.omtFigures, P.sjBeyondTriads, P.mountSevenths, P.mt21cSevenths],
+  romanSevenths: [P.omtSevenths, P.omtRoman, P.mountSevenths, P.mt21cAnalysis],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

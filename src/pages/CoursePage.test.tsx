@@ -41,9 +41,10 @@ describe('Course page', () => {
     ).toHaveTextContent('Not started');
     expect(within(ch1).getByText(/1 of 7 drills mastered/)).toBeInTheDocument();
 
-    // Chapters with drills but no lessons yet, and later chapters.
+    // Every chapter with drills now has lessons; later chapters say when theirs come.
     const ch6 = screen.getByRole('region', { name: 'Chapter 6: Triads' });
-    expect(within(ch6).getByText(/coming in M4b/)).toBeInTheDocument();
+    expect(within(ch6).queryByText(/coming in/)).toBeNull();
+    expect(within(ch6).getByRole('link', { name: '6.5 Sus chords' })).toBeInTheDocument();
     expect(within(ch6).getByRole('link', { name: 'Triad qualities' })).toBeInTheDocument();
     const later = screen.getByRole('region', { name: 'Later chapters' });
     expect(within(later).getByText(/Basics of Rhythm/)).toHaveTextContent('coming in M5');

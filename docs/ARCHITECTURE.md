@@ -198,7 +198,9 @@ Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (place
 also has `solve(question)`, the right answer, used by tests that answer every drill. Drill tiers can set
 `targetMs` (timed drills: slow right answers count half).
 
-User-made sets (M4) will use the same JSON format.
+Custom sets (M4b) don't define new drills: a set lists built-in drill tiers and modes (one block each), so it
+runs, grades and counts towards mastery like Practice today. Its JSON file format is in
+`ui/components/CustomSets/customSetFile.ts`.
 
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
@@ -206,8 +208,10 @@ User-made sets (M4) will use the same JSON format.
 | `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); *planned:* latency | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices and outputs, output connected, loopback inputs left out / chosen input loops back, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
-| `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4) | IndexedDB tables (not `persist`) |
+| `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4); `recordPlacement` seeds placed-out drill tiers (M4b) | IndexedDB tables (not `persist`) |
 | `lessonStore` | when each lesson was first opened (M4): a lesson is *started* once opened, *done* once its try-it is finished (from `progressStore.lessonRecords`) | yes (`settings` table, row `lessons`) |
+| `placementStore` | the placement test's last result and every lesson placed out of (M4b): placed lessons show *Placed out* and count as done | yes (`settings` table, row `placement`) |
+| `customSetStore` | custom practice sets (M4b), loaded at startup; `save`, `remove`, `importSets` | `customSets` table (not `persist`) |
 | `backupStore` | when the last backup was downloaded or restored (M4), for the "Last backup" reminder | yes (`settings` table, row `backup`) |
 
 Backup and restore (M4, `state/backup.ts`): the whole database as one versioned JSON file, checked with zod before
@@ -235,6 +239,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - `srs/items.ts`: SRS item = drill × tier × mode; session accuracy → rating; next-tier unlocking.
 - `srs/practice.ts`: Review due queue; Practice today (about 50% due reviews, 30% weak spots, 20% new material in
   course order, rotating modes within a two-chapter window).
+- `srs/placement.ts` (M4b): a placed-out item: a new card reviewed "easy" until its interval reaches three weeks,
+  then moved so its last review is now. Pure.
 - `srs/weakSpots.ts` (M3b): ranks confusions (topic + pair, both ways round) by age-weighted mistakes (half-life two
   weeks); a targeted session at 90% or better clears one; six-week trend. Pure.
 - `state/progressRepo.ts` + `progressStore.ts`: load items and the last eight weeks of mistakes and every targeted
@@ -271,17 +277,26 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   (`lessonComponents.ts`): `Example` (a staff with labels under notes or between them, and a play button;
   `LabelledStaff`), `Keys` (a small piano), `DeeperDive`, and the widgets `NoteExplorer` (what you play, in any
   clef, with registers and enharmonics), `ScaleBuilder` (major and minor forms with W/H steps and degrees),
-  `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion).
+  `KeySignatureExplorer` (circle of fifths + facts) and `IntervalExplorer` (size, half steps, inversion); M4b
+  adds `ChordExplorer` (any triad, sus or seventh chord: members, symbol, stacked 3rds, inversions and figures),
+  `ChordNamer` (the Sandbox's live namer), `DiatonicChords` (the chord ladder with a `KeyPicker`) and
+  `CadencePlayer` (PAC, IAC, HC, PC and DC voiced in four parts, the cadence drill's voicing).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
-  `Backup/BackupReminder` (Home: progress but no backup in 30 days).
+  `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
+  (Settings: clear progress, optionally the settings, after offering a backup) and `Drill/ResetDrill` (drill
+  page: forget one drill). Both use `state/clearProgress.ts`.
 - *Planned:* `Metronome`, …
-- Pages: Home, Course map, Lesson, Drill, Practice, Weak Spots, Sandbox, Settings.
+- M4b: `Placement/placementPlan.ts` (pure: the placement test's questions per lesson and its adaptive scoring).
+- M4b: `Practice/BlockSession` (runs a list of blocks: Practice today, Review due and custom sets) and
+  `CustomSets/customSetFile.ts` (pure: a set's blocks, the JSON file format and its checks).
+- Pages: Home, Course map, Lesson, Placement test (M4b), Drill, Practice, Custom sets: list, edit, run (M4b),
+  Weak Spots, Sandbox, Settings.
 
 ### Content (`src/content/`)
 - `curriculum.ts` (M4) — the book's 35 chapters (title, link, the milestone that brings them) and the lessons:
   id, book sections, summary, further-reading topic, try-it drill. Drills belong to the lesson whose sections
-  include the drill's `section`. Drives the course map (and the placement test in M4b).
+  include the drill's `section`. Drives the course map and the placement test (M4b).
 - `lessons/chNN/<lesson id>.mdx` (M4) — lesson text: Markdown with tables and footnotes (`remark-gfm`) and the
   components in `ui/components/Lesson/lessonComponents.ts`. Compiled by `@mdx-js/rollup` (vite.config.ts) and
   loaded on demand by `lessonContent.ts` (one chunk per lesson). Not formatted by Prettier.
@@ -329,18 +344,17 @@ a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it'
 
 | Store | Key | Contents |
 |---|---|---|
-| `settings` | store name (`"settings"`, `"lessons"`, `"backup"`) | `{ id, state, version }`: a persisted store's data and its schema version: the settings (built, Dexie schema v1), lessons opened and last backup date (M4) |
+| `settings` | store name (`"settings"`, `"lessons"`, `"placement"`, `"backup"`) | `{ id, state, version }`: a persisted store's data and its schema version: the settings (built, Dexie schema v1), lessons opened and last backup date (M4), placement results (M4b) |
 | `srsItems` | `drillId/tier/mode`; index drillId | SRS item: FSRS card (plain numbers), introduced, last accuracy, next tier unlocked (built, v2) |
 | `sessions` | auto; indexes itemId, date | one finished session: total, correct, accuracy, rating, median time (built, v2); targeted weak-spot sessions use item id `weak:<key>` (M3b), lesson try-its `lesson:<lesson id>` (M4) |
 | `attempts` | auto; indexes sessionId, drillId, date | one answered question: question id, correct, ms (built, v2) |
 | `mistakes` | auto; indexes sessionId, drillId, topic, date | one wrong answer: topic, expected, given (built, v2) |
-| `placement` | chapter/skill | placed-out flags |
-| `customDrills` | id | user-made drill sets (same JSON format) |
+| `customSets` | id (a UUID) | a custom practice set: name, questions per block, entries (drill, tier, mode), created and updated dates (M4b, v3) |
 
 The browser is asked to keep this database (persistent storage, M3b) after the first saved session, and it can be
 downloaded as a backup file and restored (M4).
 The database is `undertone`, defined in `src/state/db.ts` with Dexie: v1 `settings` (M0), v2 the progress tables
-(M2). `placement` and `customDrills` arrive in M4. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
+(M2), v3 `customSets` (M4b). Placement results are a `settings` row (M4b), not a table. Only `state/progressRepo.ts` reads and writes the progress tables. Schema changes need a new `db.version(n)` and, if rows change shape, an `.upgrade()`.
 A persisted store's own shape changes bump its `persist` `version` and add a `migrate`.
 
 ---
@@ -350,7 +364,8 @@ A persisted store's own shape changes bump its `persist` `version` and add a `mi
 - **New drill using an existing generator:** add a JSON file in `src/content/drills/`. No code.
 - **New question type:** add a generator in `src/exercises/generators/`, register it, add engine tests.
 - **New chapter:** add book-exercise fixtures → engine support → generators → drill JSON → MDX lessons →
-  entries in `curriculum.ts` → placement test items.
+  entries in `curriculum.ts`. The placement test picks up new lessons by itself (each needs a drill with a read,
+  hear or write mode).
 
 ---
 
@@ -379,7 +394,7 @@ Local hooks and CI call the same npm scripts (`check` is the full gate). Details
 | Chords, Roman numerals, cadences, functional ear training, circle of fifths, chord ladder (M3a) | **built** |
 | Weak Spots, targeted drills, MIDI export/out, persistent storage (M3b) | **built** |
 | Lessons (ch. 1–3, 5), course map, backup and restore (M4a) | **built** |
-| Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | planned |
+| Lessons (ch. 6–8), placement test, custom sets, clear progress (M4b) | **built** |
 | Rhythm (M5) | planned |
 | Harmony (M6) | planned |
 | Voice-leading checker (M7) | planned |

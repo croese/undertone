@@ -1,0 +1,28 @@
+{
+  "id": "triads.sus",
+  "title": "Sus chords",
+  "description": "Sus chords: the 3rd replaced by a 2nd (sus2) or a 4th (sus4), next to the major and minor triads they come from.",
+  "chapter": 6,
+  "section": "6.5",
+  "order": 1,
+  "generator": "chord",
+  "modes": ["read", "write", "play"],
+  "params": {
+    "qualities": ["maj", "sus2", "sus4"],
+    "maxRootAccidental": 0
+  },
+  "tiers": [
+    {
+      "label": "Major, sus2 and sus4, natural roots",
+      "params": {}
+    },
+    {
+      "label": "With minor, any root, treble and bass",
+      "params": {
+        "qualities": ["maj", "min", "sus2", "sus4"],
+        "maxRootAccidental": 1,
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

@@ -36,7 +36,36 @@ describe('chord params', () => {
       clefs: ['treble'],
     });
     expect(() => params({ qualities: [] })).toThrow();
-    expect(() => params({ qualities: ['sus4'] })).toThrow();
+    expect(() => params({ qualities: ['maj6'] })).toThrow();
+  });
+});
+
+describe('sus chords (book 6.5)', () => {
+  it('are always in root position, even when inversions are allowed', () => {
+    const p = params({ qualities: ['sus2', 'sus4'], maxInversion: 2 });
+    for (let seed = 1; seed <= 40; seed++) {
+      const question = gen.generate(createRng(seed), p, 'read');
+      expect(question.data.chord.inversion).toBe(0);
+    }
+  });
+
+  it('offer no slash-chord symbols for a sus chord', () => {
+    const p = params({ qualities: ['maj', 'sus4'], ask: 'symbol', maxInversion: 2 });
+    for (let seed = 1; seed <= 40; seed++) {
+      const question = gen.generate(createRng(seed), p, 'read');
+      if (question.data.chord.quality !== 'sus4') continue;
+      expect(question.data.choices.filter((c) => c.includes('sus4/'))).toEqual([]);
+    }
+  });
+
+  it('explain the 2nd or 4th that replaces the 3rd', () => {
+    expect(check(q('read', 'Dsus4'), { kind: 'choice', id: 'sus4' }).feedback.message).toBe(
+      'Yes: sus4. D–G–A is a suspended 4th (sus4) chord: a perfect 4th and a perfect 5th above the root, and no 3rd.',
+    );
+    const wrong = check(q('read', 'Bsus2'), { kind: 'choice', id: 'maj' });
+    expect(wrong.feedback.message).toMatch(
+      /^It's sus2, not major\. B–C♯–F♯ is a suspended 2nd \(sus2\) chord: a major 2nd and a perfect 5th above the root, and no 3rd\./,
+    );
   });
 });
 

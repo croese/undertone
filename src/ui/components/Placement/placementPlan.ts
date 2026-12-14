@@ -1,0 +1,150 @@
+/**
+ * The placement test (M4b; PLAN §6, DECISIONS "M4b decisions"): an adaptive check, chapter by chapter in
+ * course order, of each lesson's core skill.
+ *
+ * - Each lesson gets up to two one-question checks: a **read** question, then a **hear** question when one of
+ *   its drills has a hear mode (otherwise a second read question, from another of its drills if there is
+ *   one). The lesson's try-it drill and level come first. A lesson whose drills only write and play (the
+ *   major scale) gets one write question.
+ * - A lesson passes with every answer right. After a wrong answer its remaining question is skipped.
+ * - The test stops after the first chapter where fewer than half the lessons pass.
+ *
+ * `placementPlan` builds the questions; `placementProgress` replays the answers so far into "what's next"
+ * or the final result. Both are pure, so the page only keeps a list of right/wrong answers.
+ */
+import type { Lesson } from '../../../content/curriculum';
+import type { Drill } from '../../../exercises/framework/drill';
+import type { Mode } from '../../../exercises/framework/types';
+import type { SrsItemKey } from '../../../srs/items';
+import { drillsOfLesson } from '../Course/courseProgress';
+
+export interface PlacementQuestion extends SrsItemKey {
+  lessonId: string;
+}
+
+export interface PlacementLesson {
+  lesson: Lesson;
+  questions: PlacementQuestion[];
+}
+
+export interface PlacementChapter {
+  chapter: number;
+  lessons: PlacementLesson[];
+}
+
+function questionsFor(lesson: Lesson, drills: readonly Drill[]): PlacementQuestion[] {
+  const tryDrill = drills.find((d) => d.id === lesson.tryIt.drill);
+  // The try-it drill first, then the lesson's other drills.
+  const candidates = [
+    ...(tryDrill ? [tryDrill] : []),
+    ...drillsOfLesson(lesson, drills).filter((d) => d !== tryDrill),
+  ];
+  const tierOf = (d: Drill) => (d === tryDrill ? lesson.tryIt.tier : 0);
+  const ask = (d: Drill, mode: Mode): PlacementQuestion => ({
+    lessonId: lesson.id,
+    drillId: d.id,
+    tier: tierOf(d),
+    mode,
+  });
+  const reader = candidates.find((d) => d.modes.includes('read'));
+  const hearer = candidates.find((d) => d.modes.includes('hear'));
+  const out: PlacementQuestion[] = [];
+  if (reader) out.push(ask(reader, 'read'));
+  if (hearer) out.push(ask(hearer, 'hear'));
+  else if (reader) {
+    const second = candidates.find((d) => d !== reader && d.modes.includes('read')) ?? reader;
+    out.push(ask(second, 'read'));
+  }
+  // Lessons whose drills only write and play (the major scale): one write question.
+  const writer = candidates.find((d) => d.modes.includes('write'));
+  if (out.length === 0 && writer) out.push(ask(writer, 'write'));
+  return out;
+}
+
+/** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
+export function placementPlan(
+  lessons: readonly Lesson[],
+  drills: readonly Drill[],
+): PlacementChapter[] {
+  const chapters = [...new Set(lessons.map((l) => l.chapter))].sort((a, b) => a - b);
+  return chapters
+    .map((chapter) => ({
+      chapter,
+      lessons: lessons
+        .filter((l) => l.chapter === chapter)
+        .map((lesson) => ({ lesson, questions: questionsFor(lesson, drills) }))
+        .filter((l) => l.questions.length > 0),
+    }))
+    .filter((c) => c.lessons.length > 0);
+}
+
+export type PlacementProgress =
+  | {
+      kind: 'question';
+      question: PlacementQuestion;
+      chapter: number;
+      /** 1-based counts for the progress line. */
+      chapterNumber: number;
+      chapterCount: number;
+      placed: string[];
+    }
+  | {
+      kind: 'done';
+      placed: string[];
+      /** The chapter where the test stopped, or null if it went through every chapter. */
+      stoppedAt: number | null;
+    };
+
+/** Replay the answers so far (true = right) through the plan. */
+export function placementProgress(
+  plan: readonly PlacementChapter[],
+  answers: readonly boolean[],
+): PlacementProgress {
+  let i = 0;
+  const placed: string[] = [];
+  for (const [index, { chapter, lessons }] of plan.entries()) {
+    let passed = 0;
+    for (const { lesson, questions } of lessons) {
+      let ok = true;
+      for (const question of questions) {
+        if (!ok) break;
+        const answer = answers[i];
+        if (answer === undefined) {
+          return {
+            kind: 'question',
+            question,
+            chapter,
+            chapterNumber: index + 1,
+            chapterCount: plan.length,
+            placed,
+          };
+        }
+        ok = answer;
+        i++;
+      }
+      if (ok) {
+        passed++;
+        placed.push(lesson.id);
+      }
+    }
+    if (passed * 2 < lessons.length) return { kind: 'done', placed, stoppedAt: chapter };
+  }
+  return { kind: 'done', placed, stoppedAt: null };
+}
+
+/** The drill tiers and modes to seed for the placed lessons: the ones answered right. */
+export function placedKeys(
+  plan: readonly PlacementChapter[],
+  placed: readonly string[],
+): SrsItemKey[] {
+  const keys = new Map<string, SrsItemKey>();
+  for (const { lessons } of plan) {
+    for (const { lesson, questions } of lessons) {
+      if (!placed.includes(lesson.id)) continue;
+      for (const { drillId, tier, mode } of questions) {
+        keys.set(`${drillId}/${String(tier)}/${mode}`, { drillId, tier, mode });
+      }
+    }
+  }
+  return [...keys.values()];
+}

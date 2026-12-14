@@ -14,6 +14,8 @@ finished sessions, every answer, and mistakes. Backup and restore (M4) move it a
   | `attempts` | `++id`, `sessionId`, `drillId`, `date` | answered question |
   | `mistakes` | `++id`, `sessionId`, `drillId`, `topic`, `date` | wrong answer as a confusion (`M3 → m3`) |
   (`++id` = auto-incremented key.)
+  Version 3 (M4b) adds `customSets` (key `id`, a UUID): the user's practice sets, read and written only by
+  [`customSetStore`](../../src/state/customSetStore.ts).
 - [`progressRepo.ts`](../../src/state/progressRepo.ts) is the only code that touches those tables. `saveSession`
   writes all four in **one transaction**, so a session is saved completely or not at all. `saveFocusSession` (M3b)
   saves a targeted weak-spot session the same way but without an SRS item: its `itemId` is `weak:` plus the weak
@@ -45,10 +47,23 @@ restore (M4) covers that.
   *Replace* clears every table and adds the file's rows (ids kept). *Merge*: SRS items keep the copy reviewed most
   recently; sessions are matched on item, date, drill, mode and tier, and new ones get new ids, with their
   attempts and mistakes re-pointed (children of skipped sessions are skipped, so merging twice adds nothing);
-  settings rows keep this browser's `settings` and `backup`, join the `lessons` opened maps, and add missing rows.
-- `reloadStores` then calls `persist.rehydrate()` on the persisted stores and `progressStore.load()`.
+  settings rows keep this browser's `settings` and `backup`, join the `lessons` opened maps and the `placement`
+  placed lessons (the later result is kept as the last one), and add missing rows. Custom sets (M4b) merge by
+  id: the copy changed most recently wins. A file from before v3 has no `customSets`; it reads as none.
+- `reloadStores` then calls `persist.rehydrate()` on the persisted stores and `progressStore.load()`. After a
+  replace, a store whose row the file didn't have is reset to its initial state (rehydrating would keep it).
 - `backupStore` remembers the last backup (download, or the restored file's date); Home shows a reminder when
   there's progress and no backup for 30 days (`backupIsDue`).
+
+### Clearing progress
+[`state/clearProgress.ts`](../../src/state/clearProgress.ts) (M4b), used by Settings → Clear progress and each
+drill page's "Reset this drill":
+- `clearProgress({ keepSettings })` empties the progress tables in one transaction. It also deletes the
+  `lessons` and `placement` rows of `settings` (`PROGRESS_ROWS`). Without `keepSettings`, every settings row goes
+  except `backup`. Custom sets are kept: they're your content, not progress.
+- `resetStoresAfterClear` resets the persisted stores to `getInitialState()`. Rehydrating isn't enough: a
+  `persist` store whose row is missing keeps its in-memory state. It then reloads `progressStore`.
+- `resetDrill(drillId)` deletes one drill's items, sessions, attempts and mistakes.
 
 **A new table** must be added to `BackupTables`, the zod schema, and both restore modes (decide how it merges).
 

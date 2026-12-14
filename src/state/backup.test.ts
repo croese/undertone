@@ -1,5 +1,6 @@
 import { db as appDb, type SessionRow, UndertoneDB } from './db';
 import { useLessonStore } from './lessonStore';
+import { usePlacementStore } from './placementStore';
 import { useProgressStore } from './progressStore';
 import {
   backupFileName,
@@ -103,6 +104,13 @@ describe('exportBackup and parseBackup', () => {
     expect(back.tables.attempts).toHaveLength(1);
   });
 
+  it('reads a file from before custom sets (Dexie v2) as having none', async () => {
+    const file = await exportBackup(db);
+    const old = { ...file, dbVersion: 2, tables: { ...file.tables } } as Record<string, unknown>;
+    delete (old.tables as Record<string, unknown>).customSets;
+    expect(parseBackup(JSON.stringify(old), db).tables.customSets).toEqual([]);
+  });
+
   it('refuses text that is not a backup', () => {
     expect(() => parseBackup('not json', db)).toThrow(BackupError);
     expect(() => parseBackup('{"hello":1}', db)).toThrow('isn’t an Undertone backup');
@@ -172,6 +180,51 @@ describe('restoreBackup', () => {
     });
   });
 
+  it('merge: joins placed lessons and keeps the latest placement result', async () => {
+    const result = (at: number, placed: string[]) => ({ at, placed, stoppedAt: null });
+    await db.settings.put({
+      id: 'placement',
+      state: { last: result(T0, ['a']), placed: ['a'] },
+      version: 1,
+    });
+    const file = await exportBackup(db);
+    file.tables.settings = [
+      { id: 'placement', state: { last: result(T0 + DAY, ['b']), placed: ['b'] }, version: 1 },
+    ];
+    await restoreBackup(file, 'merge', db);
+    expect((await db.settings.get('placement'))?.state).toEqual({
+      last: result(T0 + DAY, ['b']),
+      placed: ['a', 'b'],
+    });
+  });
+
+  it('custom sets: replace takes the file’s, merge keeps the newer copy of each', async () => {
+    const set = (id: string, name: string, updatedAt: number) => ({
+      id,
+      name,
+      questions: 8,
+      entries: [{ drillId: 'notes.treble', tier: 0, mode: 'read' as const }],
+      createdAt: T0,
+      updatedAt,
+    });
+    await db.customSets.bulkPut([set('a', 'Mine, newer', T0 + DAY), set('b', 'Mine, older', T0)]);
+    const file = await exportBackup(db);
+    file.tables.customSets = [
+      set('a', 'Theirs, older', T0),
+      set('b', 'Theirs, newer', T0 + DAY),
+      set('c', 'Theirs only', T0),
+    ];
+    await restoreBackup(file, 'merge', db);
+    expect((await db.customSets.toArray()).map((s) => s.name).sort()).toEqual([
+      'Mine, newer',
+      'Theirs only',
+      'Theirs, newer',
+    ]);
+    await restoreBackup(file, 'replace', db);
+    expect(await db.customSets.count()).toBe(3);
+    expect((await db.customSets.get('a'))?.name).toBe('Theirs, older');
+  });
+
   it('merge: restoring the same backup twice adds nothing the second time', async () => {
     await fill(db, T0, T0);
     const file = await exportBackup(db);
@@ -199,6 +252,16 @@ describe('reloadStores', () => {
     expect(useLessonStore.getState().opened).toEqual({ x: T0 });
     expect(useProgressStore.getState().items.has('notes.treble/0/read')).toBe(true);
     await Promise.all([appDb.settings.clear(), appDb.srsItems.clear()]);
+  });
+
+  it('resets the lesson and placement stores when their rows are gone', async () => {
+    useLessonStore.setState({ opened: { x: T0 } });
+    usePlacementStore.getState().record({ at: T0, placed: ['a'], stoppedAt: 2 });
+    await appDb.settings.clear();
+    await reloadStores();
+    expect(useLessonStore.getState().opened).toEqual({});
+    expect(usePlacementStore.getState()).toMatchObject({ last: null, placed: [] });
+    await appDb.settings.clear();
   });
 });
 

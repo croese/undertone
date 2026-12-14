@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { dueItems } from '../srs/practice';
+import { usePlacementStore } from '../state/placementStore';
 import { useProgressStore } from '../state/progressStore';
 import { BackupReminder } from '../ui/components/Backup/BackupReminder';
 import { formatDue } from '../ui/components/Drill/formatDue';
@@ -15,6 +16,9 @@ export function HomePage() {
   const due = dueItems(items.values(), now).length;
   const nextDue = Math.min(...[...items.values()].map((i) => i.card.due));
   const weak = useWeakSpots();
+  const lessonRecords = useProgressStore((s) => s.lessonRecords);
+  const placementTaken = usePlacementStore((s) => s.last !== null);
+  const fresh = loaded && items.size === 0 && lessonRecords.length === 0 && !placementTaken;
 
   return (
     <>
@@ -24,6 +28,18 @@ export function HomePage() {
         without one.
       </p>
       <BackupReminder />
+      {fresh && (
+        <section className={styles.card} aria-labelledby="start-h">
+          <h2 id="start-h">New here?</h2>
+          <p>
+            Start the <Link to="/course">course</Link> from the beginning, or, if you already know
+            some theory, take the optional placement test to skip what you know.
+          </p>
+          <Link className={styles.cta} to="/placement">
+            Take the placement test
+          </Link>
+        </section>
+      )}
       <div className={styles.grid}>
         <section className={styles.card}>
           <h2>Practice today</h2>

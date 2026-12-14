@@ -22,6 +22,7 @@ import { itemStatus } from '../ui/components/Drill/itemStatus';
 import { MODE_INFO } from '../ui/components/Drill/modes';
 import { useNow } from '../ui/useNow';
 import { SessionSummary } from '../ui/components/Drill/SessionSummary';
+import { ResetDrill } from '../ui/components/Drill/ResetDrill';
 import styles from './Page.module.css';
 
 const LENGTHS = [5, 10, 20];
@@ -184,6 +185,14 @@ function DrillView({ drill }: { drill: Drill }) {
             Start
           </Button>
         </section>
+      )}
+      {phase.kind === 'setup' && !target && (
+        <>
+          <p className={styles.muted}>
+            <Link to={`/sets/new?drill=${drill.id}`}>Start a custom set with this drill</Link>
+          </p>
+          <ResetDrill drillId={drill.id} title={drill.title} />
+        </>
       )}
       {phase.kind === 'running' && <DrillRunner plan={phase.plan} onFinish={finish} />}
       {phase.kind === 'done' && (

@@ -4,7 +4,11 @@
  * that shows up in CI.
  */
 import type { MDXComponents } from 'mdx/types';
+import { CadencePlayer } from './CadencePlayer';
+import { ChordExplorer } from './ChordExplorer';
+import { ChordNamer } from './ChordNamer';
 import { DeeperDive } from './DeeperDive';
+import { DiatonicChords } from './DiatonicChords';
 import { Example } from './Example';
 import { IntervalExplorer } from './IntervalExplorer';
 import { Keys } from './Keys';
@@ -13,7 +17,11 @@ import { NoteExplorer } from './NoteExplorer';
 import { ScaleBuilder } from './ScaleBuilder';
 
 export const LESSON_COMPONENTS: MDXComponents = {
+  CadencePlayer,
+  ChordExplorer,
+  ChordNamer,
   DeeperDive,
+  DiatonicChords,
   Example,
   IntervalExplorer,
   Keys,

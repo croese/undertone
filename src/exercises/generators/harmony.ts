@@ -9,6 +9,7 @@ import {
   identifyChord,
   inversionName,
   isSeventhChord,
+  isSusChord,
   voiceChord,
 } from '../../engine/chord';
 import { intervalBetween, intervalLongName } from '../../engine/interval';
@@ -92,6 +93,8 @@ export const QUALITY_LABELS: Record<string, string> = {
   min: 'minor',
   dim: 'diminished',
   aug: 'augmented',
+  sus2: 'sus2',
+  sus4: 'sus4',
   dom7: 'dominant 7th',
   maj7: 'major 7th',
   min7: 'minor 7th',
@@ -101,6 +104,15 @@ export const QUALITY_LABELS: Record<string, string> = {
 
 /** "D–F–A: minor 3rd + major 3rd" (and "minor 7th above the root" for sevenths). Book ch. 6.1, 8.1. */
 export function explainQuality(chord: ChordId): string {
+  if (isSusChord(chord.quality)) {
+    // Not a stack of 3rds: the 3rd is replaced by a 2nd or 4th (book ch. 6.5).
+    const [root, middle, fifth] = chord.tones.map((t): Pitch => ({ ...t, octave: 4 }));
+    if (root && middle && fifth) {
+      const up = (p: Pitch) => (pitchToMidi(p) <= pitchToMidi(root) ? { ...p, octave: 5 } : p);
+      const names = chord.tones.map(formatPitchName).join('–');
+      return `${names} is a ${chordQualityName(chord.quality)} chord: a ${intervalLongName(intervalBetween(root, up(middle)))} and a ${intervalLongName(intervalBetween(root, up(fifth)))} above the root, and no 3rd.`;
+    }
+  }
   const stack = chord.tones.map((t): Pitch => ({ ...t, octave: 4 }));
   // Stack upwards so each interval is a 3rd.
   for (let i = 1; i < stack.length; i++) {

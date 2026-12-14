@@ -1,7 +1,7 @@
 import { LESSONS } from '../../../content/curriculum';
 import { DRILLS } from '../../../exercises/drills';
 import { item, T0 } from '../../../test/srsFixtures';
-import { drillLevels, drillsOfLesson, lessonStatus } from './courseProgress';
+import { countsAsDone, drillLevels, drillsOfLesson, lessonStatus } from './courseProgress';
 
 describe('course progress', () => {
   it("gives a lesson's status from opened lessons and finished try-its", () => {
@@ -9,6 +9,14 @@ describe('course progress', () => {
     expect(lessonStatus('a', {}, records)).toBe('done');
     expect(lessonStatus('b', { b: T0 }, records)).toBe('started');
     expect(lessonStatus('c', { b: T0 }, records)).toBe('new');
+  });
+
+  it('puts placed out between done and started', () => {
+    const records = [{ lessonId: 'a', accuracy: 1, date: T0 }];
+    expect(lessonStatus('a', {}, records, ['a'])).toBe('done');
+    expect(lessonStatus('b', { b: T0 }, records, ['b'])).toBe('placed');
+    expect(countsAsDone('placed')).toBe(true);
+    expect(countsAsDone('started')).toBe(false);
   });
 
   it("finds a lesson's drills by book section", () => {

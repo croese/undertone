@@ -36,6 +36,18 @@ sounding together joined with `+` ("C4+E4+G4" is a chord), labels separated by `
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
 mistakes count towards weak spots like any other.
 
+**Placement test** (M4b, `/placement`). For people who already know some theory: offered on Home until there's
+any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
+builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
+(or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
+write question. Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
+lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
+`placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,
+`placementStore.record` marks the passed lessons *placed out* (counted as done; *done* still wins once its try-it
+is finished) and `progressStore.recordPlacement` gives each tested drill tier an SRS item due in about three weeks
+([`srs/placement.ts`](../../src/srs/placement.ts)), skipping items already practised. Answers aren't saved as
+sessions or mistakes.
+
 **Mastery** ([`srs/mastery.ts`](../../src/srs/mastery.ts)) comes from the FSRS card of each of the drill's
 items (one per tier × mode), taking the best: *new* (never done), *learning*, *familiar* (the scheduler waits at
 least 7 days), *mastered* (stability at least 21 days: FSRS expects you'd still recall it with 90% probability
@@ -44,7 +56,7 @@ after three weeks).
 ## 3. Why it's built this way
 - One lesson per book section, try-it marks done, mastery from FSRS, `remark-gfm`: see
   [DECISIONS: M4 decisions](../DECISIONS.md).
-- Metadata in TypeScript, text in MDX: the course map, the tests and (in M4b) the placement test need lesson
+- Metadata in TypeScript, text in MDX: the course map, the tests and the placement test need lesson
   metadata without loading lesson text, and TypeScript checks it. MDX frontmatter would need another plugin and
   wouldn't be type-checked.
 - Components passed in, not imported: lessons stay plain prose, and the set of components lessons can use is in

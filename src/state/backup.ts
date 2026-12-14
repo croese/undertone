@@ -11,7 +11,9 @@
  * - Sessions: the same session (item, date, drill, mode, tier) is kept once. Its attempts and
  *   mistakes come along with new ids pointing at the new session id.
  * - Persisted store rows: this browser's settings and backup date stay; the opened-lessons maps are
- *   joined (earliest open wins); rows missing here are added.
+ *   joined (earliest open wins), and so are the placement test's placed lessons (the later result wins);
+ *   rows missing here are added.
+ * - Custom sets (M4b): by id, the copy changed most recently wins.
  *
  * After a restore the caller reloads the stores (`reloadStores`).
  */
@@ -19,13 +21,16 @@ import { z } from 'zod';
 import { useBackupStore } from './backupStore';
 import {
   type AttemptRow,
+  type CustomSetRow,
   db as defaultDb,
   type MistakeRow,
   type PersistedStoreRow,
   type SessionRow,
   type UndertoneDB,
 } from './db';
+import { useCustomSetStore } from './customSetStore';
 import { useLessonStore } from './lessonStore';
+import { usePlacementStore } from './placementStore';
 import { useProgressStore } from './progressStore';
 import { useSettingsStore } from './settingsStore';
 import type { SrsItem } from '../srs/items';
@@ -38,6 +43,8 @@ export interface BackupTables {
   sessions: SessionRow[];
   attempts: AttemptRow[];
   mistakes: MistakeRow[];
+  /** M4b (Dexie v3). Files from before it have none. */
+  customSets: CustomSetRow[];
 }
 
 export interface BackupFile {
@@ -128,6 +135,20 @@ const schema = z.object({
         })
         .loose(),
     ),
+    customSets: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            name: z.string(),
+            questions: z.number().int(),
+            entries: z.array(z.object({ drillId: z.string(), tier: z.number().int(), mode })),
+            createdAt: z.number(),
+            updatedAt: z.number(),
+          })
+          .loose(),
+      )
+      .default([]),
   }),
 });
 
@@ -151,6 +172,7 @@ export async function exportBackup(
       sessions: await db.sessions.toArray(),
       attempts: await db.attempts.toArray(),
       mistakes: await db.mistakes.toArray(),
+      customSets: await db.customSets.toArray(),
     },
   }));
 }
@@ -201,6 +223,7 @@ function mergeSettingsRow(
   incoming: PersistedStoreRow,
 ): PersistedStoreRow | null {
   if (!current) return incoming;
+  if (incoming.id === 'placement') return mergePlacementRow(current, incoming);
   if (incoming.id !== 'lessons') return null; // keep ours
   const ours = (current.state as { opened?: Record<string, number> } | null)?.opened ?? {};
   const theirs = (incoming.state as { opened?: Record<string, number> } | null)?.opened ?? {};
@@ -211,6 +234,25 @@ function mergeSettingsRow(
     opened[lesson] = mine === undefined ? at : Math.min(mine, at);
   }
   return { ...current, state: { ...(current.state as object), opened } };
+}
+
+interface PlacementRowState {
+  last?: { at?: unknown } | null;
+  placed?: unknown;
+}
+
+function mergePlacementRow(
+  current: PersistedStoreRow,
+  incoming: PersistedStoreRow,
+): PersistedStoreRow {
+  const ours = (current.state ?? {}) as PlacementRowState;
+  const theirs = (incoming.state ?? {}) as PlacementRowState;
+  const strings = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  const at = (s: PlacementRowState) => (typeof s.last?.at === 'number' ? s.last.at : -1);
+  const placed = [...new Set([...strings(ours.placed), ...strings(theirs.placed)])];
+  const last = at(theirs) > at(ours) ? theirs.last : (ours.last ?? null);
+  return { ...current, state: { ...(current.state as object), last, placed } };
 }
 
 /** Write a checked backup into the database. One transaction: it all happens or none of it does. */
@@ -228,7 +270,13 @@ export async function restoreBackup(
       await db.sessions.bulkAdd(tables.sessions);
       await db.attempts.bulkAdd(tables.attempts);
       await db.mistakes.bulkAdd(tables.mistakes);
+      await db.customSets.bulkAdd(tables.customSets);
       return;
+    }
+
+    for (const set of tables.customSets) {
+      const mine = await db.customSets.get(set.id);
+      if (!mine || set.updatedAt > mine.updatedAt) await db.customSets.put(set);
     }
 
     for (const row of tables.settings) {
@@ -271,9 +319,17 @@ export async function reloadStores(): Promise<void> {
   await Promise.all([
     useSettingsStore.persist.rehydrate(),
     useLessonStore.persist.rehydrate(),
+    usePlacementStore.persist.rehydrate(),
     useBackupStore.persist.rehydrate(),
   ]);
-  await useProgressStore.getState().load();
+  // Rehydrating keeps the in-memory state when a row is missing (a replace from a backup without it).
+  if (!(await defaultDb.settings.get('lessons'))) {
+    useLessonStore.setState(useLessonStore.getInitialState(), true);
+  }
+  if (!(await defaultDb.settings.get('placement'))) {
+    usePlacementStore.setState(usePlacementStore.getInitialState(), true);
+  }
+  await Promise.all([useProgressStore.getState().load(), useCustomSetStore.getState().load()]);
 }
 
 /** Show the "back up your progress" reminder: there is progress, and no backup for this long. */
