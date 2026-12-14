@@ -1,4 +1,4 @@
-import { parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
+import { parseRhythm, parseTimeSignature } from './rhythm';
 import { RHYTHM_MIDI, rhythmPlayback } from './rhythmPlayback';
 
 describe('rhythmPlayback', () => {

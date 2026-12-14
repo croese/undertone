@@ -11,7 +11,7 @@ import {
   type SessionState,
   startSession,
 } from '../../../exercises/framework/session';
-import type { Answer, PlaySteps } from '../../../exercises/framework/types';
+import type { Answer, PlaySteps, TimedSound } from '../../../exercises/framework/types';
 import { useInputStore } from '../../../state/inputStore';
 
 /** Melodic steps a bit quicker than chords, which need time to ring. */
@@ -50,8 +50,13 @@ export function useDrillSession(plan: SessionPlan) {
     audioStatus === 'synth-fallback' ||
     audioStatus === 'loading';
 
+  /** Play a sound: timed (rhythms) if given, else the steps after the key's cadence. */
   const play = useCallback(
-    (steps: PlaySteps | undefined, context?: PlaySteps) => {
+    (steps: PlaySteps | undefined, context?: PlaySteps, timed?: TimedSound) => {
+      if (timed) {
+        audio.playTimed(timed.notes, timed.clicks ?? []);
+        return;
+      }
       if ((!steps || steps.length === 0) && (!context || context.length === 0)) return;
       const sound = promptSound(steps ?? [], context);
       audio.playSteps(sound.steps, sound.lengths);
@@ -69,7 +74,9 @@ export function useDrillSession(plan: SessionPlan) {
   useEffect(() => {
     shownAt.current = performance.now();
     const listen = question.mode === 'hear' || question.mode === 'play';
-    if (listen && autoPlay.current) play(question.prompt.audio, question.prompt.context);
+    if (listen && autoPlay.current) {
+      play(question.prompt.audio, question.prompt.context, question.prompt.timed);
+    }
   }, [question, play]);
 
   const answer = useCallback((a: Answer) => {

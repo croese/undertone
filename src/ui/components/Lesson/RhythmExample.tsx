@@ -12,7 +12,7 @@ import { useServices } from '../../../app/useServices';
 import { pitchToMidi } from '../../../engine/pitch';
 import { durationName, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
 import { Button } from '../Button';
-import { rhythmPlayback } from '../Rhythm/rhythmPlayback';
+import { rhythmPlayback } from '../../../engine/rhythmPlayback';
 import type { StaffClef, StaffRhythm } from '../Staff/types';
 import { LabelledStaff } from './LabelledStaff';
 import { parseColumns, parseLabels } from './notesText';

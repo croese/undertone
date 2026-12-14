@@ -1,0 +1,27 @@
+{
+  "id": "rhythm.time-signatures",
+  "title": "Which time signature?",
+  "description": "Two bars without their time signature: the bar lines and the beaming show what it must be.",
+  "chapter": 4,
+  "section": "4.4",
+  "order": 2,
+  "generator": "meter",
+  "modes": ["read"],
+  "params": {
+    "ask": ["signature"]
+  },
+  "tiers": [
+    {
+      "label": "2/4, 3/4, 4/4",
+      "params": { "signatures": ["2/4", "3/4", "4/4"] }
+    },
+    {
+      "label": "3/4 or 6/8?",
+      "params": { "signatures": ["2/4", "3/4", "6/8", "12/8"] }
+    },
+    {
+      "label": "Simple and compound",
+      "params": { "signatures": ["2/4", "3/4", "4/4", "6/8", "9/8", "12/8"], "level": 2 }
+    }
+  ]
+}

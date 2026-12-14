@@ -1,6 +1,7 @@
 /**
  * What to play for a rhythm (M5): its notes at a tempo, after an optional count-in bar, with metronome
- * clicks on every beat (the meter's beat: a dotted quarter in 6/8). Pure: AudioService.playTimed plays it.
+ * clicks on every beat (the meter's beat: a dotted quarter in 6/8). Pure: AudioService.playTimed plays it, and
+ * rhythm questions carry it as their `TimedSound`.
  */
 import {
   barTicks,
@@ -10,8 +11,20 @@ import {
   rhythmTiming,
   secondsPerTick,
   type TimeSignature,
-} from '../../../engine/rhythm';
-import type { Click, TimedNote } from '../../../io/audio/AudioService';
+} from './rhythm';
+
+/** A note at a time, in seconds (AudioService.TimedNote has the same shape). */
+export interface TimedNote {
+  midis: number[];
+  start: number;
+  length: number;
+}
+
+/** A metronome click (AudioService.Click has the same shape). */
+export interface Click {
+  at: number;
+  level: 'bar' | 'beat' | 'division';
+}
 
 /** A rhythm with no pitches is played on this note (C5: clear on the piano, above most melodies). */
 export const RHYTHM_MIDI = 72;
@@ -41,7 +54,7 @@ export function rhythmPlayback(
   const offset = countIn ? barSeconds : 0;
   const length = eventsTicks(events) * secondsPerTick(ts, bpm);
   const notes = rhythmTiming(events, ts, bpm).map((n) => ({
-    midis: pitches[n.index] ?? [RHYTHM_MIDI],
+    midis: [...(pitches[n.index] ?? [RHYTHM_MIDI])],
     start: offset + n.start,
     length: n.length,
   }));

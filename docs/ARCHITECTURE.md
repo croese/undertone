@@ -106,6 +106,7 @@ Guide: [guides/engine.md](guides/engine.md).
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
+| `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
 | `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6), timing. |
 | `keyTracker.ts` | Auto-detects the key from recent notes: fading pitch-class weights + `estimateKey`, with a margin so it doesn't flicker. |
 
@@ -195,8 +196,21 @@ Pure TypeScript (no React): questions are data, the UI draws them (DECISIONS.md,
 
 Prompts and feedback can carry a `context` (the cadence that sets up the key), played before the sound.
 
+*Built (M5a):*
+| Module | What it does |
+|---|---|
+| `generators/rhythmShared.ts` | Random well-written bars from one-beat cells (three levels), rhythm notation on a one-line staff, the sound of a rhythm (count-in and clicks, or a low note on each downbeat). |
+| `generators/meter.ts` | Name the meter of a time signature (read, hear), or pick the time signature for two bars drawn without it. |
+| `generators/noteValue.ts` | Beats a note lasts in a time signature; the single note equal to tied notes; the plain note a triplet or duplet lasts. |
+| `generators/rhythmErrors.ts` | Is the bar written correctly? Too long, too short, a beam across the beat, a note hiding a beat (book §4.6), decided by the engine's `notationIssues`. |
+| `generators/rhythmHearing.ts` | A bar played after a count-in; pick it from three notated bars that differ by a beat. |
+
+Rhythm questions carry `timed` sound (`TimedSound`: notes and clicks in seconds, played by `AudioService.playTimed`)
+instead of `audio` steps; notation columns carry `duration`, `rest`, `tie`, and `Notation.rhythm` the time
+signature, a rhythm-only staff, explicit beams or a hidden time signature. A choice option can carry a `staff`.
+
 *Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
-(interval, chord, cadence, scale, roman, scaleDegree); `framework/drill.ts` `focusDrill` builds the targeted drill
+(interval, chord, cadence, scale, roman, scaleDegree, and in M5 meter and rhythmErrors); `framework/drill.ts` `focusDrill` builds the targeted drill
 (that tier, narrowed, no harder tiers).
 
 Answer kinds added in M2b: `steps` (a played sequence) and `keySignature` (placed accidentals). Every generator
@@ -293,9 +307,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   page: forget one drill). Both use `state/clearProgress.ts`.
 - *Built (M5a), rhythm:* `Staff` draws durations when columns have them (`StaffColumn.duration`, `rest`, `tie`;
   `StaffModel.rhythm`: time signature, a one-line rhythm-only staff, explicit beams): stems, flags, dots, ties,
-  tuplets (VexFlow `Tuplet`), beams by the beat (engine `beamGroups`) and bar lines. `Rhythm/Metronome`,
-  `Rhythm/rhythmPlayback.ts` (a rhythm → timed notes and clicks, with a count-in bar) and the lesson widget
-  `Lesson/RhythmExample`.
+  tuplets (VexFlow `Tuplet`), beams by the beat (engine `beamGroups`) and bar lines. `Rhythm/Metronome` and
+  the lesson widget `Lesson/RhythmExample` (which plays through the engine's `rhythmPlayback`). In drills,
+  `PromptView` and `FeedbackPanel` play a question's `timed` sound, and `ChoiceAnswer` draws an option's `staff`
+  in its button ("which rhythm did you hear?").
 - M4b: `Placement/placementPlan.ts` (pure: the placement test's questions per lesson and its adaptive scoring).
 - M4b: `Practice/BlockSession` (runs a list of blocks: Practice today, Review due and custom sets) and
   `CustomSets/customSetFile.ts` (pure: a set's blocks, the JSON file format and its checks).

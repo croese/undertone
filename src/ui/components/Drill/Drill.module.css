@@ -55,6 +55,14 @@
   padding: var(--space-2);
 }
 
+/* A choice drawn as a staff (rhythm options): the staff, then its label. */
+.choiceStaff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .shortcut {
   font-size: var(--text-xs);
   color: var(--color-text-muted);

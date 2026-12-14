@@ -194,7 +194,7 @@ export function renderStaff(
       if (spec) stave.addKeySignature(spec);
     }
     const ts = model.rhythm?.timeSignature;
-    if (ts) stave.addTimeSignature(formatTimeSignature(ts));
+    if (ts && !model.rhythm?.hideTimeSignature) stave.addTimeSignature(formatTimeSignature(ts));
     stave.setContext(context).draw();
     return stave;
   });

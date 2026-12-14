@@ -226,6 +226,19 @@ export function tupletGroups(
   return groups;
 }
 
+/**
+ * The same rhythm in other note values: `steps` doublings longer (negative: shorter). A quarter-beat
+ * pattern scaled by 1 is the same rhythm written for a half-note beat (2/2), by -1 for an eighth (3/8).
+ */
+export function scaleRhythm(events: readonly RhythmEvent[], steps: number): RhythmEvent[] {
+  return events.map((e) => {
+    const index = NOTE_VALUES.indexOf(e.duration.value) - steps;
+    const value = NOTE_VALUES[index];
+    if (!value) throw new Error(`Can't scale ${e.duration.value} by ${String(steps)}`);
+    return { ...e, duration: { ...e.duration, value } };
+  });
+}
+
 // --- Values --------------------------------------------------------------------------------------------
 
 /** The single value (with up to two dots, no tuplet) that lasts `ticks`, or null (§4.7.3). */

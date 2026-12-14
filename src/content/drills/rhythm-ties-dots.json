@@ -1,0 +1,27 @@
+{
+  "id": "rhythm.ties-dots",
+  "title": "Ties and dots",
+  "description": "Tied notes add up: find the single note, plain or dotted, that lasts as long as them.",
+  "chapter": 4,
+  "section": "4.3",
+  "order": 1,
+  "generator": "noteValue",
+  "modes": ["read"],
+  "params": {
+    "kinds": ["sum"]
+  },
+  "tiers": [
+    {
+      "label": "Plain notes",
+      "params": { "maxDots": 0 }
+    },
+    {
+      "label": "Dotted notes",
+      "params": { "maxDots": 1 }
+    },
+    {
+      "label": "Double dots",
+      "params": { "maxDots": 2 }
+    }
+  ]
+}

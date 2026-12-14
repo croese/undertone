@@ -20,7 +20,7 @@ const MARK_WORDS: Record<NoteMark, string> = {
 
 function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>): string {
   const ts = model.rhythm?.timeSignature;
-  const head = `${model.rhythm?.rhythmOnly ? 'Rhythm' : `${CLEF_NAMES[model.clef]} staff`}${ts ? ` in ${formatTimeSignature(ts)}` : ''}`;
+  const head = `${model.rhythm?.rhythmOnly ? 'Rhythm' : `${CLEF_NAMES[model.clef]} staff`}${ts && !model.rhythm?.hideTimeSignature ? ` in ${formatTimeSignature(ts)}` : ''}`;
   if (model.columns.length === 0) return `${head}, empty`;
   const body = model.columns
     .map((c) => {

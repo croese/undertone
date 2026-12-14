@@ -15,6 +15,7 @@ import {
   parseRhythm,
   parseTimeSignature,
   rhythmTiming,
+  scaleRhythm,
   singleValue,
   soundingNotes,
   tupletGroups,
@@ -83,6 +84,12 @@ describe('rhythm text', () => {
     for (const bad of ['x', 'q...', '3[8 8', '8]', '3[3[8]]']) {
       expect(() => parseRhythm(bad)).toThrow();
     }
+  });
+
+  it('scales a rhythm to other note values', () => {
+    expect(formatRhythm(scaleRhythm(parseRhythm('q. 8 3[8 8 8] r16'), 1))).toBe('h. q 3[q q q] r8');
+    expect(formatRhythm(scaleRhythm(parseRhythm('q 8'), -1))).toBe('8 16');
+    expect(() => scaleRhythm(parseRhythm('w'), 1)).toThrow();
   });
 
   it('splits tuplet groups', () => {

@@ -18,6 +18,11 @@ export function parseWith<S extends z.ZodType>(schema: S, params: unknown): z.in
   return parsed.data;
 }
 
+/** "an eighth note", "a 16th note", "a quarter note". */
+export function withArticle(noun: string): string {
+  return `${/^(?:[aeiou]|8|11|18)/i.test(noun) ? 'an' : 'a'} ${noun}`;
+}
+
 export function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

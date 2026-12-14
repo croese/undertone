@@ -9,6 +9,7 @@
 import type { KeyContext } from '../../engine/key';
 import type { Clef } from '../../engine/notation';
 import type { Pitch } from '../../engine/pitch';
+import type { Duration, TimeSignature } from '../../engine/rhythm';
 import type { Rng } from './rng';
 
 /** read = staff → answer; write = enter on the staff; hear = sound → answer; play = answer on a keyboard. */
@@ -18,15 +19,41 @@ export const MODES: readonly Mode[] = ['read', 'write', 'hear', 'play'];
 /** Notes to play, one step after another; each step is a chord (one note = a melody step). */
 export type PlaySteps = number[][];
 
-/** One staff column, with an optional mark (`expected`, `wrong`…) per note. */
+export type NotationMark = 'correct' | 'wrong' | 'expected';
+
+/**
+ * One staff column, with an optional mark (`expected`, `wrong`…) per note. With a `duration` (M5) the staff
+ * draws rhythm; `mark` then marks the whole column (rests, rhythm-only notes).
+ */
 export interface NotatedColumn {
-  notes: { pitch: Pitch; mark?: 'correct' | 'wrong' | 'expected' }[];
+  notes: { pitch: Pitch; mark?: NotationMark }[];
+  duration?: Duration;
+  rest?: boolean;
+  tie?: boolean;
+  mark?: NotationMark;
 }
 
 export interface Notation {
   clef: Clef | 'grand';
   keySignature?: KeyContext;
   columns: NotatedColumn[];
+  /** Rhythm (M5): time signature, a one-line rhythm-only staff, explicit beams (column indices). */
+  rhythm?: {
+    timeSignature?: TimeSignature;
+    rhythmOnly?: boolean;
+    beams?: number[][];
+    /** Bar and beam by the time signature without showing it. */
+    hideTimeSignature?: boolean;
+  };
+}
+
+/**
+ * Sound with exact timing (M5: rhythms): notes and metronome clicks, in seconds from the start. Played on
+ * the audio clock (AudioService.playTimed) instead of `audio`'s even steps.
+ */
+export interface TimedSound {
+  notes: { midis: number[]; start: number; length: number }[];
+  clicks?: { at: number; level: 'bar' | 'beat' | 'division' }[];
 }
 
 export interface Prompt {
@@ -40,6 +67,8 @@ export interface Prompt {
    * quickly, then a rest. "Play again" plays both; "Without the cadence" just `audio`.
    */
   context?: PlaySteps;
+  /** Timed sound (rhythms): played instead of `audio`. */
+  timed?: TimedSound;
 }
 
 export interface ChoiceOption {
@@ -52,6 +81,8 @@ export interface ChoiceOption {
    * are on screen, those letters don't play the computer-keyboard piano.
    */
   key?: string;
+  /** Drawn in the button (M5: "which rhythm did you hear?"). */
+  staff?: Notation;
 }
 
 /** One accidental placed in a key signature: where, and sharp (+1) or flat (-1). */
@@ -109,6 +140,8 @@ export interface Feedback {
   audio: PlaySteps;
   /** Played before `audio` to set up the key (functional ear training). */
   context?: PlaySteps;
+  /** Timed sound (rhythms): played instead of `audio`. */
+  timed?: TimedSound;
 }
 
 export interface CheckResult {

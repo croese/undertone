@@ -16,7 +16,9 @@ content/drills/*.json ──▶ exercises/ (pure) ──▶ ui/components/Drill/
 ```
 
 **Generators** ([`src/exercises/generators/`](../../src/exercises/generators/)) are the code for one question type:
-`note` (name, octave, write, play a single note), `keySignature`, `scale`, `interval` and `sightReading`. Each
+`note` (name, octave, write, play a single note), `keySignature`, `scale`, `interval`, `sightReading`, the
+harmony generators (`chord`, `roman`, `scaleDegree`, `cadence`) and the rhythm ones (`meter`, `noteValue`,
+`rhythmErrors`, `rhythmHearing`). Each
 implements the `Generator` interface ([`framework/types.ts`](../../src/exercises/framework/types.ts)):
 - `parse(params)`: validates the drill's params with a zod schema and fills defaults.
 - `generate(rng, params, mode)` → a `Question`: `prompt` (text, optional staff, optional sounds), `input` (what to
@@ -63,6 +65,16 @@ rests, then plays the question (`promptSound`); `PromptView` adds "Without the c
 `scaleDegree` (hear, play) use it, a new key every question, so the answer comes from what the chord or note
 *does*, not from remembering pitches. Feedback carries the same context, so "Hear the answer" replays it in key.
 
+**Rhythm questions** (M5). [`rhythmShared.ts`](../../src/exercises/generators/rhythmShared.ts) builds random
+bars from one-beat *cells* (`q`, `8 8`, `8. 16`, `3[8 8 8]` in simple meters; `q.`, `8 8 8`, `q 8`, `2[8 8]` in
+compound ones), written for a quarter or dotted-quarter beat and scaled to the time signature (`8 8` is `q q` in
+2/2). Level 1 has quarters and eighths, 2 adds sixteenths, dots and rests, 3 tuplets and syncopation. A bar is kept
+only if the engine says it is written correctly. Rhythms are notated on a one-line staff and sound as `timed`
+notes: a count-in bar of clicks, then the rhythm on C5. For meter by ear there are no clicks; a low C sounds on
+each downbeat, so the beat and its division have to be heard from the rhythm. The notation-error drill makes a
+bar wrong on purpose (a dot added, a note dropped, two beams joined, an off-beat note across the middle of the
+bar) and asks the engine's `notationIssues` what is wrong, so the answer and the checker can't disagree.
+
 **Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords
 are checked for spelling first, then wrong or missing notes, then the bass note (the inversion); played chords by
 sound and bass only. Doubled notes and octaves don't matter.
@@ -91,7 +103,8 @@ mistakes before it stop counting. The progress store keeps the last eight weeks 
 A **targeted drill** is the weak spot's latest drill, tier and mode, narrowed by the generator's optional
 `focus(params, confusion)`: `interval` sets `intervals` to the pair, `cadence` and `scale` their `types`, `chord`
 its `qualities` (from quality names, symbols, or what was written or played), `roman` and `scaleDegree` their
-`degrees` and key mode (one degree when it was the right chord in the wrong inversion). `focus` reads the labels the
+`degrees` and key mode (one degree when it was the right chord in the wrong inversion), `meter` its time
+signatures, `rhythmErrors` its errors (leaving out "Written correctly" when two errors were confused). `focus` reads the labels the
 generator logged, so it also works for mistakes saved before it existed; when it can't narrow (key signatures,
 note names, a played note), the targeted drill is the same tier as it is. `focusDrill` (in
 [`drill.ts`](../../src/exercises/framework/drill.ts)) also drops the harder tiers so the session can't stretch.

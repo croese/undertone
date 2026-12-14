@@ -37,6 +37,8 @@ export interface StaffRhythm {
   rhythmOnly?: boolean;
   /** Beam groups as column indices; by default the engine beams by the beat. */
   beams?: number[][];
+  /** Bar and beam by the time signature without drawing it ("which time signature is this?"). */
+  hideTimeSignature?: boolean;
 }
 
 export interface StaffModel {

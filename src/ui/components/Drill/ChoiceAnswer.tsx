@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import type { ChoiceOption } from '../../../exercises/framework/types';
 import { isTextEntryTarget } from '../../../io/midi/qwerty';
 import { Button } from '../Button';
+import { Staff } from '../Staff/Staff';
 import styles from './Drill.module.css';
 
 export function ChoiceAnswer({
@@ -58,7 +59,21 @@ export function ChoiceAnswer({
                 <kbd className={styles.shortcut}>{o.key.toUpperCase()}</kbd>
               )
             : i < 9 && <kbd className={styles.shortcut}>{i + 1}</kbd>}
-          {o.label}
+          {o.staff ? (
+            <span className={styles.choiceStaff}>
+              <Staff
+                clef={o.staff.clef}
+                keySignature={o.staff.keySignature}
+                columns={o.staff.columns}
+                rhythm={o.staff.rhythm}
+                width={340}
+                label={o.longLabel ?? o.label}
+              />
+              <span>{o.label}</span>
+            </span>
+          ) : (
+            o.label
+          )}
         </Button>
       ))}
     </div>

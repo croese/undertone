@@ -50,6 +50,7 @@ instead of whole notes. The engine ([`rhythm.ts`](../../src/engine/rhythm.ts)) s
   `tupletGroups()` → `Tuplet`s (bracketed unless beamed). Both are made *before* formatting, because they change
   stems, flags and spacing; ties (`StaveTie`) are drawn after;
 - the voice is in `Voice.Mode.SOFT`, so a bar that's too long or short (a notation-error question) still draws;
+- `rhythm.hideTimeSignature` bars and beams by the time signature without drawing it ("which time signature?");
 - `rhythm.rhythmOnly` draws a one-line percussion staff: a percussion clef, only the middle line visible, every
   note on it with its stem up.
 `columnX` still has one x per column (bar lines are left out), so StaffEntry hit-testing is unchanged.

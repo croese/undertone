@@ -1,0 +1,32 @@
+{
+  "id": "rhythm.beats",
+  "title": "Counting beats",
+  "description": "How many beats a note lasts: read the time signature, find the beat, and count.",
+  "chapter": 4,
+  "section": "4.1",
+  "order": 1,
+  "generator": "noteValue",
+  "modes": ["read"],
+  "params": {
+    "kinds": ["beats"],
+    "maxDots": 0
+  },
+  "tiers": [
+    {
+      "label": "Quarter-note beats: 2/4, 3/4, 4/4",
+      "params": { "signatures": ["2/4", "3/4", "4/4"] }
+    },
+    {
+      "label": "Half and eighth-note beats too",
+      "params": { "signatures": ["2/4", "3/4", "4/4", "2/2", "3/2", "3/8"] }
+    },
+    {
+      "label": "Dotted notes",
+      "params": { "signatures": ["2/4", "3/4", "4/4", "2/2", "3/8"], "maxDots": 1 }
+    },
+    {
+      "label": "Compound meters",
+      "params": { "signatures": ["6/8", "9/8", "12/8", "6/4"], "maxDots": 1 }
+    }
+  ]
+}

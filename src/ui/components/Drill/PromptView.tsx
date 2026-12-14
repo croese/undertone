@@ -21,7 +21,10 @@ export function PromptView({
   /** Play the prompt's sound: with its cadence unless `withContext` is false. */
   onPlay: (withContext: boolean) => void;
 }) {
-  const notes = exportNotes(prompt.audio, prompt.context, prompt.staff);
+  const notes = exportNotes(prompt.audio, prompt.context, prompt.staff, prompt.timed);
+  const hasSound = (prompt.audio ?? prompt.timed) !== undefined;
+  /** A cadence and nothing else: the question is what comes next (e.g. find a degree). */
+  const cadenceOnly = !prompt.timed && prompt.audio?.length === 0;
   return (
     <div className={styles.prompt}>
       <h2 className={styles.promptText}>{prompt.text}</h2>
@@ -31,23 +34,22 @@ export function PromptView({
             clef={prompt.staff.clef}
             keySignature={prompt.staff.keySignature}
             columns={prompt.staff.columns}
-            width={320}
+            rhythm={prompt.staff.rhythm}
+            width={prompt.staff.rhythm ? 420 : 320}
             label="Question"
           />
         </div>
       )}
-      {(prompt.audio ?? notes) && (
+      {(hasSound || notes) && (
         <div className={styles.row}>
-          {prompt.audio && (
+          {hasSound && (
             <Button
               onClick={() => {
                 onPlay(true);
               }}
-              aria-label={
-                prompt.audio.length > 0 ? 'Play the sound again' : 'Play the cadence again'
-              }
+              aria-label={cadenceOnly ? 'Play the cadence again' : 'Play the sound again'}
             >
-              {prompt.audio.length > 0 ? '▶ Play again' : '▶ Hear the cadence again'}
+              {cadenceOnly ? '▶ Hear the cadence again' : '▶ Play again'}
             </Button>
           )}
           {prompt.context && prompt.audio && prompt.audio.length > 0 && (
