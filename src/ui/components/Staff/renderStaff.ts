@@ -29,6 +29,7 @@ import {
   sortForStaff,
 } from '../../../engine/notation';
 import type { Pitch } from '../../../engine/pitch';
+import type { VoiceName } from '../../../engine/voiceLeading';
 import {
   bars,
   beamGroups,
@@ -158,6 +159,40 @@ function makeRhythmNote(
   return note;
 }
 
+/** The two voices of each staff in four-part writing: the upper one has its stems up. */
+const SATB_VOICES: Record<'treble' | 'bass', readonly [VoiceName, VoiceName]> = {
+  treble: ['soprano', 'alto'],
+  bass: ['tenor', 'bass'],
+};
+
+/**
+ * One voice of a four-part column as a quarter note, its stem up or down; a ghost note keeps the space
+ * when the voice has no note yet.
+ */
+function makeSatbNote(
+  column: StaffColumn,
+  voice: VoiceName,
+  up: boolean,
+  clef: Clef,
+  model: StaffModel,
+  colours: Colours,
+  previous: readonly Pitch[],
+): Note {
+  const n = column.notes.find((x) => x.voice === voice);
+  if (!n) return new GhostNote({ duration: 'q' });
+  const note = new StaveNote({
+    keys: [vexKey(n.pitch)],
+    duration: 'q',
+    clef,
+    stemDirection: up ? 1 : -1,
+  });
+  note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
+  const [symbol] = displayedAccidentals([n.pitch], model.keySignature, previous);
+  if (symbol) note.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), 0);
+  styleAll(note, n.mark ? colours.marks[n.mark] : colours.ink);
+  return note;
+}
+
 /** Notes of one column that belong on a given staff. */
 function partFor(column: StaffColumn, clef: Clef, grand: boolean): StaffNote[] {
   if (!grand) return column.notes;
@@ -225,6 +260,52 @@ export function renderStaff(
           .map((b) => b[0] ?? -1)
       : [],
   );
+
+  // Four-part writing (M7): two voices per staff, each its own VexFlow voice.
+  const satb = grand && columns.some((c) => c.notes.some((n) => n.voice));
+  if (satb) {
+    const voices = clefs.flatMap((clef, index) =>
+      SATB_VOICES[clef as 'treble' | 'bass'].map((name, k) => {
+        const notes = columns.map((column, i) =>
+          makeSatbNote(
+            column,
+            name,
+            k === 0,
+            clef,
+            model,
+            colours,
+            (columns[i - 1]?.notes ?? []).map((n) => n.pitch),
+          ),
+        );
+        const voice = new Voice({ numBeats: columns.length, beatValue: 4 });
+        voice.addTickables(notes);
+        return { voice, notes, stave: index };
+      }),
+    );
+    const startX = Math.max(...staves.map((s) => s.getNoteStartX()));
+    for (const s of staves) s.setNoteStartX(startX);
+    const formatter = new Formatter();
+    staves.forEach((_, index) => {
+      formatter.joinVoices(voices.filter((v) => v.stave === index).map((v) => v.voice));
+    });
+    formatter.format(
+      voices.map((v) => v.voice),
+      Math.max(40, first.getNoteEndX() - startX - 20),
+    );
+    for (const v of voices) v.voice.draw(context, staves[v.stave]);
+    const columnX = (voices[0]?.notes ?? []).map((t) => t.getAbsoluteX() + 8);
+    return {
+      staves: staves.map((stave, index) => ({
+        clef: clefs[index] as Clef,
+        middleY: stave.getYForLine(2),
+        lineSpacing: stave.getSpacingBetweenLines(),
+        noteStartX: startX,
+        endX: stave.getNoteEndX(),
+      })),
+      columnX: model.columns.length > 0 ? columnX : [],
+      height,
+    };
+  }
 
   /** Per staff: every column's note, and the tickables with bar lines between bars. */
   const parts = clefs.map((clef) => {

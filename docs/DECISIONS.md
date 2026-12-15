@@ -41,7 +41,7 @@ Settled while building it (not asked):
   V⁴₃ may rise with the bass into I⁶ (§27.1); a 7th may be held into the next chord (ii7 into I⁶₄); the leading tone
   may be held when the next chord contains it (V–Imaj7, V–iii); vi after V may double its 3rd (§26.7).
 - **Lesson examples must pass the checker** with no errors (warnings allowed), except the pop planing lessons
-  (§9.6). Fourteen M6 examples had real errors and were revoiced: a doubled leading tone in V⁶ and vii°, a ii7 whose
+  (§9.6). Twelve M6 examples had real errors and were revoiced: a doubled leading tone in V⁶ and vii°, a ii7 whose
   7th rose, a leading tone in the soprano of V–vi falling to 6̂, augmented 4ths in the bass (IV–vii°), tenors above
   G4. Two enharmonic labels in 23.3 were also corrected earlier (M6c review).
 - **`voiceProgression` searches every arrangement for every caller** (until now, only with tendencies), so its

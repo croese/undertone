@@ -316,6 +316,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   from a palette (the flowchart's usual next chords are marked) or played in (named as the Live Namer names it),
   voiced in four parts on a grand staff with each chord's function and the steps against the flowchart; Play,
   tempo, and MIDI export with the voicing and lengths. The typed text is its one source of truth.
+- *Built (M7a):* four voices on a staff: a grand-staff `StaffNote` may carry `voice` (soprano/alto up top, tenor/bass
+  below, stems up and down, each voice drawn as its own VexFlow voice). `SatbEntry` writes them (pure reducer
+  `satbModel.ts`: played notes go to voices by register, the student can move a note to another voice, which locks
+  that chord's assignment). `VoiceLeadingChecker` (Sandbox tab `?tab=voices`, and in lessons) runs the engine's
+  `checkVoiceLeading` over every run of complete chords and marks the notes and lists the findings.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or

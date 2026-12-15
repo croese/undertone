@@ -126,6 +126,18 @@ moves the chords. While the text has a mistake, the last progression that read s
 Played chords: the chord is the set of notes held when the last key went down, so letting go one key at a time
 doesn't shrink it; with "Add each chord as I let go" it goes in when every key is up.
 
+### Four voices (SatbEntry and the checker, M7a)
+A grand-staff note with a `voice` makes [`renderStaff`](../../src/ui/components/Staff/renderStaff.ts) draw four
+VexFlow voices (soprano and alto on the treble stave, stems up and down; tenor and bass below). A missing voice is a
+ghost note, so columns stay aligned. `describeStaff` names each note's voice for screen readers.
+[`SatbEntry`](../../src/ui/components/SatbEntry/SatbEntry.tsx) keeps columns of four slots (bass first) in the pure
+reducer [`satbModel.ts`](../../src/ui/components/SatbEntry/satbModel.ts). A chord played at once makes a new column;
+single keys fill the current one. Voices are assigned by register (`assignByRegister`); 1–4 select soprano…bass,
+Shift+1–4 moves the selected note to that voice, which locks the column so later notes don't reshuffle it.
+[`VoiceLeadingChecker`](../../src/ui/components/VoiceLeadingChecker/VoiceLeadingChecker.tsx) checks runs of complete
+columns with the engine's `checkVoiceLeading` (`checkColumns.ts`), marks errors red and warnings amber, and labels
+each chord with its numeral.
+
 ## 3. Why it's built this way
 - **Lazy VexFlow** (DECISIONS.md, M1): it's twice the size of the rest of the app. `vexflow/bravura` registers one
   music font instead of six.

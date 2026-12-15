@@ -1,7 +1,8 @@
 /**
  * Sandbox, in tabs (`?tab=`): the Live Namer (PLAN §9 M1), the circle of fifths and the diatonic chord
  * ladder (M3; they move into lessons in M4), and the progression builder (M6a; `&text=` starts it with a
- * progression, as the pivot-chord finder sends one, M6c). All share the key (keyStore).
+ * progression, as the pivot-chord finder sends one, M6c), and the voice-leading checker (M7: four parts
+ * on a grand staff, checked as you write). All share the key (keyStore).
  *
  * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
@@ -32,6 +33,7 @@ import namerStyles from '../ui/components/LiveNamer/LiveNamer.module.css';
 import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
 import { Staff } from '../ui/components/Staff/Staff';
 import { StaffEntry } from '../ui/components/StaffEntry/StaffEntry';
+import { VoiceLeadingChecker } from '../ui/components/VoiceLeadingChecker/VoiceLeadingChecker';
 import { useInputStore } from '../state/inputStore';
 import { selectCurrentKey, useKeyStore } from '../state/keyStore';
 import styles from './Page.module.css';
@@ -83,6 +85,7 @@ const TABS = [
   { id: 'circle', label: 'Circle of fifths' },
   { id: 'ladder', label: 'Chord ladder' },
   { id: 'progression', label: 'Progressions' },
+  { id: 'voices', label: 'Four parts' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -151,6 +154,17 @@ export function SandboxPage() {
               keyContext={keyContext}
               {...(params.get('text') ? { initial: params.get('text') ?? '' } : {})}
             />
+          </section>
+        )}
+        {tab === 'voices' && (
+          <section className={styles.card} aria-label="Voice-leading checker">
+            <p className={styles.muted}>
+              Write a progression in four parts: click the staff, type note names, or play each
+              chord (four keys together) or one note at a time. Every broken part-writing rule is
+              marked on the staff and explained below; errors break a rule, warnings are advice on
+              style.
+            </p>
+            <VoiceLeadingChecker keyContext={keyContext} />
           </section>
         )}
       </div>

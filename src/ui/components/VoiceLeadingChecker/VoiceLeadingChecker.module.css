@@ -1,0 +1,35 @@
+.checker {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.controls {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.summary {
+  margin: 0;
+  font-weight: 600;
+}
+
+.findings {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.findings li[data-severity='error'] strong {
+  color: var(--color-danger);
+}
+
+.findings li[data-severity='warning'] strong {
+  color: var(--color-text-muted);
+}
