@@ -1,0 +1,43 @@
+## One chord, two keys
+
+In a **diatonic pivot** (or **common chord**) modulation, the pivot is a chord that is diatonic in both keys:
+the same root and the same quality in each. To find the candidates, line up the chords of the two keys and keep
+the ones they share.
+
+| Chord | C | Dm | Em | F | G | Am | B° |
+|---|---|---|---|---|---|---|---|
+| In C major | I | ii | iii | IV | V | vi | vii° |
+| In G major | IV | | vi | | I | ii | |
+
+C major and G major share four chords: C, Em, G and Am. The others each contain F (in C) or F♯ (in G).
+Closely related keys always share several chords; that's what makes a pivot modulation to them easy.
+
+## Choosing the pivot
+
+Not every shared chord makes a good pivot. Think about what the chord **does** in each key (chapter 9):
+
+- In the **first key**, a pivot usually has tonic or tonic-prolongation function (I, vi, iii): the music hasn't
+  started to move yet.
+- In the **new key**, a pivot usually has **pre-dominant** function (ii, IV): it leads naturally to the new
+  key's V, which then confirms the key.
+- A pivot that is the **dominant** of the new key (V there) makes the change sound abrupt, because the new key's
+  V arrives with no preparation.
+
+So from C to G, Am is the best pivot: vi (tonic prolongation) in C, ii (pre-dominant) in G.
+
+<Example notes="D3+D4+F♯4+A4 A2+C♯4+E4+A4 D3+D4+F♯4+A4 B2+D4+F♯4+B4 E2+E4+G♯4+D5 A2+E4+A4+C♯5" clef="grand" keySig="D-major" labels="D: I|V|I|vi=A: ii|V⁷|I" caption="D major to A major: B minor is vi in D and ii in A." />
+
+## Find the pivots yourself
+
+Choose two keys to see every chord they share, the best pivots first, and hear a short modulation through each.
+"Open it in the progression builder" puts the modulation in the Sandbox, where you can change it (write a key as
+`G:` and a pivot as `vi=ii`).
+
+<PivotFinder from="C-major" to="G-major" kinds="diatonic" />
+
+### Common mistakes
+
+- **Same root, different quality.** D minor (ii in C) and D major (V in G) share a root, but they aren't the same
+  chord, so D isn't a diatonic pivot between C and G.
+- **A dominant pivot.** G is V in C and I in G, and D is V in G but not in C. A chord that is V in the new key
+  gives the game away too early.

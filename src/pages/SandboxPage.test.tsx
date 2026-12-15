@@ -330,4 +330,40 @@ describe('Sandbox progression builder', () => {
     expect(screen.getByRole('button', { name: 'Play V7/V' })).toHaveTextContent('A7');
     disconnect();
   });
+
+  it('changes key on the way: a pivot, the palette in the new key, and removing keeps the labels (M6c)', async () => {
+    const user = userEvent.setup();
+    const { disconnect, chordNames } = await openBuilder();
+    await user.selectOptions(screen.getByLabelText('Key'), 'C-major');
+    const input = screen.getByLabelText('Progression');
+    await user.clear(input);
+    await user.type(input, 'C: I G: vi=ii V7 I');
+    expect(chordNames()).toEqual(['I', 'ii', 'V7', 'I']);
+    expect(screen.getByRole('button', { name: 'Play ii' })).toHaveTextContent(
+      'pivot: vi in C major = ii in G major',
+    );
+    // I → vi (the pivot's reading in C) follows the flowchart.
+    expect(screen.getByTestId('flow')).toHaveTextContent('Every step follows');
+    expect(
+      screen.getByRole('button', { name: 'Save as MIDI: C: I G: vi=ii V7 I (C major to G major)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Add a chord in G major' })).toBeInTheDocument();
+    // The palette is G major's now: its V is D.
+    await user.click(
+      within(screen.getByRole('group', { name: 'Triads' })).getByRole('button', { name: 'V' }),
+    );
+    expect(screen.getByRole('button', { name: 'Play V' })).toHaveTextContent('D');
+    await user.click(screen.getByRole('button', { name: 'Remove V7 (chord 3)' }));
+    expect(input).toHaveValue('C: I G: vi=ii I V');
+    disconnect();
+  });
+
+  it('starts with a progression sent in the address (from the pivot-chord finder)', () => {
+    const services = testServices('none');
+    renderApp(
+      `/sandbox?tab=progression&text=${encodeURIComponent('C: I a: ii=iv V7 i')}`,
+      services,
+    );
+    expect(screen.getByLabelText('Progression')).toHaveValue('C: I a: ii=iv V7 i');
+  });
 });

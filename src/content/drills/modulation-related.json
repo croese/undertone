@@ -1,0 +1,25 @@
+{
+  "id": "modulation.related",
+  "title": "Closely related keys",
+  "description": "The five keys whose signatures are one accidental away at most: the keys of the major and minor triads of a key.",
+  "chapter": 22,
+  "section": "22.3",
+  "order": 1,
+  "generator": "modulation",
+  "modes": ["read", "write"],
+  "params": { "task": "related" },
+  "tiers": [
+    {
+      "label": "From major keys",
+      "params": { "keyModes": ["major"], "maxKeyAccidentals": 2 }
+    },
+    {
+      "label": "From minor keys",
+      "params": { "keyModes": ["minor"], "maxKeyAccidentals": 2 }
+    },
+    {
+      "label": "Major and minor, more keys",
+      "params": { "maxKeyAccidentals": 4, "clefs": ["treble", "bass"] }
+    }
+  ]
+}

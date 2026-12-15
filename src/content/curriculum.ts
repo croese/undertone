@@ -815,6 +815,124 @@ export const LESSONS: readonly Lesson[] = [
     reading: 'augmentedSixths',
     tryIt: tryIt('chromatic.distinguish', 'read', 1),
   },
+  // Chapter 22
+  {
+    id: 'modulation',
+    chapter: 22,
+    title: 'Modulation',
+    summary: 'A change of key inside a piece, and the pop "key change".',
+    sections: [section('22.1', 'Modulation', 'ModulationIntroduction')],
+    reading: 'modulation',
+    tryIt: tryIt('modulation.pivot', 'hear'),
+  },
+  {
+    id: 'tonicization-versus-modulation',
+    chapter: 22,
+    title: 'Tonicization or modulation?',
+    summary: 'A new key needs a cadence to confirm it: ii⁶–I⁶₄–V–I.',
+    sections: [section('22.2', 'Tonicization versus Modulation', 'TonicizationVersusModulation')],
+    reading: 'modulation',
+    tryIt: tryIt('modulation.pivot', 'read'),
+  },
+  {
+    id: 'key-relationships',
+    chapter: 22,
+    title: 'Closely related keys',
+    summary: 'The five keys one accidental away, where most modulations go.',
+    sections: [section('22.3', 'Key Relationships', 'KeyRelationships')],
+    reading: 'modulation',
+    tryIt: tryIt('modulation.related', 'read'),
+  },
+  {
+    id: 'diatonic-pivot-chords',
+    chapter: 22,
+    title: 'Diatonic pivot chords',
+    summary: 'One chord, two numerals: vi in C is ii in G.',
+    sections: [
+      section(
+        '22.4',
+        'Modulations with Diatonic Pivot Chords',
+        'ModulationsWithDiatonicPivotChords',
+      ),
+    ],
+    reading: 'modulation',
+    tryIt: tryIt('modulation.pivot', 'read', 1),
+  },
+  {
+    id: 'recognizing-the-new-key',
+    chapter: 22,
+    title: 'Finding the new key',
+    summary: 'New accidentals, the sharpest sharp, and the cadence that confirms it.',
+    sections: [
+      section(
+        '22.5',
+        'How to Recognize a Key After a Modulation',
+        'HowToRecognizeAKeyAfterAModulation',
+      ),
+    ],
+    reading: 'modulation',
+    tryIt: tryIt('modulation.pivot', 'read', 2),
+  },
+  {
+    id: 'chromatic-pivot-chords',
+    chapter: 22,
+    title: 'Chromatic pivot chords',
+    summary: 'Secondary, borrowed and Neapolitan chords as pivots to farther keys.',
+    sections: [
+      section(
+        '22.6',
+        'Modulations with Chromatic Pivot Chords',
+        'ModulationsWithChromaticPivotChords',
+      ),
+    ],
+    reading: 'chromaticModulation',
+    tryIt: tryIt('modulation.pivot', 'read', 3),
+  },
+  {
+    id: 'modulation-without-pivots',
+    chapter: 22,
+    title: 'Modulation without a pivot',
+    summary: 'Direct, common-tone and sequential modulation, and chromatic mediants.',
+    sections: [
+      section('22.7', 'Modulations Without Pivot Chords', 'ModulationsWithoutPivotChords'),
+    ],
+    reading: 'chromaticModulation',
+    tryIt: tryIt('modulation.pivot', 'hear', 1),
+  },
+  // Chapter 23
+  {
+    id: 'enharmonic-modulation',
+    chapter: 23,
+    title: 'Enharmonic modulation',
+    summary: 'A harmonic pun: one sound, spelled two ways, in two keys.',
+    sections: [section('23.1', 'Enharmonic Modulation', 'EnharmonicModulationIntroduction')],
+    reading: 'enharmonicModulation',
+    tryIt: tryIt('modulation.enharmonic', 'read'),
+  },
+  {
+    id: 'v7-and-german-sixth-pivots',
+    chapter: 23,
+    title: 'V⁷ and the German sixth as pivots',
+    summary: 'G–B–D–F in C is G–B–D–E♯ in B minor: a half step to a new key.',
+    sections: [section('23.2', 'The V7 and Ger+6 as Pivot Chords', 'TheV7andGer6asPivotChords')],
+    reading: 'enharmonicModulation',
+    tryIt: tryIt('modulation.enharmonic', 'read', 0),
+  },
+  {
+    id: 'diminished-seventh-pivots',
+    chapter: 23,
+    title: 'The diminished seventh as a pivot',
+    summary: 'One diminished seventh, four keys; and the augmented triad, three.',
+    sections: [
+      section(
+        '23.3',
+        'The Fully Diminished Seventh as Pivot Chord',
+        'TheFullyDiminishedSeventhAsPivotChord',
+      ),
+    ],
+    reading: 'enharmonicModulation',
+    tryIt: tryIt('modulation.enharmonic', 'read', 1),
+  },
 ];
 
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l]));

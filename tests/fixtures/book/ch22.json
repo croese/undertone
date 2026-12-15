@@ -1,0 +1,89 @@
+{
+  "chapter": 22,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/ModulationPracticeExercises.html",
+  "notes": "Exercises 1 (closely related keys) and 9 (chromatic mediants) have text answers, copied as data. Exercises 2 and 5 (analyse a progression and name the second key) have their answers as images (SVG, text drawn as outlines), transcribed by reading them: the lead-sheet symbols as given, the Roman numerals with the pivot bracket written in the progression builder's syntax (the new key's label, then old=new). Keys are written as the book writes them: upper case major, lower case minor. The chords are checked by their notes and bass against the lead-sheet symbols, because 5.1's Ger+6 is written B♭7 on the lead sheet.",
+  "cases": [
+    {
+      "ref": "22.8.1.1",
+      "kind": "closelyRelated",
+      "key": "D",
+      "mode": "minor",
+      "keys": ["F", "g", "a", "B♭", "C"]
+    },
+    {
+      "ref": "22.8.1.2",
+      "kind": "closelyRelated",
+      "key": "D♭",
+      "mode": "major",
+      "keys": ["e♭", "f", "G♭", "A♭", "b♭"]
+    },
+    {
+      "ref": "22.8.1.3",
+      "kind": "closelyRelated",
+      "key": "F",
+      "mode": "minor",
+      "keys": ["A♭", "b♭", "c", "D♭", "E♭"]
+    },
+    {
+      "ref": "22.8.2.1",
+      "kind": "modulation",
+      "key": "F",
+      "mode": "major",
+      "progression": "F: I V4/2 I6 C: vi=ii I6 ii6 I6/4 V7 I",
+      "symbols": ["F", "C7/B♭", "F/A", "Dm", "C/E", "Dm/F", "C/G", "G7", "C"],
+      "newKey": "C"
+    },
+    {
+      "ref": "22.8.2.2",
+      "kind": "modulation",
+      "key": "G",
+      "mode": "minor",
+      "progression": "g: i V6/iv iv B♭: iv6=ii6 viiø7/V I6/4 V7 I",
+      "symbols": ["Gm", "G/B", "Cm", "Cm/E♭", "Eø7", "B♭/F", "F7", "B♭"],
+      "newKey": "B♭"
+    },
+    {
+      "ref": "22.8.5.1",
+      "kind": "modulation",
+      "key": "A",
+      "mode": "major",
+      "progression": "A: I ♭III I d: V4/2/IV=V4/2 i6 Ger+6 i6/4 V7 VI",
+      "symbols": ["A", "C", "A", "A7/G", "Dm/F", "B♭7", "Dm/A", "A7", "B♭"],
+      "newKey": "d"
+    },
+    {
+      "ref": "22.8.5.2",
+      "kind": "modulation",
+      "key": "G",
+      "mode": "minor",
+      "progression": "g: i i6 A♭: N6=I6 ii6 vii°7/V I6/4 vii°7/vi vi",
+      "symbols": ["Gm", "Gm/B♭", "A♭/C", "B♭m/D♭", "D°7", "A♭/E♭", "E°7", "Fm"],
+      "newKey": "A♭"
+    },
+    {
+      "ref": "22.8.9.1",
+      "kind": "chromaticMediants",
+      "chord": "Fm",
+      "mediants": ["Am", "A♭m", "Dm", "D♭m"]
+    },
+    {
+      "ref": "22.8.9.2",
+      "kind": "chromaticMediants",
+      "chord": "D♭",
+      "mediants": ["F♭", "F", "B♭", "B𝄫"]
+    },
+    {
+      "ref": "22.8.9.3",
+      "kind": "chromaticMediants",
+      "chord": "G",
+      "mediants": ["B♭", "B", "E", "E♭"]
+    },
+    {
+      "ref": "22.8.9.4",
+      "kind": "chromaticMediants",
+      "chord": "G♯m",
+      "mediants": ["Bm", "B♯m", "Em", "E♯m"]
+    }
+  ]
+}

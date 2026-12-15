@@ -10,7 +10,9 @@ import {
   type ProgressionChord,
   voiceAnalysed,
 } from '../../../engine/progression';
-import { romanLabel } from '../../../exercises/generators/harmony';
+import { chordLabels } from '../../../exercises/generators/harmony';
+
+export { chordLabels };
 
 export interface VoicedProgression {
   chords: ProgressionChord[];
@@ -31,7 +33,7 @@ export function voicedProgression(
   return {
     chords: parsed.chords,
     voiced,
-    labels: parsed.chords.map((c) => romanLabel(c.analysis)),
+    labels: chordLabels(parsed.chords),
     text: parsed.chords
       .map((c, i) => `${c.analysis.text}: ${(voiced[i] ?? []).map(formatPitch).join(' ')}`)
       .join(' | '),

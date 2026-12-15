@@ -99,10 +99,11 @@ Guide: [guides/engine.md](guides/engine.md).
 | `pitch.ts` | `Pitch` (letter + accidental + octave) and `PitchName` (no octave); pitch ↔ MIDI, staff steps, all spellings of a MIDI note, parsing/formatting (♯ ♭ 𝄪 𝄫), the line of fifths. |
 | `interval.ts` | `SpelledInterval` (number + quality); `intervalBetween` (by staff position, so C–D♯ = A2), `transpose`, inversion, names ("M3", book style "+4"). |
 | `scale.ts` | Scales as interval lists (major, three minors, modes, pentatonics, blues, bebop, whole-tone, octatonic); scale-degree names. |
-| `key.ts` | `KeyContext`; signatures by line-of-fifths arithmetic; relative/parallel keys; a key's note collection (minor includes raised 6̂/7̂); key from a degree name; Krumhansl–Kessler key finding. |
+| `key.ts` | `KeyContext`; signatures by line-of-fifths arithmetic; relative/parallel keys; a key's note collection (minor includes raised 6̂/7̂); key from a degree name; Krumhansl–Kessler key finding; key labels as analyses write them, "G:" or "f♯:" (M6c). |
 | `chord.ts` | Chord templates, lead-sheet symbols (parse + print), close voicing, and `identifyChord`: every reading of a note set, spelled from the key and ranked. The augmented sixths are qualities read only in a key, from written notes spelled that way (M6b). |
-| `roman.ts` | Roman numerals with figured-bass inversions: diatonic (M1), secondary chords, V7/V or vii°7/ii, and chords a major key borrows from minor, ♭VII or iv (M6a); the Neapolitan (N6) and augmented sixths (It+6, Fr+6, Ger+6, EnGer+6), vii°7 borrowed in major (M6b); `diatonicChord` builds the triad or seventh on a degree (M3), `secondaryChord` a secondary chord (M6a), `augmentedSixthChord` an augmented sixth (M6b); `parseRoman` reads a numeral ("V6/5/ii", "N6", "Ger+6") in a key. |
-| `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a); the Neapolitan and augmented sixths as chromatic pre-dominants, the Picardy third at the end of a minor progression, and `voiceAnalysed`, which voices a progression with its chromatic chords' tendency tones (M6b). |
+| `roman.ts` | Roman numerals with figured-bass inversions: diatonic (M1), secondary chords, V7/V or vii°7/ii, and chords a major key borrows from minor, ♭VII or iv (M6a); the Neapolitan (N6) and augmented sixths (It+6, Fr+6, Ger+6, EnGer+6), vii°7 borrowed in major (M6b); `diatonicChord` builds the triad or seventh on a degree (M3), `secondaryChord` a secondary chord (M6a), `augmentedSixthChord` an augmented sixth (M6b); `parseRoman` reads a numeral ("V6/5/ii", "N6", "Ger+6") in a key; an augmented triad on 5̂ is V+ (M6c). |
+| `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a); the Neapolitan and augmented sixths as chromatic pre-dominants, the Picardy third at the end of a minor progression, and `voiceAnalysed`, which voices a progression with its chromatic chords' tendency tones (M6b); key changes and pivot chords in a progression ("C: I G: vi=ii V7 I") and `formatProgression`, which writes one back (M6c). |
+| `modulation.ts` | Modulation (M6c, book ch. 22–23): closely related keys, how a new key relates to the old, chromatic mediants, and `pivotChords`, every chord named in both keys (diatonic, chromatic, enharmonic: V7 ↔ Ger+6, vii°7 and V+ respelled), with a short modulation through each. |
 | `figuredBass.ts` | Figured bass (book ch. 16, M6a): a bass note and figures → the notes above it in a key, with accidentals. |
 | `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, close upper voices, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
@@ -226,6 +227,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/sixFour.ts` | Cadential, passing, pedal or arpeggiated six-four, from a short progression on the staff or by ear. |
 | `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
 | `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
+| `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
 
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
@@ -337,7 +339,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   progression, with the borrowed notes as degrees), `NeapolitanExplorer` (N⁶ against ii⁶ and iv in a cadence, to
   V or through the cadential six-four) and `AugmentedSixthBuilder` (It, Fr, Ger and EnGer built from ♭6̂ and ♯4̂,
   resolved, and the German sixth heard as V⁷ of ♭II), on `voicedProgression.ts` (numerals voiced with
-  `voiceAnalysed`, labelled).
+  `voiceAnalysed`, labelled); M6c adds `PivotFinder` (two keys, their relation, every pivot by kind, a voiced
+  modulation through the chosen one, and a link that opens it in the progression builder). A label with a line
+  break stacks two lines under the staff (a pivot's two numerals; `vi=G: ii` in MDX).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
   `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
@@ -477,7 +481,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Tapping and latency calibration, rhythm in StaffEntry, writing and dictation drills, ch. 4 placement (M5b) | **built** |
 | Harmony part 1: progression and function, figured bass, secondary chords, progression builder, lessons (ch. 9, 16–18) (M6a) | **built** |
 | Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
-| Harmony part 3: modulation, pivot-chord finder (M6c) | planned |
+| Harmony part 3: modulation, pivot-chord finder (M6c) | built |
 | Voice-leading checker (M7) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

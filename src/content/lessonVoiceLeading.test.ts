@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * The four-part examples in the harmony lessons (ch. 9 and 16–21) follow the part-writing rules they
+ * The four-part examples in the harmony lessons (ch. 9 and 16–23) follow the part-writing rules they
  * teach (book ch. 26): no parallel 5ths or octaves, no augmented 2nd in a voice. Pop examples that plane
  * on purpose (§9.6) are allowed.
  */
@@ -9,10 +9,14 @@ import { join } from 'node:path';
 import { parseColumns } from '../ui/components/Lesson/notesText';
 import { type Pitch, pitchToMidi } from '../engine/pitch';
 import { augmentedSeconds, parallelPerfects } from '../engine/voicing';
+import { key, type KeyContext, parseKeyId } from '../engine/key';
+import { displayedAccidentals } from '../engine/notation';
+import { parseProgression, type ProgressionChord } from '../engine/progression';
+import { pitchClass } from '../engine/pitch';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
 const lessons: Record<string, string> = Object.fromEntries(
-  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21'].flatMap((chapter) =>
+  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23'].flatMap((chapter) =>
     readdirSync(join(lessonDir, chapter))
       .filter((f) => f.endsWith('.mdx'))
       .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),
@@ -24,17 +28,29 @@ const PLANING = new Set(['subtonic-in-pop', 'i-vii-vi-vii']);
 
 interface Found {
   lesson: string;
+  /** The chapter folder: "ch22". */
+  chapter: string;
   example: string;
   notes: string;
+  labels?: string;
+  keySig?: string;
 }
 
 const examples: Found[] = Object.entries(lessons).flatMap(([path, text]) => {
   const lesson = /([^/]+)\.mdx$/.exec(path)?.[1] ?? path;
-  return [...text.matchAll(/<Example\b[^>]*?\bnotes="([^"]+)"[^>]*?\/>/g)].map((m) => ({
-    lesson,
-    example: /caption="([^"]*)"/.exec(m[0])?.[1] ?? m[0].slice(0, 60),
-    notes: m[1] ?? '',
-  }));
+  const chapter = path.split('/')[0] ?? '';
+  return [...text.matchAll(/<Example\b[^>]*?\bnotes="([^"]+)"[^>]*?\/>/g)].map((m) => {
+    const labels = /\blabels="([^"]*)"/.exec(m[0])?.[1];
+    const keySig = /\bkeySig="([^"]*)"/.exec(m[0])?.[1];
+    return {
+      lesson,
+      chapter,
+      example: /caption="([^"]*)"/.exec(m[0])?.[1] ?? m[0].slice(0, 60),
+      notes: m[1] ?? '',
+      ...(labels === undefined ? {} : { labels }),
+      ...(keySig === undefined ? {} : { keySig }),
+    };
+  });
 });
 
 describe('harmony lesson examples', () => {
@@ -101,10 +117,130 @@ describe('tendency tones in the chromatic lesson examples (review of M6b)', () =
     expect(moves(cols, 1)[v]).toBe(-1);
   });
 
+  it('the lament bass in 21.7 shows ♮ where G and F come back after G♯ and F♯ (M6c)', () => {
+    const cols = exampleWith('falls by half steps');
+    const signs = cols.map((col, i) => {
+      const bass = col[0] as Pitch;
+      return displayedAccidentals([bass], key('A', 'minor'), cols[i - 1] ?? [])[0];
+    });
+    // A2 G♯2 G2 F♯2 F2 E2 E2 A2
+    expect(signs.slice(0, 6)).toEqual([null, '♯', '♮', '♯', '♮', null]);
+  });
+
   it('the lament bass in 21.7 falls by half steps from 1̂ to 5̂', () => {
     const bass = exampleWith('falls by half steps').map((c) => pitchToMidi(c[0] as Pitch));
     expect(bass.slice(0, 6).map((m, i) => (i === 0 ? 0 : m - (bass[i - 1] as number)))).toEqual([
       0, -1, -1, -1, -1, -1,
     ]);
+  });
+});
+
+/** Superscript figures in a lesson label, as the progression parser writes them. */
+const FIGURES: [string, string][] = [
+  ['⁶₄', '6/4'],
+  ['⁶₅', '6/5'],
+  ['⁴₃', '4/3'],
+  ['⁴₂', '4/2'],
+  ['⁺⁶', '+6'],
+  ['⁷', '7'],
+  ['⁶', '6'],
+  ['⁺', '+'],
+];
+
+/**
+ * A lesson's Roman-numeral labels as a progression: "C: I|vi⁶=G: ii⁶|V⁷|I" reads as
+ * "C: I G: vi6=ii6 V7 I", in the key of the example's signature.
+ */
+function labelledProgression(found: Found): { start: KeyContext; text: string } | null {
+  if (!found.labels || !found.keySig) return null;
+  const [tonic = 'C', mode = 'major'] = found.keySig.split('-');
+  const start = parseKeyId(`${tonic}-${mode}`);
+  const text = found.labels
+    .split('|')
+    .map((label) => {
+      let t = label.trim();
+      for (const [sup, plain] of FIGURES) t = t.replaceAll(sup, plain);
+      const pivot = /^(.+)=([A-Ga-g][♯♭]?): (.+)$/.exec(t);
+      return pivot ? `${pivot[2] ?? ''}: ${pivot[1] ?? ''}=${pivot[3] ?? ''}` : t;
+    })
+    .join(' ');
+  return { start, text };
+}
+
+const pcSet = (pcs: number[]) => [...new Set(pcs)].sort((a, b) => a - b);
+
+/** The modulation chapters, whose labels name every chord (review of M6c). */
+const labelled = examples.filter((e) => ['ch22', 'ch23'].includes(e.chapter) && e.labels);
+
+function parsedLabels(found: Found): { columns: Pitch[][]; chords: ProgressionChord[] } {
+  const p = labelledProgression(found);
+  if (!p) throw new Error(`no labels: ${found.example}`);
+  const parsed = parseProgression(p.text, p.start);
+  if (!parsed.ok) throw new Error(`${found.lesson} "${found.example}": ${p.text}: ${parsed.error}`);
+  return { columns: parseColumns(found.notes), chords: parsed.chords };
+}
+
+describe('the labels of the modulation lessons (review of M6c)', () => {
+  it('finds labelled examples in ch. 22–23', () => {
+    expect(labelled.length).toBeGreaterThan(15);
+  });
+
+  it('name the chords their notes spell, with the bass the notes have, in both keys of a pivot', () => {
+    const problems: string[] = [];
+    for (const found of labelled) {
+      const { columns, chords } = parsedLabels(found);
+      expect(chords.length, found.example).toBe(columns.length);
+      chords.forEach((c, i) => {
+        const col = columns[i] ?? [];
+        const notes = pcSet(col.map(pitchClass));
+        const where = `${found.lesson} "${found.example}", chord ${String(i + 1)}`;
+        for (const [reading, chord] of [
+          [c.analysis.text, c.chord],
+          ...(c.pivot ? [[c.pivot.analysis.text, c.pivot.chord] as const] : []),
+        ] as const) {
+          const tones = pcSet(chord.tones.map(pitchClass));
+          // Every note is a chord tone, and at most one chord tone (the 5th) is left out.
+          const extra = notes.filter((n) => !tones.includes(n));
+          if (extra.length > 0 || tones.length - notes.length > 1) {
+            problems.push(`${where}: ${reading} is not the notes played`);
+          }
+          if (col[0] && pitchClass(col[0]) !== pitchClass(chord.bass)) {
+            problems.push(`${where}: ${reading} has a different bass than the notes`);
+          }
+        }
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("let the 7th of V⁷ fall by step into I (an augmented 6th's ♯4̂ rises instead)", () => {
+    const problems: string[] = [];
+    let checked = 0;
+    for (const found of labelled) {
+      const { columns, chords } = parsedLabels(found);
+      chords.forEach((c, i) => {
+        const next = chords[i + 1];
+        const a = c.analysis;
+        if (a.numeral !== 'V' || a.applied !== undefined || c.chord.quality !== 'dom7') return;
+        if (c.pivot?.analysis.chromatic === 'augmentedSixth') return;
+        if (!next || next.analysis.degree !== 1 || next.analysis.applied !== undefined) return;
+        const seventh = c.chord.tones[3];
+        const from = columns[i] ?? [];
+        const to = columns[i + 1] ?? [];
+        if (!seventh || from.length !== to.length) return;
+        from.forEach((p, v) => {
+          if (pitchClass(p) !== pitchClass(seventh)) return;
+          checked++;
+          const step = pitchToMidi(to[v] as Pitch) - pitchToMidi(p);
+          if (step !== -1 && step !== -2) {
+            problems.push(
+              `${found.lesson} "${found.example}", chord ${String(i + 1)}: the 7th moves ${String(step)}`,
+            );
+          }
+        });
+      });
+    }
+    expect(checked).toBeGreaterThan(10);
+    expect(problems).toEqual([]);
   });
 });

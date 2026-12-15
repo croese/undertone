@@ -30,9 +30,14 @@ returns the same promise every time; [`LessonPage`](../../src/pages/LessonPage.t
 sounding together joined with `+` ("C4+E4+G4" is a chord), labels separated by `|`. `labels` go under notes,
 `steps` between neighbours. `keySig="D-major"` adds a key signature, `clef="bass"` (or `alto`, `tenor`,
 `grand`) changes the clef. `<Keys highlight="C4 E4" />` shows a small piano. Four-part examples in the harmony lessons
-(ch. 9 and 16–21) must pass [`lessonVoiceLeading.test.ts`](../../src/content/lessonVoiceLeading.test.ts) (no
+(ch. 9 and 16–23) must pass [`lessonVoiceLeading.test.ts`](../../src/content/lessonVoiceLeading.test.ts) (no
 parallel 5ths or octaves, no augmented 2nds); the easiest way to get one right is to voice it with the engine
-(`voiceAnalysed` on a parsed progression, as the M6b widgets do) and copy the notes.
+(`voiceAnalysed` on a parsed progression, as the M6b widgets do) and copy the notes. `voiceAnalysed` still lets
+the 7th of a diatonic V⁷ rise (PLAN M7), so pass `dominantTendency` for V⁷ to `voiceProgression`, or move the
+7th down by hand. A modulating example writes its labels with key names, and a pivot with `=`:
+`labels="C: I|vi=G: ii|V⁷|I"` stacks "vi" over "G: ii". In ch. 22–23 the test parses the labels as a progression
+and checks them against the notes: the chord, the bass (`vi⁶=G: ii⁶`, and `vii°⁶₅=E♭: vii°⁷` for an enharmonic
+pivot whose bass is a different member in each key) and that the 7th of V⁷ falls by step into I.
 
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
@@ -43,7 +48,7 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a) and 19–21 (M6b) get one question per lesson (`ONE_QUESTION`), to stay within 105 questions, and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b) and 22–23 (M6c) get one question per lesson (`ONE_QUESTION`), to stay within 105 questions, and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,

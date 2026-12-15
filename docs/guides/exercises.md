@@ -147,6 +147,16 @@ and secondary chords in `roman.ts`:
   and the asked chord is any choice that fits the same progression, the compared diatonic ones included; EnGer+6
   is never asked by ear, since it sounds exactly like Ger+6. Ids are the numerals. `focus` asks about the two
   chords mixed up, each offered against the other.
+- [`modulation.ts`](../../src/exercises/generators/modulation.ts) (M6c): `task: "related"` asks for a closely
+  related key (read: one among keys two or three accidentals away and the parallel key; write: the signature of
+  "the dominant of D major", checked by `judgeSignature` from `keySignature.ts`). `task: "modulation"` voices a
+  short modulation through a pivot (engine `pivotChords` and `pivotModulation`) on the grand staff in the old
+  key's signature. *Read* asks the new key (the wrong keys are ones the same pivot chord also belongs to, so the
+  chords after it decide) or the pivot as two numerals (the other pivots between the keys are the wrong answers).
+  *Hear* plays a cadence in the old key, then the modulation, and asks where it went ("the dominant (V)").
+  `degrees` names the new keys by their tonic's degree (1 = the parallel key); with none, an enharmonic drill
+  goes to any key with a pivot of the `pivotKinds` and chord `qualities` asked. `pivotChords` is cached, so a
+  question takes a few milliseconds after the first. Mistakes are logged under the topic `modulation`.
 
 **Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords
 are checked for spelling first, then wrong or missing notes, then the bass note (the inversion); played chords by

@@ -23,7 +23,9 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
-    expect(plan.map((c) => c.chapter)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21]);
+    expect(plan.map((c) => c.chapter)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 22, 23,
+    ]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
 
@@ -65,7 +67,7 @@ describe('placementPlan', () => {
     }
   });
 
-  it('asks one question per harmony lesson (M6a, M6b)', () => {
+  it('asks one question per harmony lesson (M6a, M6b, M6c)', () => {
     for (const chapter of plan.filter((c) => c.chapter >= 9)) {
       for (const { questions } of chapter.lessons) expect(questions).toHaveLength(1);
     }

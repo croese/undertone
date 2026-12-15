@@ -14,7 +14,10 @@ export function parseColumns(text: string): Pitch[][] {
     .map((col) => col.split('+').map((n) => parsePitch(n)));
 }
 
-/** Labels separated by "|" (so a label can contain spaces): "W|W|H". */
+/**
+ * Labels separated by "|" (so a label can contain spaces): "W|W|H". An "=" stacks a pivot chord's two
+ * readings (M6c): "vi=G: ii" shows vi over "G: ii".
+ */
 export function parseLabels(text: string | undefined): string[] {
-  return text ? text.split('|').map((l) => l.trim()) : [];
+  return text ? text.split('|').map((l) => l.trim().replace(/\s*=\s*/g, '\n')) : [];
 }

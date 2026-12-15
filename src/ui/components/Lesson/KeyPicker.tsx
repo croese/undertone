@@ -7,16 +7,19 @@ export function KeyPicker({
   value,
   onChange,
   modes = ['major', 'minor'],
+  label = 'Key',
 }: {
   value: KeyContext;
   onChange: (key: KeyContext) => void;
   modes?: readonly KeyContext['mode'][];
+  /** When a widget has two ("From key", "To key"). */
+  label?: string;
 }) {
   const id = useId();
   const keys = modes.flatMap((m) => allKeys(m));
   return (
     <span className={styles.controls}>
-      <label htmlFor={id}>Key</label>
+      <label htmlFor={id}>{label}</label>
       <select
         id={id}
         value={keyId(value)}

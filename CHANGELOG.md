@@ -5,7 +5,18 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.7.0] - Milestone 6: harmony
+
 ### Added
+
+- Harmony, part 3 (milestone 6c): lessons for chapters 22–23 (10 lessons): modulation and key change,
+  tonicization or modulation, closely related keys, diatonic and chromatic pivot chords, finding the new key,
+  direct, common-tone and sequential modulation, chromatic mediants, and enharmonic modulation (V⁷ = Ger⁺⁶, the
+  diminished seventh in four keys, the augmented triad in three). New widget: a pivot-chord finder.
+- Modulation drills: closely related keys, the new key and the pivot of a modulation, where a modulation went
+  (by ear), and enharmonic pivots.
+- The progression builder changes key: `C: I G: vi=ii V7 I`. A pivot finder's modulation opens in it.
+- V⁺ for an augmented triad on 5̂.
 
 - Harmony, part 2 (milestone 6b): lessons for chapters 19–21 (14 lessons): mode mixture, borrowed chords, the
   deceptive cadence with ♭VI, the Picardy third, the Neapolitan chord, the Italian, French and German augmented
@@ -32,6 +43,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 ### Changed
 
 - The placement test asks one question per harmony lesson; its budget is now 105 questions.
+- A note that returns to the key signature right after an altered note on its line or space shows a courtesy ♮.
 
 ### Fixed (review of milestone 6b)
 

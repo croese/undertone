@@ -152,21 +152,31 @@ function checkChoice(d: KeySignatureData, id: string): CheckResult {
   );
 }
 
-function placed(d: KeySignatureData, a: PlacedAccidental): string {
+function placed(d: { clef: Clef }, a: PlacedAccidental): string {
   const letter = pitchAtPosition(a.position, d.clef).letter;
   return formatPitchName({ letter, accidental: a.accidental });
 }
 
-function checkWritten(d: KeySignatureData, given: readonly PlacedAccidental[]): CheckResult {
+/**
+ * A written key signature against a key's: right, or the first problem (accidental type, count, order, each
+ * one's line or space) in a sentence. `summary` names what was written ("F♯ C♯"). Also used by the
+ * modulation drill's "write the signature of a closely related key" (M6c).
+ */
+export function judgeSignature(
+  key: KeyContext,
+  clef: Clef,
+  given: readonly PlacedAccidental[],
+): { correct: boolean; message: string; summary: string } {
+  const d = { key, clef };
   const expected = keySignatureLayout(d.key, d.clef);
   const name = formatKey(d.key);
   const want = list(keySignature(d.key).accidentals);
   const summary = given.map((a) => placed(d, a)).join(' ') || 'nothing';
-  const fail = (why: string) => result(d, false, why, summary);
+  const fail = (why: string) => ({ correct: false, message: why, summary });
 
   if (expected.length === 0) {
     return given.length === 0
-      ? result(d, true, `Yes: ${name} has no sharps or flats.`)
+      ? { correct: true, message: `Yes: ${name} has no sharps or flats.`, summary }
       : fail(`The key of ${name} has no sharps or flats: leave the signature empty.`);
   }
   const sharps = (expected[0]?.accidental ?? 0) > 0;
@@ -200,7 +210,12 @@ function checkWritten(d: KeySignatureData, given: readonly PlacedAccidental[]): 
       `The key of ${name} has only ${expected.length} ${kind}${expected.length === 1 ? '' : 's'} (${want}).`,
     );
   }
-  return result(d, true, `Yes: ${want}. ${explainSignature(d.key)}`);
+  return { correct: true, message: `Yes: ${want}. ${explainSignature(d.key)}`, summary };
+}
+
+function checkWritten(d: KeySignatureData, given: readonly PlacedAccidental[]): CheckResult {
+  const { correct, message, summary } = judgeSignature(d.key, d.clef, given);
+  return result(d, correct, message, correct ? undefined : summary);
 }
 
 function check(q: Question<KeySignatureData>, answer: Answer): CheckResult {

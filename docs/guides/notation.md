@@ -27,7 +27,8 @@ notation *rules*, so they're in the engine ([`notation.ts`](../../src/engine/not
      VexFlow's key names);
    - one `StaveNote` per column, a whole note (`duration: 'w'`) holding all its pitches (`keys: ['e/4', 'g/4']`; the
      letter decides the line). An empty column is a `GhostNote`, which takes space but draws nothing;
-   - an `Accidental` modifier wherever `displayedAccidentals` says so; per-note colours with `setKeyStyle`;
+   - an `Accidental` modifier wherever `displayedAccidentals` says so (it's given the column before, so a note
+     that returns to the key signature after an altered note on its line or space shows ♮, M6c); per-note colours with `setKeyStyle`;
    - a `Voice` per staff, and one `Formatter` for all voices, so a chord's treble and bass parts line up.
 3. It returns a **layout**: each staff's middle-line y and line spacing, and each column's x. StaffEntry needs this
    to turn a click into a note.

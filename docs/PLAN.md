@@ -460,7 +460,10 @@ updated guides (§10b), and a pull request (§10a).
 - M6c (from the re-review of M6b): `displayedAccidentals` (`engine/notation.ts`) judges each chord on its own, so
   a note that returns to the key signature after an altered note on the same line or space gets no ♮ (lesson
   21.7: G♯2 then G2, F♯2 then F2 in the bass). Show a ♮ (a courtesy accidental is fine) when the previous chord
-  altered that line or space, at least in lesson examples and widgets. Test it with the 21.7 example.
+  altered that line or space, at least in lesson examples and widgets. Test it with the 21.7 example. *Done in
+  M6c (on every staff: `displayedAccidentals` takes the column before).*
+- M6c built: chapters 22–23 (10 lessons), the pivot-chord finder, key changes and pivots in the progression
+  builder, and the modulation drills (DECISIONS "M6c decisions"). *Done.*
 
 ### M7 — Voice-leading checker (Ch. 26–30)
 - Extend StaffEntry to 4-part SATB on a grand staff (mouse + "play a chord on KeyStep → assign voices by register").
@@ -474,6 +477,11 @@ updated guides (§10b), and a pull request (§10a).
 - From the re-review of M6b: root-position vii° doubles the leading tone too (I – vii° – I, heard in
   `mixture.borrowed` level 2). Fix it together with the V⁶ doubling above: never double the leading tone, in
   vii° (double its 3rd, 2̂) as in V⁶.
+- From the review of M6c: `voiceAnalysed` lets the 7th of a diatonic V7 and vii°7 rise: it gives tendency
+  tones only to applied, augmented-sixth and Neapolitan chords, so about two thirds of the seventh chords in
+  `modulation.pivot` levels 1–3 resolve their 7th upward. The checker should flag an unresolved 7th, and the
+  voicing should resolve it (give diatonic dominant sevenths `dominantTendency`, as the lesson examples of
+  ch. 22–23 now do by hand).
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).

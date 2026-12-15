@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -198,6 +198,16 @@ const P = {
   omtAugmentedSixths: omtChromatic('5.03%3A_Augmented_Sixth_Chords', 'Augmented Sixth Chords'),
   mt21cMajorHarmony: mt21c('beg/beg03.html', 'Major Diatonic Harmony'),
   mt21cChromatic: mt21c('adv/adv01.html', 'Chromatic Harmony'),
+  omtModulation: omtHarmony(
+    '4.15%3A_Extended_Tonicization_and_Modulation_to_Closely_Related_Keys',
+    'Extended Tonicization and Modulation to Closely Related Keys',
+  ),
+  omtChromaticModulation: omtChromatic('5.06%3A_Chromatic_Modulation', 'Chromatic Modulation'),
+  omtDiminishedSevenths: omtChromatic(
+    '5.07%3A_Reinterpreting_Diminished_Seventh_Chords',
+    'Reinterpreting Diminished Seventh Chords',
+  ),
+  mountModulation: mount(MOUNT_CHROMATIC + '3.02%3A_Modulation', 'Modulation'),
   omtCadences: {
     source: 'omt',
     title: 'Introduction to Harmony, Cadences, and Phrase Endings',
@@ -322,6 +332,14 @@ export const READING = {
   mixture: [P.omtMixture, P.mountMixture, P.mt21cChromatic],
   neapolitan: [P.omtNeapolitan, P.mountNeapolitan, P.mt21cChromatic],
   augmentedSixths: [P.omtAugmentedSixths, P.mountAugmentedSixths, P.mt21cChromatic],
+  modulation: [P.omtModulation, P.mountModulation, P.mt21cChromatic],
+  chromaticModulation: [P.omtChromaticModulation, P.mountModulation, P.mt21cChromatic],
+  enharmonicModulation: [
+    P.omtChromaticModulation,
+    P.omtDiminishedSevenths,
+    P.mountModulation,
+    P.mt21cChromatic,
+  ],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

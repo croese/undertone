@@ -24,7 +24,10 @@
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  white-space: nowrap;
+  /* A pivot chord's two numerals stack on two lines. */
+  white-space: pre;
+  text-align: center;
+  line-height: 1.4;
 }
 
 .caption {

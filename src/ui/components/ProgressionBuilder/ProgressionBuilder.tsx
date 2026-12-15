@@ -8,20 +8,28 @@
  * - Play a chord on a MIDI keyboard or the on-screen piano and add it: it's named as the Live Namer names
  *   it (engine `nameNotes`). With "add as I play", each chord goes in when you let go.
  *
+ * - Change key on the way (M6c, book ch. 22): a key label ("G:", "f♯:") puts the chords after it in that key,
+ *   and `vi=ii` right after the label is a pivot chord. The palette and played chords follow the last
+ *   chord's key; the flowchart is checked across a pivot from its old-key reading, and not across a direct
+ *   change of key.
+ *
  * The text is the one source of truth: buttons and played chords add to it, and removing a chord rewrites
- * it. So the progression keeps its numerals when the key changes, and moves to the new key.
+ * it (engine `formatProgression`). So the progression keeps its numerals when the key changes, and moves
+ * to the new key (chords after a key label stay in theirs).
  * Voicing is the four-part `voiceAnalysed` (chromatic chords resolve their tendency tones); MIDI export keeps that voicing and each
  * chord's length at the chosen tempo.
  */
 import { useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useServices } from '../../../app/useServices';
-import { formatKey, keyId, type KeyContext } from '../../../engine/key';
+import { formatKey, keyId, type KeyContext, parseKeyId, sameKey } from '../../../engine/key';
 import { nameNotes } from '../../../engine/namer';
 import { formatPitch, pitchToMidi } from '../../../engine/pitch';
 import {
+  changesKey,
   FUNCTION_NAMES,
   flowchartIssue,
+  formatProgression,
   voiceAnalysed,
   harmonicFunction,
   isCadentialSixFour,
@@ -30,20 +38,17 @@ import {
   progressionPalette,
 } from '../../../engine/progression';
 import { voiceProgression } from '../../../engine/voicing';
-import { romanLabel } from '../../../exercises/generators/harmony';
 import { stepsToNotes } from '../../../io/midi/midiFile';
 import { useInputStore } from '../../../state/inputStore';
 import { Button } from '../Button';
 import { LabelledStaff } from '../Lesson/LabelledStaff';
+import { chordLabels } from '../Lesson/voicedProgression';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { RomanNumeral } from '../RomanNumeral/RomanNumeral';
 import styles from './ProgressionBuilder.module.css';
 
 const MIN_BPM = 40;
 const MAX_BPM = 200;
-
-/** How a chord is written in the text: its numeral, and its length when it isn't one beat. */
-const written = (c: ProgressionChord) => (c.beats === 1 ? c.text : `${c.text}:${String(c.beats)}`);
 
 const appendTo = (text: string, chord: string) =>
   text.trim() === '' ? chord : `${text.trimEnd()} ${chord}`;
@@ -73,25 +78,28 @@ export function ProgressionBuilder({
   const chords = parsed.ok ? parsed.chords : lastGood;
   if (parsed.ok && parsed.chords !== lastGood) setLastGood(parsed.chords);
 
-  const palette = useMemo(() => progressionPalette(keyContext), [keyContext]);
+  const last = chords.at(-1);
+  // After a change of key, chords are added (and played chords named) in the new key.
+  const currentKeyId = keyId(last?.key ?? keyContext);
+  const currentKey = useMemo(() => parseKeyId(currentKeyId), [currentKeyId]);
+  const palette = useMemo(() => progressionPalette(currentKey), [currentKey]);
   const voiced = useMemo(() => voiceAnalysed(chords), [chords]);
   const steps = voiced.map((v) => v.map(pitchToMidi));
   const lengths = chords.map((c) => (c.beats * 60) / bpm);
-  const last = chords.at(-1);
   // I goes anywhere (book §9.4.1): marking every chord would say nothing. The cadential I⁶₄ goes to V.
   const fromTonic =
     last !== undefined &&
     last.analysis.degree === 1 &&
     last.analysis.applied === undefined &&
     !isCadentialSixFour(last.analysis);
-  const keyName = formatKey(keyContext);
-  const numerals = chords.map(written);
+  const keyName = formatKey(currentKey);
+  const modulates = changesKey(chords);
 
   const add = (chord: string) => {
     setText((t) => appendTo(t, chord));
   };
   const rewrite = (next: ProgressionChord[]) => {
-    setText(next.map(written).join(' '));
+    setText(formatProgression(next, keyContext));
   };
 
   // Played chords: the notes held when the last key went down (letting go one key at a time doesn't
@@ -110,10 +118,10 @@ export function ProgressionBuilder({
     if (notes.length > 0 && (prevNotes.length === 0 || !isSubset(notes, held))) setHeld(notes);
     if (notes.length === 0 && addAsPlayed && held.length >= 3) addPlayed(held);
   }
-  const heldName = useMemo(() => nameNotes(held, keyContext), [held, keyContext]);
+  const heldName = useMemo(() => nameNotes(held, currentKey), [held, currentKey]);
 
   function addPlayed(midis: readonly number[]) {
-    const result = nameNotes([...midis], keyContext);
+    const result = nameNotes([...midis], currentKey);
     if (result.kind === 'chord' && result.best.roman) {
       add(result.best.roman.text);
       setStatus(`Added ${result.best.roman.text} (${result.best.chord.symbol}).`);
@@ -132,11 +140,18 @@ export function ProgressionBuilder({
     .slice(1)
     .map((c, i) => {
       const prev = chords[i];
-      return prev ? flowchartIssue(prev.analysis, c.analysis) : null;
+      if (!prev) return null;
+      // Across a pivot, the flowchart goes on from the pivot's reading in the old key; a direct change
+      // of key (no pivot) starts the flowchart again.
+      if (c.pivot) return flowchartIssue(prev.analysis, c.pivot.analysis);
+      return sameKey(prev.key, c.key) ? flowchartIssue(prev.analysis, c.analysis) : null;
     })
     .filter((m): m is string => m !== null);
 
-  const title = `${numerals.join(' ')} in ${keyName}`;
+  const firstKey = chords[0]?.key ?? keyContext;
+  const title = modulates
+    ? `${formatProgression(chords, firstKey)} (${formatKey(firstKey)} to ${keyName})`
+    : `${formatProgression(chords, keyContext)} in ${keyName}`;
 
   return (
     <div className={styles.builder}>
@@ -157,7 +172,9 @@ export function ProgressionBuilder({
         <p id="progression-help" className={styles.muted}>
           Roman numerals with spaces between them: <code>I vi ii6 V7 I</code>. Figures go after the
           numeral (<code>V6/5</code>, <code>I6/4</code>), the chord it tonicizes after a slash (
-          <code>V7/V</code>), and a length in beats after a colon (<code>V7:2</code>).
+          <code>V7/V</code>), and a length in beats after a colon (<code>V7:2</code>). To change
+          key, write the new key (minor in lower case) and a colon: <code>C: I IV G: V7 I</code>. A
+          pivot chord goes right after it, old numeral = new: <code>C: I G: vi=ii V7 I</code>.
         </p>
         <p id="progression-error" className={styles.error} role="alert">
           {parsed.ok ? '' : parsed.error}
@@ -221,7 +238,7 @@ export function ProgressionBuilder({
             clef="grand"
             keySignature={keyContext}
             columns={voiced}
-            under={chords.map((c) => romanLabel(c.analysis))}
+            under={chordLabels(chords)}
             width={Math.max(320, 110 + 64 * chords.length)}
             label={`${title}: ${voiced.map((v) => v.map(formatPitch).join(' ')).join(' | ')}`}
           />
@@ -248,6 +265,13 @@ export function ProgressionBuilder({
                     <RomanNumeral analysis={c.analysis} />
                   </span>
                   <span>{c.chord.symbol}</span>
+                  {modulates && (i === 0 || !sameKey(chords[i - 1]?.key ?? c.key, c.key)) ? (
+                    <span className={styles.muted}>
+                      {c.pivot
+                        ? `pivot: ${c.pivot.analysis.text} in ${formatKey(c.pivot.key)} = ${c.analysis.text} in ${formatKey(c.key)}`
+                        : `in ${formatKey(c.key)}`}
+                    </span>
+                  ) : null}
                   <span className={styles.muted}>{fn ? FUNCTION_NAMES[fn] : 'no function'}</span>
                   {c.beats !== 1 ? <span className={styles.muted}>{c.beats} beats</span> : null}
                 </button>
@@ -282,7 +306,7 @@ export function ProgressionBuilder({
       ) : null}
 
       <section aria-labelledby="palette-h" className={styles.palette}>
-        <h3 id="palette-h">Add a chord</h3>
+        <h3 id="palette-h">Add a chord{modulates ? ` in ${keyName}` : ''}</h3>
         {last && fromTonic ? (
           <p className={styles.muted}>After the tonic, the flowchart can go to any chord.</p>
         ) : last ? (
