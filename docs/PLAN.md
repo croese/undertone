@@ -457,6 +457,10 @@ updated guides (§10b), and a pull request (§10a).
 - M6b (from the review of M6a): name vii°7 in major (B–D–F–A♭ in C) as a chord borrowed from minor.
   `mixtureReading` only checks natural minor, so it misses borrowed chords that use minor's raised 7̂. *Done in
   M6b.*
+- M6c (from the re-review of M6b): `displayedAccidentals` (`engine/notation.ts`) judges each chord on its own, so
+  a note that returns to the key signature after an altered note on the same line or space gets no ♮ (lesson
+  21.7: G♯2 then G2, F♯2 then F2 in the bass). Show a ♮ (a courtesy accidental is fine) when the previous chord
+  altered that line or space, at least in lesson examples and widgets. Test it with the 21.7 example.
 
 ### M7 — Voice-leading checker (Ch. 26–30)
 - Extend StaffEntry to 4-part SATB on a grand staff (mouse + "play a chord on KeyStep → assign voices by register").
@@ -467,6 +471,9 @@ updated guides (§10b), and a pull request (§10a).
 - From the review of M6a: `voiceProgression` doubles the leading tone in V⁶ and V⁶/x (the six-four drill's
   V – V⁶ – V⁶₄, the progression builder's V⁶/V). The checker should flag a doubled leading tone, and the
   voicing should avoid it (M6a's tendency-tone option does this only for the secondary chord itself).
+- From the re-review of M6b: root-position vii° doubles the leading tone too (I – vii° – I, heard in
+  `mixture.borrowed` level 2). Fix it together with the V⁶ doubling above: never double the leading tone, in
+  vii° (double its 3rd, 2̂) as in V⁶.
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).
