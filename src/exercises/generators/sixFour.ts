@@ -22,8 +22,14 @@ import { parseWith } from './shared';
 export const SIX_FOUR_KINDS = ['cadential', 'passing', 'pedal', 'arpeggiated'] as const;
 export type SixFourKind = (typeof SIX_FOUR_KINDS)[number];
 
-/** Patterns per kind, in major and minor; the six-four is the chord at `at`. */
-const PATTERNS: Record<SixFourKind, { major: string[][]; minor: string[][]; at: number[] }> = {
+/**
+ * Patterns per kind, in major and minor; the six-four is the chord at `at`. `top` (chord-tone index:
+ * 0 root, 1 3rd) puts that note of the last chord in the soprano, for a second voicing of one pattern.
+ */
+const PATTERNS: Record<
+  SixFourKind,
+  { major: string[][]; minor: string[][]; at: number[]; top?: number[] }
+> = {
   cadential: {
     major: [
       ['IV', 'I6/4', 'V', 'I'],
@@ -46,16 +52,18 @@ const PATTERNS: Record<SixFourKind, { major: string[][]; minor: string[][]; at: 
     ],
     at: [1, 1],
   },
+  // Not V – I⁶₄ – V: that six-four also comes before V over the same bass, so it would be cadential too.
   pedal: {
     major: [
       ['I', 'IV6/4', 'I'],
-      ['V', 'I6/4', 'V'],
+      ['I', 'IV6/4', 'I'],
     ],
     minor: [
       ['i', 'iv6/4', 'i'],
-      ['V', 'i6/4', 'V'],
+      ['i', 'iv6/4', 'i'],
     ],
     at: [1, 1],
+    top: [0, 1],
   },
   arpeggiated: {
     major: [
@@ -111,10 +119,14 @@ function generate(rng: Rng, params: SixFourParams, mode: Mode): Question<SixFour
   const numerals = (pattern[key.mode][index] ?? []).slice();
   const at = pattern.at[index] ?? 1;
   const chords = numerals.map((n) => parseRoman(n, key) as ChordId);
-  const voicings = voiceProgression(chords);
+  const top = pattern.top?.[index];
+  const voicings = voiceProgression(
+    chords,
+    top === undefined ? undefined : chords[chords.length - 1]?.tones[top],
+  );
   const data: SixFourData = { key, kind, numerals, at, voicings };
   return {
-    id: `${keyId(key)}-${numerals.join('_')}-${mode}`,
+    id: `${keyId(key)}-${numerals.join('_')}${top === undefined ? '' : `-${String(top)}`}-${mode}`,
     generator: sixFourGenerator.id,
     mode,
     prompt:
