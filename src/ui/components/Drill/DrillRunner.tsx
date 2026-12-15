@@ -10,6 +10,7 @@ import { useInputStore } from '../../../state/inputStore';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
+import { MelodyAnswer } from './MelodyAnswer';
 import { MODE_INFO } from './modes';
 import { PlayAnswer } from './PlayAnswer';
 import { playRange } from './playRange';
@@ -191,6 +192,16 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(events) => {
             onAnswer({ kind: 'rhythm', events });
+          }}
+        />
+      );
+    case 'melody':
+      return (
+        <MelodyAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(columns, events) => {
+            onAnswer({ kind: 'melody', columns, events });
           }}
         />
       );

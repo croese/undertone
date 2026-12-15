@@ -1,0 +1,37 @@
+{
+  "id": "melody.dictation",
+  "title": "Melodic dictation",
+  "description": "A cadence sets the key, then a short melody plays: write it on the staff (or play it back). The first note is given; later tiers add the rhythm.",
+  "chapter": 4,
+  "section": "4.2",
+  "order": 4,
+  "generator": "melodicDictation",
+  "modes": ["hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Four or five notes by step, in major",
+      "params": {}
+    },
+    {
+      "label": "Leaps, and minor keys",
+      "params": { "leaps": true, "keyModes": ["major", "minor"] }
+    },
+    {
+      "label": "With rhythm: quarters, eighths and halves in one bar",
+      "params": {
+        "leaps": true,
+        "keyModes": ["major", "minor"],
+        "rhythm": { "signatures": ["3/4", "4/4"] }
+      }
+    },
+    {
+      "label": "Two bars, with dotted notes",
+      "params": {
+        "leaps": true,
+        "keyModes": ["major", "minor"],
+        "rhythm": { "signatures": ["3/4", "4/4"], "level": 2, "bars": 2 }
+      }
+    }
+  ]
+}

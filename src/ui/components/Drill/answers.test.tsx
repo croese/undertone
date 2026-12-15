@@ -6,9 +6,13 @@ import type { MidiService } from '../../../io/midi/MidiService';
 import type { CheckResult } from '../../../exercises/framework/types';
 import { summary } from '../../../test/srsFixtures';
 import { testServices } from '../../../test/renderApp';
+import { key } from '../../../engine/key';
+import { parsePitch } from '../../../engine/pitch';
+import { formatRhythm, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
+import { MelodyAnswer } from './MelodyAnswer';
 import { SessionSummary } from './SessionSummary';
 import { StepsAnswer } from './StepsAnswer';
 
@@ -154,6 +158,41 @@ describe('KeySignatureAnswer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     fireEvent.click(screen.getByRole('button', { name: /Check/ }));
     expect(onAnswer).toHaveBeenLastCalledWith([]);
+  });
+});
+
+describe('MelodyAnswer', () => {
+  it('writes notes with their rhythm after the given first note, then checks with Enter', () => {
+    const onAnswer = vi.fn();
+    withServices(
+      <MelodyAnswer
+        spec={{
+          kind: 'melody',
+          clef: 'treble',
+          keySignature: key('G', 'major'),
+          timeSignature: parseTimeSignature('3/4'),
+          bars: 1,
+          given: [parsePitch('B4')],
+          givenRhythm: parseRhythm('q'),
+        }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const entry = screen.getByRole('group', { name: 'Your melody' });
+    fireEvent.focus(entry);
+    // A, then G, made a half note (number key 6 picks the half note for the selected note), in G major.
+    fireEvent.keyDown(entry, { key: 'a' });
+    fireEvent.keyDown(entry, { key: 'g' });
+    fireEvent.keyDown(entry, { key: '6' });
+    fireEvent.keyDown(entry, { key: 'Enter' });
+    const [columns, events] = onAnswer.mock.calls[0] as [unknown[][], never];
+    expect(columns.map((c) => c[0])).toEqual([
+      parsePitch('B4'),
+      parsePitch('A4'),
+      parsePitch('G4'),
+    ]);
+    expect(formatRhythm(events)).toBe('q q h');
   });
 });
 

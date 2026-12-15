@@ -16,6 +16,7 @@ const TOPICS: Record<string, string> = {
   rhythmNotation: 'Rhythm notation errors',
   rhythmWriting: 'Writing rhythms',
   rhythmDictation: 'Rhythmic dictation',
+  melodicDictation: 'Melodic dictation',
   tapping: 'Tapping rhythms',
   function: 'Harmonic function',
   flowchart: 'Completing progressions',
@@ -23,6 +24,7 @@ const TOPICS: Record<string, string> = {
   figures: 'Figured bass',
   sixFour: 'Six-four chords',
   secondary: 'Secondary chords',
+  chromatic: 'Borrowed and chromatic chords',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */
