@@ -227,6 +227,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/sixFour.ts` | Cadential, passing, pedal or arpeggiated six-four, from a short progression on the staff or by ear. |
 | `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
 | `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
+| `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
 
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
@@ -338,7 +339,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   progression, with the borrowed notes as degrees), `NeapolitanExplorer` (N⁶ against ii⁶ and iv in a cadence, to
   V or through the cadential six-four) and `AugmentedSixthBuilder` (It, Fr, Ger and EnGer built from ♭6̂ and ♯4̂,
   resolved, and the German sixth heard as V⁷ of ♭II), on `voicedProgression.ts` (numerals voiced with
-  `voiceAnalysed`, labelled).
+  `voiceAnalysed`, labelled); M6c adds `PivotFinder` (two keys, their relation, every pivot by kind, a voiced
+  modulation through the chosen one, and a link that opens it in the progression builder). A label with a line
+  break stacks two lines under the staff (a pivot's two numerals; `vi=G: ii` in MDX).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
   `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
@@ -478,7 +481,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Tapping and latency calibration, rhythm in StaffEntry, writing and dictation drills, ch. 4 placement (M5b) | **built** |
 | Harmony part 1: progression and function, figured bass, secondary chords, progression builder, lessons (ch. 9, 16–18) (M6a) | **built** |
 | Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
-| Harmony part 3: modulation, pivot-chord finder (M6c) | planned |
+| Harmony part 3: modulation, pivot-chord finder (M6c) | built |
 | Voice-leading checker (M7) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

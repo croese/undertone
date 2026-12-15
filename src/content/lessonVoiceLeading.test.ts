@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * The four-part examples in the harmony lessons (ch. 9 and 16–21) follow the part-writing rules they
+ * The four-part examples in the harmony lessons (ch. 9 and 16–23) follow the part-writing rules they
  * teach (book ch. 26): no parallel 5ths or octaves, no augmented 2nd in a voice. Pop examples that plane
  * on purpose (§9.6) are allowed.
  */
@@ -14,7 +14,7 @@ import { displayedAccidentals } from '../engine/notation';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
 const lessons: Record<string, string> = Object.fromEntries(
-  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21'].flatMap((chapter) =>
+  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23'].flatMap((chapter) =>
     readdirSync(join(lessonDir, chapter))
       .filter((f) => f.endsWith('.mdx'))
       .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),

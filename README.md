@@ -30,6 +30,19 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 6, part 3)
+
+- **Chapters 22–23** (_Course_): 10 lessons on modulation: tonicization or modulation, closely related keys,
+  diatonic and chromatic pivot chords, finding the new key, modulation without a pivot, and enharmonic modulation
+  (V⁷ = Ger⁺⁶, the diminished seventh in four keys, the augmented triad in three).
+- **Pivot-chord finder** (lessons 22.4, 22.6, 23.2, 23.3): pick two keys and see every chord they share, hear a
+  modulation through it, and open it in the progression builder.
+- **Progression builder** (_Sandbox_ → Progressions): change key on the way. Type `C: I G: vi=ii V7 I` (a key
+  name and a colon, minor in lower case; a pivot as old=new).
+- **Modulation drills** (_Drills_ → Chapters 22–23): closely related keys (read, and write a signature), find the
+  new key or the pivot, hear where a modulation went, and enharmonic pivots.
+- **Placement test**: now goes on into chapters 22–23.
+
 ## What to try (milestone 6, part 2)
 
 - **Chapters 19–21** (_Course_): 14 lessons on mode mixture, the Picardy third, the Neapolitan and augmented
