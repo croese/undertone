@@ -11,7 +11,7 @@
  */
 
 import { intervalSemitones, parseInterval, type SpelledInterval, transpose } from './interval';
-import { C_MAJOR, isInKey, type KeyContext } from './key';
+import { C_MAJOR, degreeNote, isInKey, type KeyContext } from './key';
 import {
   formatPitchName,
   MAX_ACCIDENTAL,
@@ -43,7 +43,14 @@ export type ChordQuality =
   | 'augMaj7'
   | 'dom7sus4'
   | 'maj6'
-  | 'min6';
+  | 'min6'
+  /** Lead-sheet "A7(♭5)": how the book writes a French augmented sixth as a symbol (§21.4). */
+  | 'dom7b5'
+  /** Augmented sixth chords (book ch. 21), spelled from ♭6̂: they exist only in a key (see `AUGMENTED_SIXTHS`). */
+  | 'it6'
+  | 'fr6'
+  | 'ger6'
+  | 'enGer6';
 
 interface ChordTemplate {
   quality: ChordQuality;
@@ -55,6 +62,11 @@ interface ChordTemplate {
    * after them when the same notes fit both (C–E–G–A is Am7/C first, then C6).
    */
   rank: number;
+  /**
+   * Only read in a key, from written notes spelled this way (the augmented sixths): their notes alone are
+   * a dominant seventh or 7(♭5), which is how they're named without a key.
+   */
+  keyed?: boolean;
 }
 
 const TEMPLATES: readonly ChordTemplate[] = [
@@ -76,7 +88,26 @@ const TEMPLATES: readonly ChordTemplate[] = [
   // Added-sixth chords (lead-sheet "C6", "Cm6"): same notes as a seventh chord on the 6th.
   { quality: 'maj6', intervals: ['P1', 'M3', 'P5', 'M6'], suffix: '6', rank: 1 },
   { quality: 'min6', intervals: ['P1', 'm3', 'P5', 'M6'], suffix: 'm6', rank: 1 },
+  { quality: 'dom7b5', intervals: ['P1', 'M3', 'd5', 'm7'], suffix: '7(♭5)', rank: 1 },
+  // Augmented sixths from ♭6̂ (A♭ in C): It = ♭6̂ 1̂ ♯4̂, Fr adds 2̂, Ger adds ♭3̂, EnGer spells it ♯2̂ (§21.2).
+  // Their symbols are the book's lead-sheet forms (§21.4): A♭7(no5), A♭7(♭5), A♭7.
+  { quality: 'it6', intervals: ['P1', 'M3', 'A6'], suffix: '7(no5)', rank: 2, keyed: true },
+  { quality: 'fr6', intervals: ['P1', 'M3', 'A4', 'A6'], suffix: '7(♭5)', rank: 2, keyed: true },
+  { quality: 'ger6', intervals: ['P1', 'M3', 'P5', 'A6'], suffix: '7', rank: 2, keyed: true },
+  { quality: 'enGer6', intervals: ['P1', 'M3', 'AA4', 'A6'], suffix: '7', rank: 2, keyed: true },
 ];
+
+/** The augmented sixth chords, in the book's order (§21.2). */
+export const AUGMENTED_SIXTHS = [
+  'it6',
+  'fr6',
+  'ger6',
+  'enGer6',
+] as const satisfies readonly ChordQuality[];
+
+export function isAugmentedSixth(quality: ChordQuality): boolean {
+  return (AUGMENTED_SIXTHS as readonly ChordQuality[]).includes(quality);
+}
 
 const TEMPLATE_BY_QUALITY = new Map(TEMPLATES.map((t) => [t.quality, t]));
 
@@ -93,7 +124,9 @@ export function isSixthChord(quality: ChordQuality): boolean {
 }
 
 export function isSeventhChord(quality: ChordQuality): boolean {
-  return template(quality).intervals.length === 4 && !isSixthChord(quality);
+  return (
+    template(quality).intervals.length === 4 && !isSixthChord(quality) && !isAugmentedSixth(quality)
+  );
 }
 
 export function isSusChord(quality: ChordQuality): boolean {
@@ -134,11 +167,11 @@ export function chordTones(root: PitchName, quality: ChordQuality): PitchName[] 
 
 /** Sus and sixth chords are lead-sheet chords: no figured bass or Roman numeral in the book's system. */
 export function isLeadSheetOnly(quality: ChordQuality): boolean {
-  return isSusChord(quality) || isSixthChord(quality);
+  return isSusChord(quality) || isSixthChord(quality) || quality === 'dom7b5';
 }
 
 export function figuredBassFor(quality: ChordQuality, inversion: number): string {
-  if (isLeadSheetOnly(quality)) return '';
+  if (isLeadSheetOnly(quality) || isAugmentedSixth(quality)) return '';
   if (isSeventhChord(quality)) return ['7', '6/5', '4/3', '4/2'][inversion] ?? '';
   return ['', '6', '6/4'][inversion] ?? '';
 }
@@ -210,6 +243,10 @@ const SUFFIX_ALIASES: Record<string, ChordQuality> = {
   '6': 'maj6',
   m6: 'min6',
   min6: 'min6',
+  '7(♭5)': 'dom7b5',
+  '7(b5)': 'dom7b5',
+  '7♭5': 'dom7b5',
+  '7b5': 'dom7b5',
 };
 
 /**
@@ -289,6 +326,7 @@ export function identifyChord(
   const candidates: Candidate[] = [];
   for (const rootPc of pcs) {
     for (const t of TEMPLATES) {
+      if (t.keyed) continue;
       const offsets = t.intervals.map((i) => mod(intervalSemitones(parseInterval(i)), 12));
       const relative = new Set(pcs.map((pc) => mod(pc - rootPc, 12)));
       // Only a *perfect* 5th can be left out: in +7, ø7 or °7 the altered 5th is what defines the chord.
@@ -301,6 +339,8 @@ export function identifyChord(
     }
   }
 
+  if (key && spelled)
+    candidates.push(...augmentedSixthCandidates(key, pcs, midis, bassMidi, spelled));
   candidates.sort(compareCandidates);
   const seen = new Set<string>();
   const out: ChordId[] = [];
@@ -314,8 +354,35 @@ export function identifyChord(
   return out;
 }
 
+/** ♭6̂ of a key: the lowered 6̂ in major, 6̂ itself in minor (book §21.1). */
+export function loweredSixth(key: KeyContext): PitchName {
+  const sixth = degreeNote(key, 6);
+  return key.mode === 'major' ? { ...sixth, accidental: sixth.accidental - 1 } : sixth;
+}
+
+/**
+ * Written notes spelled as one of the key's augmented sixth chords (A♭–C–F♯ in C): that reading, which
+ * keeps their spelling. The enharmonic German sixth belongs to major keys only (§21.2).
+ */
+function augmentedSixthCandidates(
+  key: KeyContext,
+  pcs: readonly number[],
+  midis: readonly number[],
+  bassMidi: number,
+  spelled: readonly Pitch[],
+): Candidate[] {
+  const root = loweredSixth(key);
+  return TEMPLATES.filter((t) => t.keyed && (t.quality !== 'enGer6' || key.mode === 'major'))
+    .filter((t) => {
+      const tonePcs = new Set(chordTones(root, t.quality).map(pitchClass));
+      return tonePcs.size === pcs.length && pcs.every((pc) => tonePcs.has(pc));
+    })
+    .map((t) => buildCandidate(root, t, [], midis, bassMidi, spelled, key))
+    .filter((c): c is Candidate => c !== null && c.spellingMatches);
+}
+
 /** Chords whose notes divide the octave evenly, so any of them can be the root (book ch. 6, 8). */
-const SYMMETRIC: ReadonlySet<ChordQuality> = new Set<ChordQuality>(['aug', 'dim7']);
+const SYMMETRIC: ReadonlySet<ChordQuality> = new Set<ChordQuality>(['aug', 'dim7', 'dom7b5']);
 
 /**
  * Drop readings that are technically possible but not useful (sorted candidates in, same order out):
@@ -438,6 +505,11 @@ const QUALITY_NAMES: Record<ChordQuality, string> = {
   dom7sus4: 'dominant seventh sus4',
   maj6: 'major sixth (added sixth)',
   min6: 'minor sixth (added sixth)',
+  dom7b5: 'dominant seventh with a flat 5th',
+  it6: 'Italian augmented sixth',
+  fr6: 'French augmented sixth',
+  ger6: 'German augmented sixth',
+  enGer6: 'enharmonic German augmented sixth',
 };
 
 export function chordQualityName(quality: ChordQuality): string {
@@ -446,6 +518,10 @@ export function chordQualityName(quality: ChordQuality): string {
 
 /** "root position", "first inversion (3rd in the bass)" … (book ch. 6.3, 8.2). */
 export function inversionName(chord: Pick<ChordId, 'quality' | 'inversion'>): string {
+  // An augmented sixth isn't a stack of thirds: its usual position has ♭6̂ in the bass (book §21.1).
+  if (isAugmentedSixth(chord.quality)) {
+    return chord.inversion === 0 ? '♭6̂ in the bass' : 'another note than ♭6̂ in the bass';
+  }
   if (chord.inversion === 0) return 'root position';
   const ordinals = ['', 'first', 'second', 'third'];
   let member: string | undefined = MEMBER_NAMES[chord.inversion];

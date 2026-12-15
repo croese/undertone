@@ -1,0 +1,30 @@
+{
+  "id": "neapolitan",
+  "title": "The Neapolitan",
+  "description": "N6: a major triad on ♭2̂, usually with 4̂ in the bass, on its way to V.",
+  "chapter": 20,
+  "section": "20.1",
+  "order": 1,
+  "generator": "chromatic",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "N6 in minor keys",
+      "params": { "keyModes": ["minor"], "chords": ["N6"], "compare": ["iv6", "ii°6"] }
+    },
+    {
+      "label": "N6 and N, major and minor",
+      "params": { "chords": ["N6", "N"], "compare": ["iv6", "ii°6", "IV6", "ii6", "iv"] }
+    },
+    {
+      "label": "Every position, more keys",
+      "params": {
+        "maxKeyAccidentals": 5,
+        "chords": ["N6", "N", "N6/4"],
+        "compare": ["iv6", "ii°6", "iiø6/5", "ii6"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

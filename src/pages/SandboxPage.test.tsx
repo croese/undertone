@@ -318,10 +318,13 @@ describe('Sandbox progression builder', () => {
     release(74);
     release(67, 71);
     expect(chordNames()).toEqual(['V7/V', 'V']);
-    hold(61, 65, 68); // D♭ F A♭ (the Neapolitan, which comes in M6b): no numeral yet
-    release(61, 65, 68);
+    hold(65, 68, 73); // F A♭ D♭: the Neapolitan in first inversion
+    release(65, 68, 73);
+    expect(chordNames()).toEqual(['V7/V', 'V', 'N6']);
+    hold(66, 70, 73); // F♯ A♯ C♯: nothing in C major
+    release(66, 70, 73);
     expect(screen.getByText(/has no Roman numeral in C major/)).toBeInTheDocument();
-    expect(chordNames()).toEqual(['V7/V', 'V']);
+    expect(chordNames()).toEqual(['V7/V', 'V', 'N6']);
 
     await user.selectOptions(screen.getByLabelText('Key'), 'G-major');
     expect(screen.getByRole('button', { name: 'Play V7/V' })).toHaveTextContent('A7');

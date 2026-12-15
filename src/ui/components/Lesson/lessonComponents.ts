@@ -4,6 +4,7 @@
  * that shows up in CI.
  */
 import type { MDXComponents } from 'mdx/types';
+import { AugmentedSixthBuilder } from './AugmentedSixthBuilder';
 import { CadencePlayer } from './CadencePlayer';
 import { ChordExplorer } from './ChordExplorer';
 import { ChordNamer } from './ChordNamer';
@@ -15,6 +16,8 @@ import { HarmonicFlowchart } from './HarmonicFlowchart';
 import { IntervalExplorer } from './IntervalExplorer';
 import { Keys } from './Keys';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
+import { MixturePalette } from './MixturePalette';
+import { NeapolitanExplorer } from './NeapolitanExplorer';
 import { NoteExplorer } from './NoteExplorer';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
@@ -22,6 +25,7 @@ import { TonicizationVisualizer } from './TonicizationVisualizer';
 import { Metronome } from '../Rhythm/Metronome';
 
 export const LESSON_COMPONENTS: MDXComponents = {
+  AugmentedSixthBuilder,
   CadencePlayer,
   ChordExplorer,
   ChordNamer,
@@ -34,6 +38,8 @@ export const LESSON_COMPONENTS: MDXComponents = {
   Keys,
   KeySignatureExplorer,
   Metronome,
+  MixturePalette,
+  NeapolitanExplorer,
   NoteExplorer,
   RhythmExample,
   ScaleBuilder,

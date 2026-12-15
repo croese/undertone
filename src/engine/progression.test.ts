@@ -1,4 +1,6 @@
-import { key, type KeyContext } from './key';
+import { allKeys, formatKey, key, type KeyContext, parseKeyId } from './key';
+import { type Pitch, pitchToMidi, samePitchName } from './pitch';
+import { parallelPerfects, voiceProgression } from './voicing';
 import {
   circleOfFifths,
   flowchartIssue,
@@ -6,10 +8,16 @@ import {
   isCadentialSixFour,
   parseProgression,
   progressionPalette,
+  voiceAnalysed,
 } from './progression';
 import { parseRoman, romanNumeral } from './roman';
 
+const must = <T>(x: T | undefined): T => {
+  if (x === undefined) throw new Error('missing');
+  return x;
+};
 const C = key('C', 'major');
+const aMinor = key('A', 'minor');
 const a = (text: string, k = C) => {
   const chord = parseRoman(text, k);
   const analysis = chord && romanNumeral(chord, k);
@@ -86,6 +94,28 @@ describe('flowchartIssue', () => {
     expect(issue('I6/4', 'I')).toBe('The cadential I6/4 goes to V.');
   });
 
+  it('leads the Neapolitan and augmented sixths to V, as chromatic pre-dominants (§21.8)', () => {
+    const m = (from: string, to: string) => flowchartIssue(a(from, aMinor), a(to, aMinor));
+    for (const [from, to] of [
+      ['i', 'N6'],
+      ['iv6', 'Ger+6'],
+      ['N6', 'V'],
+      ['N6', 'i6/4'],
+      ['N6', 'vii°7/V'],
+      ['Ger+6', 'i6/4'],
+      ['It+6', 'V7'],
+      ['N6', 'Ger+6'],
+    ]) {
+      expect(m(from as string, to as string), `${String(from)} → ${String(to)}`).toBeNull();
+    }
+    expect(m('N6', 'i')).toBe('N6 leads to V (or the cadential I6/4).');
+    expect(m('V', 'Ger+6')).toBe(
+      'V → Ger+6 goes against the usual flow (dominant → pre-dominant).',
+    );
+    expect(harmonicFunction(a('Fr+6', aMinor))).toBe('predominant');
+    expect(harmonicFunction(a('N6', aMinor))).toBe('predominant');
+  });
+
   it('lets a secondary chord reach V through the cadential six-four', () => {
     expect(issue('V7/V', 'I6/4')).toBeNull();
     expect(issue('vii°7/V', 'I6/4')).toBeNull();
@@ -139,6 +169,13 @@ describe('parseProgression', () => {
     expect(p.ok && p.chords.map((c) => c.chord.symbol)).toEqual(['C', 'D7', 'G', 'C']);
   });
 
+  it('reads a major tonic at the end of a minor progression as the Picardy third (§19.5)', () => {
+    const p = parseProgression('i iv V I', aMinor);
+    expect(p.ok && p.chords.map((c) => c.analysis.text)).toEqual(['i', 'iv', 'V', 'I']);
+    const q = parseProgression('i I iv V i', aMinor);
+    expect(q.ok && q.chords[1]?.analysis.text).toBe('V/iv');
+  });
+
   it('says why a numeral it can build has no name', () => {
     const result = parseProgression('I viiø7/ii V', C);
     expect(result.ok).toBe(false);
@@ -172,8 +209,10 @@ describe('progressionPalette', () => {
       Inversions: ['I6', 'ii6', 'IV6', 'I6/4', 'V6/5', 'V4/2'],
       'Secondary dominants': ['V7/ii', 'V7/iii', 'V7/IV', 'V7/V', 'V7/vi'],
       'Secondary leading-tone chords': ['vii°7/ii', 'vii°7/iii', 'vii°7/IV', 'vii°7/V', 'vii°7/vi'],
-      'Borrowed from minor': ['iv', '♭III', '♭VI', '♭VII'],
+      'Neapolitan and augmented sixths': ['N6', 'It+6', 'Fr+6', 'Ger+6', 'EnGer+6'],
+      'Borrowed from minor': ['iv', 'ii°', 'iiø7', '♭III', '♭VI', '♭VII', 'vii°7'],
     });
+    expect(texts(a)['Neapolitan and augmented sixths']).toEqual(['N6', 'It+6', 'Fr+6', 'Ger+6']);
   });
 
   it('adds the subtonic in minor and leaves out secondary chords that are diatonic', () => {
@@ -193,5 +232,73 @@ describe('progressionPalette', () => {
         }
       }
     }
+  });
+});
+
+describe('voiceAnalysed (chromatic chords with their tendency tones)', () => {
+  const voiced = (text: string, k: KeyContext) => {
+    const p = parseProgression(text, k);
+    if (!p.ok) throw new Error(p.error);
+    return { chords: p.chords, v: voiceAnalysed(p.chords) };
+  };
+
+  it.each([
+    ['i iv6 Ger+6 i6/4 V i', 'C-minor'],
+    ['i It+6 V i', 'C-minor'],
+    ['i Fr+6 V i', 'G-minor'],
+    ['I EnGer+6 I6/4 V I', 'C-major'],
+    ['I Ger+6 I6/4 V7 I', 'E♭-major'],
+  ])('resolves %s (%s): ♯4̂ up and ♭6̂ down to 5̂, without parallels', (text, id) => {
+    const k = parseKeyId(id);
+    const { chords, v } = voiced(text, k);
+    const at = chords.findIndex((c) => c.analysis.chromatic === 'augmentedSixth');
+    const [from = [], to = []] = [v[at], v[at + 1]];
+    const sixth = must(chords[at]).chord;
+    from.forEach((p, i) => {
+      const move = pitchToMidi(to[i] as Pitch) - pitchToMidi(p);
+      if (samePitchName(p, sixth.tones[0] as Pitch)) expect(move).toBe(-1);
+      if (samePitchName(p, sixth.tones[sixth.tones.length - 1] as Pitch)) expect(move).toBe(1);
+    });
+    for (let i = 1; i < v.length; i++) {
+      expect(parallelPerfects(must(v[i - 1]).map(pitchToMidi), must(v[i]).map(pitchToMidi))).toBe(
+        0,
+      );
+    }
+  });
+
+  it('never moves ♭2̂ up to ♮2̂ in an upper voice, in any key, position or continuation', () => {
+    const rises: string[] = [];
+    for (const mode of ['major', 'minor'] as const) {
+      for (const k of allKeys(mode)) {
+        const I = mode === 'major' ? 'I' : 'i';
+        for (const n of ['N', 'N6', 'N6/4']) {
+          for (const after of ['V', 'V7', `${I}6/4 V`, 'vii°7/V V']) {
+            const text = `${I} ${n} ${after} ${I}`;
+            const { chords, v } = voiced(text, k);
+            const flat2 = must(chords[1]).chord.root;
+            must(v[1]).forEach((p, i) => {
+              const q = must(v[2])[i] as Pitch;
+              if (
+                i > 0 &&
+                samePitchName(p, flat2) &&
+                q.letter === p.letter &&
+                pitchToMidi(q) > pitchToMidi(p)
+              ) {
+                rises.push(`${formatKey(k)}: ${text}`);
+              }
+            });
+          }
+        }
+      }
+    }
+    expect(rises).toEqual([]);
+  });
+
+  it('doubles the bass of N6, and leaves diatonic progressions voiced as before', () => {
+    const { v } = voiced('i N6 V i', key('A', 'minor'));
+    expect(must(v[1]).filter((p) => p.letter === 'D')).toHaveLength(2);
+    const p = parseProgression('I IV V I', C);
+    if (!p.ok) throw new Error(p.error);
+    expect(voiceAnalysed(p.chords)).toEqual(voiceProgression(p.chords.map((c) => c.chord)));
   });
 });

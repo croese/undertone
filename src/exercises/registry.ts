@@ -5,8 +5,10 @@
 import type { Generator } from './framework/types';
 import { cadenceGenerator } from './generators/cadence';
 import { chordGenerator } from './generators/chord';
+import { chromaticGenerator } from './generators/chromatic';
 import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
+import { melodicDictationGenerator } from './generators/melodicDictation';
 import { meterGenerator } from './generators/meter';
 import { noteGenerator } from './generators/note';
 import { noteValueGenerator } from './generators/noteValue';
@@ -41,10 +43,12 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     rhythmHearingGenerator,
     rhythmTapGenerator,
     rhythmWriteGenerator,
+    melodicDictationGenerator,
     functionGenerator,
     progressionGenerator,
     figuredBassGenerator,
     sixFourGenerator,
     secondaryGenerator,
+    chromaticGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

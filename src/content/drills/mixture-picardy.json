@@ -1,0 +1,15 @@
+{
+  "id": "mixture.picardy",
+  "title": "The Picardy third",
+  "description": "A minor-key progression ends on a tonic chord: minor, or major with its 3rd raised (the Picardy third)?",
+  "chapter": 19,
+  "section": "19.5",
+  "order": 2,
+  "generator": "chromatic",
+  "modes": ["hear"],
+  "params": { "keyModes": ["minor"], "chords": ["I"], "compare": ["i"] },
+  "tiers": [
+    { "label": "Minor keys", "params": {} },
+    { "label": "More keys", "params": { "maxKeyAccidentals": 6 } }
+  ]
+}

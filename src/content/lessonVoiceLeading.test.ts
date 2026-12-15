@@ -1,18 +1,18 @@
 /// <reference types="node" />
 /**
- * The four-part examples in the harmony lessons (ch. 9 and 16–18) follow the part-writing rules they
+ * The four-part examples in the harmony lessons (ch. 9 and 16–21) follow the part-writing rules they
  * teach (book ch. 26): no parallel 5ths or octaves, no augmented 2nd in a voice. Pop examples that plane
  * on purpose (§9.6) are allowed.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseColumns } from '../ui/components/Lesson/notesText';
-import { pitchToMidi } from '../engine/pitch';
+import { type Pitch, pitchToMidi } from '../engine/pitch';
 import { augmentedSeconds, parallelPerfects } from '../engine/voicing';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
 const lessons: Record<string, string> = Object.fromEntries(
-  ['ch09', 'ch16', 'ch17', 'ch18'].flatMap((chapter) =>
+  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21'].flatMap((chapter) =>
     readdirSync(join(lessonDir, chapter))
       .filter((f) => f.endsWith('.mdx'))
       .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),
@@ -39,7 +39,7 @@ const examples: Found[] = Object.entries(lessons).flatMap(([path, text]) => {
 
 describe('harmony lesson examples', () => {
   it('finds the examples', () => {
-    expect(Object.keys(lessons).length).toBeGreaterThanOrEqual(20);
+    expect(Object.keys(lessons).length).toBeGreaterThanOrEqual(34);
     expect(examples.length).toBeGreaterThan(20);
   });
 
@@ -62,5 +62,49 @@ describe('harmony lesson examples', () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+});
+
+/** The examples found by part of their caption. */
+function exampleWith(caption: string): Pitch[][] {
+  const found = examples.find((e) => e.example.includes(caption));
+  if (!found) throw new Error(`No example captioned "${caption}"`);
+  return parseColumns(found.notes);
+}
+
+/** How each voice moves from chord `i` to the next, in semitones, from the bass up. */
+function moves(columns: Pitch[][], i: number): number[] {
+  const [a = [], b = []] = [columns[i], columns[i + 1]];
+  return a.map((p, v) => pitchToMidi(b[v] as Pitch) - pitchToMidi(p));
+}
+
+describe('tendency tones in the chromatic lesson examples (review of M6b)', () => {
+  it('V–vi and V–♭VI: the bass rises by step, the leading tone rises to 1̂, the others fall', () => {
+    for (const caption of ['V to vi.', 'V to ♭VI, A♭ major.']) {
+      const cols = exampleWith(caption);
+      const at = cols.length - 2;
+      const [bass, ...upper] = moves(cols, at);
+      expect(bass === 1 || bass === 2).toBe(true);
+      const v = cols[at] as Pitch[];
+      upper.forEach((m, i) => {
+        if (v[i + 1]?.letter === 'B') expect(m).toBe(1);
+        else expect(m).toBeLessThanOrEqual(0);
+      });
+    }
+  });
+
+  it('ii°⁶–V⁷ in E♭ major: C♭ falls to B♭ in the same voice', () => {
+    const cols = exampleWith('C♭ (♭6̂) in ii°⁶');
+    const from = cols[1] as Pitch[];
+    const v = from.findIndex((p) => p.letter === 'C' && p.accidental === -1);
+    expect(v).toBeGreaterThan(0);
+    expect(moves(cols, 1)[v]).toBe(-1);
+  });
+
+  it('the lament bass in 21.7 falls by half steps from 1̂ to 5̂', () => {
+    const bass = exampleWith('falls by half steps').map((c) => pitchToMidi(c[0] as Pitch));
+    expect(bass.slice(0, 6).map((m, i) => (i === 0 ? 0 : m - (bass[i - 1] as number)))).toEqual([
+      0, -1, -1, -1, -1, -1,
+    ]);
   });
 });

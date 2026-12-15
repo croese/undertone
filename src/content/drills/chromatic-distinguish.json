@@ -1,0 +1,38 @@
+{
+  "id": "chromatic.distinguish",
+  "title": "Which chromatic chord?",
+  "description": "Secondary dominant or leading-tone chord, borrowed chord, Neapolitan or augmented sixth: tell them apart by quality and by which notes are altered.",
+  "chapter": 21,
+  "section": "21.6",
+  "order": 2,
+  "generator": "chromatic",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Root position",
+      "params": {
+        "chords": ["V7/V", "vii°7/V", "V/vi", "iv", "♭VI", "N6", "It+6", "Fr+6", "Ger+6"]
+      }
+    },
+    {
+      "label": "Inversions and more keys",
+      "params": {
+        "maxKeyAccidentals": 5,
+        "chords": [
+          "V6/5/V",
+          "vii°4/3/V",
+          "V4/2/IV",
+          "iv6",
+          "iiø6/5",
+          "vii°7",
+          "N6",
+          "It+6",
+          "Fr+6",
+          "Ger+6"
+        ],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

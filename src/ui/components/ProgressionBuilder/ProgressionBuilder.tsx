@@ -10,7 +10,7 @@
  *
  * The text is the one source of truth: buttons and played chords add to it, and removing a chord rewrites
  * it. So the progression keeps its numerals when the key changes, and moves to the new key.
- * Voicing is the four-part `voiceProgression` the drills use; MIDI export keeps that voicing and each
+ * Voicing is the four-part `voiceAnalysed` (chromatic chords resolve their tendency tones); MIDI export keeps that voicing and each
  * chord's length at the chosen tempo.
  */
 import { useMemo, useRef, useState } from 'react';
@@ -22,6 +22,7 @@ import { formatPitch, pitchToMidi } from '../../../engine/pitch';
 import {
   FUNCTION_NAMES,
   flowchartIssue,
+  voiceAnalysed,
   harmonicFunction,
   isCadentialSixFour,
   parseProgression,
@@ -73,7 +74,7 @@ export function ProgressionBuilder({
   if (parsed.ok && parsed.chords !== lastGood) setLastGood(parsed.chords);
 
   const palette = useMemo(() => progressionPalette(keyContext), [keyContext]);
-  const voiced = useMemo(() => voiceProgression(chords.map((c) => c.chord)), [chords]);
+  const voiced = useMemo(() => voiceAnalysed(chords), [chords]);
   const steps = voiced.map((v) => v.map(pitchToMidi));
   const lengths = chords.map((c) => (c.beats * 60) / bpm);
   const last = chords.at(-1);

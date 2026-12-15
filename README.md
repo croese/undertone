@@ -30,6 +30,20 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 6, part 2)
+
+- **Chapters 19–21** (_Course_): 14 lessons on mode mixture, the Picardy third, the Neapolitan and augmented
+  sixth chords. Try the **borrow palette** (19.1: a major key's chords beside the ones it borrows from minor), the
+  **Neapolitan in a cadence** (20.1) and the **augmented-sixth builder** (21.1–21.2: build It, Fr and Ger, then
+  hear the German sixth as V⁷ of ♭II).
+- **Chromatic drills** (_Drills_ → Chapters 19–21): borrowed chords, the Picardy third by ear, the Neapolitan,
+  augmented sixths and "which chromatic chord?", in read, write, play and hear modes.
+- **Melodic dictation** (_Drills_ → Chapter 4): after a cadence, write the melody you hear. Later levels add its
+  rhythm: type a note (A–G), then its value (3–7). Or choose Play and play it back on your keyboard.
+- **Live Namer and progression builder** (_Sandbox_): play F–A♭–D♭ in C major and it says N⁶; type
+  `I Ger+6 I6/4 V I` and play it.
+- **Placement test**: now goes on into chapters 19–21.
+
 ## What to try (milestone 6, part 1)
 
 - **Chapters 9 and 16–18** (_Course_): 20 harmony lessons. Try the **harmonic flowchart** (lesson 9.4: click

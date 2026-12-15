@@ -1,7 +1,11 @@
 /**
- * Roman-numeral analysis (PLAN §4, book ch. 7–8, 17–18). Diatonic chords (M1), and secondary chords
- * (M6a): V, V7, vii°, vii°7 and viiø7 of a major or minor diatonic chord, written "V7/V". Mixture, the
- * Neapolitan and augmented sixths come with their chapters in M6b (DECISIONS.md "M6 decisions").
+ * Roman-numeral analysis (PLAN §4, book ch. 7–8, 17–21). Diatonic chords (M1); secondary chords (M6a):
+ * V, V7, vii°, vii°7 and viiø7 of a major or minor diatonic chord, written "V7/V"; and (M6b) chords a
+ * major key borrows from minor (♭VI, iv, vii°7), the Neapolitan (N6) and the augmented sixths (It+6, Fr+6,
+ * Ger+6, EnGer+6), labelled as in the book (DECISIONS.md "M6 decisions").
+ *
+ * A chromatic chord is named by the first reading that fits, in the order the book introduces them:
+ * diatonic, secondary, borrowed, Neapolitan, augmented sixth.
  *
  * Conventions (book ch. 7.1, 8.3): upper case = major, lower case = minor, ° diminished, + augmented,
  * ø half-diminished, "M7" for a major seventh (IM7). Inversions use figured bass, stacked in the UI:
@@ -12,15 +16,19 @@
  */
 
 import {
+  AUGMENTED_SIXTHS,
   type ChordId,
   type ChordQuality,
   chordTones,
   figuredBassFor,
+  isAugmentedSixth,
   isLeadSheetOnly,
+  loweredSixth,
+  MEMBER_NAMES,
   makeChord,
 } from './chord';
 import { degreeNote, degreeOfLetter, isInKey, key as makeKey, type KeyContext } from './key';
-import { type PitchName, samePitchName } from './pitch';
+import { type PitchName, pitchClass, samePitchName } from './pitch';
 
 /** Triad and seventh qualities a diatonic chord can have (major or minor key, with raised 6̂/7̂). */
 const DIATONIC_QUALITIES: readonly ChordQuality[] = [
@@ -55,7 +63,7 @@ export interface RomanAnalysis {
    * How a chromatic chord got its name: a secondary chord (ch. 17–18) or a chord borrowed from the
    * parallel minor (mode mixture, ch. 19: ♭VI, iv). Undefined for diatonic chords.
    */
-  chromatic?: 'secondary' | 'mixture';
+  chromatic?: 'secondary' | 'mixture' | 'neapolitan' | 'augmentedSixth';
   /** One-line text form: "V6/5", "viiø7", "IVM7", "ii°6", "V6/5/ii", "♭VII". */
   text: string;
 }
@@ -87,12 +95,21 @@ const QUALITY_MARK: Partial<Record<ChordQuality, string>> = {
  * added-sixth chord, which have no Roman-numeral convention in the book).
  */
 export function romanNumeral(
-  chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'> &
+    Partial<Pick<ChordId, 'missing'>>,
   key: KeyContext,
 ): RomanAnalysis | null {
-  if (isLeadSheetOnly(chord.quality)) return null;
+  // A 7(♭5) symbol has no numeral of its own, but its notes may be a French sixth (§21.4).
+  if (isAugmentedSixth(chord.quality) || isLeadSheetOnly(chord.quality)) {
+    return augmentedSixthReading(chord, key);
+  }
   if (!chord.tones.every((tone) => isInKey(tone, key)))
-    return secondaryReadings(chord, key)[0] ?? mixtureReading(chord, key);
+    return (
+      secondaryReadings(chord, key)[0] ??
+      mixtureReading(chord, key) ??
+      neapolitanReading(chord, key) ??
+      augmentedSixthReading(chord, key)
+    );
   return diatonicAnalysis(chord, key);
 }
 
@@ -232,9 +249,11 @@ export function mixtureReading(
 ): RomanAnalysis | null {
   if (key.mode !== 'major') return null;
   const minor = makeKey(key.tonic, 'minor');
-  // Natural minor only: the raised 6̂ and 7̂ of minor are the major key's own notes.
+  // Natural minor and its raised 7̂ (the leading tone of harmonic minor), so vii°7 is borrowed too (§19.3:
+  // B–D–F–A♭ in C). The raised 7̂ is the major key's own; a borrowed chord has a lowered note as well.
   const natural = [1, 2, 3, 4, 5, 6, 7].map((d) => degreeNote(minor, d));
-  if (!chord.tones.every((t) => natural.some((n) => samePitchName(n, t)))) return null;
+  const collection = [...natural, degreeNote(minor, 7, true)];
+  if (!chord.tones.every((t) => collection.some((n) => samePitchName(n, t)))) return null;
   const base = diatonicAnalysis(chord, minor);
   const degree = degreeOfLetter(key, chord.root.letter);
   const flat = degreeNote(key, degree).accidental > chord.root.accidental ? '♭' : '';
@@ -244,6 +263,92 @@ export function mixtureReading(
     numeral,
     chromatic: 'mixture',
     text: numeral + base.qualityMark + base.figures.join('/'),
+  };
+}
+
+/**
+ * The Neapolitan (book ch. 20): a major triad on ♭2̂, in either mode, labelled N (N6 in first inversion,
+ * its usual position) rather than ♭II. Null when the chord isn't one.
+ */
+export function neapolitanReading(
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion'>,
+  key: KeyContext,
+): RomanAnalysis | null {
+  if (!samePitchName(chord.root, neapolitanRoot(key)) || chord.quality !== 'maj') return null;
+  const figuredBass = figuredBassFor('maj', chord.inversion);
+  return {
+    degree: 2,
+    numeral: 'N',
+    qualityMark: '',
+    figures: figuredBass === '' ? [] : figuredBass.split('/'),
+    chromatic: 'neapolitan',
+    text: `N${figuredBass}`,
+  };
+}
+
+/** ♭2̂: the root of the Neapolitan. */
+function neapolitanRoot(key: KeyContext): PitchName {
+  const second = degreeNote(key, 2);
+  return { ...second, accidental: second.accidental - 1 };
+}
+
+/** The augmented sixths' names, as the numeral part of their label (It+6, Fr+6, Ger+6, EnGer+6). */
+const AUGMENTED_SIXTH_NAMES: Record<(typeof AUGMENTED_SIXTHS)[number], string> = {
+  it6: 'It',
+  fr6: 'Fr',
+  ger6: 'Ger',
+  enGer6: 'EnGer',
+};
+
+/** A key's augmented sixth chord of one type, ♭6̂ in the bass. EnGer+6 exists in major keys only (§21.2). */
+export function augmentedSixthChord(
+  key: KeyContext,
+  type: (typeof AUGMENTED_SIXTHS)[number],
+): ChordId | null {
+  if (type === 'enGer6' && key.mode !== 'major') return null;
+  return makeChord(loweredSixth(key), type);
+}
+
+/**
+ * Is this one of the key's augmented sixth chords (book ch. 21)? Read from its sounding notes, so a
+ * lead-sheet A♭7 in C (A♭–C–E♭–G♭) is the Ger+6 the book writes that way (§21.4), and A♭7 without its 5th the
+ * It+6. In a major key, Ger+6 and EnGer+6 sound alike: the spelling decides (D♯, not E♭, is EnGer+6).
+ */
+export function augmentedSixthReading(
+  chord: Pick<ChordId, 'root' | 'quality' | 'tones'> & Partial<Pick<ChordId, 'missing'>>,
+  key: KeyContext,
+): RomanAnalysis | null {
+  const sounding = chord.tones.filter(
+    (_, i) => !(chord.missing ?? []).includes(MEMBER_NAMES[i] as string),
+  );
+  const pcs = new Set(sounding.map(pitchClass));
+  const type = AUGMENTED_SIXTHS.find((t) => {
+    if (isAugmentedSixth(chord.quality)) {
+      return t === chord.quality && samePitchName(chord.root, loweredSixth(key));
+    }
+    const candidate = augmentedSixthChord(key, t);
+    const want = new Set(candidate?.tones.map(pitchClass) ?? []);
+    return want.size === pcs.size && [...pcs].every((pc) => want.has(pc));
+  });
+  if (!type || (type === 'enGer6' && key.mode !== 'major')) return null;
+  // Same notes as Ger+6: only a written ♯2̂ makes it the enharmonic German.
+  const raisedSecond = { ...degreeNote(key, 2), accidental: degreeNote(key, 2).accidental + 1 };
+  const named =
+    type === 'ger6' &&
+    key.mode === 'major' &&
+    chord.tones.some((t) => samePitchName(t, raisedSecond))
+      ? 'enGer6'
+      : type === 'enGer6' && !isAugmentedSixth(chord.quality)
+        ? 'ger6'
+        : type;
+  const numeral = AUGMENTED_SIXTH_NAMES[named];
+  return {
+    degree: 6,
+    numeral,
+    qualityMark: '+',
+    figures: ['6'],
+    chromatic: 'augmentedSixth',
+    text: `${numeral}+6`,
   };
 }
 
@@ -340,6 +445,21 @@ function parseNumeral(text: string, key: KeyContext): ChordId | null {
  */
 export function parseRoman(text: string, key: KeyContext): ChordId | null {
   const clean = text.trim().replace(/\s+/g, '');
+  // The Neapolitan, "N", "N6", "N6/4" (§20.1), and the augmented sixths, "It+6", "Ger+6" (§21.2).
+  const neapolitan = /^N(6\/?4|6)?$/.exec(clean);
+  if (neapolitan) {
+    const inversion = neapolitan[1]
+      ? neapolitan[1].startsWith('6') && neapolitan[1].length > 1
+        ? 2
+        : 1
+      : 0;
+    return makeChord(neapolitanRoot(key), 'maj', inversion);
+  }
+  const sixth = /^(It|Fr|Ger|EnGer)\+?6$/.exec(clean);
+  if (sixth) {
+    const type = AUGMENTED_SIXTHS.find((t) => AUGMENTED_SIXTH_NAMES[t] === sixth[1]);
+    return type ? augmentedSixthChord(key, type) : null;
+  }
   // A slash followed by a letter starts the target ("V6/5/ii"); a slash followed by a digit is a figure.
   const m = /^(.*?)\/([♭♯b#]?[IViv]+)$/.exec(clean);
   if (m && /[IViv]$/.test(clean)) {

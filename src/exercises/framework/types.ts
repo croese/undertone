@@ -131,7 +131,20 @@ export type AnswerSpec =
    * Write a rhythm on a one-line staff (M5b): `bars` bars of `timeSignature`, starting from `given`
    * (e.g. the start of a bar to finish).
    */
-  | { kind: 'rhythm'; timeSignature: TimeSignature; bars: number; given: RhythmEvent[] };
+  | { kind: 'rhythm'; timeSignature: TimeSignature; bars: number; given: RhythmEvent[] }
+  /**
+   * Write a melody with its rhythm (M6b melodic dictation): StaffEntry's pitched rhythm mode, `bars` bars
+   * of `timeSignature` in a key, starting from the `given` notes (one per column) and their rhythm.
+   */
+  | {
+      kind: 'melody';
+      clef: Clef;
+      keySignature: KeyContext;
+      timeSignature: TimeSignature;
+      bars: number;
+      given: Pitch[];
+      givenRhythm: RhythmEvent[];
+    };
 
 export type Answer =
   | { kind: 'choice'; id: string }
@@ -141,7 +154,9 @@ export type Answer =
   | { kind: 'keySignature'; accidentals: PlacedAccidental[] }
   /** Tap times in seconds from the rhythm's start, with the calibrated latency already taken off. */
   | { kind: 'taps'; times: number[] }
-  | { kind: 'rhythm'; events: RhythmEvent[] };
+  | { kind: 'rhythm'; events: RhythmEvent[] }
+  /** One column per event: its notes (ignored for rests) and its rhythm. */
+  | { kind: 'melody'; columns: Pitch[][]; events: RhythmEvent[] };
 
 /** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
 export interface Confusion {

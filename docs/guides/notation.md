@@ -88,7 +88,8 @@ and an *input value* (`state.input`: a note value, tuplets on or off) that new n
   note, select it (click, ←/→), delete it (the one before becomes selected) and type the new value. A rest keeps
   its column's note, so turning the rest off brings the note back.
 - **Pitched staff with rhythm**: letters add notes with the input value; a number key changes the selected note's
-  value too. No drill uses this yet; it's there for melodic dictation with rhythm.
+  value too (so type the note, then its value). Melodic dictation's `Drill/MelodyAnswer` (M6b) uses it, starting
+  from `initial` notes and their `initialRhythm`, and reports both `onChange` and `onRhythmChange`.
 - Under the staff, [`rhythmStatus`](../../src/ui/components/StaffEntry/rhythmStatus.ts) counts beats: "1½ of 3
   beats written", "full", or "1 beat too many". It deliberately says nothing about *how* the rhythm is written,
   which is what the drills check. `entryRhythm(state)` gives the value as `RhythmEvent`s (`onRhythmChange`).

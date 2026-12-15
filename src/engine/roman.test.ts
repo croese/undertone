@@ -266,3 +266,79 @@ describe('parseRoman', () => {
     }
   });
 });
+
+describe('mixture, the Neapolitan and augmented sixths (book ch. 19–21, M6b)', () => {
+  const C = key('C', 'major');
+  const c = key('C', 'minor');
+  const played = (midis: number[], k = C) => {
+    const [best] = identifyChord(midis, k);
+    return best ? romanNumeral(best, k)?.text : undefined;
+  };
+  const written = (names: string[], k = C) => {
+    const pitches = names.map((n, i) => ({ ...parsePitchName(n), octave: 3 + Math.floor(i / 2) }));
+    const [best] = identifyChord(pitches, k);
+    return best ? romanNumeral(best, k)?.text : undefined;
+  };
+
+  it('names a German sixth by sound, whatever the spelling (DECISIONS "M6b decisions")', () => {
+    const a = key('A', 'minor');
+    // Spelled as an augmented sixth, as a dominant seventh, as a chord symbol and played: all Ger+6.
+    expect(written(['F', 'A', 'C', 'D♯'], a)).toBe('Ger+6');
+    expect(written(['F', 'A', 'C', 'E♭'], a)).toBe('Ger+6');
+    expect(romanNumeral(parseChordSymbol('F7'), a)?.text).toBe('Ger+6');
+    expect(played([53, 57, 60, 63], a)).toBe('Ger+6');
+    // Only the enharmonic German depends on spelling: ♯2̂ written, in major.
+    expect(written(['A♭', 'C', 'D♯', 'F♯'])).toBe('EnGer+6');
+    expect(written(['A♭', 'C', 'E♭', 'F♯'])).toBe('Ger+6');
+  });
+
+  it("names vii°7 in major as borrowed: minor's raised 7̂ is the major key's own", () => {
+    expect(rn('B°7', 'C', 'major')).toBe('vii°7');
+    expect(romanNumeral(parseChordSymbol('B°7'), C)?.chromatic).toBe('mixture');
+    expect(rn('Dø7', 'C', 'major')).toBe('iiø7');
+  });
+
+  it('names a major triad on ♭2̂ the Neapolitan, N, in either mode and inversion', () => {
+    expect(rn('D♭', 'C', 'minor')).toBe('N');
+    expect(rn('D♭/F', 'C', 'minor')).toBe('N6');
+    expect(rn('D♭/A♭', 'C', 'major')).toBe('N6/4');
+    expect(rn('D♭m', 'C', 'minor')).toBeNull();
+    expect(played([65, 68, 73], c)).toBe('N6');
+  });
+
+  it('reads each augmented sixth from written notes, and from played ones', () => {
+    expect(written(['A♭', 'C', 'F♯'])).toBe('It+6');
+    expect(written(['A♭', 'C', 'D', 'F♯'])).toBe('Fr+6');
+    expect(written(['A♭', 'C', 'E♭', 'F♯'])).toBe('Ger+6');
+    expect(written(['A♭', 'C', 'D♯', 'F♯'])).toBe('EnGer+6');
+    // Played: A♭7 without its 5th, A♭7(♭5) and A♭7, the book's lead-sheet forms (§21.4).
+    expect(played([56, 60, 66])).toBe('It+6');
+    expect(played([56, 60, 62, 66])).toBe('Fr+6');
+    expect(played([56, 60, 63, 66])).toBe('Ger+6');
+    expect(played([56, 60, 63, 66], c)).toBe('Ger+6');
+  });
+
+  it('keeps EnGer+6 to major keys, and the same notes elsewhere unnamed', () => {
+    expect(written(['A♭', 'C', 'D♯', 'F♯'], c)).not.toBe('EnGer+6');
+    expect(parseRoman('EnGer+6', c)).toBeNull();
+    expect(played([56, 60, 63, 66], key('G', 'major'))).toBeUndefined();
+  });
+
+  it('builds the chords from their labels, and names them back', () => {
+    for (const k of [C, c, key('E', 'major'), key('F♯', 'minor')]) {
+      for (const text of ['N', 'N6', 'N6/4', 'It+6', 'Fr+6', 'Ger+6', '♭VI', 'iv', 'vii°7']) {
+        if (k.mode === 'minor' && ['♭VI', 'iv', 'vii°7'].includes(text)) continue;
+        const chord = parseRoman(text, k);
+        expect(chord && romanNumeral(chord, k)?.text, `${text} in ${k.tonic.letter}`).toBe(text);
+      }
+    }
+    expect(parseRoman('Ger+6', C)?.tones.map((t) => t.letter + String(t.accidental))).toEqual([
+      'A-1',
+      'C0',
+      'E-1',
+      'F1',
+    ]);
+    expect(parseRoman('♭II6', c)?.symbol).toBe('D♭/F');
+    expect(makeChord(parsePitchName('A♭'), 'fr6').symbol).toBe('A♭7(♭5)');
+  });
+});

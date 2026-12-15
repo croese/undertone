@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a harmony pages on 2026-12-14). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -74,6 +74,13 @@ const omtHarmony = (path: string, title: string): ReadingLink => ({
   source: 'omt',
   title,
   url: OMT_HARMONY + path,
+});
+const OMT_CHROMATIC =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/05%3A_Chromaticism/';
+const omtChromatic = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_CHROMATIC + path,
 });
 const MOUNT_HARMONY = '02%3A_Diatonic_Polyphony_and_Functional_Harmony/';
 const MOUNT_CHROMATIC = '03%3A_Modulation_and_Chromatic_Harmony/';
@@ -181,6 +188,14 @@ const P = {
   ),
   mountApplied: mount(MOUNT_CHROMATIC + '3.01%3A_Applied_Chords', 'Applied Chords'),
   mountMixture: mount(MOUNT_CHROMATIC + '3.03%3A_Mixture', 'Mixture'),
+  mountNeapolitan: mount(MOUNT_CHROMATIC + '3.05%3A_The_Neapolitan_Chord', 'The Neapolitan Chord'),
+  mountAugmentedSixths: mount(
+    MOUNT_CHROMATIC + '3.06%3A_Augmented_Sixth_Sonorities',
+    'Augmented Sixth Sonorities',
+  ),
+  omtMixture: omtChromatic('5.01%3A_Modal_Mixture', 'Modal Mixture'),
+  omtNeapolitan: omtChromatic('5.02%3A_Neapolitan_6th_(II6)', 'Neapolitan 6th (♭II6)'),
+  omtAugmentedSixths: omtChromatic('5.03%3A_Augmented_Sixth_Chords', 'Augmented Sixth Chords'),
   mt21cMajorHarmony: mt21c('beg/beg03.html', 'Major Diatonic Harmony'),
   mt21cChromatic: mt21c('adv/adv01.html', 'Chromatic Harmony'),
   omtCadences: {
@@ -304,6 +319,9 @@ export const READING = {
     P.mountFullyDiminished,
     P.mt21cChromatic,
   ],
+  mixture: [P.omtMixture, P.mountMixture, P.mt21cChromatic],
+  neapolitan: [P.omtNeapolitan, P.mountNeapolitan, P.mt21cChromatic],
+  augmentedSixths: [P.omtAugmentedSixths, P.mountAugmentedSixths, P.mt21cChromatic],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

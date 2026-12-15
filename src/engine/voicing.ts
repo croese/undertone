@@ -19,7 +19,7 @@
  * leave out the 5th of a root-position chord), which a correct resolution often needs: V7 → I with the
  * leading tone on top ends on a tonic chord without its 5th.
  */
-import { type ChordId, isSeventhChord, makeChord } from './chord';
+import { type ChordId, isAugmentedSixth, isSeventhChord, makeChord } from './chord';
 import { type KeyContext, keyId } from './key';
 import { type Pitch, type PitchName, pitchToMidi, samePitchName, staffStep } from './pitch';
 import { tonicizable } from './roman';
@@ -111,8 +111,25 @@ const RULE_PENALTY = 1000;
 
 /** A chord's tendency tones: the leading tone (to its target's root) and the chordal 7th. */
 export interface Tendency {
+  /** Never doubled; rises by step in the bass or soprano. */
   leadingTone?: PitchName;
+  /** Never doubled; falls by step. Also ♭6̂ of an augmented sixth. */
   seventh?: PitchName;
+  /** The note this chord usually doubles, when it isn't the root (the bass of N⁶, 4̂). */
+  doubled?: PitchName;
+  /**
+   * A lowered note that shouldn't rise chromatically in an upper voice (the Neapolitan's ♭2̂ to ♮2̂, book
+   * §20.1): it falls, or stays.
+   */
+  lowered?: PitchName;
+}
+
+/**
+ * An augmented sixth chord's tendencies (book §21.1): ♯4̂ rises and ♭6̂ falls, both to 5̂, and neither is
+ * doubled.
+ */
+export function augmentedSixthTendency(chord: ChordId): Tendency {
+  return { leadingTone: chord.tones[chord.tones.length - 1], seventh: chord.tones[0] };
 }
 
 /**
@@ -132,7 +149,7 @@ export function dominantTendency(chord: ChordId): Tendency {
 /**
  * Every arrangement of chord tones in three upper voices above `bass`: soprano in range, no two adjacent
  * upper voices more than an octave apart, no crossing. The four voices hold the root, the 3rd and any 7th;
- * only a root-position chord may leave out its 5th.
+ * only a root-position chord may leave out its 5th (an augmented sixth never leaves out a note).
  */
 function upperArrangements(chord: ChordId, bass: Pitch): Pitch[][] {
   const out: Pitch[][] = [];
@@ -158,7 +175,8 @@ function upperArrangements(chord: ChordId, bass: Pitch): Pitch[][] {
             t !== undefined && voices.some((v) => samePitchName(v, t));
           const required = [chord.tones[0], chord.tones[1], chord.tones[3]];
           if (!required.every((t) => t === undefined || has(t))) continue;
-          if (chord.inversion > 0 && !chord.tones.every((t) => has(t))) continue;
+          const complete = chord.inversion > 0 || isAugmentedSixth(chord.quality);
+          if (complete && !chord.tones.every((t) => has(t))) continue;
           out.push([tenor, alto, soprano]);
         }
       }
@@ -189,6 +207,7 @@ function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tende
     if (t && countOf(voices, t) > 1) cost += RULE_PENALTY;
   }
   const [, third, fifth] = chord.tones;
+  if (tendency?.doubled) return cost + (countOf(voices, tendency.doubled) > 1 ? 0 : 6);
   if (fifth && countOf(voices, fifth) === 0) cost += 3;
   // A major or minor triad's 3rd is the last note to double (a major one's is often a leading tone); a
   // diminished triad's 3rd is the usual one to double (vii°⁶).
@@ -225,6 +244,15 @@ function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Ten
       !(move === 1 || move === 2)
     ) {
       cost += i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3;
+    }
+    if (
+      tendency.lowered &&
+      i > 0 &&
+      samePitchName(p, tendency.lowered) &&
+      move === 1 &&
+      q.letter === p.letter
+    ) {
+      cost += 40;
     }
     if (leadingBass && i > 0 && diminishedFifthAbove(bass, p) && !(move === -1 || move === -2)) {
       cost += RULE_PENALTY;

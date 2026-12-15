@@ -6,11 +6,13 @@
  * Functions follow book §9.4: tonic (I), tonic prolongation (vi, iii), pre-dominant (IV, ii) and dominant
  * (V, vii°). The flowchart moves T → (TP) → PD → D → T. Its two named exceptions are allowed too: the
  * plagal IV → I and the deceptive V → vi. A cadential I⁶₄ before V is part of the dominant (§9.4, 16.3).
+ * The Neapolitan and augmented sixths (ch. 20–21) are chromatic pre-dominants that lead to V.
  * Secondary chords (ch. 17–18) are dominants of their target, so they lead to it (or to the cadential
  * I⁶₄ when the target is V, or along a chain of secondary dominants).
  */
 import type { ChordId } from './chord';
 import { formatKey, type KeyContext } from './key';
+import { type Pitch, type PitchName, samePitchName } from './pitch';
 import {
   diatonicChord,
   parseRoman,
@@ -19,6 +21,12 @@ import {
   secondaryChord,
   tonicizableDegrees,
 } from './roman';
+import {
+  augmentedSixthTendency,
+  dominantTendency,
+  type Tendency,
+  voiceProgression,
+} from './voicing';
 
 export type HarmonicFunction = 'tonic' | 'tonicProlongation' | 'predominant' | 'dominant';
 
@@ -52,6 +60,8 @@ export function isCadentialSixFour(a: RomanAnalysis): boolean {
  */
 export function harmonicFunction(a: RomanAnalysis, next?: RomanAnalysis): HarmonicFunction | null {
   if (a.applied !== undefined) return 'dominant';
+  // The Neapolitan and the augmented sixths are chromatic pre-dominants (book §21.8).
+  if (isChromaticPredominant(a)) return 'predominant';
   if (isCadentialSixFour(a) && next?.degree === 5 && next.applied === undefined) return 'dominant';
   if (a.degree === 7 && a.numeral === 'VII') return null;
   return BY_DEGREE[a.degree] ?? null;
@@ -72,6 +82,10 @@ export const FLOWCHART: Record<number, readonly number[]> = {
   7: [1],
 };
 
+/** The Neapolitan or an augmented sixth (book §21.8). */
+export const isChromaticPredominant = (a: RomanAnalysis) =>
+  a.chromatic === 'neapolitan' || a.chromatic === 'augmentedSixth';
+
 /** Why a step from one chord to the next goes against the flowchart, or null if it's a usual one. */
 export function flowchartIssue(from: RomanAnalysis, to: RomanAnalysis): string | null {
   // A secondary chord resolves to its target; a chord may move to a secondary chord of a chord it could
@@ -85,6 +99,23 @@ export function flowchartIssue(from: RomanAnalysis, to: RomanAnalysis): string |
     const next = targetDegreeOf(to);
     if (from.numeral === 'V' && target !== undefined && next === fifthBelow(target)) return null;
     return `${from.text} usually resolves to ${from.applied}.`;
+  }
+  // A chromatic pre-dominant leads to V: directly, through the cadential I⁶₄ (the usual way for Ger+6, which
+  // would otherwise make parallel 5ths), or through a secondary chord of V (N6 → vii°7/V → V).
+  if (isChromaticPredominant(from)) {
+    const toV =
+      (to.degree === 5 && to.applied === undefined) ||
+      isCadentialSixFour(to) ||
+      targetDegreeOf(to) === 5 ||
+      (isChromaticPredominant(to) && from.text !== to.text);
+    return toV || from.text === to.text ? null : `${from.text} leads to V (or the cadential I6/4).`;
+  }
+  // Any chord but a dominant may go on to one: a pre-dominant comes after tonic, prolongation or another
+  // pre-dominant.
+  if (isChromaticPredominant(to)) {
+    return from.degree === 5 || from.degree === 7
+      ? `${from.text} → ${to.text} goes against the usual flow (dominant → pre-dominant).`
+      : null;
   }
   const toDegree = to.applied === undefined ? to.degree : targetDegreeOf(to);
   if (isCadentialSixFour(from)) {
@@ -166,7 +197,31 @@ export function parseProgression(text: string, key: KeyContext): ParsedProgressi
     }
     chords.push({ text: numeral, chord, analysis, beats });
   }
+  const last = chords[chords.length - 1];
+  if (last && key.mode === 'minor') {
+    const picardy = picardyReading(last.chord, key);
+    if (picardy) chords[chords.length - 1] = { ...last, analysis: picardy };
+  }
   return { ok: true, chords };
+}
+
+/**
+ * A major tonic ending a minor-key progression is the Picardy third (book §19.5), I, not the V/iv it
+ * would be anywhere else.
+ */
+export function picardyReading(chord: ChordId, key: KeyContext): RomanAnalysis | null {
+  if (key.mode !== 'minor' || chord.quality !== 'maj' || !samePitchName(chord.root, key.tonic)) {
+    return null;
+  }
+  const figures = chord.figuredBass === '' ? [] : chord.figuredBass.split('/');
+  return {
+    degree: 1,
+    numeral: 'I',
+    qualityMark: '',
+    figures,
+    chromatic: 'mixture',
+    text: `I${chord.figuredBass}`,
+  };
 }
 
 /** Why a numeral that builds a chord still has no name in the key. */
@@ -176,6 +231,39 @@ function unnamed(numeral: string, chord: ChordId, key: KeyContext): string {
     return `"${numeral}": viiø7 only goes to a major chord (book 18.1). Try vii°7/${target}.`;
   }
   return `"${numeral}" would be ${chord.symbol}, which has no Roman numeral in ${formatKey(key)}.`;
+}
+
+/**
+ * What a chord's tendency tones are, from its analysis: a secondary chord's leading tone and 7th, an
+ * augmented sixth's ♯4̂ and ♭6̂, the Neapolitan's doubled bass (book §17–21). Diatonic chords have none
+ * here (the voice-leading checker, M7, covers them).
+ */
+export function chordTendency(
+  c: Pick<ProgressionChord, 'chord' | 'analysis'>,
+): Tendency | undefined {
+  if (c.analysis.applied !== undefined) return dominantTendency(c.chord);
+  if (c.analysis.chromatic === 'augmentedSixth') return augmentedSixthTendency(c.chord);
+  if (c.analysis.chromatic === 'neapolitan') {
+    // ♭2̂ falls (to 1̂ or the leading tone), never up to ♮2̂ in an upper voice; N⁶ doubles its bass, 4̂.
+    return { lowered: c.chord.root, ...(c.chord.inversion === 1 ? { doubled: c.chord.bass } : {}) };
+  }
+  return undefined;
+}
+
+/**
+ * A progression in four parts, its chromatic chords' tendency tones resolved (see `chordTendency`); a
+ * progression of diatonic chords is voiced as `voiceProgression` always has.
+ */
+export function voiceAnalysed(
+  chords: readonly Pick<ProgressionChord, 'chord' | 'analysis'>[],
+  topOfLast?: PitchName,
+): Pitch[][] {
+  const tendencies = chords.map(chordTendency);
+  return voiceProgression(
+    chords.map((c) => c.chord),
+    topOfLast,
+    tendencies.some((t) => t !== undefined) ? tendencies : undefined,
+  );
 }
 
 export interface PaletteGroup {
@@ -193,14 +281,17 @@ const PALETTE_INVERSIONS: [degree: number, seventh: boolean, inversion: number][
   [5, true, 3],
 ];
 
-/** Major keys' borrowed chords from the parallel minor that chapter 9 needs or that are common. */
-const PALETTE_BORROWED = ['iv', '♭III', '♭VI', '♭VII'];
+/** Major keys' borrowed chords from the parallel minor (book §19.2–19.3). */
+const PALETTE_BORROWED = ['iv', 'ii°', 'iiø7', '♭III', '♭VI', '♭VII', 'vii°7'];
+
+/** The chromatic pre-dominants (book ch. 20–21); EnGer+6 belongs to major keys only. */
+const PALETTE_CHROMATIC_PREDOMINANTS = ['N6', 'It+6', 'Fr+6', 'Ger+6', 'EnGer+6'];
 
 /**
  * The chords the progression builder offers as buttons, in groups: the diatonic triads, the diatonic
  * sevenths on 2̂, 5̂ and 7̂, common inversions, secondary dominants and leading-tone chords of every chord
- * that can be tonicized (only where they aren't also diatonic, so each button names one thing) and, in a
- * major key, chords borrowed from minor. Each chord's `text` is its numeral as the app writes it, and
+ * that can be tonicized (only where they aren't also diatonic, so each button names one thing), the
+ * Neapolitan and augmented sixths and, in a major key, chords borrowed from minor. Each chord's `text` is its numeral as the app writes it, and
  * reads back through `parseProgression`.
  */
 export function progressionPalette(key: KeyContext): PaletteGroup[] {
@@ -231,6 +322,10 @@ export function progressionPalette(key: KeyContext): PaletteGroup[] {
     ),
     group('Secondary dominants', secondary('V7')),
     group('Secondary leading-tone chords', secondary('vii°7')),
+    group(
+      'Neapolitan and augmented sixths',
+      PALETTE_CHROMATIC_PREDOMINANTS.map((t) => parseRoman(t, key)),
+    ),
   ];
   if (key.mode === 'major') {
     groups.push(

@@ -106,7 +106,22 @@ const checks: Record<string, (c: Case) => void> = {
     expect(romanNumeral(chord, k)?.text).toBe(str(c, 'roman'));
     // The Live Namer path: the same chord played on a keyboard (MIDI, no spelling) in that key.
     const [played] = identifyChord(voiceChord(chord, 3).map(pitchToMidi), k);
+    // A symmetric chord played (no spelling) may be read from another root: `playedRoman` says which.
+    if (c.playedRoman) {
+      expect(played && romanNumeral(played, k)?.text).toBe(str(c, 'playedRoman'));
+      return;
+    }
     expect(played?.symbol).toBe(chord.symbol);
+    expect(played && romanNumeral(played, k)?.text).toBe(str(c, 'roman'));
+  },
+  // Written notes (bass first) and a key → the numeral: for chords whose lead-sheet symbol stands for other
+  // notes (an It+6 written G♭–B♭–E is "G♭7" in the book). The same notes played (MIDI) read the same way.
+  notesToRoman(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const pitches = stack(strs(c, 'notes'));
+    const [best] = identifyChord(pitches, k);
+    expect(best && romanNumeral(best, k)?.text).toBe(str(c, 'roman'));
+    const [played] = identifyChord(pitches.map(pitchToMidi), k);
     expect(played && romanNumeral(played, k)?.text).toBe(str(c, 'roman'));
   },
   romanToNotes(c) {

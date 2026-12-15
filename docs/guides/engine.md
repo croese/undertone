@@ -79,10 +79,29 @@ major target). The analysis carries `applied` ("V" in V7/V) and the text `V6/5/i
 secondary at once (F7 in C minor is IV7, with the raised 6̂, or V7/VII) is named diatonically by `romanNumeral`;
 `secondaryReadings` lists the other names, since only where it goes decides (book §17.3).
 
-**Borrowed chords (mode mixture, book ch. 19).** Last, a chord in a major key whose notes all come from the
-parallel *natural* minor is named as it would be in minor, with ♭ before a root that's lower than in major:
-♭III, iv, ♭VI, ♭VII, ii°, iiø7 (`mixtureReading`, `chromatic: 'mixture'`). It arrived in M6a because chapter 9.6
-(the subtonic ♭VII in pop) needs it; minor keys' borrowed major tonic (the Picardy third) waits for M6b.
+**Borrowed chords (mode mixture, book ch. 19).** Next, a chord in a major key whose notes all come from the
+parallel minor (natural minor plus its raised 7̂, the major key's own leading tone) is named as it would be in
+minor, with ♭ before a root that's lower than in major: ♭III, iv, ♭VI, ♭VII, ii°, iiø7, and vii°7 (B–D–F–A♭ in C)
+(`mixtureReading`, `chromatic: 'mixture'`). It arrived in M6a because chapter 9.6 (the subtonic ♭VII in pop)
+needs it. A minor key's borrowed major tonic, the Picardy third (§19.5), depends on where the chord is: anywhere
+but the end it's V/iv, so `parseProgression` names it `I` only as the last chord (`picardyReading`).
+
+**The Neapolitan (book ch. 20).** Then a major triad on ♭2̂, in either mode: labelled N, with figures (N6 is its
+usual first inversion, N6/4), not ♭II (`neapolitanReading`; `parseRoman` reads `N6` and also `♭II6`).
+
+**Augmented sixths (book ch. 21).** Last, the chords built on ♭6̂ with ♯4̂ above it: It+6 (♭6̂ 1̂ ♯4̂), Fr+6
+(adds 2̂), Ger+6 (adds ♭3̂) and, in major only, EnGer+6 (the same notes as Ger+6 with ♭3̂ written ♯2̂). They're
+four chord qualities in `chord.ts` (`it6`, `fr6`, `ger6`, `enGer6`, from `loweredSixth(key)`) that
+`identifyChord` only tries in a key and for written notes spelled that way, because without a key their notes
+*are* a dominant seventh: the book's own lead-sheet symbols for them are A♭7(no5), A♭7(♭5) (a new `dom7b5`
+symbol quality) and A♭7 (§21.4). So `augmentedSixthReading` names a chord by its sounding pitch classes: a
+played A♭7 in C, or the book's "E♭7" in G minor, is Ger+6. Ger+6 and EnGer+6 sound the same; only a written ♯2̂
+makes it EnGer+6. `augmentedSixthChord(key, type)` and `parseRoman('Ger+6', key)` build them.
+
+The order of the tries is the order the book introduces them: diatonic, secondary, borrowed, Neapolitan,
+augmented sixth. So B–D–F–A♭ in C is vii°7 (borrowed). Played on a keyboard, a diminished seventh could be
+spelled from any of its notes; among the spellings that fit the key equally, the one with its root in the bass
+wins, so played G♯–B–D–F in C is G♯°7, vii°7/vi (a fixture case in ch19.json records this for D major).
 
 **Reading numerals (M6a).** `parseRoman('V6/5/ii', key)` is the reverse: numeral, case, mark (° or `o`, ø, +,
 M), figures (`65` or `6/5`), and an optional target after a slash. A slash then a digit is a figure, a slash then
@@ -98,8 +117,13 @@ subtonic VII in minor has no function in the flowchart (it's V/III, or a pop dom
 `circleOfFifths(key)` is §9.1's progression (I IV vii° iii vi ii V I; VII instead of vii° in minor), and
 `parseProgression('I vi ii6 V7:2 I', key)` reads a progression for the builder, with lengths in beats.
 `progressionPalette(key)` lists the builder's buttons in groups (triads, sevenths, common inversions, secondary
-dominants and leading-tone chords, and in major the chords borrowed from minor); each button's text reads back
-through `parseProgression` as the same chord, which a test checks in four keys.
+dominants and leading-tone chords, the Neapolitan and augmented sixths, and in major the chords borrowed from
+minor); each button's text reads back through `parseProgression` as the same chord, which a test checks in four
+keys. The Neapolitan and augmented sixths are chromatic pre-dominants (§21.8): any chord but a dominant may go to
+them, and they go to V, the cadential I⁶₄ or a secondary chord of V. `voiceAnalysed(chords)` voices a parsed
+progression with each chromatic chord's tendencies (`chordTendency`): a secondary chord's leading tone and 7th, an
+augmented sixth's ♯4̂ (up) and ♭6̂ (down), N⁶ doubling its bass. The builder and the M6b drills use it; a
+progression of diatonic chords comes out as `voiceProgression` always voiced it.
 
 ### Figured bass ([`figuredBass.ts`](../../src/engine/figuredBass.ts), M6a)
 `realizeFigures(bass, '6/5', key)` → the notes above a bass: figures are intervals above it, counted by letter,
