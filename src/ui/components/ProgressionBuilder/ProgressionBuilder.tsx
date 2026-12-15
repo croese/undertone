@@ -29,6 +29,7 @@ import {
   progressionPalette,
 } from '../../../engine/progression';
 import { voiceProgression } from '../../../engine/voicing';
+import { romanLabel } from '../../../exercises/generators/harmony';
 import { stepsToNotes } from '../../../io/midi/midiFile';
 import { useInputStore } from '../../../state/inputStore';
 import { Button } from '../Button';
@@ -219,7 +220,7 @@ export function ProgressionBuilder({
             clef="grand"
             keySignature={keyContext}
             columns={voiced}
-            under={chords.map((c) => c.analysis.text)}
+            under={chords.map((c) => romanLabel(c.analysis))}
             width={Math.max(320, 110 + 64 * chords.length)}
             label={`${title}: ${voiced.map((v) => v.map(formatPitch).join(' ')).join(' | ')}`}
           />

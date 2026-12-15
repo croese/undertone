@@ -85,6 +85,26 @@ describe('flowchartIssue', () => {
     expect(issue('V7/V', 'I')).toBe('V7/V usually resolves to V.');
     expect(issue('I6/4', 'I')).toBe('The cadential I6/4 goes to V.');
   });
+
+  it('lets a secondary chord reach V through the cadential six-four', () => {
+    expect(issue('V7/V', 'I6/4')).toBeNull();
+    expect(issue('vii°7/V', 'I6/4')).toBeNull();
+    expect(issue('V7/ii', 'I6/4')).toBe('V7/ii usually resolves to ii.');
+  });
+
+  it('follows a chain of secondary dominants by falling fifths', () => {
+    for (const [from, to] of [
+      ['V7/vi', 'V7/ii'],
+      ['V7/ii', 'V7/V'],
+      ['V7/iii', 'V7/vi'],
+      ['V7/ii', 'vii°7/V'],
+    ]) {
+      expect(issue(from as string, to as string), `${String(from)} → ${String(to)}`).toBeNull();
+    }
+    expect(issue('V7/V', 'V7/ii')).toBe('V7/V usually resolves to V.');
+    expect(issue('vii°7/ii', 'V7/V')).toBe('vii°7/ii usually resolves to ii.');
+    expect(issue('V7/vi', 'V7/V')).toBe('V7/vi usually resolves to vi.');
+  });
 });
 
 describe('circleOfFifths (book §9.1)', () => {
@@ -117,6 +137,17 @@ describe('parseProgression', () => {
   it('reads secondary chords', () => {
     const p = parseProgression('I V7/V V I', C);
     expect(p.ok && p.chords.map((c) => c.chord.symbol)).toEqual(['C', 'D7', 'G', 'C']);
+  });
+
+  it('says why a numeral it can build has no name', () => {
+    const result = parseProgression('I viiø7/ii V', C);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe(
+        '"viiø7/ii": viiø7 only goes to a major chord (book 18.1). Try vii°7/ii.',
+      );
+      expect(result.index).toBe(1);
+    }
   });
 
   it('says which chord it could not read', () => {

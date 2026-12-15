@@ -6,10 +6,11 @@
  * Functions follow book §9.4: tonic (I), tonic prolongation (vi, iii), pre-dominant (IV, ii) and dominant
  * (V, vii°). The flowchart moves T → (TP) → PD → D → T. Its two named exceptions are allowed too: the
  * plagal IV → I and the deceptive V → vi. A cadential I⁶₄ before V is part of the dominant (§9.4, 16.3).
- * Secondary chords (ch. 17–18) are dominants of their target, so they lead to it.
+ * Secondary chords (ch. 17–18) are dominants of their target, so they lead to it (or to the cadential
+ * I⁶₄ when the target is V, or along a chain of secondary dominants).
  */
 import type { ChordId } from './chord';
-import type { KeyContext } from './key';
+import { formatKey, type KeyContext } from './key';
 import {
   diatonicChord,
   parseRoman,
@@ -76,9 +77,14 @@ export function flowchartIssue(from: RomanAnalysis, to: RomanAnalysis): string |
   // A secondary chord resolves to its target; a chord may move to a secondary chord of a chord it could
   // move to (V/V stands in front of V, so ii → V/V is as usual as ii → V).
   if (from.applied !== undefined) {
-    return to.applied === undefined && targetDegreeOf(from) === to.degree
-      ? null
-      : `${from.text} usually resolves to ${from.applied}.`;
+    const target = targetDegreeOf(from);
+    if (to.applied === undefined && target === to.degree) return null;
+    // Its target V may be delayed by the cadential I⁶₄ (V7/V → I⁶₄ → V, §16.3).
+    if (target === 5 && isCadentialSixFour(to)) return null;
+    // A chain of secondary dominants (book ch. 17): V7/vi → V7/ii → V7/V → V, each target a 5th below the last.
+    const next = targetDegreeOf(to);
+    if (from.numeral === 'V' && target !== undefined && next === fifthBelow(target)) return null;
+    return `${from.text} usually resolves to ${from.applied}.`;
   }
   const toDegree = to.applied === undefined ? to.degree : targetDegreeOf(to);
   if (isCadentialSixFour(from)) {
@@ -99,6 +105,9 @@ export function flowchartIssue(from: RomanAnalysis, to: RomanAnalysis): string |
   if ((from.degree === 2 || from.degree === 4) && isCadentialSixFour(to)) return null;
   return `${from.text} → ${to.text} goes against the usual flow (${FUNCTION_NAMES[BY_DEGREE[from.degree] ?? 'tonic']} → ${FUNCTION_NAMES[BY_DEGREE[toDegree] ?? 'tonic']}).`;
 }
+
+/** The degree a 5th below another: 6 → 2, 2 → 5. */
+const fifthBelow = (degree: number) => ((degree + 2) % 7) + 1;
 
 /** Minor's subtonic VII (not a borrowed ♭VII in major, which popular music uses freely, §9.6). */
 const isSubtonic = (a: RomanAnalysis) =>
@@ -148,15 +157,25 @@ export function parseProgression(text: string, key: KeyContext): ParsedProgressi
     const beats = m?.[2] ? Number(m[2]) : 1;
     const chord = parseRoman(numeral, key);
     const analysis = chord ? romanNumeral(chord, key) : null;
-    if (!chord || !analysis) {
+    if (!chord) {
       return { ok: false, error: `"${numeral}" isn't a Roman numeral this app knows.`, index };
     }
+    if (!analysis) return { ok: false, error: unnamed(numeral, chord, key), index };
     if (!(beats > 0 && beats <= 16)) {
       return { ok: false, error: `"${token}": a chord lasts 1 to 16 beats.`, index };
     }
     chords.push({ text: numeral, chord, analysis, beats });
   }
   return { ok: true, chords };
+}
+
+/** Why a numeral that builds a chord still has no name in the key. */
+function unnamed(numeral: string, chord: ChordId, key: KeyContext): string {
+  const target = /\/([IViv]+)$/.exec(numeral)?.[1];
+  if (/^viiø/.test(numeral) && target && target === target.toLowerCase()) {
+    return `"${numeral}": viiø7 only goes to a major chord (book 18.1). Try vii°7/${target}.`;
+  }
+  return `"${numeral}" would be ${chord.symbol}, which has no Roman numeral in ${formatKey(key)}.`;
 }
 
 export interface PaletteGroup {

@@ -12,6 +12,7 @@ import { formatKey, keyId } from '../../../engine/key';
 import { formatPitch, formatPitchName, pitchToMidi } from '../../../engine/pitch';
 import { diatonicChord, romanNumeral } from '../../../engine/roman';
 import { voiceProgression } from '../../../engine/voicing';
+import { romanLabel } from '../../../exercises/generators/harmony';
 import { Button } from '../Button';
 import { RomanNumeral } from '../RomanNumeral/RomanNumeral';
 import { keyFromProp } from './keyFromProp';
@@ -105,7 +106,7 @@ export function FigureConverter({ keySig, sevenths = 'false' }: FigureConverterP
           clef="grand"
           keySignature={key}
           columns={[voiced]}
-          under={[analysis?.text ?? '']}
+          under={[analysis ? romanLabel(analysis) : '']}
           width={200}
           label={`${chord.symbol} in ${formatKey(key)}, ${INVERSION_NAMES[inversion] ?? ''}: ${voiced
             .map(formatPitch)
