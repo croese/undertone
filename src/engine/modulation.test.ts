@@ -1,4 +1,4 @@
-import { allKeys, formatKey, key, keyLabel, parseKeyLabel, sameKey } from './key';
+import { allKeys, formatKey, key, type KeyContext, keyLabel, parseKeyLabel, sameKey } from './key';
 import {
   closelyRelatedKeys,
   isCloselyRelated,
@@ -94,6 +94,21 @@ describe('keyRelation', () => {
     expect(keyRelation(C, key('E♭', 'minor')).numeral).toBe('♭iii');
     expect(keyRelation(C, key('F♯', 'major')).numeral).toBe('♯IV');
     expect(keyRelation(aMinor, key('G', 'major')).numeral).toBe('VII');
+  });
+
+  it('names the mediant, submediant, supertonic and subtonic only for a closely related key', () => {
+    const rel = (from: KeyContext, tonic: string, mode: 'major' | 'minor') =>
+      keyRelation(from, key(tonic, mode));
+    expect(rel(C, 'B', 'major')).toEqual({ numeral: 'VII', name: 'a distant key' });
+    expect(rel(C, 'E', 'major')).toEqual({ numeral: 'III', name: 'a distant key' });
+    expect(rel(C, 'A', 'major')).toEqual({ numeral: 'VI', name: 'a distant key' });
+    expect(rel(aMinor, 'G', 'major')).toEqual({ numeral: 'VII', name: 'the subtonic' });
+    expect(rel(aMinor, 'F', 'major')).toEqual({ numeral: 'VI', name: 'the submediant' });
+    expect(rel(C, 'E', 'minor')).toEqual({ numeral: 'iii', name: 'the mediant' });
+    expect(rel(C, 'G', 'minor')).toEqual({ numeral: 'v', name: 'the minor dominant' });
+    expect(rel(aMinor, 'B', 'minor')).toEqual({ numeral: 'ii', name: 'a distant key' });
+    expect(rel(aMinor, 'E', 'major')).toEqual({ numeral: 'V', name: 'the dominant' });
+    expect(rel(aMinor, 'D', 'major')).toEqual({ numeral: 'IV', name: 'the subdominant' });
   });
 });
 

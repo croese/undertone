@@ -138,7 +138,9 @@ loses its old reading (`A: ii V7 I`). A progression that changes key labels its 
 `closelyRelatedKeys(key)` is book §22.3's five keys (the major and minor triads of the key, natural minor in
 minor). `keyRelation(from, to)` names the new key from the old one ("the dominant", "the relative minor", "a
 distant key") with its numeral: the new tonic's degree in the old key, ♭ or ♯ when it is altered, cased by
-the new key's mode (D from C is II, A major from A minor is I; never a secondary-chord numeral such as V/V). `chromaticMediants(root, quality)` gives §22.7's four triads a 3rd away.
+the new key's mode (D from C is II, A major from A minor is I; never a secondary-chord numeral such as V/V).
+The relative, parallel, dominant and subdominant keys are always named; the supertonic, mediant, submediant
+and subtonic only when the key is closely related (C to B major is VII, "a distant key": B is C's leading tone). `chromaticMediants(root, quality)` gives §22.7's four triads a 3rd away.
 `pivotChords(from, to)` lists every chord with a name in both keys, built from the new key's palette (plus
 V+ and vii°7) and read in the old key, respelled where a chord can be (a diminished seventh has four
 spellings, an augmented triad three, V7 ↔ Ger+6). Each is `diatonic`, `chromatic` (borrowed, secondary or N

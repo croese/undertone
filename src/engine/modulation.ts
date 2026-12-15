@@ -62,11 +62,19 @@ export interface KeyRelation {
   name: string;
 }
 
-const RELATION_NAMES: Record<string, string> = {
+/** Names for the dominant and subdominant keys, used whatever the old key's mode. */
+const DOMINANT_NAMES: Record<string, string> = {
   V: 'the dominant',
   v: 'the minor dominant',
   IV: 'the subdominant',
   iv: 'the minor subdominant',
+};
+
+/**
+ * Names for the other degrees, used only for a closely related key: C to B major is VII, but B is C's leading
+ * tone, not its subtonic, and C to E major is III without being "the mediant" of the book's §22.3.
+ */
+const RELATED_NAMES: Record<string, string> = {
   ii: 'the supertonic',
   iii: 'the mediant',
   III: 'the mediant',
@@ -95,12 +103,10 @@ export function keyRelation(from: KeyContext, to: KeyContext): KeyRelation {
   if (sameKey(parallelKey(from), to)) {
     return { numeral, name: to.mode === 'minor' ? 'the parallel minor' : 'the parallel major' };
   }
-  const named = RELATION_NAMES[numeral];
-  if (named) return { numeral, name: named };
-  return {
-    numeral,
-    name: isCloselyRelated(from, to) ? 'a closely related key' : 'a distant key',
-  };
+  const dominant = DOMINANT_NAMES[numeral];
+  if (dominant) return { numeral, name: dominant };
+  if (!isCloselyRelated(from, to)) return { numeral, name: 'a distant key' };
+  return { numeral, name: RELATED_NAMES[numeral] ?? 'a closely related key' };
 }
 
 /**

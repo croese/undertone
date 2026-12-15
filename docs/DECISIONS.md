@@ -14,6 +14,10 @@ From the user's review of PR 15:
 - **Key relations use key numerals, not secondary-chord numerals.** `keyRelation` named C→D "V/V" and A minor→A
   major "V/iv" (it read the new tonic triad as a chord). It now gives the new tonic's degree, altered and cased by
   mode: II, I, ♭II, ♯IV. *Alt:* keep the chord reading where one exists; rejected, a key is not a chord.
+  With plain degrees, the names matched keys they weren't meant for (C→B major was "the subtonic", C→E and C→A
+  major "the mediant" and "the submediant"), so the supertonic, mediant, submediant and subtonic names are only
+  given to closely related keys; any other key is "a distant key" (so A minor→B minor, ii, is distant). The
+  relative, parallel, dominant and subdominant names are kept for every key.
 - **A pivot spelled the same in both keys has the same bass.** `vi=ii6` is an error ("write the same inversion in
   both keys"); lesson 22.2's pivot is `vi⁶=G: ii⁶`. Enharmonic pivots are still checked by sound only, but the
   lesson labels give each reading its own inversion (`vii°⁶₅=E♭: vii°⁷`, `V⁺⁶=E: V⁺`, `V⁺⁶₄=A♭: V⁺`).
