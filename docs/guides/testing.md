@@ -26,8 +26,8 @@ coverage gates (engine ≥ 90%, overall ≥ 70%), plus a few Playwright end-to-e
   [`SandboxPage.test.tsx`](../../src/pages/SandboxPage.test.tsx) tests M1's: E♭–G–B♭ in B♭ shows "E♭ — IV", and
   g♯ minor spells D♯.
 - **Drill tests:** generators are tested directly with hand-built questions (`interval.test.ts`);
-  `drills.test.ts` generates 25 questions per tier and mode of every drill file and checks that the right answer
-  is marked right ([`intervalAnswers.ts`](../../src/test/intervalAnswers.ts) computes it). Page tests mock
+  `drills.test.ts` generates 25 questions per tier and mode of every drill file (one test per drill, so each has
+  its own time budget) and checks that the right answer is marked right ([`intervalAnswers.ts`](../../src/test/intervalAnswers.ts) computes it). Page tests mock
   `randomSeed` so they know which question comes up (`DrillPage.test.tsx`). SRS tests use fixed dates and helpers in
   [`srsFixtures.ts`](../../src/test/srsFixtures.ts).
 - **End-to-end** (`npm run test:e2e`, [`tests/e2e/`](../../tests/e2e/), config in

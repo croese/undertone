@@ -112,9 +112,21 @@ function fairTargets(key: KeyContext, type: SecondaryType): number[] {
   return targets;
 }
 
+/**
+ * Naming tries every reading of the chord, and a question names each of its choices (when it's built, shown
+ * and checked), so the names are cached: they depend only on key, type, target and inversion.
+ */
+const analysisCache = new Map<string, RomanAnalysis>();
+
 function analyse(key: KeyContext, type: SecondaryType, target: number, inversion: number) {
-  const a = romanNumeral(secondaryChord(key, target, type, inversion), key);
-  if (!a) throw new Error(`No numeral for ${type}/${String(target)} in ${formatKey(key)}`);
+  const cacheKey = `${keyId(key)}|${idOf(type, target, inversion)}`;
+  let a = analysisCache.get(cacheKey);
+  if (!a) {
+    const named = romanNumeral(secondaryChord(key, target, type, inversion), key);
+    if (!named) throw new Error(`No numeral for ${type}/${String(target)} in ${formatKey(key)}`);
+    a = named;
+    analysisCache.set(cacheKey, a);
+  }
   return a;
 }
 

@@ -9,17 +9,19 @@ describe('built-in drills', () => {
     expect(drillById('nope')).toBeUndefined();
   });
 
-  it('generate questions whose right answers check as right, in every tier and mode', () => {
-    for (const drill of DRILLS) {
+  // One test per drill, so each has its own time budget and a failure names the drill.
+  it.each(DRILLS.map((d) => [d.id, d] as const))(
+    '%s generates questions whose right answers check as right, in every tier and mode',
+    (_id, drill) => {
       for (const [t, tier] of drill.tiers.entries()) {
         for (const mode of drill.modes) {
           for (let seed = 0; seed < 25; seed++) {
             const q = drill.generator.generate(createRng(seed * 31 + t), tier.params, mode);
             const result = drill.generator.check(q, drill.generator.solve(q));
-            expect(result.correct, `${drill.id} tier ${t} ${mode} ${q.id}`).toBe(true);
+            expect(result.correct, `${drill.id} tier ${String(t)} ${mode} ${q.id}`).toBe(true);
           }
         }
       }
-    }
-  });
+    },
+  );
 });
