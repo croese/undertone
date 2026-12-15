@@ -117,6 +117,11 @@ export interface Tendency {
   seventh?: PitchName;
   /** The note this chord usually doubles, when it isn't the root (the bass of N⁶, 4̂). */
   doubled?: PitchName;
+  /**
+   * A lowered note that shouldn't rise chromatically in an upper voice (the Neapolitan's ♭2̂ to ♮2̂, book
+   * §20.1): it falls, or stays.
+   */
+  lowered?: PitchName;
 }
 
 /**
@@ -239,6 +244,15 @@ function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Ten
       !(move === 1 || move === 2)
     ) {
       cost += i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3;
+    }
+    if (
+      tendency.lowered &&
+      i > 0 &&
+      samePitchName(p, tendency.lowered) &&
+      move === 1 &&
+      q.letter === p.letter
+    ) {
+      cost += 40;
     }
     if (leadingBass && i > 0 && diminishedFifthAbove(bass, p) && !(move === -1 || move === -2)) {
       cost += RULE_PENALTY;

@@ -27,11 +27,14 @@ Settled while building it (not asked):
 - **Play mode is offered on every tier**, rhythm tiers included: the notes are checked in order and the rhythm
   isn't, so it is the same task with a longer melody. Any octave counts if the whole melody moves together.
 - **Endings:** mostly 1̂, a quarter of the time 3̂ or 5̂ (an open ending, as at a half cadence), always by step.
-- **Augmented sixths are named from the notes, in a key.** Written notes are read by their spelling, so F–A–C–D♯
-  in A minor is Ger+6 while F–A–C–E♭ is F7 (V7/♭VII). Played notes (MIDI) have no spelling, so a chord that sounds
-  like one is named by pitch class: A♭–C–E♭–F♯ played in C major reads Ger+6, as the book's lead-sheet A♭7 does.
-  EnGer+6 needs ♯2̂ written, and only in major. *Alt:* name sounding augmented sixths as dominant sevenths (V7/♭II),
-  which would contradict the book's own examples.
+- **Augmented sixths are named by sound, in a key.** A chord that sounds like an augmented sixth is named one
+  whatever its spelling: in A minor F–A–C–D♯ is Ger+6, and so is a written F–A–C–E♭ (as a chord symbol, F7) and
+  the same notes played on MIDI. As spelled, F–A–C–E♭ is V7/♭II (the dominant of the Neapolitan, B♭), a numeral
+  the app doesn't use; the book reads the lead-sheet A♭7 in C major as Ger+6 (§21.4), and so does the app. The one
+  spelling that matters is EnGer+6, which needs ♯2̂ written, and only in major. *Alt:* name a written dominant
+  seventh on ♭6̂ as V7/♭II (a new secondary target outside the key, and it would contradict §21.4's lead-sheet
+  analysis). (Corrected in the review of M6b: this note first said written F–A–C–E♭ was "V7/♭VII", which the code
+  never did.)
 - **The Picardy third is read only as the last chord** of a minor-key progression (`picardyReading`); anywhere
   else a major tonic in minor is V/iv.
 - **A played diminished seventh is named from its bass** when the spelling is unknown (book fixture 19.6.1.1 keeps
@@ -44,6 +47,24 @@ Settled while building it (not asked):
   `lessonVoiceLeading.test.ts`.
 - **The given first note keeps its value** in the rhythm tiers (it has to be written with some value), so the
   first note's length is given too.
+
+Changed after the review of PR #14 (M6b):
+- **Every heard chromatic question offers at least two choices.** Dominant-like chords (V, vii°, viiø7 and the
+  borrowed ♭VII and vii°7) are all heard between two tonics, I–?–I, and the borrowed-chord drill compares ♭VII and
+  vii°7 with V, vii° and viiø7. A question's key is picked only where another choice fits the same progression;
+  a test runs every chromatic drill, tier and mode over many seeds.
+- **Lesson examples:** V–vi and V–♭VI (19.4) rise in the bass and the leading tone and fall in the other voices,
+  doubling the 3rd of the arrival chord; ii°⁶–V⁷ in E♭ (19.3) takes C♭ down to B♭ in the same voice; 21.7 has a
+  bass that falls by every half step, A–G♯–G–F♯–F–E (i, V⁶, v⁶, vii°⁶₅/V, Ger⁺⁶, then i⁶₄–V–i). Tests check
+  those motions.
+- **Melodic dictation:** rhythm tiers obey `length` too (level 3: 4–7 notes, level 4: 5–10); melody rhythms
+  never use 16ths, rests or ties, and from level 2 have a dotted note. A repeated 7̂ before 1̂ in minor is raised
+  throughout (a repeated note never changes pitch). A melody with the right onsets and pitches but a note
+  written shorter (with a rest after it) is right, and the answer says the lengths differ, as rhythmic dictation
+  does.
+- **The Neapolitan's ♭2̂ doesn't rise to ♮2̂ in an upper voice** (a new `lowered` tendency, for N in every
+  position). No voicing did this yet; the tendency keeps it so, and a test checks every key.
+- **Augmented sixths are named by sound**: the M6b note above was corrected (see there), and a test pins it.
 
 ---
 

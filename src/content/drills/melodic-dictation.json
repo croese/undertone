@@ -15,14 +15,20 @@
     },
     {
       "label": "Leaps, and minor keys",
-      "params": { "leaps": true, "keyModes": ["major", "minor"] }
+      "params": {
+        "leaps": true,
+        "keyModes": ["major", "minor"]
+      }
     },
     {
       "label": "With rhythm: quarters, eighths and halves in one bar",
       "params": {
         "leaps": true,
         "keyModes": ["major", "minor"],
-        "rhythm": { "signatures": ["3/4", "4/4"] }
+        "rhythm": {
+          "signatures": ["3/4", "4/4"]
+        },
+        "length": [4, 7]
       }
     },
     {
@@ -30,7 +36,12 @@
       "params": {
         "leaps": true,
         "keyModes": ["major", "minor"],
-        "rhythm": { "signatures": ["3/4", "4/4"], "level": 2, "bars": 2 }
+        "rhythm": {
+          "signatures": ["3/4", "4/4"],
+          "level": 2,
+          "bars": 2
+        },
+        "length": [5, 10]
       }
     }
   ]

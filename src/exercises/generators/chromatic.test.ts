@@ -1,7 +1,8 @@
 import { parseProgression } from '../../engine/progression';
+import { DRILLS } from '../drills';
 import { createRng } from '../framework/rng';
 import type { Question } from '../framework/types';
-import { type ChromaticData, chromaticGenerator } from './chromatic';
+import { type ChromaticData, chromaticGenerator, type ChromaticParams } from './chromatic';
 
 const gen = chromaticGenerator;
 const many = (raw: Record<string, unknown>, mode: 'read' | 'write' | 'hear' | 'play', n = 120) => {
@@ -83,4 +84,38 @@ describe('chromatic chord questions (book ch. 19–21)', () => {
     const params = gen.parse({ chords: ['IV'], keyModes: ['major'] });
     expect(() => gen.generate(createRng(1), params, 'read')).toThrow(/No chromatic chord fits/);
   });
+
+  it('hears ♭VII and vii°7 against the key’s own dominant chords, all between two tonics', () => {
+    const qs = many(
+      { chords: ['♭VII', 'vii°7'], compare: ['V', 'viiø7'], keyModes: ['major'] },
+      'hear',
+    );
+    for (const q of qs) {
+      expect(q.data.progression.filter((_, i) => i !== q.data.at)).toEqual(['I', 'I']);
+      expect(choiceIds(q).length).toBeGreaterThanOrEqual(2);
+    }
+  });
 });
+
+// One test per drill (like drills.test.ts), so none runs long under coverage.
+describe.each(DRILLS.filter((d) => d.generator.id === 'chromatic').map((d) => [d.id, d] as const))(
+  '%s: at least two choices',
+  (_, drill) => {
+    it('in every tier, read and by ear, over many seeds', () => {
+      for (const [t, tier] of drill.tiers.entries()) {
+        const params = tier.params as ChromaticParams;
+        for (const mode of drill.modes.filter((m) => m === 'read' || m === 'hear')) {
+          const rng = createRng(t + 1);
+          for (let i = 0; i < 80; i++) {
+            const q = gen.generate(rng, params, mode);
+            expect(
+              choiceIds(q).length,
+              `tier ${String(t)} ${mode}: ${q.data.progression.join(' ')}`,
+            ).toBeGreaterThanOrEqual(2);
+            expect(choiceIds(q)).toContain(q.data.numeral);
+          }
+        }
+      }
+    });
+  },
+);

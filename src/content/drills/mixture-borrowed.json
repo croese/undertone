@@ -7,24 +7,29 @@
   "order": 1,
   "generator": "chromatic",
   "modes": ["read", "write", "hear", "play"],
-  "params": { "keyModes": ["major"] },
+  "params": {
+    "keyModes": ["major"]
+  },
   "tiers": [
     {
       "label": "iv, ♭VI, ♭III and ♭VII",
-      "params": { "chords": ["iv", "♭VI", "♭III", "♭VII"], "compare": ["IV", "vi", "iii"] }
+      "params": {
+        "chords": ["iv", "♭VI", "♭III", "♭VII"],
+        "compare": ["IV", "vi", "iii", "V"]
+      }
     },
     {
       "label": "ii°, iiø7 and vii°7",
       "params": {
         "chords": ["ii°", "iiø7", "vii°7", "iv"],
-        "compare": ["ii", "ii7", "IV"]
+        "compare": ["ii", "ii7", "IV", "viiø7", "vii°"]
       }
     },
     {
       "label": "In inversion",
       "params": {
         "chords": ["iv6", "ii°6", "iiø6/5", "♭VI", "vii°4/2"],
-        "compare": ["IV6", "ii6", "ii6/5", "vi"],
+        "compare": ["IV6", "ii6", "ii6/5", "vi", "viiø4/2"],
         "clefs": ["treble", "bass"]
       }
     },
@@ -33,7 +38,7 @@
       "params": {
         "maxKeyAccidentals": 5,
         "chords": ["iv", "iv6", "♭VI", "♭III", "♭VII", "ii°6", "iiø6/5", "vii°7", "vii°4/2"],
-        "compare": ["IV", "vi", "ii6"],
+        "compare": ["IV", "vi", "ii6", "V", "viiø7", "viiø4/2"],
         "clefs": ["treble", "bass"]
       }
     }

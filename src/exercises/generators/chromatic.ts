@@ -153,8 +153,9 @@ function contextFor(a: RomanAnalysis, key: KeyContext): string[] {
   const I = minor ? 'i' : 'I';
   if (a.chromatic === 'mixture' && a.degree === 1) return ['i', 'iv', 'V', 'X'];
   if (a.chromatic === 'augmentedSixth') return [I, 'X', minor ? 'i6/4' : 'I6/4', 'V', I];
-  // Dominant-like chords go home; a borrowed ♭VII (pop, §9.6) and vii°7 too.
-  if (a.degree === 7 && a.chromatic !== 'secondary') return [I, 'X', I];
+  // Dominant-like chords go home: V and vii°, a borrowed ♭VII (pop, §9.6) and vii°7 too. So by ear ♭VII and
+  // vii°7 are heard against the key's own V and viiø7.
+  if ((a.degree === 7 || a.degree === 5) && a.chromatic !== 'secondary') return [I, 'X', I];
   if (a.chromatic === 'secondary') return [I, 'X'];
   return [I, 'X', 'V', I];
 }
@@ -198,13 +199,15 @@ function readChoices(
 
 function generate(rng: Rng, params: ChromaticParams, mode: Mode): Question<ChromaticData> {
   // A numeral and a key where it's the chromatic chord asked about (and, except by ear, not the Picardy I).
+  // By ear, also a key where at least one other choice fits the same progression.
+  const fits = (n: string, k: KeyContext) =>
+    asks(n, k) &&
+    (mode === 'hear'
+      ? hearChoices(params, k, (reading(n, k) as Reading).analysis).length >= 2
+      : !isPicardy(n, k));
   let key = randomKey(rng, params.keyModes, params.maxKeyAccidentals);
   let numeral = pick(rng, params.chords);
-  for (
-    let tries = 0;
-    !asks(numeral, key) || (mode !== 'hear' && isPicardy(numeral, key));
-    tries++
-  ) {
+  for (let tries = 0; !fits(numeral, key); tries++) {
     if (tries > 200)
       throw new Error(`No chromatic chord fits these settings (${params.chords.join(', ')})`);
     key = randomKey(rng, params.keyModes, params.maxKeyAccidentals);

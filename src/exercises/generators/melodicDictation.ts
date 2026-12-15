@@ -24,6 +24,7 @@ import {
   durationTicks,
   eventsTicks,
   formatRhythm,
+  isWellWritten,
   meterOf,
   notationIssues,
   type RhythmEvent,
@@ -44,7 +45,7 @@ import type {
   TimedSound,
 } from '../framework/types';
 import { keyCadence, randomKey } from './harmony';
-import { atPosition, levelSchema, randomBars, signature, signaturesSchema } from './rhythmShared';
+import { atPosition, cellsFor, levelSchema, signature, signaturesSchema } from './rhythmShared';
 import { parseWith } from './shared';
 
 export const melodicDictationParamsSchema = z
@@ -54,7 +55,7 @@ export const melodicDictationParamsSchema = z
       .min(1)
       .default(['major']),
     maxKeyAccidentals: z.number().int().min(0).max(4).default(2),
-    /** Fewest and most notes (with `rhythm`, the rhythm sets the count, at least the fewest). */
+    /** Fewest and most notes (with `rhythm` too: rhythms with more or fewer notes are left out). */
     length: z.tuple([z.number().int().min(2), z.number().int().min(2)]).default([4, 5]),
     /** Leaps of a 3rd to a 5th (each followed by a step back); otherwise steps only. */
     leaps: z.boolean().default(false),
@@ -97,8 +98,11 @@ function tonicOctaveFor(k: KeyContext): number {
 /** Whether a step is 7̂ raised to a leading tone in minor: when it goes up to 1̂. */
 function raisedAt(k: KeyContext, steps: readonly number[], i: number): boolean {
   const s = steps[i] as number;
-  const next = steps[i + 1];
-  return k.mode === 'minor' && mod(s, 7) === 6 && next === s + 1;
+  if (k.mode !== 'minor' || mod(s, 7) !== 6) return false;
+  // A repeated 7̂ is one note: raised throughout when the group goes up to 1̂.
+  let j = i;
+  while (steps[j + 1] === s) j++;
+  return steps[j + 1] === s + 1;
 }
 
 /** The pitch `step` steps from the tonic (in minor, 7̂ raised when `raised`). */
@@ -108,7 +112,8 @@ export function pitchAtStep(k: KeyContext, step: number, raised = false): Pitch 
   return { ...name, octave };
 }
 
-function melodyPitches(k: KeyContext, steps: readonly number[]): Pitch[] {
+/** The melody's pitches: each step from the tonic, with 7̂ raised in minor where it goes up to 1̂. */
+export function melodyPitches(k: KeyContext, steps: readonly number[]): Pitch[] {
   return steps.map((s, i) => pitchAtStep(k, s, raisedAt(k, steps, i)));
 }
 
@@ -176,12 +181,30 @@ function melodyRhythm(
   level: 1 | 2 | 3,
   bars: number,
 ): RhythmEvent[] | null {
-  const events = randomBars(rng, ts, level, bars);
-  const beat = meterOf(ts)?.beat;
+  const meter = meterOf(ts);
+  if (!meter) return null;
+  // The rhythm cells a melody uses: no rests, ties or 16ths (a tune to sing back, not a rhythm drill).
+  const cells = cellsFor(ts, level).filter((c) =>
+    c.events.every(
+      (e) => !e.rest && !e.tie && e.duration.value !== '16' && e.duration.value !== '32',
+    ),
+  );
+  const events: RhythmEvent[] = [];
+  for (let b = 0; b < bars; b++) {
+    let left = meter.beatsPerBar;
+    while (left > 0) {
+      const fits = cells.filter((c) => c.beats <= left);
+      if (fits.length === 0) return null;
+      const cell = pick(rng, fits);
+      events.push(...cell.events);
+      left -= cell.beats;
+    }
+  }
   const last = events.at(-1);
-  if (!beat || !last || events.some((e) => e.rest || e.tie)) return null;
-  if (durationTicks(last.duration) < durationTicks(beat)) return null;
-  return events;
+  if (!last || durationTicks(last.duration) < durationTicks(meter.beat)) return null;
+  // From level 2, at least one dotted note.
+  if (level >= 2 && !events.some((e) => e.duration.dots > 0)) return null;
+  return isWellWritten(events, ts) ? events : null;
 }
 
 // --- Questions ----------------------------------------------------------------------------------------
@@ -222,7 +245,7 @@ function generate(
     if (rhythmParams) {
       text = pick(rng, rhythmParams.signatures);
       const r = melodyRhythm(rng, signature(text), rhythmParams.level, rhythmParams.bars);
-      if (!r || r.length < params.length[0]) continue;
+      if (!r || r.length < params.length[0] || r.length > params.length[1]) continue;
       rhythm = r;
     }
     const n = rhythm
@@ -499,8 +522,16 @@ function checkMelody(
   }
   const correct = problems.length === 0;
   const degrees = d.steps.map(caret).join(' ');
+  // As in rhythmic dictation: a note written shorter (with a rest after it) starts in the right place and
+  // is hard to tell apart on a piano, so it counts, but the answer says so.
+  const lengths = (notes: readonly { start: number; length: number }[]) =>
+    notes.map((n) => `${String(n.start)}:${String(n.length)}`).join(' ');
+  const lengthNote =
+    lengths(want) === lengths(got)
+      ? ''
+      : ' The notes start in the right places; the answer below holds some of them differently (a note instead of a shorter note and a rest), which is hard to hear on a piano.';
   const message = correct
-    ? `Yes: ${degrees}.`
+    ? `Yes: ${degrees}.${lengthNote}`
     : `${problems.slice(0, 3).join(' ')} The melody: ${degrees}.`;
   return result(
     d,

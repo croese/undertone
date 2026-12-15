@@ -1,4 +1,4 @@
-import { key, type KeyContext, parseKeyId } from './key';
+import { allKeys, formatKey, key, type KeyContext, parseKeyId } from './key';
 import { type Pitch, pitchToMidi, samePitchName } from './pitch';
 import { parallelPerfects, voiceProgression } from './voicing';
 import {
@@ -264,6 +264,34 @@ describe('voiceAnalysed (chromatic chords with their tendency tones)', () => {
         0,
       );
     }
+  });
+
+  it('never moves ♭2̂ up to ♮2̂ in an upper voice, in any key, position or continuation', () => {
+    const rises: string[] = [];
+    for (const mode of ['major', 'minor'] as const) {
+      for (const k of allKeys(mode)) {
+        const I = mode === 'major' ? 'I' : 'i';
+        for (const n of ['N', 'N6', 'N6/4']) {
+          for (const after of ['V', 'V7', `${I}6/4 V`, 'vii°7/V V']) {
+            const text = `${I} ${n} ${after} ${I}`;
+            const { chords, v } = voiced(text, k);
+            const flat2 = must(chords[1]).chord.root;
+            must(v[1]).forEach((p, i) => {
+              const q = must(v[2])[i] as Pitch;
+              if (
+                i > 0 &&
+                samePitchName(p, flat2) &&
+                q.letter === p.letter &&
+                pitchToMidi(q) > pitchToMidi(p)
+              ) {
+                rises.push(`${formatKey(k)}: ${text}`);
+              }
+            });
+          }
+        }
+      }
+    }
+    expect(rises).toEqual([]);
   });
 
   it('doubles the bass of N6, and leaves diatonic progressions voiced as before', () => {

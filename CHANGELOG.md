@@ -33,6 +33,15 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 - The placement test asks one question per harmony lesson; its budget is now 105 questions.
 
+### Fixed (review of milestone 6b)
+
+- Borrowed chords by ear always offer at least two choices (♭VII and vii°7 against V, vii° and viiø7).
+- Lesson examples: V–♭VI and V–vi, and ii°⁶–V⁷ in E♭, follow their tendency tones; 21.7 has a fully chromatic
+  descending bass.
+- Melodic dictation: two-bar melodies have at most 10 notes and no 16ths; a repeated 7̂ in minor stays raised;
+  a note written shorter is accepted with a note about lengths.
+- The Neapolitan's ♭2̂ never rises to ♮2̂ in an upper voice.
+
 ### Fixed (review of milestone 6a)
 
 - Secondary chords resolve as part writing asks: the leading tone isn't doubled and rises in the bass or

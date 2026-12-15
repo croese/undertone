@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { key } from '../../engine/key';
-import { formatPitch, parsePitch, pitchToMidi } from '../../engine/pitch';
+import { formatPitch, parsePitch, type Pitch, pitchToMidi } from '../../engine/pitch';
 import { parseRhythm } from '../../engine/rhythm';
 import { createRng } from '../framework/rng';
 import type { Question } from '../framework/types';
 import {
   type MelodicDictationData,
   melodicDictationGenerator,
+  melodyPitches,
   pitchAtStep,
 } from './melodicDictation';
 
@@ -122,5 +123,60 @@ describe('melodic dictation (M6b)', () => {
       expect(r.correct).toBe(false);
       expect(r.feedback.message).toMatch(/The 3rd note is/);
     }
+  });
+
+  it('keeps rhythm melodies within `length`, without 16ths, and with dots from level 2', () => {
+    const qs = many(
+      { length: [5, 10], rhythm: { signatures: ['3/4', '4/4'], level: 2, bars: 2 } },
+      'hear',
+      200,
+    );
+    for (const q of qs) {
+      const r = q.data.rhythm ?? [];
+      expect(r.length).toBeGreaterThanOrEqual(5);
+      expect(r.length).toBeLessThanOrEqual(10);
+      expect(r.some((e) => e.duration.value === '16' || e.duration.value === '32')).toBe(false);
+      expect(r.some((e) => e.duration.dots > 0)).toBe(true);
+    }
+    for (const q of many({ length: [4, 5], rhythm: { signatures: ['4/4'] } }, 'hear', 100)) {
+      expect(q.data.pitches.length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('never changes the pitch of a repeated note (a repeated 7̂ before 1̂ is raised throughout)', () => {
+    expect(melodyPitches(key('A', 'minor'), [0, -1, -1, 0]).map(formatPitch)).toEqual([
+      'A4',
+      'G♯4',
+      'G♯4',
+      'A4',
+    ]);
+    const qs = many({ leaps: true, keyModes: ['minor'] }, 'hear', 400);
+    const rhythmQs = many(
+      { keyModes: ['minor'], length: [5, 10], rhythm: { signatures: ['4/4'], level: 2, bars: 2 } },
+      'hear',
+      200,
+    );
+    for (const q of [...qs, ...rhythmQs]) {
+      q.data.steps.forEach((s, i) => {
+        if (i > 0 && s === q.data.steps[i - 1]) {
+          expect(formatPitch(q.data.pitches[i] as Pitch)).toBe(
+            formatPitch(q.data.pitches[i - 1] as Pitch),
+          );
+        }
+      });
+    }
+  });
+
+  it('accepts a note written shorter with a rest after it, and says so', () => {
+    const q = many({ rhythm: { signatures: ['4/4'] } }, 'hear', 40).find(
+      (x) => x.data.rhythm?.at(-1)?.duration.value === 'h',
+    ) as Question<MelodicDictationData>;
+    const r = q.data.rhythm ?? [];
+    // The last half note written as a quarter and a quarter rest (the rest's column keeps a note, ignored).
+    const events = [...r.slice(0, -1), ...parseRhythm('q rq')];
+    const columns = [...q.data.pitches.map((p) => [p]), [q.data.pitches.at(-1) as Pitch]];
+    const result = gen.check(q, { kind: 'melody', columns, events });
+    expect(result.correct).toBe(true);
+    expect(result.feedback.message).toMatch(/holds some of them differently/);
   });
 });

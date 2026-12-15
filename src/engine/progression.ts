@@ -243,8 +243,9 @@ export function chordTendency(
 ): Tendency | undefined {
   if (c.analysis.applied !== undefined) return dominantTendency(c.chord);
   if (c.analysis.chromatic === 'augmentedSixth') return augmentedSixthTendency(c.chord);
-  if (c.analysis.chromatic === 'neapolitan' && c.chord.inversion === 1) {
-    return { doubled: c.chord.bass };
+  if (c.analysis.chromatic === 'neapolitan') {
+    // ♭2̂ falls (to 1̂ or the leading tone), never up to ♮2̂ in an upper voice; N⁶ doubles its bass, 4̂.
+    return { lowered: c.chord.root, ...(c.chord.inversion === 1 ? { doubled: c.chord.bass } : {}) };
   }
   return undefined;
 }

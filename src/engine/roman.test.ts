@@ -280,6 +280,18 @@ describe('mixture, the Neapolitan and augmented sixths (book ch. 19–21, M6b)',
     return best ? romanNumeral(best, k)?.text : undefined;
   };
 
+  it('names a German sixth by sound, whatever the spelling (DECISIONS "M6b decisions")', () => {
+    const a = key('A', 'minor');
+    // Spelled as an augmented sixth, as a dominant seventh, as a chord symbol and played: all Ger+6.
+    expect(written(['F', 'A', 'C', 'D♯'], a)).toBe('Ger+6');
+    expect(written(['F', 'A', 'C', 'E♭'], a)).toBe('Ger+6');
+    expect(romanNumeral(parseChordSymbol('F7'), a)?.text).toBe('Ger+6');
+    expect(played([53, 57, 60, 63], a)).toBe('Ger+6');
+    // Only the enharmonic German depends on spelling: ♯2̂ written, in major.
+    expect(written(['A♭', 'C', 'D♯', 'F♯'])).toBe('EnGer+6');
+    expect(written(['A♭', 'C', 'E♭', 'F♯'])).toBe('Ger+6');
+  });
+
   it("names vii°7 in major as borrowed: minor's raised 7̂ is the major key's own", () => {
     expect(rn('B°7', 'C', 'major')).toBe('vii°7');
     expect(romanNumeral(parseChordSymbol('B°7'), C)?.chromatic).toBe('mixture');
