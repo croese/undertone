@@ -115,7 +115,7 @@ Guide: [guides/engine.md](guides/engine.md).
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* voiceLeading (M7), postTonal (M9). Picardy, Neapolitan and augmented-sixth numerals (M6b).
+*Planned:* voiceLeading (M7), postTonal (M9).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing
@@ -332,7 +332,12 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   `CadencePlayer` (PAC, IAC, HC, PC and DC voiced in four parts, the cadence drill's voicing); M6a adds
   `HarmonicFlowchart` (the key's chords by function; after each choice the usual next chords stay lit),
   `FigureConverter` (a chord and an inversion: bass, full intervals, figures as written, numeral) and
-  `TonicizationVisualizer` (a secondary chord built step by step from its target, with its outside notes).
+  `TonicizationVisualizer` (a secondary chord built step by step from its target, with its outside notes); M6b
+  adds `MixturePalette` (a major key's chords beside those it borrows from the parallel minor, heard in a short
+  progression, with the borrowed notes as degrees), `NeapolitanExplorer` (N⁶ against ii⁶ and iv in a cadence, to
+  V or through the cadential six-four) and `AugmentedSixthBuilder` (It, Fr, Ger and EnGer built from ♭6̂ and ♯4̂,
+  resolved, and the German sixth heard as V⁷ of ♭II), on `voicedProgression.ts` (numerals voiced with
+  `voiceAnalysed`, labelled).
   Guide: [guides/lessons.md](guides/lessons.md).
 - *Built (M4a), backup:* `Backup/BackupSection` (Settings: download, restore with merge or replace) and
   `Backup/BackupReminder` (Home: progress but no backup in 30 days). M4b: `Backup/ClearProgressSection`
@@ -471,7 +476,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Rhythm engine, rhythm on the staff, timed playback, metronome, rhythm drills, lessons (ch. 4) (M5a) | **built** |
 | Tapping and latency calibration, rhythm in StaffEntry, writing and dictation drills, ch. 4 placement (M5b) | **built** |
 | Harmony part 1: progression and function, figured bass, secondary chords, progression builder, lessons (ch. 9, 16–18) (M6a) | **built** |
-| Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | planned |
+| Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
 | Harmony part 3: modulation, pivot-chord finder (M6c) | planned |
 | Voice-leading checker (M7) | planned |
 | Analysis & form (M8) | planned |

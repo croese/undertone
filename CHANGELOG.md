@@ -7,6 +7,16 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ### Added
 
+- Harmony, part 2 (milestone 6b): lessons for chapters 19–21 (14 lessons): mode mixture, borrowed chords, the
+  deceptive cadence with ♭VI, the Picardy third, the Neapolitan chord, the Italian, French and German augmented
+  sixths, telling chromatic chords apart, descending chromatic bass lines and chromatic pre-dominants. New
+  widgets: a borrow palette, the Neapolitan in a cadence and an augmented-sixth builder.
+- Chromatic-chord drills: borrowed chords, the Picardy third, the Neapolitan, augmented sixths and "which
+  chromatic chord?".
+- Melodic dictation: write a melody after a cadence (later with its rhythm), or play it back.
+- Roman numerals for the Neapolitan (N6), augmented sixths (It+6, Fr+6, Ger+6, EnGer+6), the Picardy third and
+  vii°7 borrowed in major, in the Live Namer, the progression builder and its palette.
+
 - Harmony, part 1 (milestone 6a): lessons for chapters 9 and 16–18 (20 lessons): the circle-of-fifths
   progression, ii–V–I and its relatives, harmonic function and the flowchart, sequences, ♭VII, the best-seller and
   i–VII–VI–VII progressions, figured bass, six-four chords, secondary dominants and secondary leading-tone
@@ -21,7 +31,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ### Changed
 
-- The placement test asks one question per harmony lesson; its budget is now 80 questions.
+- The placement test asks one question per harmony lesson; its budget is now 105 questions.
 
 ### Fixed (review of milestone 6a)
 

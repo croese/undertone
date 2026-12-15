@@ -22,3 +22,32 @@ test('melodic dictation: write a melody with its rhythm, then play one back', as
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('heading', { name: /play back the melody/ })).toBeVisible();
 });
+
+test('chromatic lessons: the borrow palette, N6 in a cadence and the augmented-sixth builder', async ({
+  page,
+}) => {
+  await page.goto('/course/mode-mixture');
+  const palette = page.getByRole('region', { name: 'Borrowed chords' });
+  await palette
+    .getByRole('group', { name: 'Borrowed from c minor' })
+    .getByRole('button', { name: '♭VI (A♭)' })
+    .click();
+  await expect(palette.getByRole('list', { name: 'Where it comes from' })).toContainText(
+    'From c minor: A♭ (♭6̂), E♭ (♭3̂).',
+  );
+  await page.screenshot({ path: test.info().outputPath('mixture.png'), fullPage: true });
+
+  await page.goto('/course/neapolitan-chord');
+  const n6 = page.getByRole('region', { name: 'The Neapolitan sixth' });
+  await n6.getByRole('button', { name: 'Through the cadential ⁶₄' }).click();
+  await expect(n6.getByRole('img', { name: /i – N6 – i6\/4 – V – i/ })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('neapolitan.png'), fullPage: true });
+
+  await page.goto('/course/augmented-sixth-chords');
+  const builder = page.getByRole('region', { name: 'Augmented sixth chords' });
+  await builder.getByRole('button', { name: 'German (Ger+6)' }).click();
+  await builder.getByRole('button', { name: 'Hear it as V⁷ of ♭II' }).click();
+  await expect(builder.getByRole('img', { name: /F7 as V7 of ♭II \(B♭\)/ })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('aug6.png'), fullPage: true });
+  await expect(page.getByRole('region', { name: 'Try it' })).toBeVisible();
+});

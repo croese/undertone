@@ -453,9 +453,10 @@ updated guides (§10b), and a pull request (§10a).
 - Progression builder & player (with MIDI export of the progression, voicing and rhythm, for use in a DAW), harmonic flowchart, figured bass, secondary chords, mixture,
   N6, augmented sixths, modulation/pivot finder; drills + lessons.
 - Carried over from M5 (DECISIONS "M5b decisions"): melodic dictation with rhythm (§7.6), written with
-  StaffEntry's pitched rhythm mode, which M5b built but no drill uses yet.
+  StaffEntry's pitched rhythm mode, which M5b built but no drill uses yet. *Done in M6b.*
 - M6b (from the review of M6a): name vii°7 in major (B–D–F–A♭ in C) as a chord borrowed from minor.
-  `mixtureReading` only checks natural minor, so it misses borrowed chords that use minor's raised 7̂.
+  `mixtureReading` only checks natural minor, so it misses borrowed chords that use minor's raised 7̂. *Done in
+  M6b.*
 
 ### M7 — Voice-leading checker (Ch. 26–30)
 - Extend StaffEntry to 4-part SATB on a grand staff (mouse + "play a chord on KeyStep → assign voices by register").

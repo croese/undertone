@@ -27,6 +27,21 @@ Settled while building it (not asked):
 - **Play mode is offered on every tier**, rhythm tiers included: the notes are checked in order and the rhythm
   isn't, so it is the same task with a longer melody. Any octave counts if the whole melody moves together.
 - **Endings:** mostly 1̂, a quarter of the time 3̂ or 5̂ (an open ending, as at a half cadence), always by step.
+- **Augmented sixths are named from the notes, in a key.** Written notes are read by their spelling, so F–A–C–D♯
+  in A minor is Ger+6 while F–A–C–E♭ is F7 (V7/♭VII). Played notes (MIDI) have no spelling, so a chord that sounds
+  like one is named by pitch class: A♭–C–E♭–F♯ played in C major reads Ger+6, as the book's lead-sheet A♭7 does.
+  EnGer+6 needs ♯2̂ written, and only in major. *Alt:* name sounding augmented sixths as dominant sevenths (V7/♭II),
+  which would contradict the book's own examples.
+- **The Picardy third is read only as the last chord** of a minor-key progression (`picardyReading`); anywhere
+  else a major tonic in minor is V/iv.
+- **A played diminished seventh is named from its bass** when the spelling is unknown (book fixture 19.6.1.1 keeps
+  a separate `playedRoman` for what MIDI can tell).
+- **EnGer+6 isn't asked by ear**: it sounds exactly like Ger+6.
+- **Progressions voice chromatic chords with their tendency tones** (`voiceAnalysed`): an augmented sixth's ♭6̂
+  falls and ♯4̂ rises; N⁶ doubles its bass.
+- **Three lesson widgets** as planned (PLAN §8): `MixturePalette`, `NeapolitanExplorer`,
+  `AugmentedSixthBuilder`. Their four-part examples, like the lessons', are voiced by the engine and checked by
+  `lessonVoiceLeading.test.ts`.
 - **The given first note keeps its value** in the rhythm tiers (it has to be written with some value), so the
   first note's length is given too.
 
