@@ -4,6 +4,42 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-15 · M6c decisions (modulation, enharmonic modulation, pivot-chord finder)
+
+Asked and decided by the user (§10b):
+- **The pivot-chord finder shows diatonic and chromatic pivots.** Pick two keys: every chord with a name in both,
+  diatonic pivots first, then chromatic ones (secondary, borrowed, Neapolitan) and, for chapter 23, enharmonic
+  ones (Ger+6 ↔ V7, a diminished seventh respelled), each with both numerals and a short voiced modulation to
+  play. *Alt:* diatonic pivots only; two widgets (a diatonic finder and an enharmonic respeller).
+- **Drills: new key, pivot and ear.** Read: a modulating progression on the grand staff → the new key; the pivot
+  chord and its two numerals. Hear: a cadence, then a modulating progression → where it went. Plus closely
+  related keys. *Alt:* read only; read now and the ear drill in M10.
+- **The progression builder accepts key changes**, typed (`C: I vi ii G: ii V7 I`, a pivot as `vi=ii`) and sent
+  from the pivot finder; voiced and played across the change. *Alt:* the builder stays in one key.
+- **Enharmonic modulation: the book's scope plus the augmented triad.** V7 ↔ Ger+6, the fully diminished
+  seventh into four keys (book §23.2–23.3), and the augmented triad's three respellings (common in other
+  textbooks; credited to the source used). *Alt:* the book's scope only.
+
+Settled while building it (not asked):
+- **Pivot syntax: the new key's label, then old=new** (`C: I G: vi=ii V7 I`), as the book's pivot bracket reads
+  (the old numeral above, the new key's below). The two readings must have the same pitch classes, so an
+  enharmonic pivot (`Ger+6=V7`) is written the same way; the chord is spelled in the new key. Labels are upper
+  case for major, lower case for minor (`f♯:`), as the book writes keys.
+- **A progression that changes key labels its first chord too** when the builder rewrites it, so removing or
+  adding chords never moves its first part into the Sandbox key. A progression in one key is written as before.
+- **The flowchart check across a change of key:** across a pivot it reads the step into the pivot in the old key;
+  across a direct change (no pivot) it isn't checked. The palette and played chords use the last chord's key.
+- **The pivot list leaves out chords that are secondary in both keys** (V7/ii in C = V7/V in G): they are a
+  dominant on the way to a chord both keys share, not a pivot, and they made the list three times as long.
+  Within each kind, pre-dominants of the new key come first (book §22.4.2), then tonic-function chords, then
+  dominants; plain triads before sevenths and diminished chords. Each chord is read in the old key in its
+  plainest spelling (diatonic, then the old key's own V+ or vii°7).
+- **An augmented triad on 5̂ is named V+** (a new last reading in `romanNumeral`), so V+ in C = V+ in E and A♭.
+- **Pivot labels stack on two lines** under the staff ("vi" over "G: ii"); in lesson MDX they are written
+  `labels="C: I|vi=G: ii|V⁷|I"`.
+
+---
+
 ## 2026-12-14 · M6b decisions (mixture, Neapolitan, augmented sixths, melodic dictation)
 
 Asked and decided by the user (§10b):

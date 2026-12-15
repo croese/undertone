@@ -5,7 +5,17 @@
  */
 import { identifyChord, parseChordSymbol, voiceChord } from './chord';
 import { formatInterval, parseInterval } from './interval';
-import { formatKey, key, keyFromDegree, keyFromSignature, signatureCount, type Mode } from './key';
+import {
+  formatKey,
+  key,
+  keyFromDegree,
+  keyFromSignature,
+  keyLabel,
+  parseKeyLabel,
+  sameKey,
+  signatureCount,
+  type Mode,
+} from './key';
 import { PIANO_HIGHEST, PIANO_LOWEST } from './midi';
 import {
   formatPitch,
@@ -15,6 +25,7 @@ import {
   pitchClass,
   pitchToMidi,
   type Pitch,
+  type PitchName,
 } from './pitch';
 import {
   durationTicks,
@@ -26,7 +37,8 @@ import {
   singleValue,
 } from './rhythm';
 import { realizeFigures } from './figuredBass';
-import { circleOfFifths, harmonicFunction } from './progression';
+import { chromaticMediants, closelyRelatedKeys, pivotChords } from './modulation';
+import { circleOfFifths, harmonicFunction, parseProgression } from './progression';
 import { parseRoman, romanNumeral, secondaryReadings } from './roman';
 import { scale, type ScaleType } from './scale';
 
@@ -158,6 +170,41 @@ const checks: Record<string, (c: Case) => void> = {
   meter(c) {
     const meter = meterOf(parseTimeSignature(str(c, 'timeSignature')));
     expect(meter && meterName(meter)).toBe(str(c, 'meter'));
+  },
+  closelyRelated(c) {
+    const k = key(str(c, 'key'), str(c, 'mode') as Mode);
+    expect(closelyRelatedKeys(k).map((r) => keyLabel(r).replace(':', ''))).toEqual(strs(c, 'keys'));
+  },
+  chromaticMediants(c) {
+    const chord = parseChordSymbol(str(c, 'chord'));
+    const quality = chord.quality === 'min' ? 'min' : 'maj';
+    const got = chromaticMediants(chord.root, quality).map((m) => m.symbol);
+    expect([...got].sort()).toEqual([...strs(c, 'mediants')].sort());
+  },
+  modulation(c) {
+    const from = key(str(c, 'key'), str(c, 'mode') as Mode);
+    const to = parseKeyLabel(str(c, 'newKey'));
+    const parsed = parseProgression(str(c, 'progression'), from);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const pcs = (tones: readonly PitchName[]) =>
+      [...new Set(tones.map(pitchClass))].sort((a, b) => a - b);
+    expect(parsed.chords.map((ch) => [pcs(ch.chord.tones), pitchClass(ch.chord.bass)])).toEqual(
+      strs(c, 'symbols').map((s) => {
+        const b = parseChordSymbol(s);
+        return [pcs(b.tones), pitchClass(b.bass)];
+      }),
+    );
+    const last = parsed.chords.at(-1);
+    expect(to && last && sameKey(last.key, to)).toBe(true);
+    // The book's pivot is among the pivot chords the finder lists for these keys.
+    const pivot = parsed.chords.find((ch) => ch.pivot);
+    expect(pivot).toBeDefined();
+    if (!pivot || !to) return;
+    expect(
+      pivotChords(from, to).some(
+        (p) => pcs(p.toChord.tones).join() === pcs(pivot.chord.tones).join(),
+      ),
+    ).toBe(true);
   },
   valueSum(c) {
     const [answer] = parseRhythm(str(c, 'answer'));

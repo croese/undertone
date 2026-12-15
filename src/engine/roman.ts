@@ -63,7 +63,7 @@ export interface RomanAnalysis {
    * How a chromatic chord got its name: a secondary chord (ch. 17–18) or a chord borrowed from the
    * parallel minor (mode mixture, ch. 19: ♭VI, iv). Undefined for diatonic chords.
    */
-  chromatic?: 'secondary' | 'mixture' | 'neapolitan' | 'augmentedSixth';
+  chromatic?: 'secondary' | 'mixture' | 'neapolitan' | 'augmentedSixth' | 'augmentedDominant';
   /** One-line text form: "V6/5", "viiø7", "IVM7", "ii°6", "V6/5/ii", "♭VII". */
   text: string;
 }
@@ -108,7 +108,8 @@ export function romanNumeral(
       secondaryReadings(chord, key)[0] ??
       mixtureReading(chord, key) ??
       neapolitanReading(chord, key) ??
-      augmentedSixthReading(chord, key)
+      augmentedSixthReading(chord, key) ??
+      augmentedDominantReading(chord, key)
     );
   return diatonicAnalysis(chord, key);
 }
@@ -263,6 +264,28 @@ export function mixtureReading(
     numeral,
     chromatic: 'mixture',
     text: numeral + base.qualityMark + base.figures.join('/'),
+  };
+}
+
+/**
+ * The augmented dominant, V+ (G–B–D♯ in C; E–G♯–B♯ in A minor): V with its 5th raised, a chromatic passing
+ * note on the way to 3̂ of I. Its augmented triad divides the octave evenly, so respelled it's V+ in two other
+ * keys too: the enharmonic modulation by augmented triad (M6c, DECISIONS "M6c decisions"). Null otherwise.
+ */
+export function augmentedDominantReading(
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion'>,
+  key: KeyContext,
+): RomanAnalysis | null {
+  if (chord.quality !== 'aug' || !samePitchName(chord.root, degreeNote(key, 5))) return null;
+  const figuredBass = figuredBassFor('aug', chord.inversion);
+  const figures = figuredBass === '' ? [] : figuredBass.split('/');
+  return {
+    degree: 5,
+    numeral: 'V',
+    qualityMark: '+',
+    figures,
+    chromatic: 'augmentedDominant',
+    text: `V+${figuredBass}`,
   };
 }
 

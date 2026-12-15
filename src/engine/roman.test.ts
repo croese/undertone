@@ -342,3 +342,16 @@ describe('mixture, the Neapolitan and augmented sixths (book ch. 19–21, M6b)',
     expect(makeChord(parsePitchName('A♭'), 'fr6').symbol).toBe('A♭7(♭5)');
   });
 });
+
+describe('augmentedDominantReading (book §23, the augmented triad)', () => {
+  it('names an augmented triad on 5̂ V+', () => {
+    expect(rn('G+', 'C', 'major')).toBe('V+');
+    expect(rn('E+', 'A', 'minor')).toBe('V+');
+    const a = romanNumeral(parseChordSymbol('G+'), key('C', 'major'));
+    expect(a?.chromatic).toBe('augmentedDominant');
+  });
+
+  it('leaves other augmented triads to the readings before it', () => {
+    expect(rn('D+', 'C', 'major')).not.toBe('V+');
+  });
+});

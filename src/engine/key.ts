@@ -8,6 +8,7 @@
 
 import { parseInterval, transpose } from './interval';
 import {
+  accidentalSymbol,
   fifthsOf,
   formatPitchName,
   letterAt,
@@ -85,6 +86,31 @@ export function formatKey(k: KeyContext): string {
   return k.mode === 'major'
     ? `${name} major`
     : `${name.charAt(0).toLowerCase()}${name.slice(1)} minor`;
+}
+
+/** "C:" for C major, "f♯:" for F♯ minor (book §22.1: upper case major, lower case minor). */
+export function keyLabel(k: KeyContext): string {
+  const letter = k.mode === 'major' ? k.tonic.letter : k.tonic.letter.toLowerCase();
+  return `${letter}${accidentalSymbol(k.tonic.accidental)}:`;
+}
+
+/** Reads "C:", "f#:", "B♭:", "bb:" (b-flat minor), with or without the colon. Null if it isn't a key. */
+export function parseKeyLabel(text: string): KeyContext | null {
+  const m = /^([A-Ga-g])(♯|♭|#|b|x|𝄪|𝄫|bb)?:?$/.exec(text.trim());
+  if (!m) return null;
+  const [, letter = '', acc = ''] = m;
+  const accidental =
+    acc === '♯' || acc === '#'
+      ? 1
+      : acc === '♭' || acc === 'b'
+        ? -1
+        : acc === 'x' || acc === '𝄪'
+          ? 2
+          : acc === '𝄫' || acc === 'bb'
+            ? -2
+            : 0;
+  const upper = letter === letter.toUpperCase();
+  return key({ letter: letter.toUpperCase() as Letter, accidental }, upper ? 'major' : 'minor');
 }
 
 export function sameKey(a: KeyContext, b: KeyContext): boolean {

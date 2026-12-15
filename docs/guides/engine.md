@@ -125,6 +125,27 @@ progression with each chromatic chord's tendencies (`chordTendency`): a secondar
 augmented sixth's ♯4̂ (up) and ♭6̂ (down), N⁶ doubling its bass. The builder and the M6b drills use it; a
 progression of diatonic chords comes out as `voiceProgression` always voiced it.
 
+**Key changes (M6c).** A progression can change key: `parseProgression('C: I G: vi=ii V7 I', key)` reads a
+key label (`G:`, `f♯:`, minor in lower case; `keyLabel`/`parseKeyLabel` in `key.ts`) and puts the chords after
+it in that key. Each `ProgressionChord` carries its `key`. Right after a label, `vi=ii` is a pivot: the chord
+is parsed in both keys and must have the same pitch classes (so an enharmonic pivot such as `Ger+6=V7` reads
+too); the old reading is kept in `pivot`. `formatProgression(chords, start)` writes chords back as text with
+the labels and pivots, so removing a chord keeps the others in their keys. A progression that changes key
+labels its first chord too.
+
+### Modulation ([`modulation.ts`](../../src/engine/modulation.ts), M6c)
+`closelyRelatedKeys(key)` is book §22.3's five keys (the major and minor triads of the key, natural minor in
+minor). `keyRelation(from, to)` names the new key from the old one ("the dominant", "the relative minor", "a
+distant key") with its numeral. `chromaticMediants(root, quality)` gives §22.7's four triads a 3rd away.
+`pivotChords(from, to)` lists every chord with a name in both keys, built from the new key's palette (plus
+V+ and vii°7) and read in the old key, respelled where a chord can be (a diminished seventh has four
+spellings, an augmented triad three, V7 ↔ Ger+6). Each is `diatonic`, `chromatic` (borrowed, secondary or N
+on one side) or `enharmonic` (respelled), and they're sorted that way, pre-dominants of the new key first and
+plain triads before sevenths, so C → G starts with vi = ii (§22.4). A chord secondary in both keys (V7/ii =
+V7/V) isn't listed. `pivotModulation` writes a short modulation through a pivot in the builder's syntax; a
+test parses and voices every one between closely related keys and a few distant ones. The ch22 book fixture
+checks closely related keys, chromatic mediants and four analysed modulations from §22.8.
+
 ### Figured bass ([`figuredBass.ts`](../../src/engine/figuredBass.ts), M6a)
 `realizeFigures(bass, '6/5', key)` → the notes above a bass: figures are intervals above it, counted by letter,
 each note taking the key signature, so in A minor `E 7` is E G B D and `E ♯7` raises the D. A lone accidental

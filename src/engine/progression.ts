@@ -11,8 +11,8 @@
  * I⁶₄ when the target is V, or along a chain of secondary dominants).
  */
 import type { ChordId } from './chord';
-import { formatKey, type KeyContext } from './key';
-import { type Pitch, type PitchName, samePitchName } from './pitch';
+import { formatKey, type KeyContext, keyLabel, parseKeyLabel, sameKey } from './key';
+import { type Pitch, type PitchName, pitchClass, samePitchName } from './pitch';
 import {
   diatonicChord,
   parseRoman,
@@ -164,45 +164,147 @@ export function circleOfFifths(key: KeyContext): ChordId[] {
 }
 
 export interface ProgressionChord {
-  /** The numeral as written. */
+  /** The numeral as written (the new key's, for a pivot). */
   text: string;
   chord: ChordId;
   analysis: RomanAnalysis;
   /** Length in beats (written `V7:2`); 1 when not given. */
   beats: number;
+  /** The key the chord is in (M6c: a progression can change key). */
+  key: KeyContext;
+  /**
+   * A pivot chord (M6c, book §22.4): how it reads in the key before the change. Written `vi=ii` right after
+   * the new key's label: the old key's numeral, then the new key's.
+   */
+  pivot?: { key: KeyContext; text: string; analysis: RomanAnalysis; chord: ChordId };
 }
 
 export type ParsedProgression =
   { ok: true; chords: ProgressionChord[] } | { ok: false; error: string; index: number };
 
+/** "G:" or "G:ii": a key label, maybe with the first chord after it attached. Not "V7:2" (a length). */
+const KEY_TOKEN = /^([A-Ga-g](?:bb|𝄫|𝄪|♯|♭|#|b|x)?):(.*)$/;
+
 /**
  * Reads a progression written as Roman numerals separated by spaces or dashes: "I vi ii6 V7 I",
  * "I–IV–V7/V–V". A chord may carry a length in beats: "I:2". Bar lines ("|") are ignored.
+ *
+ * Key changes (M6c): a key label ("G:", "f♯:", minor in lower case) puts the chords after it in that key.
+ * Right after a label, `vi=ii` is a pivot: vi in the old key and ii in the new one, the same chord (or, for
+ * an enharmonic pivot, the same sound: "Ger+6=V7"). The first label may also set the starting key.
  */
 export function parseProgression(text: string, key: KeyContext): ParsedProgression {
-  const tokens = text.split(/[\s|–—,-]+/).filter((t) => t.length > 0);
+  const raw = text.split(/[\s|–—,-]+/).filter((t) => t.length > 0);
+  // Split "G:ii" into "G:" and "ii".
+  const tokens: string[] = [];
+  for (const t of raw) {
+    const m = KEY_TOKEN.exec(t);
+    if (m && !/^\d/.test(m[2] ?? '')) {
+      tokens.push(`${m[1] ?? ''}:`);
+      if (m[2]) tokens.push(m[2]);
+    } else tokens.push(t);
+  }
   const chords: ProgressionChord[] = [];
+  let current = key;
+  /** The key before the label just read, while a pivot may still follow. */
+  let changedFrom: KeyContext | null = null;
   for (const [index, token] of tokens.entries()) {
-    const m = /^(.*?)(?::(\d+(?:\.\d+)?))?$/.exec(token);
-    const numeral = m?.[1] ?? token;
-    const beats = m?.[2] ? Number(m[2]) : 1;
-    const chord = parseRoman(numeral, key);
-    const analysis = chord ? romanNumeral(chord, key) : null;
-    if (!chord) {
-      return { ok: false, error: `"${numeral}" isn't a Roman numeral this app knows.`, index };
+    if (token.endsWith(':') && KEY_TOKEN.test(token)) {
+      const next = parseKeyLabel(token);
+      if (!next) return { ok: false, error: `"${token}" isn't a key.`, index };
+      changedFrom = current;
+      current = next;
+      continue;
     }
-    if (!analysis) return { ok: false, error: unnamed(numeral, chord, key), index };
+    const m = /^(.*?)(?::(\d+(?:\.\d+)?))?$/.exec(token);
+    const written = m?.[1] ?? token;
+    const beats = m?.[2] ? Number(m[2]) : 1;
     if (!(beats > 0 && beats <= 16)) {
       return { ok: false, error: `"${token}": a chord lasts 1 to 16 beats.`, index };
     }
-    chords.push({ text: numeral, chord, analysis, beats });
+    const eq = written.indexOf('=');
+    const oldText = eq >= 0 ? written.slice(0, eq) : undefined;
+    const numeral = written.slice(eq + 1);
+    const chord = parseRoman(numeral, current);
+    const analysis = chord ? romanNumeral(chord, current) : null;
+    if (!chord) {
+      return { ok: false, error: `"${numeral}" isn't a Roman numeral this app knows.`, index };
+    }
+    if (!analysis) return { ok: false, error: unnamed(numeral, chord, current), index };
+    let pivot: ProgressionChord['pivot'];
+    if (oldText !== undefined) {
+      if (!changedFrom) {
+        return {
+          ok: false,
+          error: `"${written}": a pivot (old=new) goes right after the new key's label, as in "C: I G: vi=ii V7 I".`,
+          index,
+        };
+      }
+      const old = parseRoman(oldText, changedFrom);
+      const oldAnalysis = old ? romanNumeral(old, changedFrom) : null;
+      if (!old || !oldAnalysis) {
+        return {
+          ok: false,
+          error: `"${oldText}" isn't a chord of ${formatKey(changedFrom)}.`,
+          index,
+        };
+      }
+      const pcs = (c: ChordId) =>
+        [...new Set(c.tones.map(pitchClass))].sort((a, b) => a - b).join(',');
+      if (pcs(old) !== pcs(chord)) {
+        return {
+          ok: false,
+          error: `"${written}": ${oldText} in ${formatKey(changedFrom)} is ${old.symbol}, but ${numeral} in ${formatKey(current)} is ${chord.symbol}. A pivot is one chord in both keys.`,
+          index,
+        };
+      }
+      pivot = { key: changedFrom, text: oldText, analysis: oldAnalysis, chord: old };
+    }
+    changedFrom = null;
+    chords.push({
+      text: numeral,
+      chord,
+      analysis,
+      beats,
+      key: current,
+      ...(pivot ? { pivot } : {}),
+    });
   }
   const last = chords[chords.length - 1];
-  if (last && key.mode === 'minor') {
-    const picardy = picardyReading(last.chord, key);
+  if (last && last.key.mode === 'minor') {
+    const picardy = picardyReading(last.chord, last.key);
     if (picardy) chords[chords.length - 1] = { ...last, analysis: picardy };
   }
   return { ok: true, chords };
+}
+
+/**
+ * Writes chords back as text `parseProgression` reads in `start`: a key label where the key changes (and
+ * on the first chord, when the key changes later), a pivot as old=new, a length after a colon. Removing a chord from a parsed progression and writing it out
+ * keeps every other chord in its key.
+ */
+export function formatProgression(
+  chords: readonly Pick<ProgressionChord, 'text' | 'beats' | 'key' | 'pivot'>[],
+  start: KeyContext,
+): string {
+  const out: string[] = [];
+  let current = start;
+  // A progression that changes key names its first key too, so it reads the same in any key.
+  const labelFirst = changesKey(chords);
+  for (const [i, c] of chords.entries()) {
+    const changed = !sameKey(c.key, current);
+    if (changed || (i === 0 && labelFirst)) out.push(keyLabel(c.key));
+    const numeral = changed && c.pivot ? `${c.pivot.text}=${c.text}` : c.text;
+    out.push(c.beats === 1 ? numeral : `${numeral}:${String(c.beats)}`);
+    current = c.key;
+  }
+  return out.join(' ');
+}
+
+/** Does the progression change key? */
+export function changesKey(chords: readonly Pick<ProgressionChord, 'key'>[]): boolean {
+  const first = chords[0];
+  return first !== undefined && chords.some((c) => !sameKey(c.key, first.key));
 }
 
 /**
@@ -297,7 +399,7 @@ const PALETTE_CHROMATIC_PREDOMINANTS = ['N6', 'It+6', 'Fr+6', 'Ger+6', 'EnGer+6'
 export function progressionPalette(key: KeyContext): PaletteGroup[] {
   const entry = (chord: ChordId | null): ProgressionChord | null => {
     const analysis = chord && romanNumeral(chord, key);
-    return chord && analysis ? { text: analysis.text, chord, analysis, beats: 1 } : null;
+    return chord && analysis ? { text: analysis.text, chord, analysis, beats: 1, key } : null;
   };
   const group = (name: string, chords: (ChordId | null)[]): PaletteGroup => ({
     name,

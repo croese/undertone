@@ -1,9 +1,10 @@
 import { allKeys, formatKey, key, type KeyContext, parseKeyId } from './key';
-import { type Pitch, pitchToMidi, samePitchName } from './pitch';
+import { formatPitchName, type Pitch, pitchToMidi, samePitchName } from './pitch';
 import { parallelPerfects, voiceProgression } from './voicing';
 import {
   circleOfFifths,
   flowchartIssue,
+  formatProgression,
   harmonicFunction,
   isCadentialSixFour,
   parseProgression,
@@ -197,6 +198,62 @@ describe('parseProgression', () => {
   });
 });
 
+describe('parseProgression with key changes (M6c, book ch. 22)', () => {
+  it('puts the chords after a key label in that key', () => {
+    const p = parseProgression('C: I IV G: ii V7 I', C);
+    expect(
+      p.ok && p.chords.map((c) => [c.analysis.text, c.chord.symbol, formatKey(c.key)]),
+    ).toEqual([
+      ['I', 'C', 'C major'],
+      ['IV', 'F', 'C major'],
+      ['ii', 'Am', 'G major'],
+      ['V7', 'D7', 'G major'],
+      ['I', 'G', 'G major'],
+    ]);
+  });
+
+  it('reads a label glued to its first chord, and a minor key in lower case', () => {
+    const p = parseProgression('I a:iv V7 i', C);
+    expect(p.ok && p.chords.map((c) => c.chord.symbol)).toEqual(['C', 'Dm', 'E7', 'Am']);
+  });
+
+  it('reads a pivot written old=new right after the label (§22.4)', () => {
+    const p = parseProgression('C: I G: vi=ii V7 I', C);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    const pivot = p.chords[1];
+    expect(pivot?.analysis.text).toBe('ii');
+    expect(pivot?.pivot?.text).toBe('vi');
+    expect(pivot?.pivot && formatKey(pivot.pivot.key)).toBe('C major');
+    expect(p.chords.filter((c) => c.pivot)).toHaveLength(1);
+  });
+
+  it('reads an enharmonic pivot: the same sound spelled two ways (§23.2)', () => {
+    const p = parseProgression('C: I D♭: Ger+6=V7 I', C);
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.chords[1]?.chord.symbol).toBe('A♭7');
+    expect(p.chords[1]?.pivot?.chord.tones.map(formatPitchName)).toEqual(['A♭', 'C', 'E♭', 'F♯']);
+  });
+
+  it('says what is wrong with a key label or a pivot', () => {
+    expect(parseProgression('I H: V', C)).toMatchObject({ ok: false, index: 1 });
+    expect(parseProgression('I vi=ii V', C)).toMatchObject({
+      ok: false,
+      error:
+        '"vi=ii": a pivot (old=new) goes right after the new key\'s label, as in "C: I G: vi=ii V7 I".',
+    });
+    const notSame = parseProgression('C: I G: IV=ii V7 I', C);
+    expect(notSame).toMatchObject({ ok: false, index: 3 });
+    if (!notSame.ok) expect(notSame.error).toContain('A pivot is one chord in both keys');
+  });
+
+  it('keeps reading a length after a chord, not a key', () => {
+    const p = parseProgression('I:2 V7:1 I:4', C);
+    expect(p.ok && p.chords.map((c) => c.beats)).toEqual([2, 1, 4]);
+  });
+});
+
 describe('progressionPalette', () => {
   const a = key('A', 'minor');
   const texts = (key: KeyContext) =>
@@ -300,5 +357,32 @@ describe('voiceAnalysed (chromatic chords with their tendency tones)', () => {
     const p = parseProgression('I IV V I', C);
     if (!p.ok) throw new Error(p.error);
     expect(voiceAnalysed(p.chords)).toEqual(voiceProgression(p.chords.map((c) => c.chord)));
+  });
+});
+
+describe('formatProgression', () => {
+  it('writes a parsed progression back, with its key labels and pivots', () => {
+    for (const text of [
+      'I vi ii6 V7:2 I',
+      'C: I G: vi=ii V7 I',
+      'C: I IV a: V7 i',
+      'C: I D♭: Ger+6=V7 I:4',
+    ]) {
+      const p = parseProgression(text, C);
+      expect(p.ok && formatProgression(p.chords, C)).toBe(text);
+    }
+  });
+
+  it('keeps every chord in its key when one is removed', () => {
+    const p = parseProgression('C: I G: vi=ii V7 I', C);
+    if (!p.ok) throw new Error('did not parse');
+    const without = formatProgression(
+      p.chords.filter((_, i) => i !== 0),
+      C,
+    );
+    // The pivot still reads from the start key, C.
+    expect(without).toBe('G: vi=ii V7 I');
+    const q = parseProgression(without, C);
+    expect(q.ok && q.chords.map((c) => c.chord.symbol)).toEqual(['Am', 'D7', 'G']);
   });
 });

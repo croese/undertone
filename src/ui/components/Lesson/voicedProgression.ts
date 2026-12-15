@@ -3,14 +3,36 @@
  * its chromatic chords' tendency tones resolved (engine `voiceAnalysed`), with a label per chord; and a
  * note's scale degree in a key, with ♭ or ♯ when it's altered ("♭6̂").
  */
-import { degreeNote, degreeOfLetter, type KeyContext } from '../../../engine/key';
+import {
+  degreeNote,
+  degreeOfLetter,
+  type KeyContext,
+  keyLabel,
+  sameKey,
+} from '../../../engine/key';
 import { formatPitch, type Pitch, type PitchName } from '../../../engine/pitch';
 import {
+  changesKey,
   parseProgression,
   type ProgressionChord,
   voiceAnalysed,
 } from '../../../engine/progression';
 import { romanLabel } from '../../../exercises/generators/harmony';
+
+/**
+ * Each chord's label under the staff. A progression that changes key labels the first chord and each new
+ * key ("C: I", "G: V⁷"); a pivot stacks its two readings ("vi" over "G: ii", book §22.4).
+ */
+export function chordLabels(chords: readonly ProgressionChord[]): string[] {
+  if (!changesKey(chords)) return chords.map((c) => romanLabel(c.analysis));
+  return chords.map((c, i) => {
+    const prev = chords[i - 1];
+    const own = romanLabel(c.analysis);
+    if (prev && sameKey(prev.key, c.key)) return own;
+    const label = `${keyLabel(c.key)} ${own}`;
+    return c.pivot && prev ? `${romanLabel(c.pivot.analysis)}\n${label}` : label;
+  });
+}
 
 export interface VoicedProgression {
   chords: ProgressionChord[];
@@ -31,7 +53,7 @@ export function voicedProgression(
   return {
     chords: parsed.chords,
     voiced,
-    labels: parsed.chords.map((c) => romanLabel(c.analysis)),
+    labels: chordLabels(parsed.chords),
     text: parsed.chords
       .map((c, i) => `${c.analysis.text}: ${(voiced[i] ?? []).map(formatPitch).join(' ')}`)
       .join(' | '),

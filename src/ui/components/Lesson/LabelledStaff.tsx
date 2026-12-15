@@ -1,6 +1,7 @@
 /**
  * A staff with text under each column (`under`) or between neighbouring columns (`between`, e.g. W and H
  * steps), placed from the staff's reported layout. The labels are also given as text for screen readers.
+ * A label with a line break stacks two lines (a pivot chord's two numerals, M6c).
  *
  * Staff redraws whenever its `columns` or `keySignature` change identity, and each drawing reports a layout
  * that this component stores. So both are memoized by content here, and an unchanged layout is kept:
@@ -68,6 +69,8 @@ export function LabelledStaff({
   const count = Math.max(columns.length, durations?.length ?? 0);
   const w = width ?? Math.max(180, 70 + count * 46 + (keySignature ? 60 : 0));
   const hasLabels = under.length > 0 || between.length > 0;
+  const lines = Math.max(1, ...[...under, ...between].map((l) => l.split('\n').length));
+  const spoken = (l: string) => l.replace(/\n/g, ' = ');
   return (
     <div className={styles.staffWrap}>
       <Staff
@@ -81,7 +84,11 @@ export function LabelledStaff({
       />
       {hasLabels && (
         <>
-          <div className={styles.labels} style={{ width: w }} aria-hidden="true">
+          <div
+            className={styles.labels}
+            style={{ width: w, ...(lines > 1 ? { height: `${String(lines * 1.4 + 0.2)}em` } : {}) }}
+            aria-hidden="true"
+          >
             {under.map((l, i) =>
               xs[i] === undefined ? null : (
                 <span key={`u${String(i)}`} className={styles.label} style={{ left: xs[i] }}>
@@ -100,8 +107,8 @@ export function LabelledStaff({
             })}
           </div>
           <p className="visually-hidden">
-            {under.length > 0 && `Labels: ${under.join(', ')}. `}
-            {between.length > 0 && `Steps: ${between.join(', ')}.`}
+            {under.length > 0 && `Labels: ${under.map(spoken).join(', ')}. `}
+            {between.length > 0 && `Steps: ${between.map(spoken).join(', ')}.`}
           </p>
         </>
       )}

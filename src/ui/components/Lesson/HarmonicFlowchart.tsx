@@ -35,7 +35,7 @@ const MAX_PATH = 8;
 function columnsFor(key: KeyContext) {
   const entry = (chord: ProgressionChord['chord'] | null): ProgressionChord | null => {
     const analysis = chord && romanNumeral(chord, key);
-    return chord && analysis ? { text: analysis.text, chord, analysis, beats: 1 } : null;
+    return chord && analysis ? { text: analysis.text, chord, analysis, beats: 1, key } : null;
   };
   return COLUMNS.map(({ fn, degrees }) => {
     const chords = degrees.map((d) => entry(diatonicChord(key, d)));

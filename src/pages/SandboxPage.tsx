@@ -1,7 +1,7 @@
 /**
  * Sandbox, in tabs (`?tab=`): the Live Namer (PLAN §9 M1), the circle of fifths and the diatonic chord
- * ladder (M3; they move into lessons in M4), and the progression builder (M6a). All share the key
- * (keyStore).
+ * ladder (M3; they move into lessons in M4), and the progression builder (M6a; `&text=` starts it with a
+ * progression, as the pivot-chord finder sends one, M6c). All share the key (keyStore).
  *
  * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
@@ -145,7 +145,12 @@ export function SandboxPage() {
               in. It's voiced in four parts, follows the Sandbox key, and saves as MIDI for your
               DAW.
             </p>
-            <ProgressionBuilder keyContext={keyContext} />
+            <ProgressionBuilder
+              // A new ?text= (sent from the pivot-chord finder) starts the builder over with it.
+              key={params.get('text') ?? ''}
+              keyContext={keyContext}
+              {...(params.get('text') ? { initial: params.get('text') ?? '' } : {})}
+            />
           </section>
         )}
       </div>
