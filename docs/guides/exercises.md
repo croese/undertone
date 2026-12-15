@@ -119,6 +119,19 @@ bar) and asks the engine's `notationIssues` what is wrong, so the answer and the
 - These set `placement: false` on the generator: the placement test skips them (it checks knowledge, before tap
   timing is calibrated).
 
+**Four-part writing** (M7a, book ch. 26–27):
+[`voiceLeading.ts`](../../src/exercises/generators/voiceLeading.ts) takes Roman-numeral progressions and uses the
+engine's checker (`engine/voiceLeading.ts`) as the judge, with chapter 26's rules (`rules: "triads"`) or all.
+- *write* and *play*: the `satb` answer (SatbEntry, the numerals under the columns; `givenBass` writes the bass
+  in first). Right when each chord is complete, over the numeral's bass, spelled as the chord spells it (played
+  notes are respelled), and the checker finds no errors; warnings are mentioned. The feedback marks the notes of
+  each error and shows the app's voicing (`voiceAnalysed`) as one good answer.
+- *read* (find the error): one upper voice of the app's voicing moved to another chord tone, kept only if it
+  breaks exactly one rule from `errors`; name the rule. The feedback quotes the checker and the fix.
+- *hear*: the progression twice, a rest between, once with parallel 5ths or octaves planted the same way.
+Confusions: `voiceLeadingError` (rule names, narrowed by `focus`), `partWriting` (written answers), and
+`parallelsByEar` (first or second time, not narrowed).
+
 **Harmony drills** (M6a, book ch. 9 and 16–18). They lean on the engine's `progression.ts`, `figuredBass.ts`
 and secondary chords in `roman.ts`:
 - [`harmonicFunction.ts`](../../src/exercises/generators/harmonicFunction.ts): a chord (on the staff, or by ear

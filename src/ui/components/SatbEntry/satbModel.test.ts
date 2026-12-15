@@ -112,4 +112,26 @@ describe('entering four parts', () => {
     expect(show(satbValue(s)[0] as Slots)).toBe('C3 G3 E4 -');
     expect(s.selected?.voice).toBe(2);
   });
+
+  it('over a given bass, played chords fill in above it, one column after another', () => {
+    const given = ['C3', 'G2', 'C3'].map((b) => [parsePitch(b), null, null, null] as Slots);
+    const start = initialSatb(given);
+    expect(start.column).toBe(0);
+    const s = run(
+      [
+        { type: 'addMidi', midis: midi('G3 E4 C5') },
+        { type: 'addMidi', midis: midi('G3 D4 B4') },
+        // The whole chord, bass and all, replaces what's there.
+        { type: 'addMidi', midis: midi('C3 G3 E4 C5') },
+      ],
+      start,
+    );
+    expect(satbValue(s).map(show)).toEqual(['C3 G3 E4 C5', 'G2 G3 D4 B4', 'C3 G3 E4 C5']);
+  });
+
+  it('over a given bass, a chord with another bass replaces that column', () => {
+    const given = ['C3', 'G2'].map((b) => [parsePitch(b), null, null, null] as Slots);
+    const s = run([{ type: 'addMidi', midis: midi('E3 G3 C4 C5') }], initialSatb(given));
+    expect(satbValue(s).map(show)).toEqual(['E3 G3 C4 C5', 'G2 - - -']);
+  });
 });

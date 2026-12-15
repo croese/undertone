@@ -26,6 +26,7 @@ import { sixFourGenerator } from './generators/sixFour';
 import { scaleGenerator } from './generators/scale';
 import { scaleDegreeGenerator } from './generators/scaleDegree';
 import { sightReadingGenerator } from './generators/sightReading';
+import { voiceLeadingGenerator } from './generators/voiceLeading';
 
 export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Generator>(
   [
@@ -52,5 +53,6 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     secondaryGenerator,
     chromaticGenerator,
     modulationGenerator,
+    voiceLeadingGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

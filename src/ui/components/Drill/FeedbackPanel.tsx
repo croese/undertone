@@ -11,6 +11,7 @@ import { Staff } from '../Staff/Staff';
 import { TapTimeline } from '../Tap/TapTimeline';
 import { exportNotes } from './exportNotes';
 import { formatSeconds } from './formatDue';
+import { staffWidth } from './playRange';
 import styles from './Drill.module.css';
 
 export function FeedbackPanel({
@@ -68,7 +69,7 @@ export function FeedbackPanel({
             keySignature={feedback.answer.keySignature}
             columns={feedback.answer.columns}
             rhythm={feedback.answer.rhythm}
-            width={feedback.answer.rhythm ? 420 : 260}
+            width={staffWidth(feedback.answer, 260)}
             label="Correct answer"
           />
         </div>
@@ -82,7 +83,7 @@ export function FeedbackPanel({
               keySignature={feedback.given.keySignature}
               columns={feedback.given.columns}
               rhythm={feedback.given.rhythm}
-              width={feedback.given.rhythm ? 420 : 260}
+              width={staffWidth(feedback.given, 260)}
               label="Your answer"
             />
           </div>

@@ -229,6 +229,9 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
 | `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
 | `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
+| `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
+
+Answer kind added in M7a: `satb` (four slots per chord, bass first; `null` where a voice is missing). Notated notes may carry a `voice`, drawn as a chorale.
 
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
@@ -321,6 +324,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   `satbModel.ts`: played notes go to voices by register, the student can move a note to another voice, which locks
   that chord's assignment). `VoiceLeadingChecker` (Sandbox tab `?tab=voices`, and in lessons) runs the engine's
   `checkVoiceLeading` over every run of complete chords and marks the notes and lists the findings.
+  `Drill/SatbAnswer` (the `satb` answer). Lesson widget `PartWriting` (the checker, with a progression to fix and a
+  chapter's rules); `Example` draws chorales (`satb`) with mistakes marked (`wrong`).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -488,6 +493,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Harmony part 1: progression and function, figured bass, secondary chords, progression builder, lessons (ch. 9, 16–18) (M6a) | **built** |
 | Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
 | Harmony part 3: modulation, pivot-chord finder (M6c) | built |
-| Voice-leading checker (M7) | planned |
+| Voice-leading checker part 1: four-part entry, the checker, drills, lessons (ch. 26–27) (M7a) | built |
+| Voice-leading checker parts 2–3: ch. 28–30 (M7b, M7c) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

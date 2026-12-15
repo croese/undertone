@@ -13,6 +13,7 @@ import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
 import { MelodyAnswer } from './MelodyAnswer';
+import { SatbAnswer } from './SatbAnswer';
 import { SessionSummary } from './SessionSummary';
 import { StepsAnswer } from './StepsAnswer';
 
@@ -193,6 +194,42 @@ describe('MelodyAnswer', () => {
       parsePitch('G4'),
     ]);
     expect(formatRhythm(events)).toBe('q q h');
+  });
+});
+
+describe('SatbAnswer', () => {
+  it('starts from the given bass, takes played chords, and checks with Enter', () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <SatbAnswer
+        spec={{
+          kind: 'satb',
+          keySignature: key('C', 'major'),
+          given: [
+            [parsePitch('C3'), null, null, null],
+            [parsePitch('G2'), null, null, null],
+          ],
+          labels: ['I', 'V'],
+        }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const entry = screen.getByRole('group', { name: 'Your four parts' });
+    expect(screen.getByText('Numerals: I, V.')).toBeInTheDocument();
+    act(() => {
+      entry.focus();
+    });
+    // The upper three voices of the first chord, played one key at a time, fill its column.
+    tap(midi, 55);
+    tap(midi, 64);
+    tap(midi, 72);
+    fireEvent.keyDown(entry, { key: 'Enter' });
+    const [columns] = onAnswer.mock.calls[0] as [
+      ((typeof parsePitch extends (s: string) => infer P ? P : never) | null)[][],
+    ];
+    expect(columns[0]).toEqual(['C3', 'G3', 'E4', 'C5'].map(parsePitch));
+    expect(columns[1]).toEqual([parsePitch('G2'), null, null, null]);
   });
 });
 

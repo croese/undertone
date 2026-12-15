@@ -72,7 +72,13 @@ export function initialSatb(columns: Slots[] = []): SatbState {
   return {
     columns: columns.map((c) => [...c] as unknown as Slots),
     locked: columns.map(() => false),
-    column: Math.max(0, columns.length - 1),
+    // Start at the first column with room: with a given bass, that's the first chord.
+    column: Math.max(
+      0,
+      columns.findIndex((c) => c.some((p) => p === null)) >= 0
+        ? columns.findIndex((c) => c.some((p) => p === null))
+        : columns.length - 1,
+    ),
     selected: null,
     undo: [],
     redo: [],
@@ -202,10 +208,12 @@ function nearestWithLetter(state: SatbState, ctx: SatbContext, letter: Letter): 
   return best as Pitch;
 }
 
-/** Where the next note goes: the current column while it has room, else a new one. */
+/** Where the next note goes: the current column while it has room, else the next one with room, else a new one. */
 function targetColumn(state: SatbState): number {
-  const slots = state.columns[state.column];
-  return slots && count(slots) >= 4 ? state.columns.length : state.column;
+  for (let i = state.column; i < state.columns.length; i++) {
+    if (count(state.columns[i] ?? EMPTY) < 4) return i;
+  }
+  return state.columns.length;
 }
 
 export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbContext): SatbState {
@@ -233,11 +241,24 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         const p = pitches[0] as Pitch;
         return addNote(state, ctx, targetColumn(state), p);
       }
-      const current = state.columns[state.column];
-      const target = !current || count(current) === 0 ? state.column : state.columns.length;
-      if (target >= ctx.maxColumns) return state;
-      const { columns, locked } = withSlots(state, target, assignByRegister(pitches), false);
-      return commit(state, columns, locked, target, null);
+      // A chord played together fills the column where notes go: added to what's there when they fit
+      // (the upper voices over a given bass), or instead of it when it holds those notes already (the whole
+      // chord played again, or a column laid out before the last one, as a given bass); else it starts a
+      // column of its own.
+      const target = targetColumn(state);
+      const there = notesOf(state.columns[target] ?? EMPTY);
+      const playedMidis = pitches.map(pitchToMidi);
+      const fits =
+        there.length + pitches.length <= 4 &&
+        !there.some((p) => playedMidis.includes(pitchToMidi(p)));
+      const replaces =
+        there.every((p) => playedMidis.includes(pitchToMidi(p))) ||
+        target < state.columns.length - 1;
+      const column = fits || replaces ? target : state.columns.length;
+      if (column >= ctx.maxColumns) return state;
+      const notes = column === target && fits ? [...there, ...pitches] : pitches;
+      const { columns, locked } = withSlots(state, column, assignByRegister(notes), false);
+      return commit(state, columns, locked, column, null);
     }
     case 'moveStep':
     case 'moveOctave': {
