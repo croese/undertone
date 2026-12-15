@@ -39,6 +39,14 @@ modulating example writes its labels with key names, and a pivot with `=`:
 and checks them against the notes: the chord, the bass (`vi⁶=G: ii⁶`, and `vii°⁶₅=E♭: vii°⁷` for an enharmonic
 pivot whose bass is a different member in each key) and that the 7th of V⁷ falls by step into I.
 
+**Four-part examples (ch. 26–27, M7).** `<Example satb …>` draws each column as a chorale: its notes are bass,
+tenor, alto, soprano in that order (not sorted, so a crossing can be shown), on a grand staff. `wrong="2S 3S"`
+marks notes as mistakes (chord number and voice letter). Every `satb` example needs `keySig` and a numeral per
+chord in `labels`; the lesson test reads them as a progression, checks the notes spell them, that an unmarked
+example has no checker errors and that each marked note is part of an error. `<PartWriting keySig="C-major"
+notes="…" rules="triads" caption="…" />` puts the live checker in a lesson, optionally starting from a
+progression to fix; `rules="triads"` leaves out the seventh-chord rules (chapter 26).
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
@@ -48,7 +56,7 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b) and 22–23 (M6c) get one question per lesson (`ONE_QUESTION`), to stay within 105 questions, and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c) and 26–27 (M7a) get one question per lesson (`ONE_QUESTION`), to stay within 120 questions, and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,

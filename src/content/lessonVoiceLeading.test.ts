@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseColumns } from '../ui/components/Lesson/notesText';
+import { parseColumns, parseWrong } from '../ui/components/Lesson/notesText';
 import { type Pitch, pitchToMidi } from '../engine/pitch';
 import { augmentedSeconds, parallelPerfects } from '../engine/voicing';
 import { key, type KeyContext, parseKeyId } from '../engine/key';
@@ -16,16 +16,18 @@ import {
   checkVoiceLeading,
   type FourVoices,
   type VoicedChord,
+  VOICE_NAMES,
   voiceLeadingErrors,
 } from '../engine/voiceLeading';
 import { pitchClass } from '../engine/pitch';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
 const lessons: Record<string, string> = Object.fromEntries(
-  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23'].flatMap((chapter) =>
-    readdirSync(join(lessonDir, chapter))
-      .filter((f) => f.endsWith('.mdx'))
-      .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),
+  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch26', 'ch27'].flatMap(
+    (chapter) =>
+      readdirSync(join(lessonDir, chapter))
+        .filter((f) => f.endsWith('.mdx'))
+        .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),
   ),
 );
 
@@ -40,6 +42,9 @@ interface Found {
   notes: string;
   labels?: string;
   keySig?: string;
+  /** Four-part examples (ch. 26–27): `satb`, and the notes marked as mistakes. */
+  satb: boolean;
+  wrong?: string;
 }
 
 const examples: Found[] = Object.entries(lessons).flatMap(([path, text]) => {
@@ -48,7 +53,10 @@ const examples: Found[] = Object.entries(lessons).flatMap(([path, text]) => {
   return [...text.matchAll(/<Example\b[^>]*?\bnotes="([^"]+)"[^>]*?\/>/g)].map((m) => {
     const labels = /\blabels="([^"]*)"/.exec(m[0])?.[1];
     const keySig = /\bkeySig="([^"]*)"/.exec(m[0])?.[1];
+    const wrong = /\bwrong="([^"]*)"/.exec(m[0])?.[1];
     return {
+      satb: /\bsatb\b/.test(m[0]) || wrong !== undefined,
+      ...(wrong === undefined ? {} : { wrong }),
       lesson,
       chapter,
       example: /caption="([^"]*)"/.exec(m[0])?.[1] ?? m[0].slice(0, 60),
@@ -67,8 +75,9 @@ describe('harmony lesson examples', () => {
 
   it('have no parallel 5ths or octaves and no augmented 2nds', () => {
     const problems: string[] = [];
-    for (const { lesson, example, notes } of examples) {
-      if (PLANING.has(lesson)) continue;
+    for (const { lesson, example, notes, wrong } of examples) {
+      // Planing on purpose, and the mistakes ch. 26–27 show (checked below).
+      if (PLANING.has(lesson) || wrong !== undefined) continue;
       const columns = parseColumns(notes);
       for (let i = 1; i < columns.length; i++) {
         const [a = [], b = []] = [columns[i - 1], columns[i]];
@@ -255,7 +264,7 @@ describe('the voice-leading checker on the harmony lesson examples (M7)', () => 
   it('finds no errors in any four-part example (pop planing aside)', () => {
     const problems: string[] = [];
     for (const found of examples) {
-      if (PLANING.has(found.lesson)) continue;
+      if (PLANING.has(found.lesson) || found.wrong !== undefined || found.satb) continue;
       const columns = parseColumns(found.notes);
       if (columns.length < 2 || !columns.every((c) => c.length === 4)) continue;
       const start = found.keySig ? parseKeyId(found.keySig) : key('C', 'major');
@@ -271,6 +280,79 @@ describe('the voice-leading checker on the harmony lesson examples (M7)', () => 
       });
       for (const v of voiceLeadingErrors(checkVoiceLeading(chords, start))) {
         problems.push(`${found.lesson} "${found.example}": ${v.message}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
+/** The four-part examples of the voice-leading chapters (ch. 26–27), read by their labels. */
+const fourPart = examples.filter((e) => e.satb);
+
+function checkedExample(found: Found) {
+  const { columns, chords } = parsedLabels(found);
+  const start = parseKeyId(found.keySig ?? 'C-major');
+  const voiced: VoicedChord[] = columns.map((c, i) => ({
+    voices: c as unknown as FourVoices,
+    chord: (chords[i] as ProgressionChord).chord,
+    analysis: (chords[i] as ProgressionChord).analysis,
+  }));
+  return { columns, chords, errors: voiceLeadingErrors(checkVoiceLeading(voiced, start)) };
+}
+
+describe('the four-part examples of the voice-leading lessons (M7)', () => {
+  it('finds them, each with a key and a numeral per chord', () => {
+    expect(fourPart.length).toBeGreaterThan(30);
+    for (const found of fourPart) {
+      expect(found.keySig, found.example).toBeDefined();
+      const { columns, chords } = parsedLabels(found);
+      expect(chords.length, found.example).toBe(columns.length);
+      expect(
+        columns.every((c) => c.length === 4),
+        found.example,
+      ).toBe(true);
+    }
+  });
+
+  it('spell the chords their numerals name, over the right bass', () => {
+    const problems: string[] = [];
+    for (const found of fourPart) {
+      const { columns, chords } = parsedLabels(found);
+      chords.forEach((c, i) => {
+        const col = columns[i] ?? [];
+        const tones = pcSet(c.chord.tones.map(pitchClass));
+        const notes = pcSet(col.map(pitchClass));
+        const bass = col[0];
+        if (
+          notes.some((pc) => !tones.includes(pc)) ||
+          !bass ||
+          pitchClass(bass) !== pitchClass(c.chord.bass)
+        )
+          problems.push(`${found.lesson} "${found.example}", chord ${String(i + 1)} (${c.text})`);
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('break no rule unless they show a mistake, and then break one where it is marked', () => {
+    const problems: string[] = [];
+    for (const found of fourPart) {
+      const { errors } = checkedExample(found);
+      if (found.wrong === undefined) {
+        for (const v of errors) problems.push(`${found.lesson} "${found.example}": ${v.message}`);
+        continue;
+      }
+      if (errors.length === 0) problems.push(`${found.lesson} "${found.example}": no error found`);
+      for (const [at] of parseWrong(found.wrong)) {
+        const [column, voice] = at.split(':').map(Number) as [number, number];
+        const name = VOICE_NAMES[voice];
+        const hit = errors.some(
+          (e) =>
+            (e.chord === column || e.from === column) &&
+            name !== undefined &&
+            e.voices.includes(name),
+        );
+        if (!hit) problems.push(`${found.lesson} "${found.example}": nothing wrong at ${at}`);
       }
     }
     expect(problems).toEqual([]);

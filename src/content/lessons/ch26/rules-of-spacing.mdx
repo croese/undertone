@@ -1,0 +1,35 @@
+## Upper voices close together
+
+**Soprano and alto** may be at most an octave apart, and so may **alto and tenor**. The **bass and tenor** may be
+farther apart; the checker warns if they're more than a 12th apart.
+
+<Example satb wrong="1A 1S" notes="C3+G3+C4+E5" keySig="C-major" labels="I" caption="Alto C4 and soprano E5 are more than an octave apart." />
+
+This follows the **overtone series**: a low note's overtones are widely spaced, the higher ones close together. A
+chord spaced the same way, wide at the bottom and close at the top, sounds clear and full. Close intervals low
+down sound muddy.
+
+## Close and open position
+
+With the upper three voices as close as they can be, the chord is in **close position**; with a gap where a chord
+tone could fit between two of them, it's in **open position**. Both are fine.
+
+<Example satb notes="C3+C4+E4+G4 C3+G3+E4+C5" keySig="C-major" labels="I|I" caption="Close position, then open position." />
+
+## Keep the voices in order
+
+A voice should not go above the voice that's normally above it (**crossing**). It's also better if a voice
+doesn't move past where its neighbour just was (**overlap**). The checker counts crossing as an error and overlap
+as a warning.
+
+<Example satb wrong="1T 1A" notes="C3+E4+C4+G4" keySig="C-major" labels="I" caption="The tenor (E4) is above the alto (C4): voice crossing." />
+
+## Your turn
+
+<PartWriting keySig="C-major" rules="triads" notes="C3+G3+C4+E5 F3+A3+C4+F5" caption="Respace these two chords so no two upper voices are more than an octave apart." />
+
+### Common mistakes
+
+- **Leaving a gap between alto and tenor** while soprano and alto are close: check both pairs.
+- **Crossing when you play chords in.** A chord played at once is given voices by register; if you then move a
+  note, check that the voices are still in order.

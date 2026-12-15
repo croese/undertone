@@ -485,6 +485,9 @@ updated guides (§10b), and a pull request (§10a).
 - M7a built so far: the checker (`engine/voiceLeading.ts`) and the voicing fixes above: `voiceProgression`
   never doubles the leading tone in V⁶ or vii° (no first-inversion triad doubles its bass, no diminished triad its
   root), every 7th falls, and `voiceAnalysed` resolves diatonic V7 and vii°7. *Done in M7a.*
+- M7a built: four-part entry (`SatbEntry`, voices by register with an override), the live checker in the Sandbox
+  and lessons, chapters 26–27 (14 lessons), and the four-part drills: realize (write, play), find the error, hear
+  the error (DECISIONS "M7 decisions"). *Done.* Next: M7b (ch. 28–29), then M7c (ch. 30, counterpoint).
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).

@@ -49,6 +49,28 @@ Settled while building it (not asked):
   longer double the leading tone. Its tenor stays at or below G4 and its alto at or below D5; its bass may go up to
   A3 (was G3), so IV–vii° in E♭ can leap down a diminished 5th instead of up an augmented 4th. V–VI in minor with ♭6̂
   forced on top has no clean voicing; no caller asks for it.
+- **The drills** (`generators/voiceLeading.ts`). *Realize* and *play it in* share one answer kind, `satb`
+  (SatbEntry), and are graded by chord, bass and spelling (played notes are respelled as the chord spells them)
+  plus "no checker errors"; the app's own voicing is shown as one good answer. *Find the error* moves one upper
+  voice of a correct voicing to another chord tone and keeps the moves that break exactly one rule from the tier's
+  list; the choices are rule names. *Hear the error* plays the progression twice (a rest between), once with
+  parallels planted the same way. Tiers follow the book's order: parallels first, then doubling and the leading
+  tone, then spacing, crossing and minor; chapter 27's drill turns on the seventh-chord rules.
+- **Entering over a given bass.** A chord played together now fills the first column with room: added to the notes
+  there when it fits (the upper voices over a given bass), or replacing them when it holds them already (the whole
+  chord played) or when later columns exist; otherwise it starts a new column as before.
+- **Lessons: one per section, 14 in all.** 26.1 and 26.2 share a lesson, and so do 26.4 and 26.5, and 27.4 and
+  27.5 (each pair is short). The four-part examples are written with `satb` (chorale stems) and, where they show a
+  mistake, `wrong="2S 3S"`; the lesson test parses their numerals, checks that the notes spell them, that correct
+  examples break no rule, and that every marked note is part of an error the checker finds.
+- **No book fixtures for ch. 26–27.** Every practice exercise and answer in §26.13, §27.6 and Appendix A is an
+  image (part-writing on a staff), with no text to check against. The checker's own tests and the lesson examples
+  stand in for them.
+
+Asked while building it:
+- **Placement covers ch. 26–27, one question per lesson, budget raised to 120** (was 105; 117 questions now,
+  under twenty minutes for someone who knows everything). *Alt:* one question per chapter; leave the
+  voice-leading chapters out of placement.
 
 ---
 

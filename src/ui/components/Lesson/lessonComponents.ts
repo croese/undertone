@@ -19,6 +19,7 @@ import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { MixturePalette } from './MixturePalette';
 import { NeapolitanExplorer } from './NeapolitanExplorer';
 import { NoteExplorer } from './NoteExplorer';
+import { PartWriting } from './PartWriting';
 import { PivotFinder } from './PivotFinder';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
@@ -42,6 +43,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   MixturePalette,
   NeapolitanExplorer,
   NoteExplorer,
+  PartWriting,
   PivotFinder,
   RhythmExample,
   ScaleBuilder,

@@ -21,3 +21,16 @@ export function parseColumns(text: string): Pitch[][] {
 export function parseLabels(text: string | undefined): string[] {
   return text ? text.split('|').map((l) => l.trim().replace(/\s*=\s*/g, '\n')) : [];
 }
+
+const VOICE_LETTERS = 'BTAS';
+
+/** "2S 3B" → column:voice keys for LabelledStaff (0-based columns, voice 0 = bass). */
+export function parseWrong(text: string | undefined): Map<string, 'wrong'> {
+  const out = new Map<string, 'wrong'>();
+  for (const t of (text ?? '').split(/\s+/).filter(Boolean)) {
+    const m = /^(\d+)([SATB])$/.exec(t);
+    if (!m) throw new Error(`Bad wrong note "${t}": write chord number and voice, e.g. 2S`);
+    out.set(`${String(Number(m[1]) - 1)}:${String(VOICE_LETTERS.indexOf(m[2] ?? ''))}`, 'wrong');
+  }
+  return out;
+}

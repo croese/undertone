@@ -5,6 +5,20 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Added
+
+- Voice leading, part 1 (milestone 7a): four-part (SATB) writing on a grand staff, played in or clicked, with a
+  live voice-leading checker (parallels, spacing, ranges, doubling, tendency tones, sevenths, six-four chords;
+  errors and warnings) in the Sandbox and in lessons.
+- Lessons for chapters 26–27 (14 lessons): voice leading triads and seventh chords.
+- Four-part drills: realize a progression (write or play), find the error, hear the error.
+
+### Changed
+
+- The app's four-part voicings follow the checker: no doubled leading tone in V⁶ or vii°, every 7th falls, tenor
+  and alto stay in range. Twelve lesson examples were revoiced.
+- The placement test covers chapters 26–27 (up to 120 questions).
+
 ## [0.7.0] - Milestone 6: harmony
 
 ### Added
