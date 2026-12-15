@@ -11,6 +11,7 @@
  * I⁶₄ when the target is V, or along a chain of secondary dominants).
  */
 import type { ChordId } from './chord';
+import { leadingToneOf } from './voiceLeading';
 import { formatKey, type KeyContext, keyLabel, parseKeyLabel, sameKey } from './key';
 import { formatPitchName, type Pitch, type PitchName, pitchClass, samePitchName } from './pitch';
 import {
@@ -356,14 +357,15 @@ function unnamed(numeral: string, chord: ChordId, key: KeyContext): string {
 }
 
 /**
- * What a chord's tendency tones are, from its analysis: a secondary chord's leading tone and 7th, an
- * augmented sixth's ♯4̂ and ♭6̂, the Neapolitan's doubled bass (book §17–21). Diatonic chords have none
- * here (the voice-leading checker, M7, covers them).
+ * What a chord's tendency tones are, from its analysis: a dominant's (V, V7, vii°, vii°7, diatonic or
+ * secondary) leading tone and 7th, an augmented sixth's ♯4̂ and ♭6̂, the Neapolitan's doubled bass (book
+ * §17–21, §27.1). Other chords have none here; `voiceProgression` still lets any 7th fall.
  */
 export function chordTendency(
   c: Pick<ProgressionChord, 'chord' | 'analysis'>,
 ): Tendency | undefined {
-  if (c.analysis.applied !== undefined) return dominantTendency(c.chord);
+  if (c.analysis.applied !== undefined || leadingToneOf(c.chord, c.analysis))
+    return dominantTendency(c.chord);
   if (c.analysis.chromatic === 'augmentedSixth') return augmentedSixthTendency(c.chord);
   if (c.analysis.chromatic === 'neapolitan') {
     // ♭2̂ falls (to 1̂ or the leading tone), never up to ♮2̂ in an upper voice; N⁶ doubles its bass, 4̂.

@@ -1,5 +1,5 @@
-import { allKeys, key } from './key';
-import { formatPitch, parsePitch, parsePitchName, pitchToMidi } from './pitch';
+import { allKeys, formatKey, key } from './key';
+import { formatPitch, parsePitch, parsePitchName, pitchToMidi, samePitchName } from './pitch';
 import { diatonicChord } from './roman';
 import { augmentedSeconds, parallelPerfects, voiceProgression } from './voicing';
 
@@ -97,6 +97,11 @@ describe('voiceProgression', () => {
       for (const pattern of patterns) {
         const chords = pattern.map(([d, inv]) => diatonicChord(k, d, false, inv));
         for (const top of [undefined, ...(chords.at(-1)?.tones ?? [])]) {
+          // V–VI in minor with ♭6̂ on top can't be written cleanly: from 5̂ it makes octaves with the bass,
+          // from the leading tone an augmented 2nd, from 2̂ an augmented 4th. No caller asks for it.
+          const deceptiveMinor =
+            k.mode === 'minor' && pattern.at(-1)?.[0] === 6 && pattern.at(-2)?.[0] === 5;
+          if (deceptiveMinor && top && samePitchName(top, chords.at(-1)?.root ?? top)) continue;
           const spelled = voiceProgression(chords, top);
           const voiced = spelled.map((c) => c.map(pitchToMidi));
           for (let i = 1; i < voiced.length; i++) {
@@ -130,5 +135,43 @@ describe('parallelPerfects', () => {
     expect(parallelPerfects([48, 55], [48, 55])).toBe(0);
     expect(parallelPerfects([48, 55], [50, 59])).toBe(0);
     expect(parallelPerfects([48, 55], [50, 62])).toBe(0);
+  });
+});
+
+describe('doubling and 7ths without tendencies (PLAN M7, reviews of M6a–M6c)', () => {
+  const leadingToneCount = (
+    voices: readonly { letter: string; accidental: number }[],
+    lt: string,
+  ) => voices.filter((p) => p.letter === lt && p.accidental === 0).length;
+
+  it('never doubles the leading tone in V⁶ (V – V⁶ – V⁶₄) or root-position vii°', () => {
+    const C = key('C', 'major');
+    for (const chords of [
+      [diatonicChord(C, 5), diatonicChord(C, 5, false, 1), diatonicChord(C, 5, false, 2)],
+      [diatonicChord(C, 1), diatonicChord(C, 7), diatonicChord(C, 1)],
+      [diatonicChord(C, 1), diatonicChord(C, 5, false, 1), diatonicChord(C, 1)],
+    ]) {
+      for (const [i, voices] of voiceProgression(chords).entries()) {
+        if (chords[i]?.tones.some((t) => t.letter === 'B'))
+          expect(leadingToneCount(voices, 'B')).toBe(1);
+      }
+    }
+  });
+
+  it('lets the 7th of a diatonic V7 and vii°7 fall by step', () => {
+    const C = key('C', 'major');
+    const a = key('A', 'minor');
+    for (const [k, chords] of [
+      [C, [diatonicChord(C, 5, true), diatonicChord(C, 1)]],
+      [a, [diatonicChord(a, 7, true), diatonicChord(a, 1)]],
+    ] as const) {
+      const seventh = chords[0].tones[3];
+      const [from, to] = voiceProgression(chords);
+      const v = from?.findIndex((p) => seventh && samePitchName(p, seventh)) ?? -1;
+      expect(v, formatKey(k)).toBeGreaterThanOrEqual(0);
+      const move =
+        pitchToMidi(to?.[v] ?? parsePitch('C4')) - pitchToMidi(from?.[v] ?? parsePitch('C4'));
+      expect([-1, -2]).toContain(move);
+    }
   });
 });

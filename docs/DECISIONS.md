@@ -4,6 +4,54 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-15 · M7 decisions (voice-leading checker)
+
+Asked and decided by the user (§10b):
+- **M7 ships in three parts.** M7a: four-part (SATB) entry, the rule checker, chapters 26–27 (triads, seventh
+  chords) and the voicing fixes logged in PLAN M7. M7b: chapters 28–29 (non-chord tones, chromatic chords). M7c:
+  chapter 30 (species counterpoint, invention, fugue). One version (0.8.0) and tag, after M7c. *Alt:* two parts
+  (ch. 26–29, then ch. 30); one PR.
+- **Voices are assigned by register, with an override.** In the four-part staff the lowest note is the bass,
+  then tenor, alto, soprano, so a chord played on the KeyStep is entered at once; a selected note can be moved
+  to another voice, so crossing can be written (and flagged). Drawn as in a chorale: S and A on the treble
+  staff, T and B on the bass, stems up for S and T, down for A and B. *Alt:* register only (crossing could never
+  be written); four one-line entries (slow, and no playing a chord in).
+- **Drills: realize, find the error, play it in, hear the error.** Realize a Roman-numeral progression in four
+  parts (graded by the checker, not against one answer); find and name the one mistake in a four-part
+  progression; play each chord in as four voices; hear which of two versions has parallel 5ths or octaves.
+- **The checker has errors and warnings.** Errors fail an answer (parallel and contrary 5ths and octaves,
+  crossing, spacing, range, a doubled leading tone, an unresolved 7th or outer-voice leading tone); warnings are
+  style advice that doesn't (hidden 5ths and octaves, large leaps, overlap, doubling choices). Each chapter
+  turns on the rules it has taught. *Alt:* every rule an error; warnings only (drills ungraded).
+
+Settled while building it (not asked):
+- **Rule sources.** The book (§26–27) for parallels, melody, spacing between the upper voices, doubling, six-four
+  chords, sevenths and V7–I. Its voice ranges are only in a figure, so the ranges come from Open Music Theory §1.19
+  (S C4–G5, A G3–D5, T C3–G4), with the bass down to **E2** instead of OMT's F2: Bach's chorales and most textbooks
+  go to E2, and so did several lesson examples. OMT also gives the tenor–bass limit (a 12th), kept as a warning
+  since the book sets none. Hidden 5ths and octaves (outer voices, soprano leaping), overlap and d5→P5 with the bass
+  aren't in either source's harmony chapters; they follow common textbook practice and are warnings.
+- **What counts as an error:** range, upper-voice spacing, crossing, parallel or contrary 5ths and octaves (and
+  unisons), an augmented melodic interval, a note outside the chord, a missing root, 3rd or 7th, a doubled leading
+  tone or 7th, an unresolved 7th, a leading tone in the bass or soprano that doesn't rise. Warnings: tenor–bass
+  spacing, overlap, hidden 5ths and octaves, d5→P5, leaps of a 7th or more than an octave, a missing 5th in an
+  inversion, doubling choices, a leading tone in an inner voice that neither rises nor falls to 5̂, a six-four
+  chord that is none of the four kinds.
+- **Exceptions the book allows:** a chromatic half step in one voice (G→G♯) isn't an augmented interval; the 7th of
+  V⁴₃ may rise with the bass into I⁶ (§27.1); a 7th may be held into the next chord (ii7 into I⁶₄); the leading tone
+  may be held when the next chord contains it (V–Imaj7, V–iii); vi after V may double its 3rd (§26.7).
+- **Lesson examples must pass the checker** with no errors (warnings allowed), except the pop planing lessons
+  (§9.6). Fourteen M6 examples had real errors and were revoiced: a doubled leading tone in V⁶ and vii°, a ii7 whose
+  7th rose, a leading tone in the soprano of V–vi falling to 6̂, augmented 4ths in the bass (IV–vii°), tenors above
+  G4. Two enharmonic labels in 23.3 were also corrected earlier (M6c review).
+- **`voiceProgression` searches every arrangement for every caller** (until now, only with tendencies), so its
+  doubling and resolution rules apply everywhere: the six-four drill's V⁶ and the borrowed-chord drill's vii° no
+  longer double the leading tone. Its tenor stays at or below G4 and its alto at or below D5; its bass may go up to
+  A3 (was G3), so IV–vii° in E♭ can leap down a diminished 5th instead of up an augmented 4th. V–VI in minor with ♭6̂
+  forced on top has no clean voicing; no caller asks for it.
+
+---
+
 ## 2026-12-15 · M6c review fixes
 
 From the user's review of PR 15:

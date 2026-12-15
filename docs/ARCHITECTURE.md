@@ -105,7 +105,8 @@ Guide: [guides/engine.md](guides/engine.md).
 | `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a); the Neapolitan and augmented sixths as chromatic pre-dominants, the Picardy third at the end of a minor progression, and `voiceAnalysed`, which voices a progression with its chromatic chords' tendency tones (M6b); key changes and pivot chords in a progression ("C: I G: vi=ii V7 I") and `formatProgression`, which writes one back (M6c). |
 | `modulation.ts` | Modulation (M6c, book ch. 22–23): closely related keys, how a new key relates to the old, chromatic mediants, and `pivotChords`, every chord named in both keys (diatonic, chromatic, enharmonic: V7 ↔ Ger+6, vii°7 and V+ respelled), with a short modulation through each. |
 | `figuredBass.ts` | Figured bass (book ch. 16, M6a): a bass note and figures → the notes above it in a key, with accidentals. |
-| `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, close upper voices, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). |
+| `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, upper voices in their ranges, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). Since M7 every progression is searched over all arrangements: every 7th falls, no first-inversion triad doubles its bass, no diminished triad its root, no voice moves by an augmented interval. |
+| `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–27): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -116,7 +117,7 @@ Guide: [guides/engine.md](guides/engine.md).
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* voiceLeading (M7), postTonal (M9).
+*Planned:* postTonal (M9).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing

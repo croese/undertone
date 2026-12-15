@@ -1,61 +1,34 @@
 /**
- * Simple four-voice block chords for examples that are heard or shown as harmony: the key-setting
- * cadence before a functional ear-training question, and cadence questions (book ch. 7.4).
+ * Four-voice block chords for everything the app plays or shows as harmony: cadences before ear-training
+ * questions, the progression builder, lesson widgets and drills (book ch. 7, 9, 16–23, 26–27).
  *
- * Not the voice-leading checker (M7), but it keeps the rule that matters most to the ear: no parallel
- * (or contrary) perfect 5ths or octaves between any two voices (book ch. 26). The bass takes the chord's
- * bass note in a low register; the three upper voices are in close position. Every chord has a few
- * candidate voicings (bass octave × which note is on top × octave); a shortest-path search (Viterbi)
- * picks the sequence with the lowest cost: a heavy penalty per parallel and per augmented 2nd in a
- * voice (6̂ to the raised 7̂ in minor), then small costs for leaps
- * and for every voice moving the same way as the bass, and a small bonus for soprano and bass moving
- * in contrary motion (IV→V and ii⁶→V then come out the textbook way: upper voices down, bass up). The
- * final chord can be asked to have a given note on top (a perfect authentic cadence needs the tonic
- * in the soprano).
+ * It follows the part-writing rules that the voice-leading checker (`voiceLeading.ts`) checks: no parallel
+ * (or contrary) perfect 5ths or octaves between any two voices (book §26.3), no augmented 2nd in a voice
+ * (6̂ to the raised 7̂ in minor), the 7th of every seventh chord falling by step (§27.1), no doubled bass in a
+ * first-inversion triad and no doubled root in a diminished one (so V⁶ and vii° never double the leading
+ * tone, §26.8). The bass takes the chord's bass note in a low register; the three upper voices are every
+ * arrangement of chord tones with the soprano in range and adjacent upper voices within an octave. A
+ * shortest-path search (Viterbi) picks the sequence with the lowest cost: a heavy penalty per broken rule,
+ * then costs for doubling (a doubled root is the norm), for leaps and for every voice moving the same way as
+ * the bass, and a small bonus for soprano and bass moving in contrary motion (IV→V and ii⁶→V then come out the
+ * textbook way: upper voices down, bass up). The final chord can be asked to have a given note on top (a
+ * perfect authentic cadence needs the tonic in the soprano).
  *
  * Tendency tones (book ch. 17–18): given a chord's leading tone and 7th, the voicing never doubles
  * either, resolves the leading tone up by step when it's in the bass or soprano, and moves the 7th down
- * by step. With tendencies the upper voices may also be in open position and double another tone (or
- * leave out the 5th of a root-position chord), which a correct resolution often needs: V7 → I with the
- * leading tone on top ends on a tonic chord without its 5th.
+ * by step. V7 → I with the leading tone on top ends on a tonic chord without its 5th.
  */
 import { type ChordId, isAugmentedSixth, isSeventhChord, makeChord } from './chord';
 import { type KeyContext, keyId } from './key';
 import { type Pitch, type PitchName, pitchToMidi, samePitchName, staffStep } from './pitch';
 import { tonicizable } from './roman';
 
-/** Bass between E2 and G3; sopranos between E4 and G5. */
-const BASS_RANGE = [40, 55] as const;
+/** Bass between E2 and A3; sopranos between E4 and G5. */
+const BASS_RANGE = [40, 57] as const;
 const SOPRANO_RANGE = [64, 79] as const;
-
-/** The three upper-voice tones: a triad keeps all three; a seventh chord leaves out its bass note. */
-function upperTones(chord: ChordId): PitchName[] {
-  if (chord.tones.length === 3) return chord.tones;
-  return chord.tones.filter((t) => !samePitchName(t, chord.bass)).slice(0, 3);
-}
-
-/** Every close-position voicing of `tones` (each once) with the soprano in range, lowest voice first. */
-function closeVoicings(tones: readonly PitchName[]): Pitch[][] {
-  const out: Pitch[][] = [];
-  for (let top = 0; top < tones.length; top++) {
-    for (let octave = 3; octave <= 6; octave++) {
-      const soprano: Pitch = { ...(tones[top] as PitchName), octave };
-      const s = pitchToMidi(soprano);
-      if (s < SOPRANO_RANGE[0] || s > SOPRANO_RANGE[1]) continue;
-      const voices = [soprano];
-      // Fill downwards: each next tone in order below the one above it.
-      for (let i = 1; i < tones.length; i++) {
-        const tone = tones[(top - i + tones.length * 2) % tones.length] as PitchName;
-        const above = voices[0] as Pitch;
-        let p: Pitch = { ...tone, octave: above.octave };
-        while (pitchToMidi(p) >= pitchToMidi(above)) p = { ...p, octave: p.octave - 1 };
-        voices.unshift(p);
-      }
-      out.push(voices);
-    }
-  }
-  return out;
-}
+/** The highest tenor (G4) and alto (D5) notes. */
+const TENOR_TOP = 67;
+const ALTO_TOP = 74;
 
 /** Every octave of the chord's bass note in range (some notes have two). */
 function bassOptions(chord: ChordId): Pitch[] {
@@ -170,6 +143,8 @@ function upperArrangements(chord: ChordId, bass: Pitch): Pitch[][] {
       if (s < SOPRANO_RANGE[0] || s > SOPRANO_RANGE[1]) continue;
       for (const alto of below(soprano)) {
         for (const tenor of below(alto)) {
+          // Each voice in its range (voiceLeading.ts, Open Music Theory §1.19).
+          if (pitchToMidi(tenor) > TENOR_TOP || pitchToMidi(alto) > ALTO_TOP) continue;
           const voices = [bass, tenor, alto, soprano];
           const has = (t: PitchName | undefined) =>
             t !== undefined && voices.some((v) => samePitchName(v, t));
@@ -206,12 +181,18 @@ function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tende
   for (const t of [tendency?.leadingTone, tendency?.seventh]) {
     if (t && countOf(voices, t) > 1) cost += RULE_PENALTY;
   }
-  const [, third, fifth] = chord.tones;
+  const [root, third, fifth] = chord.tones;
   if (tendency?.doubled) return cost + (countOf(voices, tendency.doubled) > 1 ? 0 : 6);
+  const stable = chord.quality === 'maj' || chord.quality === 'min';
+  if (chord.tones.length === 3) {
+    // A first-inversion triad doesn't double its bass (the 3rd: in V⁶ the leading tone); a diminished triad
+    // doubles its 3rd, never its root (in vii° the leading tone). Book §26.8, §26.12.
+    if (chord.inversion === 1 && stable && countOf(voices, chord.bass) > 1) cost += 50;
+    if (chord.quality === 'dim' && root && countOf(voices, root) > 1) cost += 50;
+  }
   if (fifth && countOf(voices, fifth) === 0) cost += 3;
   // A major or minor triad's 3rd is the last note to double (a major one's is often a leading tone); a
   // diminished triad's 3rd is the usual one to double (vii°⁶).
-  const stable = chord.quality === 'maj' || chord.quality === 'min';
   if (third && countOf(voices, third) > 1) cost += stable ? 8 : 2;
   if (fifth && countOf(voices, fifth) > 1) cost += 1;
   return cost;
@@ -261,11 +242,43 @@ function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Ten
   return cost;
 }
 
+/** A candidate voicing with its MIDI numbers and staff steps worked out once (the search compares many pairs). */
+interface Numbered {
+  pitches: Pitch[];
+  midi: number[];
+  steps: number[];
+}
+
+const number = (pitches: Pitch[]): Numbered => ({
+  pitches,
+  midi: pitches.map(pitchToMidi),
+  steps: pitches.map(staffStep),
+});
+
+/** Half steps in a major or perfect interval of 0–6 letter steps (unison to 7th). */
+const NATURAL_SIZE = [0, 2, 4, 5, 7, 9, 11];
+
+/**
+ * Voices that move by an augmented interval: an augmented 2nd (6̂ to the raised 7̂ in minor), an augmented 4th
+ * (F2 up to B2 in IV–vii°) and so on (book §26.5). A chromatic half step in one voice (G to G♯) is an augmented
+ * unison, and is fine.
+ */
+function augmentedLeaps(a: Numbered, b: Numbered): number {
+  let count = 0;
+  for (let i = 0; i < Math.min(a.midi.length, b.midi.length); i++) {
+    const letters = Math.abs((b.steps[i] as number) - (a.steps[i] as number));
+    if (letters === 0) continue;
+    const semis = Math.abs((b.midi[i] as number) - (a.midi[i] as number));
+    const size = (NATURAL_SIZE[letters % 7] as number) + 12 * Math.floor(letters / 7);
+    if (semis > size) count++;
+  }
+  return count;
+}
+
 /** The cost of moving from one four-voice chord to the next (lower is better). */
-function transitionCost(pa: readonly Pitch[], pb: readonly Pitch[]): number {
-  const a = pa.map(pitchToMidi);
-  const b = pb.map(pitchToMidi);
-  let cost = RULE_PENALTY * (parallelPerfects(a, b) + augmentedSeconds(pa, pb));
+function transitionCost(na: Numbered, nb: Numbered): number {
+  const [a, b] = [na.midi, nb.midi];
+  let cost = RULE_PENALTY * (parallelPerfects(a, b) + augmentedLeaps(na, nb));
   const moves = b.map((m, i) => m - (a[i] ?? m));
   const bassMove = moves[0] ?? 0;
   // Upper voices: move little; leaps beyond a major 3rd cost extra.
@@ -293,13 +306,17 @@ export function voiceProgression(
   tendencies?: readonly (Tendency | undefined)[],
 ): Pitch[][] {
   if (chords.length === 0) return [];
+  // Without tendencies from the caller, the 7th of any seventh chord still falls by step (book §27.1).
+  const tendencyOf = chords.map(
+    (chord, i): Tendency | undefined =>
+      tendencies?.[i] ??
+      (isSeventhChord(chord.quality) && !isAugmentedSixth(chord.quality) && chord.tones[3]
+        ? { seventh: chord.tones[3] }
+        : undefined),
+  );
   const candidates = chords.map((chord, i) => {
     const all = bassOptions(chord).flatMap((bass) =>
-      tendencies
-        ? upperArrangements(chord, bass).map((u) => [bass, ...u])
-        : closeVoicings(upperTones(chord))
-            .filter((u) => pitchToMidi(u[0] as Pitch) > pitchToMidi(bass))
-            .map((u) => [bass, ...u]),
+      upperArrangements(chord, bass).map((u) => [bass, ...u]),
     );
     if (i === chords.length - 1 && topOfLast) {
       const wanted = all.filter((v) => samePitchName(v[v.length - 1] as Pitch, topOfLast));
@@ -307,8 +324,9 @@ export function voiceProgression(
     }
     return all;
   });
+  const numbered = candidates.map((list) => list.map(number));
   const nodeCost = (i: number, v: readonly Pitch[]) =>
-    tendencies ? doublingCost(chords[i] as ChordId, v, tendencies[i]) : 0;
+    doublingCost(chords[i] as ChordId, v, tendencyOf[i]);
   // Viterbi: best[i][k] = lowest cost of a path ending in candidate k of chord i.
   const first = candidates[0] ?? [];
   let best = first.map(
@@ -316,21 +334,24 @@ export function voiceProgression(
   );
   const back: number[][] = [];
   for (let i = 1; i < candidates.length; i++) {
-    const prev = candidates[i - 1] ?? [];
+    const prev = numbered[i - 1] ?? [];
     const from: number[] = [];
-    best = (candidates[i] ?? []).map((v) => {
+    const tendency = tendencyOf[i - 1];
+    best = (numbered[i] ?? []).map((v) => {
       let lowest = Infinity;
       let arg = 0;
       prev.forEach((u, k) => {
         const c =
-          (best[k] ?? Infinity) + transitionCost(u, v) + tendencyCost(u, v, tendencies?.[i - 1]);
+          (best[k] ?? Infinity) +
+          transitionCost(u, v) +
+          (tendency ? tendencyCost(u.pitches, v.pitches, tendency) : 0);
         if (c < lowest) {
           lowest = c;
           arg = k;
         }
       });
       from.push(arg);
-      return lowest + nodeCost(i, v);
+      return lowest + nodeCost(i, v.pitches);
     });
     back.push(from);
   }

@@ -1,8 +1,8 @@
 /// <reference types="node" />
 /**
  * The four-part examples in the harmony lessons (ch. 9 and 16–23) follow the part-writing rules they
- * teach (book ch. 26): no parallel 5ths or octaves, no augmented 2nd in a voice. Pop examples that plane
- * on purpose (§9.6) are allowed.
+ * teach (book ch. 26–27): no parallel 5ths or octaves, no augmented 2nd in a voice, and no error from the
+ * voice-leading checker (M7). Pop examples that plane on purpose (§9.6) are allowed.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,6 +12,12 @@ import { augmentedSeconds, parallelPerfects } from '../engine/voicing';
 import { key, type KeyContext, parseKeyId } from '../engine/key';
 import { displayedAccidentals } from '../engine/notation';
 import { parseProgression, type ProgressionChord } from '../engine/progression';
+import {
+  checkVoiceLeading,
+  type FourVoices,
+  type VoicedChord,
+  voiceLeadingErrors,
+} from '../engine/voiceLeading';
 import { pitchClass } from '../engine/pitch';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
@@ -241,6 +247,32 @@ describe('the labels of the modulation lessons (review of M6c)', () => {
       });
     }
     expect(checked).toBeGreaterThan(10);
+    expect(problems).toEqual([]);
+  });
+});
+
+describe('the voice-leading checker on the harmony lesson examples (M7)', () => {
+  it('finds no errors in any four-part example (pop planing aside)', () => {
+    const problems: string[] = [];
+    for (const found of examples) {
+      if (PLANING.has(found.lesson)) continue;
+      const columns = parseColumns(found.notes);
+      if (columns.length < 2 || !columns.every((c) => c.length === 4)) continue;
+      const start = found.keySig ? parseKeyId(found.keySig) : key('C', 'major');
+      // The modulation chapters name every chord, in its own key: use those readings (a German sixth
+      // spelled as one, a pivot in its new key).
+      const named = labelled.includes(found) ? parsedLabels(found).chords : null;
+      const chords: VoicedChord[] = columns.map((c, i) => {
+        const reading = named?.[i];
+        return {
+          voices: c as unknown as FourVoices,
+          ...(reading ? { chord: reading.chord, analysis: reading.analysis } : {}),
+        };
+      });
+      for (const v of voiceLeadingErrors(checkVoiceLeading(chords, start))) {
+        problems.push(`${found.lesson} "${found.example}": ${v.message}`);
+      }
+    }
     expect(problems).toEqual([]);
   });
 });
