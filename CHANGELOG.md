@@ -26,7 +26,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 ### Fixed (review of milestone 6a)
 
 - Secondary chords resolve as part writing asks: the leading tone isn't doubled and rises in the bass or
-  soprano, the 7th falls by step, and V⁴₂/x goes to x⁶.
+  soprano, the 7th falls by step, and V⁴₂/x, vii°⁶₅/x and viiø⁶₅/x go to x⁶.
+- Secondary-chord questions are built faster (their names and resolutions are cached).
 - The flowchart accepts V7/V → I⁶₄ → V and chains of secondary dominants (V7/vi → V7/ii → V7/V → V).
 - Five lesson examples revoiced to remove parallel 5ths and octaves and an augmented 2nd.
 - The six-four drill no longer has a pedal pattern (V – I⁶₄ – V) that is also cadential.

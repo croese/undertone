@@ -57,7 +57,13 @@ Changed after the review of PR #13 (M6a):
   cadence drill and widget voicing; the M7 checker is the place to extend it, PLAN §9 M7).
 - **Where a secondary chord resolves:** V⁴₂/x → x⁶ (as the review asked). vii°⁴₂/x → x⁶₄ instead of x⁶: its 7th is
   in the bass and falls to the target's 5th, while x⁶ would make it leap. viiø⁶₅/x → x⁶: its bass and 7th are a
-  perfect 5th apart and both fall by step into x, which is parallel 5ths.
+  perfect 5th apart and both fall by step into x, which is parallel 5ths. vii°⁶₅/x → x⁶ too (second review): there
+  the bass and 7th are a diminished 5th apart, and falling into x turns it into a perfect 5th (A2–E♭4 → G2–D4 for
+  vii°⁶₅/V in C). In x⁶ the 3rd of a major or minor triad isn't doubled (tendency voicings make that cost more).
+- **Secondary questions cache their slow parts** (second review; the drill test had timed out in CI): the
+  numeral of each choice, by key, type, target and inversion, and the voiced resolution, by key, target and chord.
+  The drill test runs one test per drill, so each has its own time budget and a failure names the drill. *Alt:*
+  a longer timeout (hides the cost from the app too).
 - **Flowchart:** a secondary chord of V may go to the cadential I⁶₄; a secondary dominant may go to a secondary
   chord whose target is a 5th below its own (a chain, V7/vi → V7/ii → V7/V → V). Leading-tone chords don't chain.
 - **The six-four drill's second pedal pattern is I – IV⁶₄ – I again, with the 3rd on top at the end** (in place of

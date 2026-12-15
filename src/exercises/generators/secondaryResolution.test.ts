@@ -61,4 +61,20 @@ describe('secondary chord resolutions', () => {
       );
     }
   });
+
+  it('resolves vii°⁶₅/x and viiø⁶₅/x to x⁶: the bass rises by step, the 3rd of x not doubled', () => {
+    const l65 = questions.filter(
+      (q) =>
+        q.data.type !== 'vii°' && q.data.type.startsWith('vii') && q.data.chord.inversion === 1,
+    );
+    expect(l65.filter((q) => q.data.type === 'vii°7').length).toBeGreaterThan(5);
+    for (const q of l65) {
+      const [from = [], to = []] = q.data.resolution;
+      const name = `${formatKey(q.data.key)} ${q.data.analysis.text}: ${show([from, to])}`;
+      const rise = pitchToMidi(to[0] as Pitch) - pitchToMidi(from[0] as Pitch);
+      expect([1, 2], name).toContain(rise);
+      const third = to[0] as Pitch; // x⁶: its 3rd is in the bass
+      expect(to.filter((p) => samePitchName(p, third)).length, name).toBe(1);
+    }
+  });
 });

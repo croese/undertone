@@ -20,7 +20,7 @@
  * leading tone on top ends on a tonic chord without its 5th.
  */
 import { type ChordId, isSeventhChord, makeChord } from './chord';
-import type { KeyContext } from './key';
+import { type KeyContext, keyId } from './key';
 import { type Pitch, type PitchName, pitchToMidi, samePitchName, staffStep } from './pitch';
 import { tonicizable } from './roman';
 
@@ -173,7 +173,8 @@ const countOf = (voices: readonly Pitch[], name: PitchName) =>
 
 /**
  * The cost of a voicing on its own, with tendencies: a doubled leading tone or 7th breaks a rule; a
- * missing 5th, or a doubled 3rd or 5th, costs a little (a doubled root is the norm).
+ * missing 5th, or a doubled 3rd or 5th, costs a little (a doubled root is the norm), a doubled 3rd in a
+ * major or minor triad more.
  */
 function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tendency): number {
   let cost = 0;
@@ -182,7 +183,10 @@ function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tende
   }
   const [, third, fifth] = chord.tones;
   if (fifth && countOf(voices, fifth) === 0) cost += 3;
-  if (third && countOf(voices, third) > 1) cost += 2;
+  // A major or minor triad's 3rd is the last note to double (a major one's is often a leading tone); a
+  // diminished triad's 3rd is the usual one to double (vii°⁶).
+  const stable = chord.quality === 'maj' || chord.quality === 'min';
+  if (third && countOf(voices, third) > 1) cost += stable ? 8 : 2;
   if (fifth && countOf(voices, fifth) > 1) cost += 1;
   return cost;
 }
@@ -297,7 +301,8 @@ export function voiceProgression(
 /**
  * The target a secondary chord resolves to (book 17.4, 18.3): the target chord in root position, or after
  * a ⁴₂ chord the inversion its 7th, in the bass, falls to by step: a dominant's 7th to the target's 3rd
- * (V⁴₂/x → x⁶), a leading-tone chord's 7th to the target's 5th (vii°⁴₂/x → x⁶₄). viiø⁶₅/x goes to x⁶.
+ * (V⁴₂/x → x⁶), a leading-tone chord's 7th to the target's 5th (vii°⁴₂/x → x⁶₄). vii°⁶₅/x and viiø⁶₅/x go
+ * to x⁶.
  */
 export function secondaryResolution(
   key: KeyContext,
@@ -306,15 +311,17 @@ export function secondaryResolution(
 ): ChordId {
   const target = tonicizable(key, targetDegree);
   if (!target) throw new RangeError(`Degree ${String(targetDegree)} can't be tonicized`);
-  // viiø⁶₅ has a perfect 5th over its bass (2̂ and 6̂ of the target): both falling by step to x would be
-  // parallel 5ths, so its bass rises to the target's 3rd instead.
-  if (chord.quality === 'hdim7' && chord.inversion === 1) {
-    return makeChord(target.root, target.quality, 1);
-  }
-  if (chord.inversion !== 3) return target;
   const leadingToneChord = chord.quality === 'dim7' || chord.quality === 'hdim7';
+  // A leading-tone ⁶₅ has its 7th a 5th over its bass (2̂ and 6̂ or ♭6̂ of the target). Both falling by step to
+  // x would make parallel 5ths (viiø) or a diminished 5th moving to a perfect one (vii°), so the bass rises
+  // to the target's 3rd instead.
+  if (leadingToneChord && chord.inversion === 1) return makeChord(target.root, target.quality, 1);
+  if (chord.inversion !== 3) return target;
   return makeChord(target.root, target.quality, leadingToneChord ? 2 : 1);
 }
+
+/** Resolutions already voiced: the search depends only on the key, the target and the chord. */
+const resolutionCache = new Map<string, Pitch[][]>();
 
 /** A secondary chord and its target, voiced so the leading tone and 7th resolve. */
 export function voiceSecondaryResolution(
@@ -322,8 +329,15 @@ export function voiceSecondaryResolution(
   targetDegree: number,
   chord: ChordId,
 ): Pitch[][] {
-  return voiceProgression([chord, secondaryResolution(key, targetDegree, chord)], undefined, [
-    dominantTendency(chord),
-    undefined,
-  ]);
+  const cacheKey = `${keyId(key)}|${String(targetDegree)}|${chord.symbol}|${String(chord.inversion)}`;
+  let voiced = resolutionCache.get(cacheKey);
+  if (!voiced) {
+    voiced = voiceProgression([chord, secondaryResolution(key, targetDegree, chord)], undefined, [
+      dominantTendency(chord),
+      undefined,
+    ]);
+    resolutionCache.set(cacheKey, voiced);
+  }
+  // Copies, so a caller can't change the cached voicing.
+  return voiced.map((c) => c.map((p) => ({ ...p })));
 }
