@@ -5,6 +5,35 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Added
+
+- Harmony, part 1 (milestone 6a): lessons for chapters 9 and 16–18 (20 lessons): the circle-of-fifths
+  progression, ii–V–I and its relatives, harmonic function and the flowchart, sequences, ♭VII, the best-seller and
+  i–VII–VI–VII progressions, figured bass, six-four chords, secondary dominants and secondary leading-tone
+  chords. New widgets: a harmonic flowchart, a figures-and-inversions converter and a tonicization visualizer.
+- Harmony drills: name a chord's function, complete a progression, hear a progression, read and realize figured
+  bass, the four kinds of six-four, and secondary dominants and leading-tone chords (read, write, play and hear).
+- Progression builder (_Sandbox_ → Progressions): type Roman numerals, pick them from a palette that marks the
+  flowchart's usual next chords, or play them in. Voiced in four parts, with functions and flowchart notes; plays,
+  and saves as MIDI with its voicing and rhythm.
+- Roman numerals for secondary chords (V7/V, vii°7/ii) and for chords a major key borrows from minor (♭VII, ♭VI,
+  iv), in the Live Namer and wherever chords are named.
+
+### Changed
+
+- The placement test asks one question per harmony lesson; its budget is now 80 questions.
+
+### Fixed (review of milestone 6a)
+
+- Secondary chords resolve as part writing asks: the leading tone isn't doubled and rises in the bass or
+  soprano, the 7th falls by step, and V⁴₂/x, vii°⁶₅/x and viiø⁶₅/x go to x⁶.
+- Secondary-chord questions are built faster (their names and resolutions are cached).
+- The flowchart accepts V7/V → I⁶₄ → V and chains of secondary dominants (V7/vi → V7/ii → V7/V → V).
+- Five lesson examples revoiced to remove parallel 5ths and octaves and an augmented 2nd.
+- The six-four drill no longer has a pedal pattern (V – I⁶₄ – V) that is also cadential.
+- The progression builder says why viiø7/ii has no name, and its staff shows figures stacked (V⁷/V, I⁶₄), as do
+  the figures converter and the tonicization visualizer.
+
 ## [0.6.0] - Milestone 5: rhythm, meter, tapping and rhythmic dictation
 
 ### Added

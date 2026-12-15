@@ -1,0 +1,37 @@
+{
+  "id": "progression.hearing",
+  "title": "Progressions by ear",
+  "description": "A cadence sets up the key, then a short progression plays. Which one was it?",
+  "chapter": 9,
+  "section": "9.3",
+  "order": 1,
+  "generator": "progression",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "The ii–V–I family (§9.3)",
+      "params": {
+        "progressions": ["I ii V I", "vi ii V I", "I vi ii V", "iii vi ii V"]
+      }
+    },
+    {
+      "label": "Tonic, pre-dominant, dominant (§9.4)",
+      "params": {
+        "progressions": ["I IV V I", "I ii6 V I", "I vi IV V", "I IV I V", "I IV ii V"]
+      }
+    },
+    {
+      "label": "Popular progressions (§9.6–9.7)",
+      "params": {
+        "progressions": ["I V vi IV", "I ♭VII IV I", "vi IV I V", "I vi IV V", "I IV ♭VII IV"]
+      }
+    },
+    {
+      "label": "Minor keys (§9.8)",
+      "params": {
+        "progressions": ["i iv V i", "i VI iv V", "i ii°6 V i", "i VII VI VII", "i VI III VII"]
+      }
+    }
+  ]
+}

@@ -454,6 +454,8 @@ updated guides (§10b), and a pull request (§10a).
   N6, augmented sixths, modulation/pivot finder; drills + lessons.
 - Carried over from M5 (DECISIONS "M5b decisions"): melodic dictation with rhythm (§7.6), written with
   StaffEntry's pitched rhythm mode, which M5b built but no drill uses yet.
+- M6b (from the review of M6a): name vii°7 in major (B–D–F–A♭ in C) as a chord borrowed from minor.
+  `mixtureReading` only checks natural minor, so it misses borrowed chords that use minor's raised 7̂.
 
 ### M7 — Voice-leading checker (Ch. 26–30)
 - Extend StaffEntry to 4-part SATB on a grand staff (mouse + "play a chord on KeyStep → assign voices by register").
@@ -461,6 +463,9 @@ updated guides (§10b), and a pull request (§10a).
   leading-tone and 7th resolution, six-four usage; configurable rule sets per chapter.
 - Species counterpoint mode with cantus firmus library.
 - Each violation is highlighted on the staff with an explanation.
+- From the review of M6a: `voiceProgression` doubles the leading tone in V⁶ and V⁶/x (the six-four drill's
+  V – V⁶ – V⁶₄, the progression builder's V⁶/V). The checker should flag a doubled leading tone, and the
+  voicing should avoid it (M6a's tendency-tone option does this only for the secondary chord itself).
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).

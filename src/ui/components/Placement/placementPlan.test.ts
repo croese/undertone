@@ -1,3 +1,4 @@
+import { drillsOfLesson } from '../Course/courseProgress';
 import { LESSONS } from '../../../content/curriculum';
 import { DRILLS } from '../../../exercises/drills';
 import {
@@ -22,7 +23,7 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
-    expect(plan.map((c) => c.chapter)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(plan.map((c) => c.chapter)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
 
@@ -31,8 +32,12 @@ describe('placementPlan', () => {
       for (const { lesson, questions } of lessons) {
         expect(questions.length).toBeGreaterThanOrEqual(1);
         expect(questions.length).toBeLessThanOrEqual(2);
-        // Read first; hear only for a lesson with no read drill (note values: rhythms by ear).
-        const first = lesson.id === 'note-values' ? ['hear'] : ['read', 'write'];
+        // Read first; hear only for a lesson with no read drill (note values: rhythms by ear; the
+        // progressions of 9.3 and 9.6–9.8, which are only heard).
+        const reads = [lesson.tryIt.drill, ...drillsOfLesson(lesson, DRILLS).map((d) => d.id)].some(
+          (id) => DRILLS.find((d) => d.id === id)?.modes.includes('read'),
+        );
+        const first = reads ? ['read', 'write'] : ['hear', 'write'];
         expect(first).toContain(questions[0]?.mode);
         for (const q of questions) {
           const drill = DRILLS.find((d) => d.id === q.drillId);
@@ -60,10 +65,16 @@ describe('placementPlan', () => {
     }
   });
 
-  it('takes about ten minutes for someone who knows everything', () => {
+  it('asks one question per harmony lesson (M6a)', () => {
+    for (const chapter of plan.filter((c) => c.chapter >= 9)) {
+      for (const { questions } of chapter.lessons) expect(questions).toHaveLength(1);
+    }
+  });
+
+  it('takes about a quarter of an hour at most, for someone who knows everything', () => {
     const questions = plan.flatMap((c) => c.lessons).flatMap((l) => l.questions).length;
     expect(questions).toBeGreaterThan(30);
-    expect(questions).toBeLessThanOrEqual(60);
+    expect(questions).toBeLessThanOrEqual(80);
   });
 });
 

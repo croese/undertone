@@ -1,0 +1,125 @@
+{
+  "chapter": 17,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/SecondaryDominantPracticeExercises.html",
+  "notes": "The exercises and their answers are images (SVG, text drawn as outlines), transcribed by reading the answer images: 17.7.2 (analyze: the lead-sheet symbol and key from the answer, the numeral its label) and 17.7.4 (write: the numeral and key from the prompt, the notes from the answer, bass first). 17.7.1, 17.7.3 and 17.7.5 are part-writing and composition with many right answers, so they aren't cases. The 17.3.x cases are derived from the section's text (derived). 17.3.c: F7 in C minor is also diatonic there (IV7, with the raised 6̂ the engine counts as diatonic, as §7.3 does), and §17.3 says the label depends on where it goes; so the case checks that V7/VII is among its secondary readings (secondaryOnly).",
+  "cases": [
+    {
+      "ref": "17.7.2.1",
+      "kind": "roman",
+      "symbol": "B7/D♯",
+      "key": "B",
+      "mode": "minor",
+      "roman": "V6/5/iv"
+    },
+    {
+      "ref": "17.7.2.2",
+      "kind": "roman",
+      "symbol": "D",
+      "key": "F",
+      "mode": "major",
+      "roman": "V/ii"
+    },
+    {
+      "ref": "17.7.2.3",
+      "kind": "roman",
+      "symbol": "E♭7/B♭",
+      "key": "C",
+      "mode": "minor",
+      "roman": "V4/3/VI"
+    },
+    {
+      "ref": "17.7.2.4",
+      "kind": "roman",
+      "symbol": "A/E",
+      "key": "G",
+      "mode": "major",
+      "roman": "V6/4/V"
+    },
+    {
+      "ref": "17.7.2.5",
+      "kind": "roman",
+      "symbol": "G♯7/F♯",
+      "key": "E",
+      "mode": "major",
+      "roman": "V4/2/vi"
+    },
+    {
+      "ref": "17.7.2.6",
+      "kind": "roman",
+      "symbol": "A♭7",
+      "key": "F",
+      "mode": "minor",
+      "roman": "V7/VI"
+    },
+    {
+      "ref": "17.7.4.1",
+      "kind": "romanToNotes",
+      "key": "E♭",
+      "mode": "major",
+      "roman": "V/ii",
+      "notes": ["C", "E", "G"]
+    },
+    {
+      "ref": "17.7.4.2",
+      "kind": "romanToNotes",
+      "key": "G",
+      "mode": "minor",
+      "roman": "V7/VI",
+      "notes": ["B♭", "D", "F", "A♭"]
+    },
+    {
+      "ref": "17.7.4.3",
+      "kind": "romanToNotes",
+      "key": "E",
+      "mode": "minor",
+      "roman": "V4/2/iv",
+      "notes": ["D", "E", "G♯", "B"]
+    },
+    {
+      "ref": "17.7.4.4",
+      "kind": "romanToNotes",
+      "key": "A",
+      "mode": "major",
+      "roman": "V6/ii",
+      "notes": ["A♯", "F♯", "C♯"]
+    },
+    {
+      "ref": "17.3.a",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "major",
+      "roman": "V/V",
+      "notes": ["D", "F♯", "A"],
+      "derived": true
+    },
+    {
+      "ref": "17.3.b",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "major",
+      "roman": "V7/IV",
+      "notes": ["C", "E", "G", "B♭"],
+      "derived": true
+    },
+    {
+      "ref": "17.3.c",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "minor",
+      "roman": "V7/VII",
+      "notes": ["F", "A", "C", "E♭"],
+      "derived": true,
+      "secondaryOnly": true
+    },
+    {
+      "ref": "17.3.d",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "major",
+      "roman": "V6/5/ii",
+      "notes": ["C♯", "E", "G", "A"],
+      "derived": true
+    }
+  ]
+}

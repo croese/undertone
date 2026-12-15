@@ -70,7 +70,8 @@ export function romanLabel(a: RomanAnalysis): string {
     a.numeral +
     a.qualityMark +
     (top ? (SUPER[top] ?? top) : '') +
-    (bottom ? (SUB[bottom] ?? bottom) : '')
+    (bottom ? (SUB[bottom] ?? bottom) : '') +
+    (a.applied ? `/${a.applied}` : '')
   );
 }
 
@@ -84,7 +85,8 @@ export function romanSpoken(a: RomanAnalysis): string {
     '+M': ' augmented major',
   };
   const figures = a.figures.length > 0 ? ` ${a.figures.join(' ')}` : '';
-  return `${a.numeral}${marks[a.qualityMark] ?? ''}${figures}`;
+  const of = a.applied ? ` of ${a.applied}` : '';
+  return `${a.numeral}${marks[a.qualityMark] ?? ''}${figures}${of}`;
 }
 
 /** Short quality names for answer buttons (the engine's long names say "triad" or "(major-minor)"). */

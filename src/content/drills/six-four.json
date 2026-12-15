@@ -1,0 +1,29 @@
+{
+  "id": "figures.six-four",
+  "title": "Six-four chords",
+  "description": "Cadential, passing, pedal or arpeggiated: tell a six-four chord's job by what the bass does around it.",
+  "chapter": 16,
+  "section": "16.4",
+  "order": 1,
+  "generator": "sixFour",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Cadential or pedal",
+      "params": {
+        "kinds": ["cadential", "pedal"]
+      }
+    },
+    {
+      "label": "All four kinds",
+      "params": {}
+    },
+    {
+      "label": "All four, minor keys too",
+      "params": {
+        "keyModes": ["major", "minor"]
+      }
+    }
+  ]
+}

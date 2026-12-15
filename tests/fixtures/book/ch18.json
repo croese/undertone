@@ -1,0 +1,89 @@
+{
+  "chapter": 18,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/SecondaryDiminishedPracticeExercises.html",
+  "notes": "18.5.3: the excerpt is an image; the answer is text. Its key (F major) is inferred from the answer (keyInferred). The secondary diminished cases (18.1.x) are derived from the section's text (derived). Chapter 17's cases are in ch17.json.",
+  "cases": [
+    {
+      "ref": "18.5.3.1",
+      "kind": "roman",
+      "symbol": "F",
+      "key": "F",
+      "mode": "major",
+      "roman": "I",
+      "keyInferred": true
+    },
+    {
+      "ref": "18.5.3.2",
+      "kind": "roman",
+      "symbol": "Am",
+      "key": "F",
+      "mode": "major",
+      "roman": "iii",
+      "keyInferred": true
+    },
+    {
+      "ref": "18.5.3.3",
+      "kind": "roman",
+      "symbol": "B♭",
+      "key": "F",
+      "mode": "major",
+      "roman": "IV",
+      "keyInferred": true
+    },
+    {
+      "ref": "18.5.3.4",
+      "kind": "roman",
+      "symbol": "F♯°7",
+      "key": "F",
+      "mode": "major",
+      "roman": "vii°7/ii",
+      "keyInferred": true
+    },
+    {
+      "ref": "18.5.3.5",
+      "kind": "roman",
+      "symbol": "D/F♯",
+      "key": "F",
+      "mode": "major",
+      "roman": "V6/ii",
+      "keyInferred": true
+    },
+    {
+      "ref": "18.5.3.6",
+      "kind": "roman",
+      "symbol": "Gm",
+      "key": "F",
+      "mode": "major",
+      "roman": "ii",
+      "keyInferred": true
+    },
+    {
+      "ref": "18.1.a",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "major",
+      "roman": "vii°7/V",
+      "notes": ["F♯", "A", "C", "E♭"],
+      "derived": true
+    },
+    {
+      "ref": "18.1.b",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "major",
+      "roman": "viiø7/V",
+      "notes": ["F♯", "A", "C", "E"],
+      "derived": true
+    },
+    {
+      "ref": "18.1.c",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "major",
+      "roman": "vii°/vi",
+      "notes": ["G♯", "B", "D"],
+      "derived": true
+    }
+  ]
+}

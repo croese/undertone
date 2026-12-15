@@ -1,0 +1,48 @@
+## A Baroque shorthand
+
+In the Baroque era (about 1600–1750), most ensemble music had a **basso continuo**: a bass line played by a
+keyboard or lute player, often doubled by a cello or bassoon. The composer wrote only the bass, with small
+numbers above or below it: **figured bass** (also called thoroughbass). The player read the numbers and
+filled in the chords on the spot, choosing the voicing and rhythm. This is called **realizing** the
+figures.
+
+The numbers are **intervals above the bass**, counted by letter name, with every note taking the key
+signature. So in C major, a bass E with the figure 6 means: add a 3rd above E (G) and a 6th above E (C).
+The result is C major in first inversion.
+
+## The figures for inversions
+
+Today the same numbers are used to show inversions, added to Roman numerals. The full figures list every
+interval; in practice they're shortened:
+
+| Position | Full figures | Written | Example in C |
+|---|---|---|---|
+| Triad, root position | 5/3 | (nothing) | I |
+| Triad, 1st inversion | 6/3 | 6 | I⁶ |
+| Triad, 2nd inversion | 6/4 | 6/4 | I⁶₄ |
+| Seventh, root position | 7/5/3 | 7 | V⁷ |
+| Seventh, 1st inversion | 6/5/3 | 6/5 | V⁶₅ |
+| Seventh, 2nd inversion | 6/4/3 | 4/3 | V⁴₃ |
+| Seventh, 3rd inversion | 6/4/2 | 4/2 or 2 | V⁴₂ |
+
+The shortened figures keep just the intervals that tell the positions apart: a 6 always means the root is
+not in the bass; a 2 always means the 7th is.
+
+<Example notes="G2+F4+B4+D5 B2+F4+G4+D5 D3+F4+G4+B4 F3+G3+B3+D4" clef="grand" keySig="C-major" labels="V⁷|V⁶₅|V⁴₃|V⁴₂" caption="G7 in C major in its four positions." />
+
+## On a Roman numeral
+
+The figures go after the numeral, stacked: **V⁶₅**, **ii⁶**, **I⁶₄**. A few details:
+
+- An **inverted seventh chord drops the 7**: write V⁶₅, not V⁷₆₅. The 6/5 already says it's a seventh chord.
+- **Quality marks** come before the figures: **vii°⁷**, **viiø⁶₅**. Some books also mark a major seventh
+  chord with M: **IVᴹ⁷**.
+- In this app's text fields the stack is written with slashes, top first: `V6/5`, `I6/4`.
+
+<FigureConverter keySig="C-major" />
+
+### Common mistakes
+
+- **Counting from the root.** Figures count from the **bass**, whatever the chord's root.
+- **Writing V⁷ for an inverted V7.** After root position, the 7 disappears from the figures.
+- **Reading 6 as "add a 6th".** In figured bass, 6 means the full 6/3 chord: a 3rd and a 6th above the bass.

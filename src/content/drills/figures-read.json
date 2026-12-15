@@ -1,0 +1,33 @@
+{
+  "id": "figures.read",
+  "title": "Figured bass: inversion figures",
+  "description": "Which figures go under the bass: none (5/3), 6 or 6/4 for triads; 7, 6/5, 4/3 or 4/2 for seventh chords.",
+  "chapter": 16,
+  "section": "16.2",
+  "order": 1,
+  "generator": "figuredBass",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Triads, bass clef",
+      "params": {}
+    },
+    {
+      "label": "Seventh chords",
+      "params": {
+        "sevenths": "only",
+        "maxInversion": 3
+      }
+    },
+    {
+      "label": "Triads and sevenths, both clefs and minor keys",
+      "params": {
+        "sevenths": "mixed",
+        "maxInversion": 3,
+        "keyModes": ["major", "minor"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

@@ -105,6 +105,26 @@ bar) and asks the engine's `notationIssues` what is wrong, so the answer and the
 - Both set `placement: false` on the generator: the placement test skips them (it checks knowledge, before tap
   timing is calibrated).
 
+**Harmony drills** (M6a, book ch. 9 and 16–18). They lean on the engine's `progression.ts`, `figuredBass.ts`
+and secondary chords in `roman.ts`:
+- [`harmonicFunction.ts`](../../src/exercises/generators/harmonicFunction.ts): a chord (on the staff, or by ear
+  after the key cadence) → tonic, tonic prolongation, pre-dominant or dominant. The subtonic VII of minor and a
+  lone I⁶₄ are never asked, since their function depends on context.
+- [`progression.ts`](../../src/exercises/generators/progression.ts): progressions are lists of numerals in the
+  drill JSON (`"I vi ii6 V7 I"`; starting on `i` means minor), checked by `parse` so a typo fails at load.
+  *Read* blanks one inner chord and offers it with three of the key's triads that break the flowchart on one side;
+  any option that fits both sides is right, so the check doesn't depend on the drill author picking a unique
+  answer. *Hear* plays the progression after the cadence and offers four from the same list and mode.
+- [`figuredBass.ts`](../../src/exercises/generators/figuredBass.ts): *read* asks a chord's inversion figures;
+  *write* gives the bass on a grand staff and the full figures (`figuresFor`, with accidentals: `7/♯` for V7 in
+  minor) and checks the realization with `checkChord`, plus "the bass stays the lowest note".
+- [`sixFour.ts`](../../src/exercises/generators/sixFour.ts): fixed patterns for the four kinds of six-four; the
+  wrong-answer message says what the bass does.
+- [`secondary.ts`](../../src/exercises/generators/secondary.ts): ids are `type|target|inversion`. A secondary
+  chord that's also diatonic (V7/III in minor is VII7) is never asked, since only its resolution would tell.
+  *Hear* plays the chord and its target after the cadence and offers every target the type can have. `focus`
+  narrows a mix-up of targets to those two targets (one type), or of types to those two types (one target).
+
 **Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords
 are checked for spelling first, then wrong or missing notes, then the bass note (the inversion); played chords by
 sound and bass only. Doubled notes and octaves don't matter.

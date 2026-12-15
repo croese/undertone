@@ -1,0 +1,353 @@
+{
+  "chapter": 9,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and Appendix A answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/HarmonicProgressionExercises.html",
+  "notes": "Questions are images; the answers are text. 9.9.1: the circle of fifths progression in F major and B minor (chords as the answer lists them). 9.9.3: keys from the answer's key signature and Roman numeral (keyInferred); the book writes inversions as \"/3rd\" (bookRoman). 9.9.6: keys as given. Function cases come from section 9.4's text (derived), not from an exercise.",
+  "cases": [
+    {
+      "ref": "9.9.1.1.1",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "I",
+      "notes": ["F", "A", "C"]
+    },
+    {
+      "ref": "9.9.1.1.2",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "IV",
+      "notes": ["B♭", "D", "F"]
+    },
+    {
+      "ref": "9.9.1.1.3",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "vii°",
+      "notes": ["E", "G", "B♭"]
+    },
+    {
+      "ref": "9.9.1.1.4",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "iii",
+      "notes": ["A", "C", "E"]
+    },
+    {
+      "ref": "9.9.1.1.5",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "vi",
+      "notes": ["D", "F", "A"]
+    },
+    {
+      "ref": "9.9.1.1.6",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "ii",
+      "notes": ["G", "B♭", "D"]
+    },
+    {
+      "ref": "9.9.1.1.7",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "V",
+      "notes": ["C", "E", "G"]
+    },
+    {
+      "ref": "9.9.1.1.8",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "I",
+      "notes": ["F", "A", "C"]
+    },
+    {
+      "ref": "9.9.1.2.1",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "i",
+      "notes": ["B", "D", "F♯"]
+    },
+    {
+      "ref": "9.9.1.2.2",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "iv",
+      "notes": ["E", "G", "B"]
+    },
+    {
+      "ref": "9.9.1.2.3",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "VII",
+      "notes": ["A", "C♯", "E"]
+    },
+    {
+      "ref": "9.9.1.2.4",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "III",
+      "notes": ["D", "F♯", "A"]
+    },
+    {
+      "ref": "9.9.1.2.5",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "VI",
+      "notes": ["G", "B", "D"]
+    },
+    {
+      "ref": "9.9.1.2.6",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "ii°",
+      "notes": ["C♯", "E", "G"]
+    },
+    {
+      "ref": "9.9.1.2.7",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "V",
+      "notes": ["F♯", "A♯", "C♯"]
+    },
+    {
+      "ref": "9.9.1.2.8",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "minor",
+      "roman": "i",
+      "notes": ["B", "D", "F♯"]
+    },
+    {
+      "ref": "9.9.1",
+      "kind": "circleOfFifths",
+      "key": "F",
+      "mode": "major",
+      "romans": ["I", "IV", "vii°", "iii", "vi", "ii", "V", "I"]
+    },
+    {
+      "ref": "9.9.1",
+      "kind": "circleOfFifths",
+      "key": "B",
+      "mode": "minor",
+      "romans": ["i", "iv", "VII", "III", "VI", "ii°", "V", "i"]
+    },
+    {
+      "ref": "9.9.3.1",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "minor",
+      "roman": "iv",
+      "notes": ["B♭", "D♭", "F"],
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.3.2",
+      "kind": "romanToNotes",
+      "key": "A",
+      "mode": "major",
+      "roman": "IV",
+      "notes": ["D", "F♯", "A"],
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.3.3",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "minor",
+      "roman": "ii°6",
+      "notes": ["F", "A♭", "D"],
+      "bookRoman": "iiº/3rd",
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.3.4",
+      "kind": "romanToNotes",
+      "key": "E",
+      "mode": "major",
+      "roman": "vi",
+      "notes": ["C♯", "E", "G♯"],
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.3.5",
+      "kind": "romanToNotes",
+      "key": "G",
+      "mode": "minor",
+      "roman": "vii°7",
+      "notes": ["F♯", "A", "C", "E♭"],
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.3.6",
+      "kind": "romanToNotes",
+      "key": "B",
+      "mode": "major",
+      "roman": "V4/3",
+      "notes": ["C♯", "E", "F♯", "A♯"],
+      "keyInferred": true,
+      "bookRoman": "V7/5th"
+    },
+    {
+      "ref": "9.9.3.7",
+      "kind": "romanToNotes",
+      "key": "D",
+      "mode": "minor",
+      "roman": "i6",
+      "notes": ["F", "A", "D"],
+      "bookRoman": "i/3rd",
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.3.8",
+      "kind": "romanToNotes",
+      "key": "F",
+      "mode": "major",
+      "roman": "iii",
+      "notes": ["A", "C", "E"],
+      "keyInferred": true
+    },
+    {
+      "ref": "9.9.6.1.1",
+      "kind": "roman",
+      "symbol": "F",
+      "key": "F",
+      "mode": "major",
+      "roman": "I"
+    },
+    {
+      "ref": "9.9.6.1.2",
+      "kind": "roman",
+      "symbol": "Dm",
+      "key": "F",
+      "mode": "major",
+      "roman": "vi"
+    },
+    {
+      "ref": "9.9.6.1.3",
+      "kind": "roman",
+      "symbol": "Gm/B♭",
+      "key": "F",
+      "mode": "major",
+      "roman": "ii6",
+      "bookRoman": "ii/3rd"
+    },
+    {
+      "ref": "9.9.6.1.4",
+      "kind": "roman",
+      "symbol": "C",
+      "key": "F",
+      "mode": "major",
+      "roman": "V"
+    },
+    {
+      "ref": "9.9.6.2.1",
+      "kind": "roman",
+      "symbol": "C♯m",
+      "key": "E",
+      "mode": "major",
+      "roman": "vi"
+    },
+    {
+      "ref": "9.9.6.2.2",
+      "kind": "roman",
+      "symbol": "A",
+      "key": "E",
+      "mode": "major",
+      "roman": "IV"
+    },
+    {
+      "ref": "9.9.6.2.3",
+      "kind": "roman",
+      "symbol": "E",
+      "key": "E",
+      "mode": "major",
+      "roman": "I"
+    },
+    {
+      "ref": "9.9.6.2.4",
+      "kind": "roman",
+      "symbol": "B",
+      "key": "E",
+      "mode": "major",
+      "roman": "V"
+    },
+    {
+      "ref": "9.4.a",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "I",
+      "function": "tonic",
+      "derived": true
+    },
+    {
+      "ref": "9.4.b",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "V",
+      "function": "dominant",
+      "derived": true
+    },
+    {
+      "ref": "9.4.c",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "vii°",
+      "function": "dominant",
+      "derived": true
+    },
+    {
+      "ref": "9.4.d",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "IV",
+      "function": "predominant",
+      "derived": true
+    },
+    {
+      "ref": "9.4.e",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "ii",
+      "function": "predominant",
+      "derived": true
+    },
+    {
+      "ref": "9.4.f",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "vi",
+      "function": "tonicProlongation",
+      "derived": true
+    },
+    {
+      "ref": "9.4.g",
+      "kind": "function",
+      "key": "C",
+      "mode": "major",
+      "roman": "iii",
+      "function": "tonicProlongation",
+      "derived": true
+    }
+  ]
+}

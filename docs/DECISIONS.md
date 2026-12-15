@@ -4,6 +4,82 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-14 · M6 decisions (harmony, chapters 9 and 16–23)
+
+Asked and decided by the user (§10b):
+- **Three parts, one version.** The chapters have 48 book sections between them (practice pages left out), plus
+  three tools.
+  - M6a: chapter 9 (progression and function), 16 (figured bass) and 17–18 (secondary chords); chromatic
+    Roman numerals in the engine; the progression builder.
+  - M6b: chapters 19–21 (mixture, the Neapolitan, augmented sixths), and melodic dictation with rhythm (carried
+    over from M5).
+  - M6c: chapters 22–23 (modulation, enharmonic modulation) and the pivot-chord finder.
+  - One version (0.7.0) and one tag, after M6c.
+  - *Alt:* two parts (the second about 30 lessons); by layer (all tools first, then all lessons).
+- **One lesson per book section**, as for chapters 1–8, with the shortest sections folded into a neighbour:
+  about 40 lessons. *Alt:* one per topic (about 20; coarser progress, looser links to the book).
+- **The progression builder takes chords three ways:** a palette of the key's chords (diatonic first; secondary,
+  borrowed, Neapolitan and augmented sixths as their chapters land), typed Roman numerals (`I vi ii6 V7/V V`),
+  and chords played in on the keyboard (MIDI or on-screen, named as in the Live Namer). *Alt:* palette and
+  typing only; playing in only.
+- **Chromatic chords are labelled as in the book:** V7/V, vii°7/V and viiø7/V for secondary chords; ♭VI, ♭III,
+  iv and ♭VII for borrowed chords; N6 for the Neapolitan (also shown as ♭II6); It+6, Fr+6 and Ger+6. Figures stay
+  stacked (V⁶₅/V). *Alt:* ♭II⁶ first, and It⁶, Fr⁴₃, Ger⁶₅ (common in other textbooks).
+
+Asked and decided while building M6a (§10b):
+- **Placement: one question per harmony lesson, budget 80.** Chapters 1–8 already used 59 of the 60 questions;
+  chapters 9 and 16–18 get one question each (read where a drill reads, otherwise hear): 59 → 79, about 13
+  minutes for someone who knows everything. *Alt:* two per lesson with the budget at 95; harmony left out of the
+  placement test.
+
+Settled while building (M6a, not user-facing choices):
+- **The progression builder's text is its one source of truth.** Palette buttons and played chords add numerals
+  to it, removing a chord rewrites it; so a progression keeps its numerals when the key changes. It's a fourth
+  Sandbox tab, not a page of its own.
+- **Minor's subtonic VII leads to III in the flowchart** (book §9.4.1), not home like vii°; a borrowed ♭VII in
+  major isn't held to that (§9.6: it stands for any function but tonic).
+- **The palette doesn't mark the usual next chords after I** (I goes anywhere, so every button would be marked).
+- **Lesson grouping:** 20 lessons for 23 sections: 9.1 with 9.2 (harmonic rhythm), 16.1 with 16.2, 17.1 with
+  17.2. Lessons for 9.3 and 9.6–9.8 have hear-only try-its: their progressions have no read drill.
+- **Borrowed chords in major are named from M6a**, not M6b: chapter 9.6 (the subtonic ♭VII in popular music)
+  needs ♭VII, and the progression builder should accept it. A major key's chord made of the parallel natural
+  minor's notes is named as in minor, with ♭ on lowered roots (♭III, iv, ♭VI, ♭VII, ii°). The order is diatonic,
+  then secondary, then borrowed, so E major in C is V/vi. The mixture lessons and drills stay in M6b, with the
+  Picardy third.
+- **A chord that's diatonic and secondary at once is named diatonically** (F7 in C minor is IV7, using the raised
+  6̂ the engine counts as diatonic; `secondaryReadings` also gives V7/VII), since book §17.3 says only where it
+  goes decides.
+
+Changed after the review of PR #13 (M6a):
+- **Tendency tones are an option of `voiceProgression`**, used for secondary chords (drill and visualizer): no
+  doubled leading tone or 7th, the leading tone rises by step in an outer voice, the 7th falls by step. With it,
+  voicings may be open, double any tone and leave out a root-position 5th. *Alt:* always on (it would change every
+  cadence drill and widget voicing; the M7 checker is the place to extend it, PLAN §9 M7).
+- **Where a secondary chord resolves:** V⁴₂/x → x⁶ (as the review asked). vii°⁴₂/x → x⁶₄ instead of x⁶: its 7th is
+  in the bass and falls to the target's 5th, while x⁶ would make it leap. viiø⁶₅/x → x⁶: its bass and 7th are a
+  perfect 5th apart and both fall by step into x, which is parallel 5ths. vii°⁶₅/x → x⁶ too (second review): there
+  the bass and 7th are a diminished 5th apart, and falling into x turns it into a perfect 5th (A2–E♭4 → G2–D4 for
+  vii°⁶₅/V in C). In x⁶ the 3rd of a major or minor triad isn't doubled (tendency voicings make that cost more).
+- **With the leading tone in the bass, the voice a diminished 5th above it falls by step** (third review): in
+  root-position vii°/x that's the triad's 5th (the target's 4̂), which had always risen, turning the d5 with the
+  bass into a P5 (F minor vii°/V: B2 F3 F4 D5 → C3 G3 E4 C5). A rule in the tendency voicing, so it covers vii°7
+  and viiø7 in root position too; a doubled 3rd in the target is allowed where it follows.
+- **Secondary questions cache their slow parts** (second review; the drill test had timed out in CI): the
+  numeral of each choice, by key, type, target and inversion, and the voiced resolution, by key, target and chord.
+  The drill test runs one test per drill, so each has its own time budget and a failure names the drill. *Alt:*
+  a longer timeout (hides the cost from the app too).
+- **Flowchart:** a secondary chord of V may go to the cadential I⁶₄; a secondary dominant may go to a secondary
+  chord whose target is a 5th below its own (a chain, V7/vi → V7/ii → V7/V → V). Leading-tone chords don't chain.
+- **The six-four drill's second pedal pattern is I – IV⁶₄ – I again, with the 3rd on top at the end** (in place of
+  V – I⁶₄ – V, which also fits the cadential definition).
+- **Lesson examples are checked:** every four-part `<Example>` in chapters 9 and 16–18 is tested for parallels and
+  augmented 2nds, except the two pop lessons whose chords plane on purpose (subtonic-in-pop, i-vii-vi-vii).
+- **Book fixture for chapter 17** (`tests/fixtures/book/ch17.json`): 17.7.2 and 17.7.4, read from the answer images
+  (the page has no text for them); 17.7.1, 17.7.3 and 17.7.5 are part writing with many answers. The 17.3 cases
+  moved there from ch18.json.
+
+---
+
 ## 2026-12-14 · M5b decisions (tapping, writing rhythms, chapter 4 placement)
 
 Asked and decided by the user (§10b):

@@ -1,6 +1,7 @@
 /**
- * Roman-numeral analysis (PLAN §4, book ch. 7–8). M1 covers diatonic chords only; secondary functions,
- * mixture, the Neapolitan and augmented sixths come with their chapters in M6 (DECISIONS.md).
+ * Roman-numeral analysis (PLAN §4, book ch. 7–8, 17–18). Diatonic chords (M1), and secondary chords
+ * (M6a): V, V7, vii°, vii°7 and viiø7 of a major or minor diatonic chord, written "V7/V". Mixture, the
+ * Neapolitan and augmented sixths come with their chapters in M6b (DECISIONS.md "M6 decisions").
  *
  * Conventions (book ch. 7.1, 8.3): upper case = major, lower case = minor, ° diminished, + augmented,
  * ø half-diminished, "M7" for a major seventh (IM7). Inversions use figured bass, stacked in the UI:
@@ -18,7 +19,7 @@ import {
   isLeadSheetOnly,
   makeChord,
 } from './chord';
-import { degreeNote, degreeOfLetter, isInKey, type KeyContext } from './key';
+import { degreeNote, degreeOfLetter, isInKey, key as makeKey, type KeyContext } from './key';
 import { type PitchName, samePitchName } from './pitch';
 
 /** Triad and seventh qualities a diatonic chord can have (major or minor key, with raised 6̂/7̂). */
@@ -45,7 +46,17 @@ export interface RomanAnalysis {
   qualityMark: string;
   /** Figured bass figures, top to bottom: ["6", "5"], ["7"], [] for a root-position triad. */
   figures: string[];
-  /** One-line text form: "V6/5", "viiø7", "IVM7", "ii°6". */
+  /**
+   * For a secondary (applied) chord, the numeral of the chord it belongs to: "V" in V7/V, "ii" in
+   * vii°7/ii. Undefined for diatonic chords.
+   */
+  applied?: string;
+  /**
+   * How a chromatic chord got its name: a secondary chord (ch. 17–18) or a chord borrowed from the
+   * parallel minor (mode mixture, ch. 19: ♭VI, iv). Undefined for diatonic chords.
+   */
+  chromatic?: 'secondary' | 'mixture';
+  /** One-line text form: "V6/5", "viiø7", "IVM7", "ii°6", "V6/5/ii", "♭VII". */
   text: string;
 }
 
@@ -80,7 +91,15 @@ export function romanNumeral(
   key: KeyContext,
 ): RomanAnalysis | null {
   if (isLeadSheetOnly(chord.quality)) return null;
-  if (!chord.tones.every((tone) => isInKey(tone, key))) return null;
+  if (!chord.tones.every((tone) => isInKey(tone, key)))
+    return secondaryReadings(chord, key)[0] ?? mixtureReading(chord, key);
+  return diatonicAnalysis(chord, key);
+}
+
+function diatonicAnalysis(
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
+  key: KeyContext,
+): RomanAnalysis {
   const degree = degreeOfLetter(key, chord.root.letter);
   // The raised 6̂ in minor as a root is chromatic-looking enough to mark (♯vi°); the raised 7̂ is the
   // normal leading tone (vii°) and isn't marked.
@@ -128,4 +147,209 @@ export function diatonicChord(
   });
   if (!quality) throw new Error(`No chord quality for degree ${String(degree)}`);
   return makeChord(root, quality, inversion);
+}
+
+// ── Secondary chords (book ch. 17–18) ─────────────────────────────────────────────────────────────────
+
+/** The secondary chord types: dominants (ch. 17) and leading-tone chords (ch. 18). */
+export const SECONDARY_TYPES = ['V', 'V7', 'vii°', 'vii°7', 'viiø7'] as const;
+export type SecondaryType = (typeof SECONDARY_TYPES)[number];
+
+const SECONDARY_SHAPE: Record<SecondaryType, { degree: 5 | 7; quality: ChordQuality }> = {
+  V: { degree: 5, quality: 'maj' },
+  V7: { degree: 5, quality: 'dom7' },
+  'vii°': { degree: 7, quality: 'dim' },
+  'vii°7': { degree: 7, quality: 'dim7' },
+  viiø7: { degree: 7, quality: 'hdim7' },
+};
+
+/**
+ * The diatonic chord on a degree as a target for tonicization, or null if it can't be one. Only major
+ * and minor triads can be tonicized (a diminished chord isn't a key): ii, iii, IV, V and vi in major;
+ * III, iv, V, VI and the subtonic VII in minor (book 17.3: V7/VII tonicizes the subtonic, vii° can't be
+ * tonicized). In minor, V is major (raised 7̂) and VII uses the natural 7̂.
+ */
+export function tonicizable(key: KeyContext, degree: number): ChordId | null {
+  if (degree === 1) return null;
+  const chord =
+    key.mode === 'minor' && degree === 7
+      ? makeChord(degreeNote(key, 7), 'maj')
+      : diatonicChord(key, degree);
+  return chord.quality === 'maj' || chord.quality === 'min' ? chord : null;
+}
+
+/** The degrees that can be tonicized in a key (see `tonicizable`). */
+export function tonicizableDegrees(key: KeyContext): number[] {
+  return [2, 3, 4, 5, 6, 7].filter((d) => tonicizable(key, d) !== null);
+}
+
+/** The numeral of a target chord as it's written after the slash: "V", "ii", "VII". */
+function targetNumeral(chord: ChordId, degree: number): string {
+  const base = NUMERALS[degree - 1] as string;
+  return chord.quality === 'maj' ? base : base.toLowerCase();
+}
+
+/**
+ * The key a target chord stands for while it's tonicized: major for a major chord, minor for a minor one.
+ * viiø7 only belongs to a major target, as in the book (18.1): over a minor target it would need the
+ * target's own 6̂ raised.
+ */
+function localKey(target: ChordId): KeyContext {
+  return makeKey(target.root, target.quality === 'maj' ? 'major' : 'minor');
+}
+
+/**
+ * A secondary chord: `type` of the chord on `targetDegree`, e.g. (C major, 5, 'V7') → D7, V7/V. Throws if
+ * the target can't be tonicized, or for viiø7 of a minor chord.
+ */
+export function secondaryChord(
+  key: KeyContext,
+  targetDegree: number,
+  type: SecondaryType,
+  inversion = 0,
+): ChordId {
+  const target = tonicizable(key, targetDegree);
+  if (!target) throw new RangeError(`Degree ${String(targetDegree)} can't be tonicized`);
+  if (type === 'viiø7' && target.quality !== 'maj') {
+    throw new RangeError('viiø7 belongs to a major chord only');
+  }
+  const shape = SECONDARY_SHAPE[type];
+  // The dominant (a fifth above the target) or the leading tone (a half step below it), the same in
+  // either mode; the quality supplies the rest, so vii°7 gets the ♭6̂ and viiø7 the 6̂ of the target.
+  const major = makeKey(target.root, 'major');
+  return makeChord(degreeNote(major, shape.degree), shape.quality, inversion);
+}
+
+/**
+ * A major key's chord borrowed from its parallel minor (mode mixture, book ch. 19): named as in minor, with
+ * ♭ before a root that's lower than in major: ♭III, iv, ♭VI, ♭VII, ii°, iiø7, i. The book's chapter 9.6
+ * already needs ♭VII (the subtonic in popular music). Null when it isn't one, or in a minor key (whose
+ * borrowed major tonic, the Picardy third, comes with chapter 19 in M6b).
+ */
+export function mixtureReading(
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
+  key: KeyContext,
+): RomanAnalysis | null {
+  if (key.mode !== 'major') return null;
+  const minor = makeKey(key.tonic, 'minor');
+  // Natural minor only: the raised 6̂ and 7̂ of minor are the major key's own notes.
+  const natural = [1, 2, 3, 4, 5, 6, 7].map((d) => degreeNote(minor, d));
+  if (!chord.tones.every((t) => natural.some((n) => samePitchName(n, t)))) return null;
+  const base = diatonicAnalysis(chord, minor);
+  const degree = degreeOfLetter(key, chord.root.letter);
+  const flat = degreeNote(key, degree).accidental > chord.root.accidental ? '♭' : '';
+  const numeral = flat + base.numeral;
+  return {
+    ...base,
+    numeral,
+    chromatic: 'mixture',
+    text: numeral + base.qualityMark + base.figures.join('/'),
+  };
+}
+
+/** Every reading of a chord as a secondary chord in a key, dominants first. */
+export function secondaryReadings(
+  chord: Pick<ChordId, 'root' | 'quality' | 'inversion' | 'tones'>,
+  key: KeyContext,
+): RomanAnalysis[] {
+  const out: RomanAnalysis[] = [];
+  for (const type of SECONDARY_TYPES) {
+    for (const degree of tonicizableDegrees(key)) {
+      const target = tonicizable(key, degree) as ChordId;
+      if (type === 'viiø7' && target.quality !== 'maj') continue;
+      const candidate = secondaryChord(key, degree, type);
+      if (candidate.quality !== chord.quality || !samePitchName(candidate.root, chord.root))
+        continue;
+      const base = diatonicAnalysis(chord, localKey(target));
+      // In the local key the numeral is V or vii; in a minor local key vii° is on the raised 7̂, which
+      // diatonicAnalysis would mark only for 6̂, so the numeral is built from the type.
+      const numeral = type.startsWith('V') ? 'V' : 'vii';
+      const applied = targetNumeral(target, degree);
+      const own = { ...base, numeral, text: numeral + base.qualityMark + base.figures.join('/') };
+      out.push({
+        ...own,
+        degree: degreeOfLetter(key, chord.root.letter),
+        applied,
+        chromatic: 'secondary',
+        text: `${own.text}/${applied}`,
+      });
+    }
+  }
+  return out;
+}
+
+// ── Parsing ─────────────────────────────────────────────────────────────────────────────────────────
+
+const FIGURES: Record<string, { inversion: number; seventh: boolean }> = {
+  '': { inversion: 0, seventh: false },
+  '6': { inversion: 1, seventh: false },
+  '64': { inversion: 2, seventh: false },
+  '7': { inversion: 0, seventh: true },
+  '65': { inversion: 1, seventh: true },
+  '43': { inversion: 2, seventh: true },
+  '42': { inversion: 3, seventh: true },
+  '2': { inversion: 3, seventh: true },
+};
+
+/** Quality from the numeral's case, its mark and whether it's a seventh chord. */
+function qualityFrom(upper: boolean, mark: string, seventh: boolean): ChordQuality | null {
+  const key = `${upper ? 'U' : 'l'}${mark}${seventh ? '7' : ''}`;
+  const table: Record<string, ChordQuality> = {
+    U: 'maj',
+    U7: 'dom7',
+    UM7: 'maj7',
+    'U+': 'aug',
+    'U+7': 'aug7',
+    'U+M7': 'augMaj7',
+    l: 'min',
+    l7: 'min7',
+    lM7: 'minMaj7',
+    'l°': 'dim',
+    'l°7': 'dim7',
+    lø7: 'hdim7',
+  };
+  return table[key] ?? null;
+}
+
+const NUMERAL_RE =
+  /^([♭♯b#]?)(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(\+M|[°oøM+])?((?:6\/?5|4\/?3|4\/?2|6\/?4|[762])?)$/;
+
+/** One numeral without a slash target, in a key: its chord, or null if it isn't one. */
+function parseNumeral(text: string, key: KeyContext): ChordId | null {
+  const m = NUMERAL_RE.exec(text);
+  if (!m) return null;
+  const [, accidental = '', numeral = '', rawMark = '', rawFigures = ''] = m;
+  const figures = FIGURES[rawFigures.replace('/', '')];
+  if (!figures) return null;
+  const mark = rawMark === 'o' ? '°' : rawMark;
+  const upper = numeral === numeral.toUpperCase();
+  const quality = qualityFrom(upper, mark, figures.seventh);
+  if (!quality) return null;
+  const degree = NUMERALS.indexOf(numeral.toUpperCase() as (typeof NUMERALS)[number]) + 1;
+  // In minor the leading-tone chords (vii°, vii°7, viiø7) sit on the raised 7̂; VII is the subtonic.
+  const raised = key.mode === 'minor' && degree === 7 && !upper;
+  const natural = degreeNote(key, degree, raised);
+  const shift = accidental === '♭' || accidental === 'b' ? -1 : accidental ? 1 : 0;
+  const root = { letter: natural.letter, accidental: natural.accidental + shift };
+  return makeChord(root, quality, figures.inversion);
+}
+
+/**
+ * A Roman numeral in a key → the chord: "ii6", "V6/5", "vii°7", "♯vi°", and secondary chords "V7/V",
+ * "vii°4/3/ii". Figures may be written "65" or "6/5"; "o" stands for °. Null if it can't be read.
+ */
+export function parseRoman(text: string, key: KeyContext): ChordId | null {
+  const clean = text.trim().replace(/\s+/g, '');
+  // A slash followed by a letter starts the target ("V6/5/ii"); a slash followed by a digit is a figure.
+  const m = /^(.*?)\/([♭♯b#]?[IViv]+)$/.exec(clean);
+  if (m && /[IViv]$/.test(clean)) {
+    const [, base = '', targetText = ''] = m;
+    const target = parseNumeral(targetText, key);
+    const degree = target ? degreeOfLetter(key, target.root.letter) : 0;
+    const diatonic = degree > 0 ? tonicizable(key, degree) : null;
+    if (!target || !diatonic || !samePitchName(diatonic.root, target.root)) return null;
+    if (diatonic.quality !== target.quality) return null;
+    return parseNumeral(base, localKey(diatonic));
+  }
+  return parseNumeral(clean, key);
 }

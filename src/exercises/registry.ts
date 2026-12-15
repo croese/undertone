@@ -14,7 +14,12 @@ import { rhythmErrorsGenerator } from './generators/rhythmErrors';
 import { rhythmHearingGenerator } from './generators/rhythmHearing';
 import { rhythmTapGenerator } from './generators/rhythmTap';
 import { rhythmWriteGenerator } from './generators/rhythmWrite';
+import { figuredBassGenerator } from './generators/figuredBass';
+import { functionGenerator } from './generators/harmonicFunction';
+import { progressionGenerator } from './generators/progression';
 import { romanGenerator } from './generators/roman';
+import { secondaryGenerator } from './generators/secondary';
+import { sixFourGenerator } from './generators/sixFour';
 import { scaleGenerator } from './generators/scale';
 import { scaleDegreeGenerator } from './generators/scaleDegree';
 import { sightReadingGenerator } from './generators/sightReading';
@@ -36,5 +41,10 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     rhythmHearingGenerator,
     rhythmTapGenerator,
     rhythmWriteGenerator,
+    functionGenerator,
+    progressionGenerator,
+    figuredBassGenerator,
+    sixFourGenerator,
+    secondaryGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

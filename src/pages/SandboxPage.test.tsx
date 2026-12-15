@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { connectServices } from '../app/wiring';
 import { useInputStore } from '../state/inputStore';
@@ -86,8 +86,11 @@ describe('Sandbox Live Namer', () => {
     expect(screen.getByText('Gsus4/C')).toBeInTheDocument();
     release(60, 62, 67);
     hold(62, 66, 69);
-    expect(screen.getByText('not diatonic in C major')).toBeInTheDocument();
+    expect(screen.getByLabelText('V/V')).toBeInTheDocument(); // a secondary dominant (M6a)
     release(62, 66, 69);
+    hold(66, 70, 73);
+    expect(screen.getByText('not diatonic in C major')).toBeInTheDocument();
+    release(66, 70, 73);
     hold(60, 61, 62);
     expect(screen.getByText(/not a triad or seventh chord/)).toBeInTheDocument();
     release(60, 61, 62);
@@ -211,6 +214,117 @@ describe('Sandbox Live Namer', () => {
     expect(
       screen.getByRole('button', { name: 'Save as MIDI: V (A) in D major' }),
     ).toBeInTheDocument();
+    disconnect();
+  });
+});
+
+describe('Sandbox progression builder', () => {
+  beforeEach(() => {
+    useSettingsStore.setState(DEFAULT_SETTINGS);
+    useInputStore.getState().clearLog();
+    useKeyStore.setState({ chosen: null, detected: null });
+  });
+
+  async function openBuilder() {
+    const services = testServices('none');
+    const disconnect = connectServices(services, window);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    renderApp('/sandbox?tab=progression', services);
+    const chordNames = () =>
+      within(screen.getByRole('list', { name: 'Chords' }))
+        .getAllByRole('button', { name: /^Play / })
+        .map((b) => b.getAttribute('aria-label')?.replace('Play ', ''));
+    const hold = (...midis: number[]) => {
+      act(() => {
+        for (const m of midis) services.midi.press(m, 'midi');
+      });
+    };
+    const release = (...midis: number[]) => {
+      act(() => {
+        for (const m of midis) services.midi.release(m, 'midi');
+      });
+    };
+    return { disconnect, chordNames, hold, release };
+  }
+
+  it('reads typed numerals, shows functions and flags steps against the flowchart', async () => {
+    const user = userEvent.setup();
+    const { disconnect, chordNames } = await openBuilder();
+    expect(chordNames()).toEqual(['I', 'vi', 'ii6', 'V7', 'I']);
+    expect(screen.getByTestId('flow')).toHaveTextContent(
+      'Every step follows the harmonic flowchart',
+    );
+
+    const input = screen.getByLabelText('Progression');
+    await user.clear(input);
+    await user.type(input, 'I V IV V7/V V:2');
+    expect(chordNames()).toEqual(['I', 'V', 'IV', 'V7/V', 'V']);
+    expect(screen.getByTestId('flow')).toHaveTextContent(
+      'V → IV goes against the usual flow (dominant → pre-dominant).',
+    );
+    expect(screen.getByRole('button', { name: 'Play V7/V' })).toHaveTextContent('D7');
+    expect(screen.getByRole('button', { name: 'Play V7/V' })).toHaveTextContent('dominant');
+    expect(screen.getByRole('button', { name: 'Play IV' })).toHaveTextContent('pre-dominant');
+
+    await user.type(input, ' X');
+    expect(screen.getByRole('alert')).toHaveTextContent(`"X" isn't a Roman numeral`);
+    expect(chordNames()).toHaveLength(5); // the last good progression stays
+    disconnect();
+  });
+
+  it('adds chords from the palette, marking the usual next ones, and removes them', async () => {
+    const user = userEvent.setup();
+    const { disconnect, chordNames } = await openBuilder();
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    const triads = () => within(screen.getByRole('group', { name: 'Triads' }));
+    await user.click(triads().getByRole('button', { name: 'I' }));
+    // I can go anywhere, so nothing is marked.
+    expect(screen.getByText('After the tonic, the flowchart can go to any chord.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /usual next/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await user.click(triads().getByRole('button', { name: 'ii' }));
+    // After ii the flowchart goes to V or vii°.
+    expect(triads().getByRole('button', { name: 'ii' })).toBeInTheDocument(); // a repeat isn't marked
+    expect(triads().getByRole('button', { name: 'V (usual next)' })).toBeInTheDocument();
+    expect(triads().getByRole('button', { name: 'vi' })).toBeInTheDocument();
+    await user.click(
+      within(screen.getByRole('group', { name: 'Secondary dominants' })).getByRole('button', {
+        name: 'V7/V (usual next)',
+      }),
+    );
+    await user.click(triads().getByRole('button', { name: 'V (usual next)' }));
+    expect(screen.getByLabelText('Progression')).toHaveValue('ii V7/V V');
+    await user.click(screen.getByRole('button', { name: 'Remove V7/V (chord 2)' }));
+    expect(chordNames()).toEqual(['ii', 'V']);
+    await user.click(screen.getByRole('button', { name: 'Remove last' }));
+    expect(screen.getByLabelText('Progression')).toHaveValue('ii');
+    disconnect();
+  });
+
+  it('adds a played chord by its numeral, and follows the key', async () => {
+    const user = userEvent.setup();
+    const { disconnect, chordNames, hold, release } = await openBuilder();
+    await user.selectOptions(screen.getByLabelText('Key'), 'C-major');
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    hold(62, 66, 69, 72); // D F♯ A C
+    release(62, 66, 69, 72);
+    await user.click(screen.getByRole('button', { name: 'Add V7/V' }));
+    expect(chordNames()).toEqual(['V7/V']);
+
+    await user.click(screen.getByLabelText('Add each chord as I let go'));
+    hold(67, 71, 74);
+    release(74);
+    release(67, 71);
+    expect(chordNames()).toEqual(['V7/V', 'V']);
+    hold(61, 65, 68); // D♭ F A♭ (the Neapolitan, which comes in M6b): no numeral yet
+    release(61, 65, 68);
+    expect(screen.getByText(/has no Roman numeral in C major/)).toBeInTheDocument();
+    expect(chordNames()).toEqual(['V7/V', 'V']);
+
+    await user.selectOptions(screen.getByLabelText('Key'), 'G-major');
+    expect(screen.getByRole('button', { name: 'Play V7/V' })).toHaveTextContent('A7');
     disconnect();
   });
 });

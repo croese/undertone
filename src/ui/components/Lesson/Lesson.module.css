@@ -101,3 +101,32 @@
   max-width: 100%;
   overflow-x: auto;
 }
+
+.flowchart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.flowColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.flowName {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.dim {
+  opacity: 0.45;
+}
+
+.steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  max-width: 34rem;
+}
