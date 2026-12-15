@@ -167,6 +167,13 @@ function upperArrangements(chord: ChordId, bass: Pitch): Pitch[][] {
   return out;
 }
 
+/** Is `upper` a diminished 5th (compound or not) above `lower`: five letters, six half steps? */
+function diminishedFifthAbove(lower: Pitch, upper: Pitch): boolean {
+  const letters = (((staffStep(upper) - staffStep(lower)) % 7) + 7) % 7;
+  const semis = (((pitchToMidi(upper) - pitchToMidi(lower)) % 12) + 12) % 12;
+  return letters === 4 && semis === 6;
+}
+
 /** How often a pitch name sounds in a chord. */
 const countOf = (voices: readonly Pitch[], name: PitchName) =>
   voices.filter((v) => samePitchName(v, name)).length;
@@ -193,11 +200,18 @@ function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tende
 
 /**
  * The cost of how a chord's tendency tones move to the next chord: the 7th must fall by step; the leading
- * tone must rise by step in an outer voice, and should in an inner one.
+ * tone must rise by step in an outer voice, and should in an inner one. With the leading tone in the bass,
+ * a voice a diminished 5th above it (4̂ of the target, the 5th of vii°) must fall by step too: rising, it
+ * would turn the d5 into a perfect 5th with the bass.
  */
 function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Tendency): number {
   if (!tendency) return 0;
   let cost = 0;
+  const bass = pa[0];
+  const leadingBass =
+    bass !== undefined &&
+    tendency.leadingTone !== undefined &&
+    samePitchName(bass, tendency.leadingTone);
   pa.forEach((p, i) => {
     const q = pb[i];
     if (!q) return;
@@ -211,6 +225,9 @@ function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Ten
       !(move === 1 || move === 2)
     ) {
       cost += i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3;
+    }
+    if (leadingBass && i > 0 && diminishedFifthAbove(bass, p) && !(move === -1 || move === -2)) {
+      cost += RULE_PENALTY;
     }
   });
   return cost;

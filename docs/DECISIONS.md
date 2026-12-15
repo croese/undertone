@@ -60,6 +60,10 @@ Changed after the review of PR #13 (M6a):
   perfect 5th apart and both fall by step into x, which is parallel 5ths. vii°⁶₅/x → x⁶ too (second review): there
   the bass and 7th are a diminished 5th apart, and falling into x turns it into a perfect 5th (A2–E♭4 → G2–D4 for
   vii°⁶₅/V in C). In x⁶ the 3rd of a major or minor triad isn't doubled (tendency voicings make that cost more).
+- **With the leading tone in the bass, the voice a diminished 5th above it falls by step** (third review): in
+  root-position vii°/x that's the triad's 5th (the target's 4̂), which had always risen, turning the d5 with the
+  bass into a P5 (F minor vii°/V: B2 F3 F4 D5 → C3 G3 E4 C5). A rule in the tendency voicing, so it covers vii°7
+  and viiø7 in root position too; a doubled 3rd in the target is allowed where it follows.
 - **Secondary questions cache their slow parts** (second review; the drill test had timed out in CI): the
   numeral of each choice, by key, type, target and inversion, and the voiced resolution, by key, target and chord.
   The drill test runs one test per drill, so each has its own time budget and a failure names the drill. *Alt:*

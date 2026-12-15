@@ -124,7 +124,8 @@ required to have a note on top (a PAC needs the tonic). The full voice-leading c
 **Tendency tones** (M6a, secondary chords): `voiceProgression(chords, top, tendencies)` takes, per chord, its
 leading tone and 7th (`dominantTendency(chord)`: the 3rd of V and V7, the root of vii°, vii°7 and viiø7). Then a
 doubled leading tone or 7th, a 7th that doesn't fall by step and a leading tone in the bass or soprano that doesn't
-rise by step all cost as much as a parallel; a leading tone in an inner voice may fall (it costs a little). To make
+rise by step all cost as much as a parallel, as does a voice a d5 above a leading-tone bass that doesn't fall by
+step (it would make a P5 with the bass); a leading tone in an inner voice may fall (it costs a little). To make
 that possible, the candidates grow: open as well as close position, any doubling (a doubled root is cheapest; a
 doubled 3rd of a major or minor triad costs most), and a root-position chord may leave out its 5th, so V7 → I with
 the leading tone on top ends on a tonic without its 5th. `voiceSecondaryResolution(key, degree, chord)` voices a

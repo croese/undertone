@@ -1,5 +1,5 @@
 import { formatKey } from '../../engine/key';
-import { formatPitch, type Pitch, pitchToMidi, samePitchName } from '../../engine/pitch';
+import { formatPitch, type Pitch, pitchToMidi, samePitchName, staffStep } from '../../engine/pitch';
 import { dominantTendency, parallelPerfects } from '../../engine/voicing';
 import { createRng } from '../framework/rng';
 import { secondaryGenerator } from './secondary';
@@ -23,32 +23,47 @@ describe('secondary chord resolutions', () => {
   );
   const show = (v: readonly Pitch[][]) => v.map((c) => c.map(formatPitch).join(' ')).join(' → ');
 
-  it.each(['doubled leading tone', 'unresolved 7th', 'unresolved outer leading tone', 'parallels'])(
-    'has no %s',
-    (rule) => {
-      const bad: string[] = [];
-      for (const q of questions) {
-        const [from = [], to = []] = q.data.resolution;
-        const { leadingTone, seventh } = dominantTendency(q.data.chord);
-        const moves = from.map((p, i) => pitchToMidi(to[i] as Pitch) - pitchToMidi(p));
-        const is = (name: typeof leadingTone) => (p: Pitch) =>
-          name !== undefined && samePitchName(p, name);
-        let broken = false;
-        if (rule === 'doubled leading tone') broken = from.filter(is(leadingTone)).length > 1;
-        if (rule === 'unresolved 7th')
-          broken = from.some((p, i) => is(seventh)(p) && ![-1, -2].includes(moves[i] ?? 0));
-        if (rule === 'unresolved outer leading tone')
-          broken = [0, from.length - 1].some(
-            (i) => is(leadingTone)(from[i] as Pitch) && ![1, 2].includes(moves[i] ?? 0),
-          );
-        if (rule === 'parallels')
-          broken = parallelPerfects(from.map(pitchToMidi), to.map(pitchToMidi)) > 0;
-        if (broken)
-          bad.push(`${formatKey(q.data.key)} ${q.data.analysis.text}: ${show([from, to])}`);
+  it.each([
+    'doubled leading tone',
+    'unresolved 7th',
+    'unresolved outer leading tone',
+    'parallels',
+    'd5 over a leading-tone bass becoming a P5',
+  ])('has no %s', (rule) => {
+    const bad: string[] = [];
+    for (const q of questions) {
+      const [from = [], to = []] = q.data.resolution;
+      const { leadingTone, seventh } = dominantTendency(q.data.chord);
+      const moves = from.map((p, i) => pitchToMidi(to[i] as Pitch) - pitchToMidi(p));
+      const is = (name: typeof leadingTone) => (p: Pitch) =>
+        name !== undefined && samePitchName(p, name);
+      let broken = false;
+      if (rule === 'doubled leading tone') broken = from.filter(is(leadingTone)).length > 1;
+      if (rule === 'unresolved 7th')
+        broken = from.some((p, i) => is(seventh)(p) && ![-1, -2].includes(moves[i] ?? 0));
+      if (rule === 'unresolved outer leading tone')
+        broken = [0, from.length - 1].some(
+          (i) => is(leadingTone)(from[i] as Pitch) && ![1, 2].includes(moves[i] ?? 0),
+        );
+      // With the leading tone in the bass, a voice a d5 above it (the 5th of vii°) falls by step.
+      if (rule === 'd5 over a leading-tone bass becoming a P5') {
+        const bass = from[0] as Pitch;
+        broken =
+          is(leadingTone)(bass) &&
+          from.some((p, i) => {
+            const d5 =
+              i > 0 &&
+              (((staffStep(p) - staffStep(bass)) % 7) + 7) % 7 === 4 &&
+              (((pitchToMidi(p) - pitchToMidi(bass)) % 12) + 12) % 12 === 6;
+            return d5 && ![-1, -2].includes(moves[i] ?? 0);
+          });
       }
-      expect(bad).toEqual([]);
-    },
-  );
+      if (rule === 'parallels')
+        broken = parallelPerfects(from.map(pitchToMidi), to.map(pitchToMidi)) > 0;
+      if (broken) bad.push(`${formatKey(q.data.key)} ${q.data.analysis.text}: ${show([from, to])}`);
+    }
+    expect(bad).toEqual([]);
+  });
 
   it('resolves a ⁴₂ chord with its bass falling by step (x⁶ after V⁴₂, x⁶₄ after vii°⁴₂)', () => {
     const v42 = questions.filter((q) => q.data.chord.inversion === 3);
@@ -75,6 +90,24 @@ describe('secondary chord resolutions', () => {
       expect([1, 2], name).toContain(rise);
       const third = to[0] as Pitch; // x⁶: its 3rd is in the bass
       expect(to.filter((p) => samePitchName(p, third)).length, name).toBe(1);
+    }
+  });
+
+  it('lets the 5th of a root-position vii° fall when the leading tone is in the bass', () => {
+    const triads = questions.filter((q) => q.data.type === 'vii°' && q.data.chord.inversion === 0);
+    expect(triads.length).toBeGreaterThan(10);
+    for (const q of triads) {
+      const [from = [], to = []] = q.data.resolution;
+      const fifth = q.data.chord.tones[2] as Pitch;
+      from.forEach((p, i) => {
+        if (i > 0 && samePitchName(p, fifth)) {
+          const move = pitchToMidi(to[i] as Pitch) - pitchToMidi(p);
+          expect(
+            [-1, -2],
+            `${formatKey(q.data.key)} ${q.data.analysis.text}: ${show([from, to])}`,
+          ).toContain(move);
+        }
+      });
     }
   });
 });
