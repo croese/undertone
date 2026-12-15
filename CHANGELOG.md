@@ -23,6 +23,16 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 - The placement test asks one question per harmony lesson; its budget is now 80 questions.
 
+### Fixed (review of milestone 6a)
+
+- Secondary chords resolve as part writing asks: the leading tone isn't doubled and rises in the bass or
+  soprano, the 7th falls by step, and V⁴₂/x goes to x⁶.
+- The flowchart accepts V7/V → I⁶₄ → V and chains of secondary dominants (V7/vi → V7/ii → V7/V → V).
+- Five lesson examples revoiced to remove parallel 5ths and octaves and an augmented 2nd.
+- The six-four drill no longer has a pedal pattern (V – I⁶₄ – V) that is also cadential.
+- The progression builder says why viiø7/ii has no name, and its staff shows figures stacked (V⁷/V, I⁶₄), as do
+  the figures converter and the tonicization visualizer.
+
 ## [0.6.0] - Milestone 5: rhythm, meter, tapping and rhythmic dictation
 
 ### Added

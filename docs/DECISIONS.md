@@ -50,6 +50,24 @@ Settled while building (M6a, not user-facing choices):
   6̂ the engine counts as diatonic; `secondaryReadings` also gives V7/VII), since book §17.3 says only where it
   goes decides.
 
+Changed after the review of PR #13 (M6a):
+- **Tendency tones are an option of `voiceProgression`**, used for secondary chords (drill and visualizer): no
+  doubled leading tone or 7th, the leading tone rises by step in an outer voice, the 7th falls by step. With it,
+  voicings may be open, double any tone and leave out a root-position 5th. *Alt:* always on (it would change every
+  cadence drill and widget voicing; the M7 checker is the place to extend it, PLAN §9 M7).
+- **Where a secondary chord resolves:** V⁴₂/x → x⁶ (as the review asked). vii°⁴₂/x → x⁶₄ instead of x⁶: its 7th is
+  in the bass and falls to the target's 5th, while x⁶ would make it leap. viiø⁶₅/x → x⁶: its bass and 7th are a
+  perfect 5th apart and both fall by step into x, which is parallel 5ths.
+- **Flowchart:** a secondary chord of V may go to the cadential I⁶₄; a secondary dominant may go to a secondary
+  chord whose target is a 5th below its own (a chain, V7/vi → V7/ii → V7/V → V). Leading-tone chords don't chain.
+- **The six-four drill's second pedal pattern is I – IV⁶₄ – I again, with the 3rd on top at the end** (in place of
+  V – I⁶₄ – V, which also fits the cadential definition).
+- **Lesson examples are checked:** every four-part `<Example>` in chapters 9 and 16–18 is tested for parallels and
+  augmented 2nds, except the two pop lessons whose chords plane on purpose (subtonic-in-pop, i-vii-vi-vii).
+- **Book fixture for chapter 17** (`tests/fixtures/book/ch17.json`): 17.7.2 and 17.7.4, read from the answer images
+  (the page has no text for them); 17.7.1, 17.7.3 and 17.7.5 are part writing with many answers. The 17.3 cases
+  moved there from ch18.json.
+
 ---
 
 ## 2026-12-14 · M5b decisions (tapping, writing rhythms, chapter 4 placement)
