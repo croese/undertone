@@ -1,0 +1,104 @@
+{
+  "chapter": 20,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, practice exercises and answers",
+  "url": "https://musictheory.pugetsound.edu/mt21c/NeapolitanPracticeExercises.html",
+  "notes": "The exercises and answers are images (SVG, text drawn as outlines), transcribed by reading the answer images. Analysis cases give the lead-sheet symbol from the answer and the key and numeral from its label; writing cases give the numeral and key from the prompt and the notes from the answer, bass first.",
+  "cases": [
+    {
+      "ref": "20.3.1.1",
+      "kind": "roman",
+      "symbol": "D♭/F",
+      "key": "C",
+      "mode": "minor",
+      "roman": "N6"
+    },
+    {
+      "ref": "20.3.1.2",
+      "kind": "roman",
+      "symbol": "A♭/E♭",
+      "key": "G",
+      "mode": "major",
+      "roman": "N6/4"
+    },
+    {
+      "ref": "20.3.1.3",
+      "kind": "roman",
+      "symbol": "C°/E♭",
+      "key": "B♭",
+      "mode": "major",
+      "roman": "ii°6"
+    },
+    {
+      "ref": "20.3.1.4",
+      "kind": "roman",
+      "symbol": "D/F♯",
+      "key": "C♯",
+      "mode": "minor",
+      "roman": "N6"
+    },
+    {
+      "ref": "20.3.1.5",
+      "kind": "roman",
+      "symbol": "A°/C",
+      "key": "D",
+      "mode": "minor",
+      "roman": "vii°6/VI"
+    },
+    {
+      "ref": "20.3.1.6",
+      "kind": "roman",
+      "symbol": "C",
+      "key": "B",
+      "mode": "minor",
+      "roman": "N"
+    },
+    {
+      "ref": "20.3.2.1",
+      "kind": "romanToNotes",
+      "key": "E♭",
+      "mode": "major",
+      "roman": "N6",
+      "notes": ["A♭", "F♭", "C♭"]
+    },
+    {
+      "ref": "20.3.2.2",
+      "kind": "romanToNotes",
+      "key": "A",
+      "mode": "minor",
+      "roman": "N",
+      "notes": ["B♭", "D", "F"]
+    },
+    {
+      "ref": "20.3.2.3",
+      "kind": "romanToNotes",
+      "key": "D",
+      "mode": "major",
+      "roman": "♭III",
+      "notes": ["F", "A", "C"]
+    },
+    {
+      "ref": "20.3.2.4",
+      "kind": "romanToNotes",
+      "key": "C",
+      "mode": "minor",
+      "roman": "vii°7/V",
+      "notes": ["F♯", "A", "C", "E♭"]
+    },
+    {
+      "ref": "20.3.2.5",
+      "kind": "romanToNotes",
+      "key": "B♭",
+      "mode": "major",
+      "roman": "iiø4/2",
+      "notes": ["B♭", "C", "E♭", "G♭"]
+    },
+    {
+      "ref": "20.3.2.6",
+      "kind": "romanToNotes",
+      "key": "G",
+      "mode": "major",
+      "roman": "N6",
+      "notes": ["C", "A♭", "E♭"]
+    }
+  ]
+}
