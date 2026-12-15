@@ -1,0 +1,41 @@
+{
+  "id": "mixture.borrowed",
+  "title": "Borrowed chords",
+  "description": "Chords a major key borrows from its parallel minor: iv, ♭VI, ♭III, ♭VII, ii°, iiø7 and vii°7. Find the lowered notes, then name the chord as it would be in minor.",
+  "chapter": 19,
+  "section": "19.3",
+  "order": 1,
+  "generator": "chromatic",
+  "modes": ["read", "write", "hear", "play"],
+  "params": { "keyModes": ["major"] },
+  "tiers": [
+    {
+      "label": "iv, ♭VI, ♭III and ♭VII",
+      "params": { "chords": ["iv", "♭VI", "♭III", "♭VII"], "compare": ["IV", "vi", "iii"] }
+    },
+    {
+      "label": "ii°, iiø7 and vii°7",
+      "params": {
+        "chords": ["ii°", "iiø7", "vii°7", "iv"],
+        "compare": ["ii", "ii7", "IV"]
+      }
+    },
+    {
+      "label": "In inversion",
+      "params": {
+        "chords": ["iv6", "ii°6", "iiø6/5", "♭VI", "vii°4/2"],
+        "compare": ["IV6", "ii6", "ii6/5", "vi"],
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "All of them, more keys",
+      "params": {
+        "maxKeyAccidentals": 5,
+        "chords": ["iv", "iv6", "♭VI", "♭III", "♭VII", "ii°6", "iiø6/5", "vii°7", "vii°4/2"],
+        "compare": ["IV", "vi", "ii6"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

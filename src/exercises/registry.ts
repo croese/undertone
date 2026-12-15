@@ -5,6 +5,7 @@
 import type { Generator } from './framework/types';
 import { cadenceGenerator } from './generators/cadence';
 import { chordGenerator } from './generators/chord';
+import { chromaticGenerator } from './generators/chromatic';
 import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
 import { meterGenerator } from './generators/meter';
@@ -46,5 +47,6 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     figuredBassGenerator,
     sixFourGenerator,
     secondaryGenerator,
+    chromaticGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

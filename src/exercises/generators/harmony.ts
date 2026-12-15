@@ -65,6 +65,8 @@ const SUB: Record<string, string> = { '2': '₂', '3': '₃', '4': '₄', '5': '
 
 /** "V⁶₅", "ii°⁶", "IM⁷": the figures stacked as the Live Namer shows them, in plain text for buttons. */
 export function romanLabel(a: RomanAnalysis): string {
+  // The book writes augmented sixths with the + and 6 raised: It⁺⁶, Ger⁺⁶ (§21.2).
+  if (a.chromatic === 'augmentedSixth') return `${a.numeral}⁺⁶`;
   const [top, bottom] = a.figures;
   return (
     a.numeral +
@@ -85,6 +87,16 @@ export function romanSpoken(a: RomanAnalysis): string {
     '+M': ' augmented major',
   };
   const figures = a.figures.length > 0 ? ` ${a.figures.join(' ')}` : '';
+  if (a.chromatic === 'augmentedSixth') {
+    const names: Record<string, string> = {
+      It: 'Italian',
+      Fr: 'French',
+      Ger: 'German',
+      EnGer: 'enharmonic German',
+    };
+    return `${names[a.numeral] ?? a.numeral} augmented sixth`;
+  }
+  if (a.chromatic === 'neapolitan') return `Neapolitan${figures}`;
   const of = a.applied ? ` of ${a.applied}` : '';
   return `${a.numeral}${marks[a.qualityMark] ?? ''}${figures}${of}`;
 }

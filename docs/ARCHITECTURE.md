@@ -100,9 +100,9 @@ Guide: [guides/engine.md](guides/engine.md).
 | `interval.ts` | `SpelledInterval` (number + quality); `intervalBetween` (by staff position, so C–D♯ = A2), `transpose`, inversion, names ("M3", book style "+4"). |
 | `scale.ts` | Scales as interval lists (major, three minors, modes, pentatonics, blues, bebop, whole-tone, octatonic); scale-degree names. |
 | `key.ts` | `KeyContext`; signatures by line-of-fifths arithmetic; relative/parallel keys; a key's note collection (minor includes raised 6̂/7̂); key from a degree name; Krumhansl–Kessler key finding. |
-| `chord.ts` | Chord templates, lead-sheet symbols (parse + print), close voicing, and `identifyChord`: every reading of a note set, spelled from the key and ranked. |
-| `roman.ts` | Roman numerals with figured-bass inversions: diatonic (M1), secondary chords, V7/V or vii°7/ii, and chords a major key borrows from minor, ♭VII or iv (M6a); `diatonicChord` builds the triad or seventh on a degree (M3), `secondaryChord` a secondary chord (M6a); `parseRoman` reads a numeral ("V6/5/ii") in a key. The Picardy third, the Neapolitan and augmented sixths come in M6b. |
-| `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a). |
+| `chord.ts` | Chord templates, lead-sheet symbols (parse + print), close voicing, and `identifyChord`: every reading of a note set, spelled from the key and ranked. The augmented sixths are qualities read only in a key, from written notes spelled that way (M6b). |
+| `roman.ts` | Roman numerals with figured-bass inversions: diatonic (M1), secondary chords, V7/V or vii°7/ii, and chords a major key borrows from minor, ♭VII or iv (M6a); the Neapolitan (N6) and augmented sixths (It+6, Fr+6, Ger+6, EnGer+6), vii°7 borrowed in major (M6b); `diatonicChord` builds the triad or seventh on a degree (M3), `secondaryChord` a secondary chord (M6a), `augmentedSixthChord` an augmented sixth (M6b); `parseRoman` reads a numeral ("V6/5/ii", "N6", "Ger+6") in a key. |
+| `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a); the Neapolitan and augmented sixths as chromatic pre-dominants, the Picardy third at the end of a minor progression, and `voiceAnalysed`, which voices a progression with its chromatic chords' tendency tones (M6b). |
 | `figuredBass.ts` | Figured bass (book ch. 16, M6a): a bass note and figures → the notes above it in a key, with accidentals. |
 | `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, close upper voices, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
@@ -224,6 +224,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/figuredBass.ts` | Inversion figures for a chord (read), and realizing a bass note with figures and their accidentals on a grand staff (write). |
 | `generators/sixFour.ts` | Cadential, passing, pedal or arpeggiated six-four, from a short progression on the staff or by ear. |
 | `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
+| `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
 
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
@@ -233,7 +234,7 @@ instead of `audio` steps; notation columns carry `duration`, `rest`, `tie`, and 
 signature, a rhythm-only staff, explicit beams or a hidden time signature. A choice option can carry a `staff`.
 
 *Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
-(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, in M6a secondary; not the M5b
+(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, in M6a secondary, in M6b chromatic; not the M5b
 tapping and writing generators, nor the M6a function, progression, figured bass and six-four ones); `framework/drill.ts` `focusDrill` builds the targeted drill
 (that tier, narrowed, no harder tiers).
 

@@ -124,6 +124,15 @@ and secondary chords in `roman.ts`:
   chord that's also diatonic (V7/III in minor is VII7) is never asked, since only its resolution would tell.
   *Hear* plays the chord and its target after the cadence and offers every target the type can have. `focus`
   narrows a mix-up of targets to those two targets (one type), or of types to those two types (one target).
+- [`chromatic.ts`](../../src/exercises/generators/chromatic.ts) (M6b): borrowed chords, the Neapolitan, augmented
+  sixths and, mixed with secondary chords, §21.6's "which chromatic chord?". A drill lists `chords` as numerals
+  ("♭VI", "N6", "Ger+6", "V7/V") and `compare`, numerals offered as answers next to them (the diatonic IV next to
+  iv). A question picks a numeral and a key where it reads back as that chromatic chord, so iv is asked only in
+  major and EnGer+6 only in major. *Hear* plays the chord in a short progression chosen by what it does (a
+  pre-dominant between I and V, an augmented sixth before I⁶₄, the Picardy I at the end of a minor progression),
+  and the asked chord is any choice that fits the same progression, the compared diatonic ones included; EnGer+6
+  is never asked by ear, since it sounds exactly like Ger+6. Ids are the numerals. `focus` asks about the two
+  chords mixed up, each offered against the other.
 
 **Chord answers** (M3). `checkChord` in `harmony.ts` serves the chord and Roman numeral generators: written chords
 are checked for spelling first, then wrong or missing notes, then the bass note (the inversion); played chords by

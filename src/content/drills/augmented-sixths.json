@@ -1,0 +1,29 @@
+{
+  "id": "augmented-sixths",
+  "title": "Augmented sixth chords",
+  "description": "It+6, Fr+6 and Ger+6: ♭6̂ and ♯4̂ an augmented 6th apart, expanding to 5̂, with 1̂ and one more note (none, 2̂ or ♭3̂).",
+  "chapter": 21,
+  "section": "21.2",
+  "order": 1,
+  "generator": "chromatic",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "It+6, Fr+6 and Ger+6 in minor",
+      "params": { "keyModes": ["minor"], "chords": ["It+6", "Fr+6", "Ger+6"] }
+    },
+    {
+      "label": "Major keys too",
+      "params": { "chords": ["It+6", "Fr+6", "Ger+6"], "compare": ["iv6", "N6"] }
+    },
+    {
+      "label": "With the enharmonic German (EnGer+6)",
+      "params": {
+        "maxKeyAccidentals": 5,
+        "chords": ["It+6", "Fr+6", "Ger+6", "EnGer+6"],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

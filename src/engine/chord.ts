@@ -518,6 +518,10 @@ export function chordQualityName(quality: ChordQuality): string {
 
 /** "root position", "first inversion (3rd in the bass)" … (book ch. 6.3, 8.2). */
 export function inversionName(chord: Pick<ChordId, 'quality' | 'inversion'>): string {
+  // An augmented sixth isn't a stack of thirds: its usual position has ♭6̂ in the bass (book §21.1).
+  if (isAugmentedSixth(chord.quality)) {
+    return chord.inversion === 0 ? '♭6̂ in the bass' : 'another note than ♭6̂ in the bass';
+  }
   if (chord.inversion === 0) return 'root position';
   const ordinals = ['', 'first', 'second', 'third'];
   let member: string | undefined = MEMBER_NAMES[chord.inversion];
