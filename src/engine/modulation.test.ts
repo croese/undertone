@@ -107,10 +107,15 @@ describe('pivotChords', () => {
     expect(pairs(C, G)).toEqual(expect.arrayContaining(['V/V=V', 'V7/V=V7']));
   });
 
-  it('leaves out chords that are secondary in both keys', () => {
-    expect(pairs(C, G)).not.toContain('V7/ii=V7/V');
-    for (const p of pivotChords(C, G)) {
-      expect(p.from.applied !== undefined && p.to.applied !== undefined).toBe(false);
+  it('keeps secondary dominants in both keys, last of the chromatic pivots, but no secondary leading-tone chords in both (§22.6.1)', () => {
+    const pivots = pivotChords(C, G);
+    expect(pairs(C, G)).toContain('V7/ii=V7/V');
+    const chromatic = pivots.filter((p) => p.kind === 'chromatic');
+    const firstBoth = chromatic.findIndex((p) => p.from.applied && p.to.applied);
+    expect(chromatic.slice(firstBoth).every((p) => p.from.applied && p.to.applied)).toBe(true);
+    for (const p of pivots) {
+      if (p.from.applied !== undefined && p.to.applied !== undefined)
+        expect(p.to.numeral).toBe('V');
     }
   });
 

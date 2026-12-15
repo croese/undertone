@@ -141,8 +141,8 @@ distant key") with its numeral. `chromaticMediants(root, quality)` gives §22.7'
 V+ and vii°7) and read in the old key, respelled where a chord can be (a diminished seventh has four
 spellings, an augmented triad three, V7 ↔ Ger+6). Each is `diatonic`, `chromatic` (borrowed, secondary or N
 on one side) or `enharmonic` (respelled), and they're sorted that way, pre-dominants of the new key first and
-plain triads before sevenths, so C → G starts with vi = ii (§22.4). A chord secondary in both keys (V7/ii =
-V7/V) isn't listed. `pivotModulation` writes a short modulation through a pivot in the builder's syntax; a
+plain triads before sevenths, so C → G starts with vi = ii (§22.4). A secondary dominant in both keys (V7/ii =
+V7/V, §22.6.1) comes last among the chromatic pivots; a secondary leading-tone chord in both isn't listed. `pivotModulation` writes a short modulation through a pivot in the builder's syntax; a
 test parses and voices every one between closely related keys and a few distant ones. The ch22 book fixture
 checks closely related keys, chromatic mediants and four analysed modulations from §22.8.
 

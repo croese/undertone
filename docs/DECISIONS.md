@@ -29,11 +29,12 @@ Settled while building it (not asked):
   adding chords never moves its first part into the Sandbox key. A progression in one key is written as before.
 - **The flowchart check across a change of key:** across a pivot it reads the step into the pivot in the old key;
   across a direct change (no pivot) it isn't checked. The palette and played chords use the last chord's key.
-- **The pivot list leaves out chords that are secondary in both keys** (V7/ii in C = V7/V in G): they are a
-  dominant on the way to a chord both keys share, not a pivot, and they made the list three times as long.
-  Within each kind, pre-dominants of the new key come first (book §22.4.2), then tonic-function chords, then
-  dominants; plain triads before sevenths and diminished chords. Each chord is read in the old key in its
-  plainest spelling (diatonic, then the old key's own V+ or vii°7).
+- **The pivot list keeps secondary dominants that are secondary in both keys** (V7/ii in C = V7/V in G, book
+  §22.6.1), listed last among the chromatic pivots, and **leaves out secondary leading-tone chords in both keys**:
+  with every respelling of every diminished chord, they made the list three times as long and none is a pivot
+  the book shows. Within each kind, pre-dominants of the new key come first (book §22.4.2), then
+  tonic-function chords, then dominants; plain triads before sevenths and diminished chords. Each chord is read
+  in the old key in its plainest spelling (diatonic, then the old key's own V+ or vii°7).
 - **An augmented triad on 5̂ is named V+** (a new last reading in `romanNumeral`), so V+ in C = V+ in E and A♭.
 - **Pivot labels stack on two lines** under the staff ("vi" over "G: ii"); in lesson MDX they are written
   `labels="C: I|vi=G: ii|V⁷|I"`.

@@ -10,6 +10,7 @@ import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
 import { melodicDictationGenerator } from './generators/melodicDictation';
 import { meterGenerator } from './generators/meter';
+import { modulationGenerator } from './generators/modulation';
 import { noteGenerator } from './generators/note';
 import { noteValueGenerator } from './generators/noteValue';
 import { rhythmErrorsGenerator } from './generators/rhythmErrors';
@@ -50,5 +51,6 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     sixFourGenerator,
     secondaryGenerator,
     chromaticGenerator,
+    modulationGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

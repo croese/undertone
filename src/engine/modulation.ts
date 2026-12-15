@@ -131,30 +131,34 @@ function respellings(chord: ChordId, quality: ChordQuality): ChordId[] {
   return out;
 }
 
-/** The chords that could pivot into a key: its palette in root position, plus V+ and vii°7. */
-function candidates(to: KeyContext): ChordId[] {
-  const out: ChordId[] = [];
+/** The chords that could pivot into a key, with their numerals there: its palette in root position, plus V+ and vii°7. */
+function candidates(to: KeyContext): { chord: ChordId; analysis: RomanAnalysis }[] {
+  const cached = candidateCache.get(keyLabel(to));
+  if (cached) return cached;
+  const chords: ChordId[] = [];
   const add = (c: ChordId) => {
-    if (!out.some((o) => samePitchName(o.root, c.root) && o.quality === c.quality)) out.push(c);
+    if (!chords.some((o) => samePitchName(o.root, c.root) && o.quality === c.quality))
+      chords.push(c);
   };
   for (const group of progressionPalette(to)) {
     for (const entry of group.chords) {
       // N6 stays in first inversion (its usual form); everything else in root position.
-      const keep = entry.analysis.chromatic === 'neapolitan' ? entry.chord.inversion === 1 : true;
-      if (keep)
-        add(
-          makeChord(
-            entry.chord.root,
-            entry.chord.quality,
-            entry.analysis.chromatic === 'neapolitan' ? 1 : 0,
-          ),
-        );
+      const neapolitan = entry.analysis.chromatic === 'neapolitan';
+      if (neapolitan && entry.chord.inversion !== 1) continue;
+      add(makeChord(entry.chord.root, entry.chord.quality, neapolitan ? 1 : 0));
     }
   }
   add(makeChord(degreeNote(to, 5), 'aug'));
   add(makeChord(degreeNote(to, 7, true), 'dim7'));
+  const out = chords.flatMap((chord) => {
+    const analysis = romanNumeral(chord, to);
+    return analysis ? [{ chord, analysis }] : [];
+  });
+  candidateCache.set(keyLabel(to), out);
   return out;
 }
+
+const candidateCache = new Map<string, { chord: ChordId; analysis: RomanAnalysis }[]>();
 
 const DOMINANT_LIKE: ReadonlySet<ChordQuality> = new Set(['dom7', 'ger6', 'enGer6']);
 
@@ -191,7 +195,9 @@ function pivotRank(p: Pivot): number {
   const order = fn === 'predominant' ? 0 : fn === 'tonic' || fn === 'tonicProlongation' ? 20 : 40;
   // Plain major and minor triads before sevenths and diminished chords (ii = iv before viiø7 = iiø7).
   const plain = p.toChord.quality === 'maj' || p.toChord.quality === 'min' ? 0 : 10;
-  return kind + order + plain + p.to.degree;
+  // Secondary in both keys: last of the chromatic pivots.
+  const bothSecondary = p.from.applied !== undefined && p.to.applied !== undefined ? 50 : 0;
+  return kind + order + plain + bothSecondary + p.to.degree;
 }
 
 /**
@@ -201,28 +207,66 @@ function pivotRank(p: Pivot): number {
 export function pivotChords(
   from: KeyContext,
   to: KeyContext,
-  { enharmonic = true }: { enharmonic?: boolean } = {},
+  {
+    enharmonic = true,
+    qualities,
+  }: {
+    enharmonic?: boolean;
+    /** Only chords of these qualities in the new key (a drill asking about V7 = Ger+6). */
+    qualities?: readonly ChordQuality[];
+  } = {},
+): Pivot[] {
+  // Pure and asked often (the drills look at many key pairs), so cached.
+  const cacheKey = `${keyLabel(from)}${keyLabel(to)}${String(enharmonic)}${qualities?.join() ?? ''}`;
+  const cached = pivotCache.get(cacheKey);
+  if (cached) return cached;
+  const found = findPivots(from, to, enharmonic, qualities);
+  pivotCache.set(cacheKey, found);
+  return found;
+}
+
+const pivotCache = new Map<string, Pivot[]>();
+
+/** The other spellings a chord can pivot as: a diminished seventh's or augmented triad's, V7 ↔ Ger+6. */
+function enharmonicSpellings(c: ChordId): ChordId[] {
+  if (c.quality === 'dim7' || c.quality === 'aug') {
+    return respellings(c, c.quality).filter((r) => !samePitchName(r.root, c.root));
+  }
+  if (c.quality === 'dom7') return [makeChord(c.root, 'ger6')];
+  if (c.quality === 'ger6') return [makeChord(c.root, 'dom7')];
+  return [];
+}
+
+/**
+ * Does `key` name this chord, as a pivot of this kind would need: diatonically (a diatonic pivot), in any
+ * spelling (enharmonic), or as written (chromatic)? Cheaper than listing every pivot into `key`.
+ */
+export function namesChord(key: KeyContext, chord: ChordId, kind: PivotKind): boolean {
+  const spellings = kind === 'enharmonic' ? [chord, ...enharmonicSpellings(chord)] : [chord];
+  return spellings.some((c) => {
+    const a = romanNumeral(c, key);
+    if (!a) return false;
+    return kind === 'diatonic' ? a.chromatic === undefined && a.applied === undefined : true;
+  });
+}
+
+function findPivots(
+  from: KeyContext,
+  to: KeyContext,
+  enharmonic: boolean,
+  qualities: readonly ChordQuality[] | undefined,
 ): Pivot[] {
   const out: Pivot[] = [];
-  for (const toChord of candidates(to)) {
-    const to_ = romanNumeral(toChord, to);
-    if (!to_) continue;
-    const spellings = [toChord];
-    if (enharmonic && (toChord.quality === 'dim7' || toChord.quality === 'aug')) {
-      spellings.push(
-        ...respellings(toChord, toChord.quality).filter(
-          (c) => !samePitchName(c.root, toChord.root),
-        ),
-      );
-    }
-    if (enharmonic && toChord.quality === 'dom7') spellings.push(makeChord(toChord.root, 'ger6'));
-    if (enharmonic && toChord.quality === 'ger6') spellings.push(makeChord(toChord.root, 'dom7'));
+  for (const { chord: toChord, analysis: to_ } of candidates(to)) {
+    if (qualities && !qualities.includes(toChord.quality)) continue;
+    const spellings = [toChord, ...(enharmonic ? enharmonicSpellings(toChord) : [])];
     let best: Pivot | undefined;
     for (const fromChord of spellings) {
       const from_ = romanNumeral(fromChord, from);
       if (!from_) continue;
-      // A secondary chord in both keys is just a dominant on the way somewhere, not a pivot (V7/ii = V7/V).
-      if (from_.applied !== undefined && to_.applied !== undefined) continue;
+      // Secondary in both keys: a secondary dominant can pivot (V7/ii = V7/V, book §22.6.1); a secondary
+      // leading-tone chord in both keys would list every respelling of every diminished chord, so it's left out.
+      if (from_.applied !== undefined && to_.applied !== undefined && to_.numeral !== 'V') continue;
       const kind = kindOf(fromChord, from_, toChord, to_);
       if (kind === 'enharmonic' && !enharmonic) continue;
       const pivot = { kind, fromChord, from: from_, toChord, to: to_ };

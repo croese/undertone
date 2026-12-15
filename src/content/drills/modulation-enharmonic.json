@@ -1,0 +1,25 @@
+{
+  "id": "modulation.enharmonic",
+  "title": "Enharmonic pivots",
+  "description": "A chord respelled on the way to a distant key: V7 as a German sixth, a diminished seventh as vii°7 of another key, an augmented triad as another V+.",
+  "chapter": 23,
+  "section": "23.2",
+  "order": 1,
+  "generator": "modulation",
+  "modes": ["read"],
+  "params": { "degrees": [], "pivotKinds": ["enharmonic"] },
+  "tiers": [
+    {
+      "label": "V7 and Ger+6",
+      "params": { "keyModes": ["major"], "qualities": ["dom7"], "maxKeyAccidentals": 2 }
+    },
+    {
+      "label": "Diminished sevenths",
+      "params": { "qualities": ["dim7"], "maxKeyAccidentals": 2 }
+    },
+    {
+      "label": "All three, more keys",
+      "params": { "qualities": ["dom7", "dim7", "aug"], "maxKeyAccidentals": 4 }
+    }
+  ]
+}

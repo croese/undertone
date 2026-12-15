@@ -13,7 +13,14 @@ import {
   voiceChord,
 } from '../../engine/chord';
 import { intervalBetween, intervalLongName } from '../../engine/interval';
-import { type KeyContext, keyFromSignature, type Mode as KeyMode } from '../../engine/key';
+import {
+  type KeyContext,
+  keyFromSignature,
+  keyLabel,
+  type Mode as KeyMode,
+  sameKey,
+} from '../../engine/key';
+import { changesKey, type ProgressionChord } from '../../engine/progression';
 import { type Clef, staffPosition } from '../../engine/notation';
 import {
   formatPitch,
@@ -75,6 +82,23 @@ export function romanLabel(a: RomanAnalysis): string {
     (bottom ? (SUB[bottom] ?? bottom) : '') +
     (a.applied ? `/${a.applied}` : '')
   );
+}
+
+/**
+ * Each chord's label under the staff. A progression that changes key labels the first chord and each new
+ * key ("C: I", "G: V⁷"); a pivot stacks its two readings ("vi" over "G: ii", book §22.4).
+ */
+export function chordLabels(
+  chords: readonly Pick<ProgressionChord, 'analysis' | 'key' | 'pivot'>[],
+): string[] {
+  if (!changesKey(chords)) return chords.map((c) => romanLabel(c.analysis));
+  return chords.map((c, i) => {
+    const prev = chords[i - 1];
+    const own = romanLabel(c.analysis);
+    if (prev && sameKey(prev.key, c.key)) return own;
+    const label = `${keyLabel(c.key)} ${own}`;
+    return c.pivot && prev ? `${romanLabel(c.pivot.analysis)}\n${label}` : label;
+  });
 }
 
 /** For screen readers: "V six five", "ii diminished six". */

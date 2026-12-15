@@ -1,0 +1,33 @@
+{
+  "id": "modulation.pivot",
+  "title": "Modulation and pivot chords",
+  "description": "A short modulation through a pivot chord: find the new key and the pivot's numerals in both keys, or hear where it went.",
+  "chapter": 22,
+  "section": "22.4",
+  "order": 1,
+  "generator": "modulation",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "To the dominant or the relative key, from major",
+      "params": { "keyModes": ["major"], "degrees": [5, 6], "maxKeyAccidentals": 2 }
+    },
+    {
+      "label": "Every closely related key, from major",
+      "params": { "keyModes": ["major"], "degrees": [2, 3, 4, 5, 6] }
+    },
+    {
+      "label": "From minor keys too",
+      "params": { "degrees": [3, 4, 5, 6, 7] }
+    },
+    {
+      "label": "Chromatic pivots",
+      "params": {
+        "keyModes": ["major"],
+        "degrees": [1, 4, 5, 6],
+        "pivotKinds": ["chromatic"]
+      }
+    }
+  ]
+}

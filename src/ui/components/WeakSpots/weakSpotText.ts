@@ -25,6 +25,7 @@ const TOPICS: Record<string, string> = {
   sixFour: 'Six-four chords',
   secondary: 'Secondary chords',
   chromatic: 'Borrowed and chromatic chords',
+  modulation: 'Modulation',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */
