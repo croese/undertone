@@ -21,7 +21,7 @@ import {
   tonicizable,
   tonicizableDegrees,
 } from '../../engine/roman';
-import { voiceProgression } from '../../engine/voicing';
+import { voiceSecondaryResolution } from '../../engine/voicing';
 import { pick, randomInt, type Rng, shuffle } from '../framework/rng';
 import type { Answer, CheckResult, Generator, Mode, Notation, Question } from '../framework/types';
 import {
@@ -166,7 +166,7 @@ function generate(rng: Rng, params: SecondaryParams, mode: Mode): Question<Secon
   const chord = secondaryChord(key, target, type, inversion);
   const analysis = analyse(key, type, target, inversion);
   const clef = pick(rng, params.clefs);
-  const resolution = voiceProgression([chord, tonicizable(key, target) as ChordId]);
+  const resolution = voiceSecondaryResolution(key, target, chord);
   const voicing = mode === 'hear' ? (resolution[0] ?? []) : placeChord(chord, clef);
   const base = { key, type, target, chord, analysis, clef, voicing, resolution };
   // By ear, every chord this type could tonicize is a choice, even in a tier that asks about one.

@@ -12,9 +12,17 @@
  * in contrary motion (IV→V and ii⁶→V then come out the textbook way: upper voices down, bass up). The
  * final chord can be asked to have a given note on top (a perfect authentic cadence needs the tonic
  * in the soprano).
+ *
+ * Tendency tones (book ch. 17–18): given a chord's leading tone and 7th, the voicing never doubles
+ * either, resolves the leading tone up by step when it's in the bass or soprano, and moves the 7th down
+ * by step. With tendencies the upper voices may also be in open position and double another tone (or
+ * leave out the 5th of a root-position chord), which a correct resolution often needs: V7 → I with the
+ * leading tone on top ends on a tonic chord without its 5th.
  */
-import type { ChordId } from './chord';
+import { type ChordId, isSeventhChord, makeChord } from './chord';
+import type { KeyContext } from './key';
 import { type Pitch, type PitchName, pitchToMidi, samePitchName, staffStep } from './pitch';
+import { tonicizable } from './roman';
 
 /** Bass between E2 and G3; sopranos between E4 and G5. */
 const BASS_RANGE = [40, 55] as const;
@@ -101,6 +109,109 @@ export function augmentedSeconds(a: readonly Pitch[], b: readonly Pitch[]): numb
 /** Each forbidden motion costs far more than any amount of ordinary movement. */
 const RULE_PENALTY = 1000;
 
+/** A chord's tendency tones: the leading tone (to its target's root) and the chordal 7th. */
+export interface Tendency {
+  leadingTone?: PitchName;
+  seventh?: PitchName;
+}
+
+/**
+ * The tendency tones of a dominant-function chord: the 3rd of a major triad or dominant 7th (V, V7, and
+ * secondary dominants), the root of a diminished triad or seventh chord (vii°, vii°7, viiø7), and the 7th
+ * of any seventh chord.
+ */
+export function dominantTendency(chord: ChordId): Tendency {
+  const rootIsLeading =
+    chord.quality === 'dim' || chord.quality === 'dim7' || chord.quality === 'hdim7';
+  return {
+    leadingTone: rootIsLeading ? chord.tones[0] : chord.tones[1],
+    ...(isSeventhChord(chord.quality) && chord.tones[3] ? { seventh: chord.tones[3] } : {}),
+  };
+}
+
+/**
+ * Every arrangement of chord tones in three upper voices above `bass`: soprano in range, no two adjacent
+ * upper voices more than an octave apart, no crossing. The four voices hold the root, the 3rd and any 7th;
+ * only a root-position chord may leave out its 5th.
+ */
+function upperArrangements(chord: ChordId, bass: Pitch): Pitch[][] {
+  const out: Pitch[][] = [];
+  const low = pitchToMidi(bass);
+  const below = (above: Pitch): Pitch[] =>
+    chord.tones.flatMap((tone) => {
+      for (let octave = above.octave; octave >= above.octave - 1; octave--) {
+        const p: Pitch = { ...tone, octave };
+        const m = pitchToMidi(p);
+        if (m < pitchToMidi(above) && pitchToMidi(above) - m <= 12 && m > low) return [p];
+      }
+      return [];
+    });
+  for (const tone of chord.tones) {
+    for (let octave = 3; octave <= 6; octave++) {
+      const soprano: Pitch = { ...tone, octave };
+      const s = pitchToMidi(soprano);
+      if (s < SOPRANO_RANGE[0] || s > SOPRANO_RANGE[1]) continue;
+      for (const alto of below(soprano)) {
+        for (const tenor of below(alto)) {
+          const voices = [bass, tenor, alto, soprano];
+          const has = (t: PitchName | undefined) =>
+            t !== undefined && voices.some((v) => samePitchName(v, t));
+          const required = [chord.tones[0], chord.tones[1], chord.tones[3]];
+          if (!required.every((t) => t === undefined || has(t))) continue;
+          if (chord.inversion > 0 && !chord.tones.every((t) => has(t))) continue;
+          out.push([tenor, alto, soprano]);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** How often a pitch name sounds in a chord. */
+const countOf = (voices: readonly Pitch[], name: PitchName) =>
+  voices.filter((v) => samePitchName(v, name)).length;
+
+/**
+ * The cost of a voicing on its own, with tendencies: a doubled leading tone or 7th breaks a rule; a
+ * missing 5th, or a doubled 3rd or 5th, costs a little (a doubled root is the norm).
+ */
+function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tendency): number {
+  let cost = 0;
+  for (const t of [tendency?.leadingTone, tendency?.seventh]) {
+    if (t && countOf(voices, t) > 1) cost += RULE_PENALTY;
+  }
+  const [, third, fifth] = chord.tones;
+  if (fifth && countOf(voices, fifth) === 0) cost += 3;
+  if (third && countOf(voices, third) > 1) cost += 2;
+  if (fifth && countOf(voices, fifth) > 1) cost += 1;
+  return cost;
+}
+
+/**
+ * The cost of how a chord's tendency tones move to the next chord: the 7th must fall by step; the leading
+ * tone must rise by step in an outer voice, and should in an inner one.
+ */
+function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Tendency): number {
+  if (!tendency) return 0;
+  let cost = 0;
+  pa.forEach((p, i) => {
+    const q = pb[i];
+    if (!q) return;
+    const move = pitchToMidi(q) - pitchToMidi(p);
+    if (tendency.seventh && samePitchName(p, tendency.seventh) && !(move === -1 || move === -2)) {
+      cost += RULE_PENALTY;
+    }
+    if (
+      tendency.leadingTone &&
+      samePitchName(p, tendency.leadingTone) &&
+      !(move === 1 || move === 2)
+    ) {
+      cost += i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3;
+    }
+  });
+  return cost;
+}
+
 /** The cost of moving from one four-voice chord to the next (lower is better). */
 function transitionCost(pa: readonly Pitch[], pb: readonly Pitch[]): number {
   const a = pa.map(pitchToMidi);
@@ -124,40 +235,53 @@ function transitionCost(pa: readonly Pitch[], pb: readonly Pitch[]): number {
 
 /**
  * Voice a progression: each chord as [bass, tenor, alto, soprano], low to high.
- * `topOfLast` puts that note on top of the final chord when it's a chord tone.
+ * `topOfLast` puts that note on top of the final chord when it's a chord tone. `tendencies` (one entry per
+ * chord, or undefined) gives chords whose leading tone and 7th must resolve (see `dominantTendency`).
  */
-export function voiceProgression(chords: readonly ChordId[], topOfLast?: PitchName): Pitch[][] {
+export function voiceProgression(
+  chords: readonly ChordId[],
+  topOfLast?: PitchName,
+  tendencies?: readonly (Tendency | undefined)[],
+): Pitch[][] {
   if (chords.length === 0) return [];
   const candidates = chords.map((chord, i) => {
-    let uppers = closeVoicings(upperTones(chord));
-    if (i === chords.length - 1 && topOfLast) {
-      const wanted = uppers.filter((v) => samePitchName(v[v.length - 1] as Pitch, topOfLast));
-      if (wanted.length > 0) uppers = wanted;
-    }
-    return bassOptions(chord).flatMap((bass) =>
-      uppers.filter((u) => pitchToMidi(u[0] as Pitch) > pitchToMidi(bass)).map((u) => [bass, ...u]),
+    const all = bassOptions(chord).flatMap((bass) =>
+      tendencies
+        ? upperArrangements(chord, bass).map((u) => [bass, ...u])
+        : closeVoicings(upperTones(chord))
+            .filter((u) => pitchToMidi(u[0] as Pitch) > pitchToMidi(bass))
+            .map((u) => [bass, ...u]),
     );
+    if (i === chords.length - 1 && topOfLast) {
+      const wanted = all.filter((v) => samePitchName(v[v.length - 1] as Pitch, topOfLast));
+      if (wanted.length > 0) return wanted;
+    }
+    return all;
   });
-  const voicings = candidates;
+  const nodeCost = (i: number, v: readonly Pitch[]) =>
+    tendencies ? doublingCost(chords[i] as ChordId, v, tendencies[i]) : 0;
   // Viterbi: best[i][k] = lowest cost of a path ending in candidate k of chord i.
-  const first = voicings[0] ?? [];
-  let best = first.map((v) => 0.5 * Math.abs(pitchToMidi(v[v.length - 1] as Pitch) - 72));
+  const first = candidates[0] ?? [];
+  let best = first.map(
+    (v) => 0.5 * Math.abs(pitchToMidi(v[v.length - 1] as Pitch) - 72) + nodeCost(0, v),
+  );
   const back: number[][] = [];
-  for (let i = 1; i < voicings.length; i++) {
-    const prev = voicings[i - 1] ?? [];
+  for (let i = 1; i < candidates.length; i++) {
+    const prev = candidates[i - 1] ?? [];
     const from: number[] = [];
-    best = (voicings[i] ?? []).map((v) => {
+    best = (candidates[i] ?? []).map((v) => {
       let lowest = Infinity;
       let arg = 0;
       prev.forEach((u, k) => {
-        const c = (best[k] ?? Infinity) + transitionCost(u, v);
+        const c =
+          (best[k] ?? Infinity) + transitionCost(u, v) + tendencyCost(u, v, tendencies?.[i - 1]);
         if (c < lowest) {
           lowest = c;
           arg = k;
         }
       });
       from.push(arg);
-      return lowest;
+      return lowest + nodeCost(i, v);
     });
     back.push(from);
   }
@@ -168,4 +292,38 @@ export function voiceProgression(chords: readonly ChordId[], topOfLast?: PitchNa
     path.unshift(k);
   }
   return path.map((index, i) => candidates[i]?.[index] ?? []);
+}
+
+/**
+ * The target a secondary chord resolves to (book 17.4, 18.3): the target chord in root position, or after
+ * a ⁴₂ chord the inversion its 7th, in the bass, falls to by step: a dominant's 7th to the target's 3rd
+ * (V⁴₂/x → x⁶), a leading-tone chord's 7th to the target's 5th (vii°⁴₂/x → x⁶₄). viiø⁶₅/x goes to x⁶.
+ */
+export function secondaryResolution(
+  key: KeyContext,
+  targetDegree: number,
+  chord: ChordId,
+): ChordId {
+  const target = tonicizable(key, targetDegree);
+  if (!target) throw new RangeError(`Degree ${String(targetDegree)} can't be tonicized`);
+  // viiø⁶₅ has a perfect 5th over its bass (2̂ and 6̂ of the target): both falling by step to x would be
+  // parallel 5ths, so its bass rises to the target's 3rd instead.
+  if (chord.quality === 'hdim7' && chord.inversion === 1) {
+    return makeChord(target.root, target.quality, 1);
+  }
+  if (chord.inversion !== 3) return target;
+  const leadingToneChord = chord.quality === 'dim7' || chord.quality === 'hdim7';
+  return makeChord(target.root, target.quality, leadingToneChord ? 2 : 1);
+}
+
+/** A secondary chord and its target, voiced so the leading tone and 7th resolve. */
+export function voiceSecondaryResolution(
+  key: KeyContext,
+  targetDegree: number,
+  chord: ChordId,
+): Pitch[][] {
+  return voiceProgression([chord, secondaryResolution(key, targetDegree, chord)], undefined, [
+    dominantTendency(chord),
+    undefined,
+  ]);
 }

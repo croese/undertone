@@ -23,7 +23,8 @@ import {
   tonicizable,
   tonicizableDegrees,
 } from '../../../engine/roman';
-import { voiceProgression } from '../../../engine/voicing';
+import { voiceSecondaryResolution } from '../../../engine/voicing';
+import { romanLabel } from '../../../exercises/generators/harmony';
 import { Button } from '../Button';
 import { keyFromProp } from './keyFromProp';
 import { KeyPicker } from './KeyPicker';
@@ -77,10 +78,11 @@ export function TonicizationVisualizer({
   const targetAnalysis = romanNumeral(targetChord, key);
   const local = makeKey(targetChord.root, targetChord.quality === 'maj' ? 'major' : 'minor');
   const borrowed = chord.tones.filter((t) => !isInKey(t, key));
-  const voiced = voiceProgression([chord, targetChord]);
+  const voiced = voiceSecondaryResolution(key, target, chord);
   const pairFor = (d: number) => {
-    const t = tonicizable(key, d);
-    return t ? voiceProgression([secondaryChord(key, d, type), t]) : [];
+    return tonicizable(key, d)
+      ? voiceSecondaryResolution(key, d, secondaryChord(key, d, type))
+      : [];
   };
   const numeral = analysis?.text ?? type;
   const targetText = targetAnalysis?.text ?? '';
@@ -144,7 +146,10 @@ export function TonicizationVisualizer({
           clef="grand"
           keySignature={key}
           columns={voiced}
-          under={[numeral, targetText]}
+          under={[
+            analysis ? romanLabel(analysis) : numeral,
+            targetAnalysis ? romanLabel(targetAnalysis) : targetText,
+          ]}
           width={260}
           label={`${numeral} to ${targetText} in ${formatKey(key)}: ${voiced
             .map((v) => v.map(formatPitch).join(' '))

@@ -121,6 +121,17 @@ a voice (`augmentedSeconds`, e.g. F→G♯ in a minor; it needs spellings, not M
 and for everything moving with the bass, and a bonus for soprano and bass moving apart. The last chord can be
 required to have a note on top (a PAC needs the tonic). The full voice-leading checker is M7.
 
+**Tendency tones** (M6a, secondary chords): `voiceProgression(chords, top, tendencies)` takes, per chord, its
+leading tone and 7th (`dominantTendency(chord)`: the 3rd of V and V7, the root of vii°, vii°7 and viiø7). Then a
+doubled leading tone or 7th, a 7th that doesn't fall by step and a leading tone in the bass or soprano that doesn't
+rise by step all cost as much as a parallel; a leading tone in an inner voice may fall (it costs a little). To make
+that possible, the candidates grow: open as well as close position, any doubling (a doubled root is cheapest), and
+a root-position chord may leave out its 5th, so V7 → I with the leading tone on top ends on a tonic without its 5th.
+`voiceSecondaryResolution(key, degree, chord)` voices a secondary chord and its target (`secondaryResolution`):
+the target in root position, except V⁴₂/x → x⁶ and viiø⁶₅/x → x⁶ (falling to x would make parallel 5ths) and
+vii°⁴₂/x → x⁶₄ (its 7th, in the bass, falls to the target's 5th). Without tendencies nothing changes, so the cadence
+drills and widgets keep their voicings.
+
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
 1. If the notes form a chord, spell them as that chord.
