@@ -9,6 +9,7 @@
 import { type ChordId, type ChordQuality, makeChord } from './chord';
 import {
   degreeNote,
+  degreeOfLetter,
   formatKey,
   key as makeKey,
   type KeyContext,
@@ -52,8 +53,11 @@ export function isCloselyRelated(from: KeyContext, to: KeyContext): boolean {
 }
 
 export interface KeyRelation {
-  /** The new tonic as a numeral of the old key ("V", "vi", "♭VI"), or null when it has none. */
-  numeral: string | null;
+  /**
+   * The new tonic as a numeral of the old key: its degree, ♭ or ♯ where it differs from the old key's note,
+   * upper case for a major key ("V", "vi", "♭III", "II"). Never a secondary numeral: C → D is II, not V/V.
+   */
+  numeral: string;
   /** In words: "the dominant", "the relative minor", "the parallel minor", "a closely related key". */
   name: string;
 }
@@ -71,18 +75,27 @@ const RELATION_NAMES: Record<string, string> = {
   VII: 'the subtonic',
 };
 
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+/** The new key's tonic as a degree of the old key, with its alteration, cased by the new key's mode. */
+function keyNumeral(from: KeyContext, to: KeyContext): string {
+  const degree = degreeOfLetter(from, to.tonic.letter);
+  const change = to.tonic.accidental - degreeNote(from, degree).accidental;
+  const sign = change === 0 ? '' : change < 0 ? '♭'.repeat(-change) : '♯'.repeat(change);
+  const numeral = NUMERALS[degree - 1] ?? '';
+  return sign + (to.mode === 'major' ? numeral : numeral.toLowerCase());
+}
+
 /** How `to` relates to `from` (book §22.3), from the old key's point of view. */
 export function keyRelation(from: KeyContext, to: KeyContext): KeyRelation {
-  const tonic = makeChord(to.tonic, to.mode === 'major' ? 'maj' : 'min');
-  const analysis = romanNumeral(tonic, from);
-  const numeral = analysis?.text ?? null;
+  const numeral = keyNumeral(from, to);
   if (sameKey(relativeKey(from), to)) {
     return { numeral, name: from.mode === 'major' ? 'the relative minor' : 'the relative major' };
   }
   if (sameKey(parallelKey(from), to)) {
     return { numeral, name: to.mode === 'minor' ? 'the parallel minor' : 'the parallel major' };
   }
-  const named = numeral ? RELATION_NAMES[numeral] : undefined;
+  const named = RELATION_NAMES[numeral];
   if (named) return { numeral, name: named };
   return {
     numeral,

@@ -104,7 +104,7 @@ export function PivotFinder({ from: fromProp, to: toProp = 'G-major', kinds }: P
       <p className={styles.facts} data-testid="relation">
         {sameKey(from, to)
           ? 'Choose two different keys.'
-          : `${formatKey(to)} is ${relation.name}${relation.numeral ? ` (${relation.numeral})` : ''} of ${formatKey(from)}: ${
+          : `${formatKey(to)} is ${relation.name} (${relation.numeral}) of ${formatKey(from)}: ${
               isCloselyRelated(from, to)
                 ? 'a closely related key, its signature one accidental away at most.'
                 : 'not closely related.'

@@ -1,4 +1,5 @@
-import { allKeys, formatKey, key, type KeyContext, parseKeyId } from './key';
+import { allKeys, formatKey, key, type KeyContext, keyLabel, parseKeyId } from './key';
+import { pivotChords, pivotModulation } from './modulation';
 import { formatPitchName, type Pitch, pitchToMidi, samePitchName } from './pitch';
 import { parallelPerfects, voiceProgression } from './voicing';
 import {
@@ -243,6 +244,11 @@ describe('parseProgression with key changes (M6c, book ch. 22)', () => {
       error:
         '"vi=ii": a pivot (old=new) goes right after the new key\'s label, as in "C: I G: vi=ii V7 I".',
     });
+    // Spelled the same in both keys, a pivot is one chord: the same inversion too (review of M6c).
+    const inversions = parseProgression('C: I G: vi=ii6 V7 I', C);
+    expect(inversions).toMatchObject({ ok: false, index: 3 });
+    if (!inversions.ok) expect(inversions.error).toContain('write the same inversion in both keys');
+    expect(parseProgression('C: I G: vi6=ii6 V7 I', C).ok).toBe(true);
     const notSame = parseProgression('C: I G: IV=ii V7 I', C);
     expect(notSame).toMatchObject({ ok: false, index: 3 });
     if (!notSame.ok) expect(notSame.error).toContain('A pivot is one chord in both keys');
@@ -380,9 +386,48 @@ describe('formatProgression', () => {
       p.chords.filter((_, i) => i !== 0),
       C,
     );
-    // The pivot still reads from the start key, C.
-    expect(without).toBe('G: vi=ii V7 I');
+    // No chord of C is left, so the pivot loses its reading in C.
+    expect(without).toBe('G: ii V7 I');
     const q = parseProgression(without, C);
     expect(q.ok && q.chords.map((c) => c.chord.symbol)).toEqual(['Am', 'D7', 'G']);
+  });
+
+  it('still reads after any one chord of a modulation is removed, in any Sandbox key (review of M6c)', () => {
+    const pairs: [KeyContext, KeyContext][] = [
+      [key('D', 'major'), key('A', 'major')],
+      [key('C', 'major'), key('E', 'minor')],
+      [key('A', 'minor'), key('C', 'major')],
+      [key('C', 'major'), key('A♭', 'major')],
+      [key('C', 'major'), key('D♭', 'major')],
+    ];
+    const sandboxKeys = [
+      C,
+      key('D', 'major'),
+      key('A', 'major'),
+      key('F♯', 'minor'),
+      key('E♭', 'major'),
+    ];
+    for (const [from, to] of pairs) {
+      for (const pivot of pivotChords(from, to, { enharmonic: true }).slice(0, 4)) {
+        const text = pivotModulation(from, to, pivot);
+        const p = parseProgression(text, from);
+        expect(p.ok, text).toBe(true);
+        if (!p.ok) continue;
+        for (const sandbox of sandboxKeys) {
+          for (let drop = 0; drop < p.chords.length; drop++) {
+            const rest = p.chords.filter((_, i) => i !== drop);
+            const written = formatProgression(rest, sandbox);
+            const q = parseProgression(written, sandbox);
+            expect(
+              q.ok,
+              `${text} without chord ${String(drop)} in ${keyLabel(sandbox)}: ${written}`,
+            ).toBe(true);
+            if (q.ok) {
+              expect(q.chords.map((c) => c.chord.symbol)).toEqual(rest.map((c) => c.chord.symbol));
+            }
+          }
+        }
+      }
+    }
   });
 });

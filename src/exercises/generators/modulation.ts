@@ -40,7 +40,7 @@ import {
   pivotText,
 } from '../../engine/modulation';
 import { CLEFS, type Clef, keySignatureLayout } from '../../engine/notation';
-import { type Pitch, pitchToMidi, samePitchName } from '../../engine/pitch';
+import { type Pitch, pitchClass, pitchToMidi, samePitchName } from '../../engine/pitch';
 import { parseProgression, type ProgressionChord, voiceAnalysed } from '../../engine/progression';
 import { pick, type Rng, shuffle } from '../framework/rng';
 import type {
@@ -116,7 +116,7 @@ const playable = (k: KeyContext) => Math.abs(signatureCount(k)) <= 7;
 /** "the dominant (V)" for a choice of where it went. */
 function relationLabel(from: KeyContext, to: KeyContext): string {
   const r = keyRelation(from, to);
-  return r.numeral ? `${r.name} (${r.numeral})` : r.name;
+  return `${r.name} (${r.numeral})`;
 }
 
 const pivotId = (p: Pivot) => `${p.from.text}=${p.to.text}`;
@@ -158,7 +158,14 @@ function generateRelated(
     // Wrong answers: keys two or three accidentals away, and the parallel key (same tonic, not related).
     const far = [...allKeys('major'), ...allKeys('minor')].filter((k) => {
       const d = Math.abs(signatureCount(k) - signatureCount(from));
-      return !isCloselyRelated(from, k) && !sameKey(k, from) && d >= 2 && d <= 3;
+      // The parallel key is offered anyway (below), so not again from here.
+      return (
+        !isCloselyRelated(from, k) &&
+        !sameKey(k, from) &&
+        !sameKey(k, parallelKey(from)) &&
+        d >= 2 &&
+        d <= 3
+      );
     });
     const wrong = shuffle(rng, [parallelKey(from), ...shuffle(rng, far).slice(0, CHOICES - 2)]);
     const options = shuffle(rng, [to, ...wrong.slice(0, CHOICES - 1)]).map(keyOption);
@@ -247,10 +254,18 @@ function generateModulation(
   const related = closelyRelatedKeys(from).filter(
     (k) => !sameKey(k, to) && !sameChord.some((s) => sameKey(s, k)),
   );
-  const wrong = [...shuffle(rng, sameChord), ...shuffle(rng, related)].slice(0, CHOICES - 1);
-  const options = shuffle(rng, [to, ...wrong]).map(keyOption);
+  // One key per sound: d♯ minor and e♭ minor are the same key written two ways, so only one is offered.
+  const keys: KeyContext[] = [to];
+  for (const k of [...shuffle(rng, sameChord), ...shuffle(rng, related)]) {
+    if (keys.length < CHOICES && !keys.some((o) => sameSound(o, k))) keys.push(k);
+  }
+  const options = shuffle(rng, keys).map(keyOption);
   return { ...base, ask: 'newKey', options, answer: keyId(to) };
 }
+
+/** Enharmonically equal keys (D♯ minor and E♭ minor). */
+const sameSound = (a: KeyContext, b: KeyContext) =>
+  a.mode === b.mode && pitchClass(a.tonic) === pitchClass(b.tonic);
 
 /** The degree a key's tonic sits on in `from` (1 for the parallel key). */
 function degreeOf(from: KeyContext, k: KeyContext): number {
@@ -330,7 +345,7 @@ const playSteps = (d: ModulationData) => (d.voiced ?? []).map((c) => c.map(pitch
 /** Why the answer is right: the pivot and what confirms the new key. */
 function explain(d: ModulationData): string {
   const relation = keyRelation(d.from, d.to);
-  const where = `${formatKey(d.to)} is ${relation.name}${relation.numeral ? ` (${relation.numeral})` : ''} of ${formatKey(d.from)}${isCloselyRelated(d.from, d.to) ? ', a closely related key' : ''}.`;
+  const where = `${formatKey(d.to)} is ${relation.name} (${relation.numeral}) of ${formatKey(d.from)}${isCloselyRelated(d.from, d.to) ? ', a closely related key' : ''}.`;
   if (!d.pivot || !d.chords) return where;
   const after = d.chords.slice(d.chords.findIndex((c) => c.pivot) + 1);
   const dominant = after.find((c) => c.analysis.degree === 5 && c.analysis.applied === undefined);

@@ -1,5 +1,6 @@
 import { formatKey, isInKey, parseKeyId, sameKey } from '../../engine/key';
 import { isCloselyRelated } from '../../engine/modulation';
+import { pitchClass } from '../../engine/pitch';
 import { DRILLS } from '../drills';
 import { createRng } from '../framework/rng';
 import type { Mode, Question } from '../framework/types';
@@ -153,5 +154,26 @@ describe.each(DRILLS.filter((d) => d.generator.id === 'modulation').map((d) => [
         }
       }
     });
+
+    it('never offers the same option twice, nor two keys that sound the same (review of M6c)', () => {
+      for (const [t, tier] of drill.tiers.entries()) {
+        const params = tier.params as ModulationParams;
+        for (const mode of drill.modes) {
+          const rng = createRng(t + 101);
+          for (let i = 0; i < 100; i++) {
+            const q = gen.generate(rng, params, mode);
+            const ids = optionIds(q);
+            expect(new Set(ids).size, q.id).toBe(ids.length);
+            if (q.data.ask !== 'pivot') {
+              const sounds = ids.map((id) => {
+                const k = parseKeyId(id);
+                return `${String(pitchClass(k.tonic))} ${k.mode}`;
+              });
+              expect(new Set(sounds).size, q.id).toBe(sounds.length);
+            }
+          }
+        }
+      }
+    }, 30_000);
   },
 );

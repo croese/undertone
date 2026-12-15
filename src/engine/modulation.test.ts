@@ -83,6 +83,18 @@ describe('keyRelation', () => {
     });
     expect(keyRelation(C, key('E♭', 'major'))).toEqual({ numeral: '♭III', name: 'a distant key' });
   });
+
+  it('names a key by its degree, never as a secondary chord (review of M6c)', () => {
+    expect(keyRelation(C, key('D', 'major')).numeral).toBe('II');
+    expect(keyRelation(aMinor, key('A', 'major'))).toEqual({
+      numeral: 'I',
+      name: 'the parallel major',
+    });
+    expect(keyRelation(C, key('D♭', 'major')).numeral).toBe('♭II');
+    expect(keyRelation(C, key('E♭', 'minor')).numeral).toBe('♭iii');
+    expect(keyRelation(C, key('F♯', 'major')).numeral).toBe('♯IV');
+    expect(keyRelation(aMinor, key('G', 'major')).numeral).toBe('VII');
+  });
 });
 
 describe('pivotChords', () => {

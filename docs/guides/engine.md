@@ -129,14 +129,16 @@ progression of diatonic chords comes out as `voiceProgression` always voiced it.
 key label (`G:`, `f♯:`, minor in lower case; `keyLabel`/`parseKeyLabel` in `key.ts`) and puts the chords after
 it in that key. Each `ProgressionChord` carries its `key`. Right after a label, `vi=ii` is a pivot: the chord
 is parsed in both keys and must have the same pitch classes (so an enharmonic pivot such as `Ger+6=V7` reads
-too); the old reading is kept in `pivot`. `formatProgression(chords, start)` writes chords back as text with
-the labels and pivots, so removing a chord keeps the others in their keys. A progression that changes key
-labels its first chord too.
+too); spelled the same in both keys, it must have the same bass as well (`vi6=ii6`, not `vi=ii6`). The old
+reading is kept in `pivot`. `formatProgression(chords, start)` writes chords back as text with the labels and
+pivots, so removing a chord keeps the others in their keys; a pivot with no chord of its old key left before it
+loses its old reading (`A: ii V7 I`). A progression that changes key labels its first chord too.
 
 ### Modulation ([`modulation.ts`](../../src/engine/modulation.ts), M6c)
 `closelyRelatedKeys(key)` is book §22.3's five keys (the major and minor triads of the key, natural minor in
 minor). `keyRelation(from, to)` names the new key from the old one ("the dominant", "the relative minor", "a
-distant key") with its numeral. `chromaticMediants(root, quality)` gives §22.7's four triads a 3rd away.
+distant key") with its numeral: the new tonic's degree in the old key, ♭ or ♯ when it is altered, cased by
+the new key's mode (D from C is II, A major from A minor is I; never a secondary-chord numeral such as V/V). `chromaticMediants(root, quality)` gives §22.7's four triads a 3rd away.
 `pivotChords(from, to)` lists every chord with a name in both keys, built from the new key's palette (plus
 V+ and vii°7) and read in the old key, respelled where a chord can be (a diminished seventh has four
 spellings, an augmented triad three, V7 ↔ Ger+6). Each is `diatonic`, `chromatic` (borrowed, secondary or N

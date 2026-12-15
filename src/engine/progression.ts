@@ -12,7 +12,7 @@
  */
 import type { ChordId } from './chord';
 import { formatKey, type KeyContext, keyLabel, parseKeyLabel, sameKey } from './key';
-import { type Pitch, type PitchName, pitchClass, samePitchName } from './pitch';
+import { formatPitchName, type Pitch, type PitchName, pitchClass, samePitchName } from './pitch';
 import {
   diatonicChord,
   parseRoman,
@@ -258,6 +258,20 @@ export function parseProgression(text: string, key: KeyContext): ParsedProgressi
           index,
         };
       }
+      // Spelled the same in both keys, it is the same chord, so it has the same bass: "vi=ii6" is two
+      // inversions. An enharmonic pivot (Ger+6=V7) keeps its own spellings, and is checked by sound only.
+      const names = (c: ChordId) =>
+        c.tones
+          .map((t) => `${t.letter}${String(t.accidental)}`)
+          .sort()
+          .join(',');
+      if (names(old) === names(chord) && !samePitchName(old.bass, chord.bass)) {
+        return {
+          ok: false,
+          error: `"${written}": ${oldText} has ${formatPitchName(old.bass)} in the bass, but ${numeral} has ${formatPitchName(chord.bass)}. A pivot is one chord, so write the same inversion in both keys.`,
+          index,
+        };
+      }
       pivot = { key: changedFrom, text: oldText, analysis: oldAnalysis, chord: old };
     }
     changedFrom = null;
@@ -280,8 +294,9 @@ export function parseProgression(text: string, key: KeyContext): ParsedProgressi
 
 /**
  * Writes chords back as text `parseProgression` reads in `start`: a key label where the key changes (and
- * on the first chord, when the key changes later), a pivot as old=new, a length after a colon. Removing a chord from a parsed progression and writing it out
- * keeps every other chord in its key.
+ * on the first chord, when the key changes later), a pivot as old=new, a length after a colon. Removing a
+ * chord from a parsed progression and writing it out keeps every other chord in its key; a pivot with no
+ * chord of its old key left before it loses its old reading ("A: ii V7 I").
  */
 export function formatProgression(
   chords: readonly Pick<ProgressionChord, 'text' | 'beats' | 'key' | 'pivot'>[],
@@ -294,7 +309,12 @@ export function formatProgression(
   for (const [i, c] of chords.entries()) {
     const changed = !sameKey(c.key, current);
     if (changed || (i === 0 && labelFirst)) out.push(keyLabel(c.key));
-    const numeral = changed && c.pivot ? `${c.pivot.text}=${c.text}` : c.text;
+    // A pivot keeps its old reading only while a chord of the old key is still before it; with none left,
+    // the old key would be named nowhere and the label "vi=" could not be read.
+    const before = chords[i - 1];
+    const keepsPivot =
+      changed && c.pivot !== undefined && before !== undefined && sameKey(before.key, c.pivot.key);
+    const numeral = keepsPivot && c.pivot ? `${c.pivot.text}=${c.text}` : c.text;
     out.push(c.beats === 1 ? numeral : `${numeral}:${String(c.beats)}`);
     current = c.key;
   }
