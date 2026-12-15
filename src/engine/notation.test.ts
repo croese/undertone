@@ -89,6 +89,17 @@ describe('displayed accidentals', () => {
     expect(displayedAccidentals([p('C♯4'), p('F𝄪4')], key('g♯', 'minor'))).toEqual([null, '𝄪']);
   });
 
+  it('shows a courtesy accidental after the same line or space was altered in the chord before (M6c)', () => {
+    const aMinor = key('A', 'minor');
+    expect(displayedAccidentals([p('G2')], aMinor, [p('G♯2')])).toEqual(['♮']);
+    expect(displayedAccidentals([p('F2')], aMinor, [p('F♯2'), p('A3')])).toEqual(['♮']);
+    // Another octave isn't the same line or space; the same accidental again needs nothing new.
+    expect(displayedAccidentals([p('G3')], aMinor, [p('G♯2')])).toEqual([null]);
+    expect(displayedAccidentals([p('G♯2')], aMinor, [p('G♯2')])).toEqual(['♯']);
+    const inBflat = key('B♭', 'major');
+    expect(displayedAccidentals([p('B♭3')], inBflat, [p('B3')])).toEqual(['♭']);
+  });
+
   it('shows every accidental with no key', () => {
     expect(displayedAccidentals([p('E♭4'), p('G4'), p('C𝄫5')])).toEqual(['♭', null, '𝄫']);
   });

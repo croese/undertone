@@ -77,9 +77,10 @@ function makeNote(
   clef: Clef,
   model: StaffModel,
   colours: Colours,
+  previous: readonly Pitch[],
 ): Note {
   if (notes.length === 0) return new GhostNote({ duration: 'w' });
-  return makeStaveNote(notes, clef, model, colours);
+  return makeStaveNote(notes, clef, model, colours, previous);
 }
 
 /** A note or chord (at least one note), as a whole note unless a duration is given. */
@@ -88,6 +89,7 @@ function makeStaveNote(
   clef: Clef,
   model: StaffModel,
   colours: Colours,
+  previous: readonly Pitch[],
   duration?: { value: string; dots: number },
 ): StaveNote {
   const sorted = sortForStaff(notes.map((n) => n.pitch));
@@ -100,7 +102,8 @@ function makeStaveNote(
   });
   // VexFlow draws ledger lines grey by default, which disappears on the dark theme.
   note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
-  displayedAccidentals(sorted, model.keySignature).forEach((symbol, index) => {
+  // `previous`: the column before, so a note returning to the signature after an altered one shows ♮.
+  displayedAccidentals(sorted, model.keySignature, previous).forEach((symbol, index) => {
     if (symbol) note.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), index);
   });
   ordered.forEach((n, index) => {
@@ -128,6 +131,7 @@ function makeRhythmNote(
   clef: Clef,
   model: StaffModel,
   colours: Colours,
+  previous: readonly Pitch[],
 ): Note {
   const d = column.duration ?? QUARTER;
   const rhythmOnly = model.rhythm?.rhythmOnly === true;
@@ -148,7 +152,7 @@ function makeRhythmNote(
     });
     if (column.mark) styleAll(note, colours.marks[column.mark]);
   } else {
-    note = makeStaveNote(notes, clef, model, colours, d);
+    note = makeStaveNote(notes, clef, model, colours, previous, d);
   }
   for (let i = 0; i < d.dots; i++) Dot.buildAndAttach([note], { all: true });
   return note;
@@ -224,11 +228,12 @@ export function renderStaff(
 
   /** Per staff: every column's note, and the tickables with bar lines between bars. */
   const parts = clefs.map((clef) => {
-    const notes = columns.map((column) => {
+    const notes = columns.map((column, i) => {
       const part = partFor(column, clef, grand);
+      const previous = (columns[i - 1]?.notes ?? []).map((n) => n.pitch);
       return rhythmic
-        ? makeRhythmNote(column, part, clef, model, colours)
-        : makeNote(part, clef, model, colours);
+        ? makeRhythmNote(column, part, clef, model, colours, previous)
+        : makeNote(part, clef, model, colours, previous);
     });
     const tickables: Note[] = [];
     notes.forEach((n, i) => {

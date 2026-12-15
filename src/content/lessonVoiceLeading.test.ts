@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { parseColumns } from '../ui/components/Lesson/notesText';
 import { type Pitch, pitchToMidi } from '../engine/pitch';
 import { augmentedSeconds, parallelPerfects } from '../engine/voicing';
+import { key } from '../engine/key';
+import { displayedAccidentals } from '../engine/notation';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
 const lessons: Record<string, string> = Object.fromEntries(
@@ -99,6 +101,16 @@ describe('tendency tones in the chromatic lesson examples (review of M6b)', () =
     const v = from.findIndex((p) => p.letter === 'C' && p.accidental === -1);
     expect(v).toBeGreaterThan(0);
     expect(moves(cols, 1)[v]).toBe(-1);
+  });
+
+  it('the lament bass in 21.7 shows ♮ where G and F come back after G♯ and F♯ (M6c)', () => {
+    const cols = exampleWith('falls by half steps');
+    const signs = cols.map((col, i) => {
+      const bass = col[0] as Pitch;
+      return displayedAccidentals([bass], key('A', 'minor'), cols[i - 1] ?? [])[0];
+    });
+    // A2 G♯2 G2 F♯2 F2 E2 E2 A2
+    expect(signs.slice(0, 6)).toEqual([null, '♯', '♮', '♯', '♮', null]);
   });
 
   it('the lament bass in 21.7 falls by half steps from 1̂ to 5̂', () => {

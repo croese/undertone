@@ -53,15 +53,20 @@ export function clefRange(clef: Clef): [Pitch, Pitch] {
 /**
  * The accidental to print before each note, or null. A note shows an accidental when it differs from the
  * key signature for its letter (a natural sign if the key would alter it). One chord = one moment, so
- * each note is judged on its own (no carrying through a measure yet; that arrives with rhythm in M5).
+ * each note is judged on its own, with one courtesy rule (M6c): when the chord before (`previous`) had
+ * the same line or space with another accidental, the note shows its own, so G♯2 then G2 prints G♮2.
  */
 export function displayedAccidentals(
   pitches: readonly Pitch[],
   key?: KeyContext,
+  previous: readonly Pitch[] = [],
 ): (string | null)[] {
   const count = key ? signatureCount(key) : 0;
   return pitches.map((p) => {
-    if (p.accidental === signatureAccidental(count, p.letter)) return null;
+    const altered = previous.some(
+      (q) => q.letter === p.letter && q.octave === p.octave && q.accidental !== p.accidental,
+    );
+    if (p.accidental === signatureAccidental(count, p.letter) && !altered) return null;
     return p.accidental === 0 ? '♮' : accidentalSymbol(p.accidental);
   });
 }

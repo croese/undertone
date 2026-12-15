@@ -460,7 +460,8 @@ updated guides (§10b), and a pull request (§10a).
 - M6c (from the re-review of M6b): `displayedAccidentals` (`engine/notation.ts`) judges each chord on its own, so
   a note that returns to the key signature after an altered note on the same line or space gets no ♮ (lesson
   21.7: G♯2 then G2, F♯2 then F2 in the bass). Show a ♮ (a courtesy accidental is fine) when the previous chord
-  altered that line or space, at least in lesson examples and widgets. Test it with the 21.7 example.
+  altered that line or space, at least in lesson examples and widgets. Test it with the 21.7 example. *Done in
+  M6c (on every staff: `displayedAccidentals` takes the column before).*
 
 ### M7 — Voice-leading checker (Ch. 26–30)
 - Extend StaffEntry to 4-part SATB on a grand staff (mouse + "play a chord on KeyStep → assign voices by register").
