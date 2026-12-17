@@ -24,6 +24,8 @@ const CF: Record<string, [string, string, CpExercise['mode']['mode']]> = {
   'fux-d': ['D4 F4 E4 D4 G4 F4 A4 G4 F4 E4 D4', 'D', 'dorian'],
   'fux-c': ['C4 E4 F4 G4 E4 A4 G4 E4 F4 E4 D4 C4', 'C', 'ionian'],
   'fux-a': ['A3 C4 B3 D4 C4 E4 F4 E4 D4 C4 B3 A3', 'A', 'aeolian'],
+  'fux-g': ['G3 C4 B3 G3 C4 E4 D4 G4 E4 C4 D4 B3 A3 G3', 'G', 'mixolydian'],
+  'd-minor': ['D4 E4 F4 D4 G4 F4 B♭4 A4 F4 E4 D4', 'D', 'minor'],
   'fux-f': ['F3 G3 A3 F3 D3 E3 F3 C4 A3 F3 G3 F3', 'F', 'lydian'],
   'c-major': ['C4 E4 D4 F4 E4 A4 G4 E4 D4 C4', 'C', 'major'],
   'e-minor': ['E4 G4 F♯4 A4 G4 B4 A4 F♯4 E4', 'E', 'minor'],
@@ -200,10 +202,73 @@ describe('third species (book §30.4)', () => {
     expect(rules(c, leapt)).toContain('cpWeakDissonance');
   });
 
+  it('accepts a dissonant neighbour tone, but not in second species', () => {
+    // Lesson 30.6, bar 7: C5–B4–C5 over the A4 of Fux's D dorian c.f. (B4 a dissonant 9th), then D5 passing on
+    // to E5 over G4.
+    const c: CpExercise = {
+      cf: ps('A4 G4 A4'),
+      mode: ex('fux-d', 3).mode,
+      species: 3,
+      cfAbove: false,
+    };
+    const line = [...ps('C5 B4 C5 D5 E5'), null, null, null, null];
+    expect(rules(c, line)).not.toContain('cpWeakDissonance');
+    // Leaving the neighbour by leap instead.
+    const leapt = [...ps('C5 B4 D5 C5 E5'), null, null, null, null];
+    expect(rules(c, leapt)).toContain('cpWeakDissonance');
+    // Second species allows passing tones only.
+    expect(rules({ ...c, species: 2 }, [...ps('C5 B4 C5'), null, null])).toContain(
+      'cpWeakDissonance',
+    );
+  });
+
   it('wants 4̂–5̂–6̂–7̂ or the cambiata in the bar before the last', () => {
     const e = ex('fux-a', 3);
     const good = solve(e);
     expect(checkCounterpoint(e, good)).toEqual([]);
+  });
+
+  describe('below the c.f.: 7̂–5̂–6̂–7̂ with the raised leading tone', () => {
+    const name = (p: Pitch | null | undefined) => (p ? formatPitchName(p) : '');
+    it.each(['fux-d', 'fux-g', 'fux-a', 'd-minor', 'e-minor', 'g-minor'])('%s', (id) => {
+      const e = ex(id, 3, true);
+      const lt = formatPitchName(leadingTone(e.mode));
+      const natural7 = lt.slice(0, 1);
+      const penult = 4 * (e.cf.length - 2);
+      for (const seed of [1, 2, 3, 4, 5]) {
+        const line = solve(e, seed);
+        expect(checkCounterpoint(e, line)).toEqual([]);
+        // The raised 7th on the first quarter and the last; the natural 7th nowhere in the bar.
+        const bar = line.slice(penult, penult + 4).map(name);
+        expect(bar[0]).toBe(lt);
+        expect(bar[3]).toBe(lt);
+        expect(bar).not.toContain(natural7);
+      }
+      // ♯7̂ on the first quarter, coming back on the last, is no longer "should rise to the final"; leaving it
+      // for good still is.
+      const line = solve(e);
+      expect(rules(e, line)).not.toContain('cpForeign');
+      const waiting = line.map((p, i) => (i === penult + 3 ? null : p));
+      expect(rules(e, waiting)).not.toContain('cpForeign');
+      const away = line.map((p, i) => (i === penult + 3 ? (line[penult + 1] as Pitch) : p));
+      expect(
+        checkCounterpoint(e, away).some((v) => v.rule === 'cpForeign' && v.slots[0] === penult),
+      ).toBe(true);
+    });
+
+    it('flags ♮6̂–♯7̂ in aeolian and minor, and says to raise the 6th', () => {
+      for (const id of ['fux-a', 'g-minor']) {
+        const e = ex(id, 3, true);
+        const penult = 4 * (e.cf.length - 2);
+        const line = solve(e);
+        const sixth = line[penult + 2] as Pitch;
+        const lowered = line.map((p, i) =>
+          i === penult + 2 ? { ...sixth, accidental: sixth.accidental - 1 } : p,
+        );
+        const leap = checkCounterpoint(e, lowered).find((v) => v.rule === 'cpLeap');
+        expect(leap?.message).toMatch(/raise the 6th too/);
+      }
+    });
   });
 });
 

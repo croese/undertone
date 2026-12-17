@@ -246,9 +246,10 @@ raises (none in phrygian), `allowedNotes` the mode's notes and its raised 6th an
 
 `checkCounterpoint(exercise, line)` reads a complete or partial line (a rule waits for the notes it needs) against
 book §30.2–30.5: the start and end, the cadence formula for each species, consonance on strong beats, passing
-tones, neighbours and the cambiata on weak ones, suspensions in fourth species, parallel and direct perfect
-consonances, 5ths or octaves on successive downbeats, runs of 3rds and 6ths, leaps, repeated notes, outlined
-tritones and notes outside the mode. Each finding is an error or a warning (`CP_RULES`), with the slots to mark
+tones on weak ones (in third species also neighbours and the cambiata), suspensions in fourth species, parallel
+and direct perfect consonances across each barline, 5ths or octaves on successive downbeats (second species, with
+the book's exception for a leap of a 4th), runs of 3rds and 6ths, leaps, repeated notes, outlined tritones and
+notes outside the mode (the raised 6th and 7th where a cadence needs them). Each finding is an error or a warning (`CP_RULES`), with the slots to mark
 and a message. `solveCounterpoint` finds a line with no findings by depth-first search, steps before leaps, in a
 random order, restarting when a search runs long; `counterpointSound` plays both parts with ties held;
 `cpStaffLines` gives the two parts as staff lines (the upper first, clefs by register, each written note with its

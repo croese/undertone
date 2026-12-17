@@ -279,7 +279,7 @@ export const CP_RULES: Record<CpRuleId, CpRule> = {
   cpDissonance: { severity: 'error', name: 'Dissonance on a strong beat', section: '30.2' },
   cpWeakDissonance: {
     severity: 'error',
-    name: 'Dissonance that isn’t a passing tone',
+    name: 'Weak-beat dissonance that isn’t allowed',
     section: '30.3',
   },
   cpSuspension: {
@@ -391,6 +391,15 @@ export function checkCounterpoint(ex: CpExercise, line: CpLine): CpViolation[] {
     const is7 = !!raised7 && samePitchName(raised7, p);
     const is6 = !!raised6 && samePitchName(raised6, p);
     const next = at(e.slot + 1);
+    // Third species may turn away from the raised 7th and come back to it on the bar's last quarter (the 7̂–5̂–6̂–7̂
+    // cadence below the c.f.); it rises from there. Until that quarter is written, it waits.
+    const back = at(e.slot + 3);
+    const returns =
+      raised7 !== null &&
+      ex.species === 3 &&
+      e.beat === 0 &&
+      e.slot + 3 < last &&
+      (back === null || samePitchName(raised7, back));
     if (!isOwn && !is7 && !is6) {
       add(
         'cpForeign',
@@ -405,12 +414,12 @@ export function checkCounterpoint(ex: CpExercise, line: CpLine): CpViolation[] {
         [e.slot],
         `${fmt(p)} in ${barName(e.bar)} is the raised ${is7 ? 'leading tone' : '6th'}: in ${modeLabel(ex.mode)} it belongs to the cadence, the last two bars. Elsewhere use ${formatPitchName({ ...p, accidental: p.accidental - 1 })}.`,
       );
-    } else if (next && is7 && degreeOf(ex.mode, next) !== 1) {
+    } else if (next && is7 && !returns && degreeOf(ex.mode, next) !== 1) {
       add(
         'cpForeign',
         e.bar,
         [e.slot, e.slot + 1],
-        `The raised leading tone ${fmt(p)} (${barName(e.bar)}) should rise to the final; it goes to ${fmt(next)}.`,
+        `The raised leading tone ${fmt(p)} (${barName(e.bar)}) should rise to the final${ex.species === 3 ? ' (or, from the bar’s first quarter, come back to it on the last)' : ''}; it goes to ${fmt(next)}.`,
       );
     } else if (next && is6 && !(raised7 && samePitchName(raised7, next))) {
       add(
@@ -468,8 +477,9 @@ export function checkCounterpoint(ex: CpExercise, line: CpLine): CpViolation[] {
       );
   }
 
-  // Weak beats (second and third species): a dissonance must be a passing tone, or in third species the
-  // cambiata's second note.
+  // Weak beats (second and third species): a dissonance must be a passing tone, or in third species a neighbour
+  // tone or the cambiata's second note. The book (§30.4) names only passing tones and the cambiata; lesson 30.4
+  // teaches the neighbour too, as most texts do (DECISIONS "M7c decisions").
   if (ex.species === 2 || ex.species === 3) {
     slots.forEach((e, k) => {
       if (!e.pitch || e.beat === 0 || e.slot === null) return;
@@ -483,6 +493,12 @@ export function checkCounterpoint(ex: CpExercise, line: CpLine): CpViolation[] {
         isStep(e.pitch, next) &&
         motion(prev, e.pitch) === motion(e.pitch, next);
       if (passing) return;
+      const neighbour =
+        ex.species === 3 &&
+        isStep(prev, e.pitch) &&
+        pitchToMidi(prev) === pitchToMidi(next) &&
+        prev.letter === next.letter;
+      if (neighbour) return;
       if (ex.species === 3 && e.beat === 1) {
         const third = slots[k + 2]?.pitch;
         const leapDown = (a: Pitch, b: Pitch) =>
@@ -501,7 +517,7 @@ export function checkCounterpoint(ex: CpExercise, line: CpLine): CpViolation[] {
         'cpWeakDissonance',
         e.bar,
         [e.slot],
-        `${against(e)} in ${barName(e.bar)} is a ${name(i)}, a dissonance that isn't a passing tone: approach it and leave it by step, in the same direction${ex.species === 3 ? ' (or make it the second note of a cambiata)' : ''}.`,
+        `${against(e)} in ${barName(e.bar)} is a ${name(i)}, ${ex.species === 3 ? "a dissonance that isn't a passing or neighbour tone: approach it by step and leave it by step, going on in the same direction or back to the note before (or make it the second note of a cambiata)" : "a dissonance that isn't a passing tone: approach it and leave it by step, in the same direction"}.`,
       );
     });
   }
@@ -630,7 +646,7 @@ export function checkCounterpoint(ex: CpExercise, line: CpLine): CpViolation[] {
         'cpLeap',
         bar,
         [s - 1, s],
-        `The counterpoint moves a ${name(i)} ${motion(a, b) > 0 ? 'up' : 'down'}, ${fmt(a)}–${fmt(b)} (${barName(bar)}). Leap only by a 3rd, a perfect 4th or 5th, a rising minor 6th or an octave.`,
+        `The counterpoint moves a ${name(i)} ${motion(a, b) > 0 ? 'up' : 'down'}, ${fmt(a)}–${fmt(b)} (${barName(bar)}). Leap only by a 3rd, a perfect 4th or 5th, a rising minor 6th or an octave.${raised6 && raised7 && samePitchName(raised7, b) && degreeOf(ex.mode, a) === 6 && i.quality === 'A' ? ` On the way up to ${formatPitchName(raised7)}, raise the 6th too: ${formatPitchName(raised6)}.` : ''}`,
       );
     }
     const c = at(s + 1);
@@ -843,6 +859,14 @@ export function solveCounterpoint(
     if (pitchToMidi(prev) === pitchToMidi(p) && prev.letter === p.letter) return false;
     return allowedMove(prev, p);
   };
+  // Third species below the c.f. starts the bar before the last on 7̂ (7̂–5̂–6̂–7̂) and must end it on the raised
+  // 7th: start on the raised 7th too, so the bar doesn't have both forms.
+  const { own, raised7 } = prepared(ex);
+  const natural7 = own[6];
+  const avoid =
+    ex.species === 3 && ex.cfAbove && raised7 && natural7
+      ? { slot: 4 * (bars - 2), note: natural7 }
+      : null;
   for (const strict of [true, false]) {
     for (let attempt = 0; attempt < tries; attempt++) {
       let nodes = 0;
@@ -856,6 +880,7 @@ export function solveCounterpoint(
         const order = candidates
           .filter((p) => {
             const m = pitchToMidi(p);
+            if (avoid?.slot === k && samePitchName(avoid.note, p)) return false;
             return Math.max(high, m) - Math.min(low, m) <= 16 && Math.abs(m - cf) <= 19;
           })
           .map((p) => ({

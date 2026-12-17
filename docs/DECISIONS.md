@@ -4,6 +4,40 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M7c review fixes
+
+From the user's review of PR 18. The book's pages were read again for this (§30.3–30.5).
+- **Third species allows a dissonant neighbour tone** on a weak beat: approached by step and left by step back to
+  the note before (C5–B4–C5 over A4, as in lesson 30.6's florid example, bar 7). The book (§30.4) names only
+  passing tones and the cambiata, but lesson 30.4 teaches the neighbour, as most counterpoint texts do. Second
+  species still allows passing tones only (§30.3 rule 3). The rule is now named "Weak-beat dissonance that isn't
+  allowed", and its message says which kinds each species allows.
+- **The 7̂–5̂–6̂–7̂ cadence below the c.f. uses the raised 7th on both quarters.** A raised 7th on the bar's first
+  quarter may turn away and come back on its last quarter (third species only) instead of rising at once to the
+  final. The solver now never puts the natural 7th there, so a model answer doesn't have ♮7̂ and ♯7̂ in one bar.
+  **♭6̂–♯7̂ stays an error** (an augmented 2nd, a leap the line may not make): in aeolian and minor the formula
+  takes the raised 6th (A aeolian: G♯–E–F♯–G♯–A), which was already allowed, and the leap's message now says to
+  raise the 6th. In dorian and mixolydian 6̂ is already a whole step below ♯7̂. *Alt:* allow the augmented 2nd at
+  this cadence; rejected, no rule of the chapter allows an augmented melodic interval, and nothing needs it.
+- **Lesson 30.2's "below the c.f." sentence was wrong.** Every c.f. here ends 2̂–1̂, so the counterpoint has the
+  leading tone both above and below; only the intervals change (6th to octave above; 3rd to unison, or 10th to
+  octave, below).
+- **Third species: no check of 5ths and octaves on successive downbeats; the lesson changed.** The book's §30.4
+  has no such rule, only the one for every species: a perfect consonance on a downbeat is approached by contrary
+  motion (from the last quarter before it), which the checker applies. Lesson 30.4 said parallels apply "from
+  strong beat to strong beat"; it now says what the book and checker do. *Alt:* check them as in second species;
+  not in the book, and three quarters between downbeats break them up more than one half note does.
+- **Second species keeps its exception; the lesson states it.** §30.3 rule 5: avoid 8ves on consecutive downbeats,
+  and 5ths "unless there is the leap of a 4th" after the first. The checker already allowed 5ths after a leap of a
+  4th or more; lesson 30.3's rule 4 now says so.
+- **Fourth species: no parallels check.** §30.5 says nothing about 5ths or octaves, on the weak beats or
+  otherwise: a consonant tied note is a syncopation that "can be left in any manner". Lesson 30.5's example keeps
+  its 6–5, 6–5 (C5 over F4, then B4 over E4, on the weak beats of bars 2 and 3). Other texts differ on 5ths on
+  successive weak beats behind a chain of syncopations; if a stricter rule is wanted, it would be a new check
+  (and the lesson's example would change). *Alt:* a warning for 5ths or 8ves on successive weak beats.
+
+---
+
 ## 2026-12-17 · M7c decisions (species counterpoint; follow-ups from the M7a/M7b reviews)
 
 Asked and decided by the user (§10b):
