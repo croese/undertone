@@ -95,6 +95,7 @@ From the user's review of PR 16:
   below, they're a 4th.
 - **Lesson 27.1** no longer says the checker warns about V⁴₃–I⁶'s unequal 5ths: it checks d5→P5 only with the
   bass (the rule is unchanged).
+- **Lesson 27.1's V⁴₃ example** names the B–F pair as alto and soprano (it said tenor).
 - **Lesson 26.10's** wrong ii⁶ has its 5th only above its root, and the fixed one is really revoiced (A below
   both D's).
 - **The leading tone may fall a chromatic half step to the next chord's 7th** (V7/V–V7, V⁶₅/V–V⁴₂): the line
