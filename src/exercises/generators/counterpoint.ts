@@ -268,7 +268,7 @@ function plantOne(
 
 /**
  * Model solutions, `POOL` per exercise, each found from its own fixed seed and kept once found: a third-species
- * line takes ~100 ms to find, and questions draw from these (the planted error still varies). Fixed seeds keep a
+ * line takes a few ms to find, now and then half a second, and questions draw from these (the planted error still varies). Fixed seeds keep a
  * question the same for the same seed, whichever solutions were found before.
  */
 const POOL = 4;

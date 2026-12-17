@@ -45,9 +45,12 @@ Made while building species counterpoint (not asked; reversible):
   note above the c.f., its lowest below it.
 - **The two-part staff draws each bar as its own stave**, sized by its busiest part and stretched to fill; a staff
   too long for its box scrolls sideways. Formatting each part as one long voice gave the last bar half the width.
-- **Model solutions are found by a search** (depth-first with random restarts, ~1–140 ms) and kept, four per
-  exercise, each from its own fixed seed, so a seed still always gives the same question. The drills' smoke test
-  has a 30 s budget for the first third-species solutions.
+- **Model solutions are found by a search** (depth-first with random restarts) and kept, four per exercise, each
+  from its own fixed seed, so a seed still always gives the same question. Search times have a long tail, so a
+  search restarts early (after 300 nodes, up to 40 tries), and a note that breaks a rule on its own (a strong-beat
+  dissonance, a repeated note, a leap) is ruled out before the full check: over every c.f., species and side the
+  median is 3 ms and the slowest 0.6 s (it was 2.6 s). The drills' smoke test keeps a 30 s budget per drill
+  (third species takes ~5 s alone; the pre-push run, all files at once, went past an earlier 30 s).
 - **Placement**: chapter 30 has one question per lesson (`ONE_QUESTION`), 130 questions in all (the budget is
   135). Its "find the error" questions are multiple choice, so counterpoint counts for placement.
 

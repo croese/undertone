@@ -818,17 +818,31 @@ export function cpCandidates(ex: CpExercise): Pitch[] {
  * A correct counterpoint, found by a depth-first search slot by slot: each note kept only if the line so far
  * breaks no rule (and, while `strict`, has no warnings), steps tried before leaps in an order `random` shuffles.
  * The line keeps within a 10th, and within a 12th of the c.f. A search that runs too long starts over with a new
- * order (random restarts find a line far sooner than one search backtracking all the way); after `tries`
- * strict restarts, warnings are allowed. Null when every try gives up.
+ * order (search times have a long tail: many short searches find a line far sooner than one search
+ * backtracking all the way; 300 nodes and 40 tries keep the slowest exercise near 0.6 s); after `tries` strict
+ * restarts, warnings are allowed. Null when every try gives up.
  */
 export function solveCounterpoint(
   ex: CpExercise,
   random: () => number,
-  { tries = 12, budget = 1500 }: { tries?: number; budget?: number } = {},
+  { tries = 40, budget = 300 }: { tries?: number; budget?: number } = {},
 ): Pitch[] | null {
   const n = slotCount(ex.species, ex.cf.length);
   const candidates = cpCandidates(ex);
   const rhythm = prepared(ex).rhythm.filter((e) => e.slot !== null);
+  const bars = ex.cf.length;
+  // Errors that a note makes on its own, against the note before it and the c.f. (as checkCounterpoint judges
+  // them: a strong-beat dissonance, a repeated note, a leap that isn't allowed). Ruling these out first spares
+  // most of the full checks and finds the same line.
+  const local = (k: number, p: Pitch, prev: Pitch | null | undefined): boolean => {
+    const e = rhythm[k];
+    if (!e) return true;
+    const strong = ex.species === 4 ? e.beat === 2 || e.bar === bars - 1 : e.beat === 0;
+    if (strong && !isConsonant(intervalBetween(p, ex.cf[e.bar] as Pitch))) return false;
+    if (!prev) return true;
+    if (pitchToMidi(prev) === pitchToMidi(p) && prev.letter === p.letter) return false;
+    return allowedMove(prev, p);
+  };
   for (const strict of [true, false]) {
     for (let attempt = 0; attempt < tries; attempt++) {
       let nodes = 0;
@@ -850,6 +864,7 @@ export function solveCounterpoint(
           }))
           .sort((x, y) => x.w - y.w);
         for (const { p } of order) {
+          if (!local(k, p, prev)) continue;
           line[k] = p;
           if (ok()) {
             const m = pitchToMidi(p);
