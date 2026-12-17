@@ -16,7 +16,7 @@ Asked and decided by the user (§10b):
 - **Original examples, not Bach excerpts.** Lesson 28.1 names the chorales the book shows; every example is
   written for the point it makes and passes the checker. *Alt:* hand-encoded chorale excerpts (transcription
   risk, and real Bach sometimes breaks the checker's rules).
-- **The placement test's budget goes to 135 questions**, with one question per lesson in chapters 28–29 (127 now).
+- **The placement test's budget goes to 135 questions**, with one question per lesson in chapters 28–29 (124 now).
   *Alt:* one question per chapter for 28–29 (coarser placement); leave 28–29 out of placement.
 
 Settled while building it (not asked):
