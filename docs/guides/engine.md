@@ -255,6 +255,27 @@ random order, restarting when a search runs long; `counterpointSound` plays both
 `cpStaffLines` gives the two parts as staff lines (the upper first, clefs by register, each written note with its
 slot), and `spellInMode` spells a played key as a note of the mode.
 
+### Invention expositions and fugal answers ([`fugue.ts`](../../src/engine/fugue.ts), M7d)
+Melodies here have rhythm: a `MelodyNote` is a pitch (or `null`, a rest) with a `Duration` and an optional tie,
+written as text like `r/16 C5/16 D5/8. E5/q~ E5/8` (`parseMelody`, `formatMelody`).
+
+`fugueAnswer(subject, key)` answers a fugue subject (book §30.8). A real answer is every note a perfect 5th up
+(`realAnswer`). A tonal answer changes the subject's **head**: the opening notes on 1̂ and 5̂ (the key's own,
+not chromatic ones), with any step-neighbours that come back (C–B–C), up to the first other note. Each 5̂ in the
+head goes up a 4th instead, to 1̂; everything else goes up a 5th, so after the head the answer is in the dominant,
+accidentals and all (in C minor, B♮ → F♯ and A♭ → E♭). It returns the notes, `tonal`, the `changed` indices and
+where the head ends. Neither the book nor Wikipedia spells the head out beyond the first notes; this is the usual
+textbook rule (DECISIONS "M7d decisions").
+
+`inventionExposition(theme, key, options)` lays out the book's four-bar plan (§30.7) from a one-bar theme and the
+note it lands on: the theme in the upper voice (I), in the lower an octave down (I), both again a 5th up along
+the scale (V), then the tonic with 3̂ a 10th above. The voice without the theme holds the note its statement
+landed on. The book's adjustments are `options`: `landing` puts the bass on 5̂ at bar 3 and on 1̂ at bar 5
+(nearest to where the theme landed), and `raised` uses ↑6̂ and ↑7̂ in the statements over V in minor. Each change
+is listed in `adjustments` (bar, voice, note indices, from and to). Octave moves are exact; moves by a 5th take
+each letter's accidental from the scale. `melodyStaffLine`, `melodyClef` and `melodySound` put a melody on a
+staff and on the audio clock.
+
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
 1. If the notes form a chord, spell them as that chord.

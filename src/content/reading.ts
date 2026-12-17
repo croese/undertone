@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -370,6 +370,12 @@ export const READING = {
     omtCp('2.06%3A_Fifth-Species_Counterpoint', 'Fifth-Species Counterpoint'),
     omtCp('2.08%3A_16th-Century_Contrapuntal_Style', '16th-Century Contrapuntal Style'),
   ],
+  // Imitation, the invention's way of passing a theme between voices, and the fugal exposition it resembles.
+  inventionExpositions: [
+    omtCp('2.08%3A_16th-Century_Contrapuntal_Style', '16th-Century Contrapuntal Style'),
+    omtCp('2.09%3A_High_Baroque_Fugal_Exposition', 'High Baroque Fugal Exposition'),
+  ],
+  fugueAnalysis: [omtCp('2.09%3A_High_Baroque_Fugal_Exposition', 'High Baroque Fugal Exposition')],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

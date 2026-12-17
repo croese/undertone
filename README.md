@@ -31,6 +31,16 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 7, part 4)
+
+- **Invention expositions** (_Course_ → Chapter 30 → Invention expositions): pick a theme and hear the four-bar
+  I–I–V–V–I plan built from it. Turn off "Bass lands on 5̂, then 1̂" or, in a minor key, "Raised 6th and 7th
+  under V" to hear what each adjustment fixes.
+- **Fugue analysis** (the next lesson): subjects with their answers, the notes a tonal answer changes marked, and
+  the opening of Bach's C minor fugue. In "Your turn", work the answer out, then press "Show the answer".
+- **Fugue answers** (_Drills_ → Chapter 30): real or tonal, by eye or by ear, or write the answer yourself. The
+  subjects move to keys up to three or four sharps or flats.
+
 ## What to try (milestone 7, part 3)
 
 - **Species counterpoint** (_Sandbox_ → Counterpoint): choose a cantus firmus (Fux's, or one in a major or minor

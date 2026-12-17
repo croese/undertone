@@ -20,6 +20,7 @@ import { rhythmHearingGenerator } from './generators/rhythmHearing';
 import { rhythmTapGenerator } from './generators/rhythmTap';
 import { rhythmWriteGenerator } from './generators/rhythmWrite';
 import { figuredBassGenerator } from './generators/figuredBass';
+import { fugueGenerator } from './generators/fugue';
 import { functionGenerator } from './generators/harmonicFunction';
 import { progressionGenerator } from './generators/progression';
 import { romanGenerator } from './generators/roman';
@@ -58,5 +59,6 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     voiceLeadingGenerator,
     embellishGenerator,
     counterpointGenerator,
+    fugueGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

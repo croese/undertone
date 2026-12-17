@@ -57,12 +57,15 @@ export interface StaffRhythm {
 }
 
 /**
- * One note of a StaffLine (M7c): a whole, half or quarter note, a rest, or (no pitch, no rest) a slot not
- * written yet, which keeps its place in time and draws nothing.
+ * One note of a StaffLine (M7c): a whole, half or quarter note (M7d: also eighths and sixteenths, dotted or
+ * not, beamed by the beat), a rest, or (no pitch, no rest) a slot not written yet, which keeps its place in
+ * time and draws nothing.
  */
 export interface LineNote {
   pitch: Pitch | null;
-  duration: 'w' | 'h' | 'q';
+  duration: 'w' | 'h' | 'q' | '8' | '16';
+  /** A dotted note (M7d). */
+  dots?: 1;
   rest?: boolean;
   /** Tied to the next note of the line. */
   tie?: boolean;

@@ -13,8 +13,10 @@ import { DeeperDive } from './DeeperDive';
 import { DiatonicChords } from './DiatonicChords';
 import { Example } from './Example';
 import { FigureConverter } from './FigureConverter';
+import { FugueAnswer } from './FugueAnswer';
 import { HarmonicFlowchart } from './HarmonicFlowchart';
 import { IntervalExplorer } from './IntervalExplorer';
+import { InventionExposition } from './InventionExposition';
 import { Keys } from './Keys';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { MixturePalette } from './MixturePalette';
@@ -37,8 +39,10 @@ export const LESSON_COMPONENTS: MDXComponents = {
   DiatonicChords,
   Example,
   FigureConverter,
+  FugueAnswer,
   HarmonicFlowchart,
   IntervalExplorer,
+  InventionExposition,
   Keys,
   KeySignatureExplorer,
   Metronome,

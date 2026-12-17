@@ -109,6 +109,7 @@ Guide: [guides/engine.md](guides/engine.md).
 | `embellishment.ts` | Non-chord tones in four parts (M7b, book ch. 28): an `Embellishment` (a pitch on or after the beat) per voice, `classifyNct` (passing, neighbour, suspension… from the notes around it), `nctOptions` (what fits one note, with its pitch: the "pick and place" menu) and `choraleSound` (the lines as timed notes). |
 | `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–29; non-chord tones and chromatic tendency tones since M7b): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
 | `counterpoint.ts` | Species counterpoint (M7c, book ch. 30.1–30.5): modes (a final and a name; the parent major's signature; the raised leading tone), each species' fixed rhythm (`cpRhythm`: slots to write, ties and the fourth species' rest), `checkCounterpoint(exercise, line)` (every broken rule of §30.2–30.5 on a complete or partial line, each an error or a warning, with the slots to mark), `solveCounterpoint` (a correct line by depth-first search with random restarts), `counterpointSound`, and the two parts as staff lines (`cpStaffLines`, `cpClefs`). |
+| `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): melodies with rhythm as text (`parseMelody`, `MelodyNote`), `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed), and a melody as a staff line (`melodyStaffLine`, `melodyClef`) and as timed notes (`melodySound`). |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -233,7 +234,9 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
 | `generators/embellish.ts` | Non-chord tones in four parts (M7b, ch. 28): add NCTs to a given, locked progression from the menu (write, graded by the checker), or name the rule a planted NCT breaks (read). |
 | `cantusFirmi.ts` | The cantus firmi (M7c) read from `content/cantusFirmi.ts` into pitches and modes. |
+| `fugueThemes.ts` | The fugue subjects and invention themes (M7d) read from `content/fugueThemes.ts` into keys and melodies; `subjectIn` moves a subject to another key of its mode. |
 | `generators/counterpoint.ts` | Species counterpoint (M7c, ch. 30): write a counterpoint of the drill's species against a c.f. (a `counterpoint` answer, graded by the checker), or name the one rule a changed note breaks (read). C.f.s may move to another final (`maxKeyAccidentals`); model solutions are kept, four per exercise. |
+| `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
 
 Answer kind added in M7a: `satb` (four slots per chord, bass first; `null` where a voice is missing). Notated notes may carry a `voice`, drawn as a chorale.
@@ -344,6 +347,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   species and side pickers and "Show a solution"; and in lessons) marks and lists the checker's findings.
   `Drill/CounterpointAnswer`. Lesson widget `Counterpoint` (a c.f., a species, a line to study or fix; `species={5}`
   shows a florid line, unchecked).
+- *Built (M7d):* staff lines also draw eighths and sixteenths, dotted or not, beamed by the beat; the first bar's
+  notes start after the parts' names (`linesHead`). Lesson widgets `InventionExposition` (pick a theme; the
+  exposition in two parts with its plan and the adjustments, each switchable, marked and explained) and
+  `FugueAnswer` (a subject, its answer with the changed notes marked, optionally the real answer it doesn't use;
+  `quiz` hides the answer until asked).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -404,6 +412,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - `reading.ts` (M4) — "Further reading" links per topic in every source of `docs/SOURCES.md`, all checked.
 - `drills/*.json` — drill definitions.
 - `cantusFirmi.ts` (M7c) — the cantus firmi as data (Fux's six and originals: id, source, final, mode, notes as text).
+- `fugueThemes.ts` (M7d) — original fugue subjects and invention themes as data (id, key, melody as text; a theme's
+  landing note).
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
@@ -515,6 +525,6 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Voice-leading checker part 1: four-part entry, the checker, drills, lessons (ch. 26–27) (M7a) | built |
 | Voice-leading checker part 2: non-chord tones, chromatic chords (ch. 28–29) (M7b) | built |
 | Species counterpoint (ch. 30.1–30.6) (M7c) | built |
-| Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | planned |
+| Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | built |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

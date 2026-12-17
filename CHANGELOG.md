@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.8.0] - Milestone 7: voice leading and counterpoint
+
 ### Added
 
 - Voice leading, part 1 (milestone 7a): four-part (SATB) writing on a grand staff, played in or clicked, with a
@@ -28,13 +30,20 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Lessons for chapter 30.1–30.6 (6 lessons): species counterpoint, first to fourth species, and florid (fifth
   species) counterpoint.
 - Counterpoint drills for each species: write a counterpoint, or find the rule a counterpoint breaks.
+- Counterpoint, part 2 (milestone 7d): lessons for chapter 30.7–30.8 (2 lessons): invention expositions, with a
+  widget that lays out the four-bar I–I–V–V–I plan from a theme and lets you hear what the book's adjustments fix,
+  and fugue analysis (subject, answer, countersubject, episode; real and tonal answers).
+- Fugue answer drill: real or tonal, by eye or by ear, or write the answer to a subject, in keys up to three or
+  four sharps or flats.
+- Staves of separate parts draw eighths, sixteenths and dotted notes, beamed by the beat, and may stop part-way
+  through a beat.
 
 ### Changed
 
 - The app's four-part voicings follow the checker: no doubled leading tone in V⁶ or vii°, every 7th falls, tenor
   and alto stay in range. Twelve lesson examples were revoiced. In chromatic chords, ♭2̂ never rises and a
   borrowed ♭6̂ falls when it can.
-- The placement test covers chapters 26–30 (130 questions).
+- The placement test covers chapters 26–30 (132 questions).
 
 ### Fixed (reviews of milestones 7a and 7b)
 

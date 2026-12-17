@@ -2,42 +2,58 @@
  * Measurements for staffs of separate parts (StaffModel.lines, M7c), shared by Staff.tsx and the VexFlow
  * renderer. No VexFlow here, so the Staff can size its box before the renderer has loaded.
  */
-import type { StaffLine } from './types';
+import type { LineNote, StaffLine } from './types';
 
 /** Beats in each note value (bars are four beats). */
-export const LINE_BEATS = { w: 4, h: 2, q: 1 } as const;
+export const LINE_BEATS = { w: 4, h: 2, q: 1, '8': 0.5, '16': 0.25 } as const;
+
+/** A note's length in beats, with its dot. */
+export function lineBeats(n: Pick<LineNote, 'duration' | 'dots'>): number {
+  return LINE_BEATS[n.duration] * (n.dots ? 1.5 : 1);
+}
 
 /** Room for the clef and key signature, before the first bar's notes. */
 export const LINES_HEAD = 90;
+/** About how wide a part's name is, in the renderer's 12px font. */
+export const nameWidth = (name: string) => name.length * 6.5;
+
+/**
+ * Room before the first bar's notes: the clef and key signature, or the longest part name (written above the
+ * stave from its left edge) if that's wider, so a high note in the first bar doesn't run into it.
+ */
+export function linesHead(lines: readonly StaffLine[]): number {
+  return Math.max(LINES_HEAD, 24 + Math.max(0, ...lines.map((l) => nameWidth(l.name))));
+}
 /** Margins either side of the staves. */
 const MARGINS = 30;
-const PER_NOTE = 34;
+/** Room for each note: beamed eighths and sixteenths sit closer than quarters and longer notes. */
+const PER_NOTE = { w: 34, h: 34, q: 34, '8': 26, '16': 22 } as const;
 const MIN_BAR = 64;
 
-/** How many notes each bar of a line has. */
-function notesPerBar(line: StaffLine): number[] {
-  const counts: number[] = [];
+/** The room each bar of a line needs for its notes. */
+function roomPerBar(line: StaffLine): number[] {
+  const room: number[] = [];
   let beat = 0;
   for (const n of line.notes) {
     const bar = Math.floor(beat / 4);
-    counts[bar] = (counts[bar] ?? 0) + 1;
-    beat += LINE_BEATS[n.duration];
+    room[bar] = (room[bar] ?? 0) + PER_NOTE[n.duration] + (n.dots ? 6 : 0);
+    beat += lineBeats(n);
   }
-  return counts;
+  return room;
 }
 
 /** Each bar's natural width: room for the notes of its busiest part. */
 export function barWidths(lines: readonly StaffLine[]): number[] {
-  const perLine = lines.map(notesPerBar);
+  const perLine = lines.map(roomPerBar);
   const bars = Math.max(0, ...perLine.map((c) => c.length));
   return Array.from({ length: bars }, (_, b) =>
-    Math.max(MIN_BAR, 16 + Math.max(0, ...perLine.map((c) => c[b] ?? 0)) * PER_NOTE),
+    Math.max(MIN_BAR, 16 + Math.max(0, ...perLine.map((c) => c[b] ?? 0))),
   );
 }
 
 /** The narrowest width the parts can be drawn at without their notes crowding: wider staffs scroll. */
 export function minLinesWidth(lines: readonly StaffLine[]): number {
-  return MARGINS + LINES_HEAD + barWidths(lines).reduce((a, b) => a + b, 0);
+  return MARGINS + linesHead(lines) + barWidths(lines).reduce((a, b) => a + b, 0);
 }
 
 /** The staff's height for `count` parts. */

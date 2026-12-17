@@ -1209,6 +1209,25 @@ export const LESSONS: readonly Lesson[] = [
     reading: 'fifthSpecies',
     tryIt: tryIt('counterpoint.fourth', 'read', 1),
   },
+  {
+    id: 'invention-expositions',
+    chapter: 30,
+    title: 'Invention expositions',
+    summary: 'Four bars, I–I–V–V–I: one theme in each voice, at home and a 5th up.',
+    sections: [section('30.7', 'Invention Expositions', 'InventionExpositions')],
+    reading: 'inventionExpositions',
+    // No drill of its own (DECISIONS "M7d decisions"): hear a theme come back a 5th up.
+    tryIt: tryIt('fugue.answers', 'hear'),
+  },
+  {
+    id: 'fugue-analysis',
+    chapter: 30,
+    title: 'Fugue analysis',
+    summary: 'Subject, answer, countersubject and episode; real and tonal answers.',
+    sections: [section('30.8', 'Fugue Analysis', 'FugueAnalysis')],
+    reading: 'fugueAnalysis',
+    tryIt: tryIt('fugue.answers', 'read'),
+  },
 ];
 
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l]));

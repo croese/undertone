@@ -33,6 +33,7 @@ const TOPICS: Record<string, string> = {
   nctError: 'Finding non-chord-tone errors',
   counterpoint: 'Writing species counterpoint',
   cpError: 'Finding counterpoint errors',
+  fugueAnswer: 'Real and tonal answers',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */
