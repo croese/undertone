@@ -1,0 +1,41 @@
+{
+  "id": "voice-leading.sevenths",
+  "title": "Four parts with seventh chords",
+  "description": "Progressions with V7, ii7 and vii°7 in four parts: the 7th falls by step, the leading tone rises. Write or play them in, or find the broken rule.",
+  "chapter": 27,
+  "section": "27.1",
+  "order": 1,
+  "generator": "voiceLeading",
+  "modes": ["write", "play", "read", "hear"],
+  "params": {
+    "rules": "all",
+    "errors": [
+      "seventh",
+      "doubledSeventh",
+      "leadingTone",
+      "doubledLeadingTone",
+      "parallelFifths",
+      "parallelOctaves"
+    ]
+  },
+  "tiers": [
+    {
+      "label": "V7 in major",
+      "params": {
+        "progressions": ["I IV V7 I", "I ii6 V7 I", "I vi IV V7 I"]
+      }
+    },
+    {
+      "label": "ii7 and inversions of V7",
+      "params": {
+        "progressions": ["I ii65 V7 I", "I ii7 V7 I", "I V65 I", "I IV V42 I6", "I V43 I6"]
+      }
+    },
+    {
+      "label": "Minor keys and vii°7",
+      "params": {
+        "progressions": ["i iv V7 i", "i iiø65 V7 i", "i vii°7 i", "i VI iv V7 i"]
+      }
+    }
+  ]
+}

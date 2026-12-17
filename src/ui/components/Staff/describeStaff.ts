@@ -11,11 +11,13 @@ const CLEF_NAMES = {
   tenor: 'Tenor',
   grand: 'Grand',
 } as const;
+const VOICE_ORDER = ['soprano', 'alto', 'tenor', 'bass', undefined];
 const MARK_WORDS: Record<NoteMark, string> = {
   selected: 'selected',
   correct: 'correct',
   wrong: 'wrong',
   expected: 'expected',
+  warning: 'warning',
 };
 
 function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>): string {
@@ -49,9 +51,18 @@ export function describeStaff(
   if (columns.length === 0) return `${head}, empty`;
   const body = columns
     .map((c) =>
-      c.notes
-        .map((n) => formatPitch(n.pitch) + (n.mark ? ` (${MARK_WORDS[n.mark]})` : ''))
-        .join(' '),
+      // Four-part writing names each voice, soprano first.
+      (c.notes.some((n) => n.voice)
+        ? [...c.notes].sort((a, b) => VOICE_ORDER.indexOf(a.voice) - VOICE_ORDER.indexOf(b.voice))
+        : c.notes
+      )
+        .map(
+          (n) =>
+            (n.voice ? `${n.voice} ` : '') +
+            formatPitch(n.pitch) +
+            (n.mark ? ` (${MARK_WORDS[n.mark]})` : ''),
+        )
+        .join(c.notes.some((n) => n.voice) ? ', ' : ' '),
     )
     .join('; then ');
   return `${head}: ${body}`;

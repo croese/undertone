@@ -30,6 +30,19 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 7, part 1)
+
+- **Four-part checker** (_Sandbox_ → Four parts): write soprano, alto, tenor and bass on a grand staff. Play a
+  chord on your keyboard (or click, or type letters): notes get voices by register; select one and press
+  Shift+1–4 to move it to another voice. Every parallel, spacing, doubling and resolution mistake is marked and
+  explained as you write.
+- **Chapters 26–27** (_Course_): 14 lessons on voice leading: types of motion, parallel 5ths and octaves, ranges
+  and melody, spacing, root-position, first- and second-inversion triads, six-four chords, doubling, and seventh
+  chords (the 7th falls, V⁷–I strict and free, vii°⁷). Most end with a progression to write or fix in the checker.
+- **Four-part drills** (_Drills_ → Chapters 26–27): realize a progression (write it, or play it in, the bass given
+  at first), find the broken rule, and hear which of two versions has parallels.
+- **Placement test**: now goes on into chapters 26–27.
+
 ## What to try (milestone 6, part 3)
 
 - **Chapters 22–23** (_Course_): 10 lessons on modulation: tonicization or modulation, closely related keys,

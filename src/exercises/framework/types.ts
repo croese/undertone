@@ -10,6 +10,7 @@ import type { KeyContext } from '../../engine/key';
 import type { Clef } from '../../engine/notation';
 import type { Pitch } from '../../engine/pitch';
 import type { Duration, RhythmEvent, TimeSignature } from '../../engine/rhythm';
+import type { VoiceName } from '../../engine/voiceLeading';
 import type { Rng } from './rng';
 
 /** read = staff → answer; write = enter on the staff; hear = sound → answer; play = answer on a keyboard. */
@@ -26,7 +27,8 @@ export type NotationMark = 'correct' | 'wrong' | 'expected';
  * draws rhythm; `mark` then marks the whole column (rests, rhythm-only notes).
  */
 export interface NotatedColumn {
-  notes: { pitch: Pitch; mark?: NotationMark }[];
+  /** With `voice` (M7) on a grand staff, the notes are drawn as a four-part chorale. */
+  notes: { pitch: Pitch; mark?: NotationMark; voice?: VoiceName }[];
   duration?: Duration;
   rest?: boolean;
   tie?: boolean;
@@ -144,6 +146,16 @@ export type AnswerSpec =
       bars: number;
       given: Pitch[];
       givenRhythm: RhythmEvent[];
+    }
+  /**
+   * Write (or play in) four parts on a grand staff (M7): one column per chord, each four slots bass first
+   * (null: not written yet). `given` starts on the staff (e.g. the bass); `labels` go under the columns.
+   */
+  | {
+      kind: 'satb';
+      keySignature: KeyContext;
+      given: (Pitch | null)[][];
+      labels: string[];
     };
 
 export type Answer =
@@ -156,7 +168,9 @@ export type Answer =
   | { kind: 'taps'; times: number[] }
   | { kind: 'rhythm'; events: RhythmEvent[] }
   /** One column per event: its notes (ignored for rests) and its rhythm. */
-  | { kind: 'melody'; columns: Pitch[][]; events: RhythmEvent[] };
+  | { kind: 'melody'; columns: Pitch[][]; events: RhythmEvent[] }
+  /** Four parts per chord, bass first; null where a voice wasn't written. */
+  | { kind: 'satb'; columns: (Pitch | null)[][] };
 
 /** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
 export interface Confusion {

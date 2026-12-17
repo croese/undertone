@@ -4,6 +4,111 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-15 · M7 decisions (voice-leading checker)
+
+Asked and decided by the user (§10b):
+- **M7 ships in three parts.** M7a: four-part (SATB) entry, the rule checker, chapters 26–27 (triads, seventh
+  chords) and the voicing fixes logged in PLAN M7. M7b: chapters 28–29 (non-chord tones, chromatic chords). M7c:
+  chapter 30 (species counterpoint, invention, fugue). One version (0.8.0) and tag, after M7c. *Alt:* two parts
+  (ch. 26–29, then ch. 30); one PR.
+- **Voices are assigned by register, with an override.** In the four-part staff the lowest note is the bass,
+  then tenor, alto, soprano, so a chord played on the KeyStep is entered at once; a selected note can be moved
+  to another voice, so crossing can be written (and flagged). Drawn as in a chorale: S and A on the treble
+  staff, T and B on the bass, stems up for S and T, down for A and B. *Alt:* register only (crossing could never
+  be written); four one-line entries (slow, and no playing a chord in).
+- **Drills: realize, find the error, play it in, hear the error.** Realize a Roman-numeral progression in four
+  parts (graded by the checker, not against one answer); find and name the one mistake in a four-part
+  progression; play each chord in as four voices; hear which of two versions has parallel 5ths or octaves.
+- **The checker has errors and warnings.** Errors fail an answer (parallel and contrary 5ths and octaves,
+  crossing, spacing, range, a doubled leading tone, an unresolved 7th or outer-voice leading tone); warnings are
+  style advice that doesn't (hidden 5ths and octaves, large leaps, overlap, doubling choices). Each chapter
+  turns on the rules it has taught. *Alt:* every rule an error; warnings only (drills ungraded).
+
+Settled while building it (not asked):
+- **Rule sources.** The book (§26–27) for parallels, melody, spacing between the upper voices, doubling, six-four
+  chords, sevenths and V7–I. Its voice ranges are only in a figure, so the ranges come from Open Music Theory §1.19
+  (S C4–G5, A G3–D5, T C3–G4), with the bass down to **E2** instead of OMT's F2: Bach's chorales and most textbooks
+  go to E2, and so did several lesson examples. OMT also gives the tenor–bass limit (a 12th), kept as a warning
+  since the book sets none. Hidden 5ths and octaves (outer voices, soprano leaping), overlap and d5→P5 with the bass
+  aren't in either source's harmony chapters; they follow common textbook practice and are warnings.
+- **What counts as an error:** range, upper-voice spacing, crossing, parallel or contrary 5ths and octaves (and
+  unisons), an augmented melodic interval, a note outside the chord, a missing root, 3rd or 7th, a doubled leading
+  tone or 7th, an unresolved 7th, a leading tone in the bass or soprano that doesn't rise. Warnings: tenor–bass
+  spacing, overlap, hidden 5ths and octaves, d5→P5, leaps of a 7th or more than an octave, a missing 5th in an
+  inversion, doubling choices, a leading tone in an inner voice that neither rises nor falls to 5̂, a six-four
+  chord that is none of the four kinds.
+- **Exceptions the book allows:** a chromatic half step in one voice (G→G♯) isn't an augmented interval; the 7th of
+  V⁴₃ may rise with the bass into I⁶ (§27.1); a 7th may be held into the next chord (ii7 into I⁶₄); the leading tone
+  may be held when the next chord contains it (V–Imaj7, V–iii); vi after V may double its 3rd (§26.7).
+- **Lesson examples must pass the checker** with no errors (warnings allowed), except the pop planing lessons
+  (§9.6). Twelve M6 examples had real errors and were revoiced: a doubled leading tone in V⁶ and vii°, a ii7 whose
+  7th rose, a leading tone in the soprano of V–vi falling to 6̂, augmented 4ths in the bass (IV–vii°), tenors above
+  G4. Two enharmonic labels in 23.3 were also corrected earlier (M6c review).
+- **`voiceProgression` searches every arrangement for every caller** (until now, only with tendencies), so its
+  doubling and resolution rules apply everywhere: the six-four drill's V⁶ and the borrowed-chord drill's vii° no
+  longer double the leading tone. Its tenor stays at or below G4 and its alto at or below D5; its bass may go up to
+  A3 (was G3), so IV–vii° in E♭ can leap down a diminished 5th instead of up an augmented 4th. V–VI in minor with ♭6̂
+  forced on top has no clean voicing; no caller asks for it.
+- **The drills** (`generators/voiceLeading.ts`). *Realize* and *play it in* share one answer kind, `satb`
+  (SatbEntry), and are graded by chord, bass and spelling (played notes are respelled as the chord spells them)
+  plus "no checker errors"; the app's own voicing is shown as one good answer. *Find the error* moves one upper
+  voice of a correct voicing to another chord tone and keeps the moves that break exactly one rule from the tier's
+  list; the choices are rule names. *Hear the error* plays the progression twice (a rest between), once with
+  parallels planted the same way. Tiers follow the book's order: parallels first, then doubling and the leading
+  tone, then spacing, crossing and minor; chapter 27's drill turns on the seventh-chord rules.
+- **Entering over a given bass.** A chord played together now fills the first column with room: added to the notes
+  there when it fits (the upper voices over a given bass), or replacing them when it holds them already (the whole
+  chord played) or when later columns exist; otherwise it starts a new column as before.
+- **Lessons: one per section, 14 in all.** 26.1 and 26.2 share a lesson, and so do 26.4 and 26.5, and 27.4 and
+  27.5 (each pair is short). The four-part examples are written with `satb` (chorale stems) and, where they show a
+  mistake, `wrong="2S 3S"`; the lesson test parses their numerals, checks that the notes spell them, that correct
+  examples break no rule, and that every marked note is part of an error the checker finds.
+- **No book fixtures for ch. 26–27.** Every practice exercise and answer in §26.13, §27.6 and Appendix A is an
+  image (part-writing on a staff), with no text to check against. The checker's own tests and the lesson examples
+  stand in for them.
+
+Asked while building it:
+- **Placement covers ch. 26–27, one question per lesson, budget raised to 120** (was 105; 117 questions now,
+  under twenty minutes for someone who knows everything). *Alt:* one question per chapter; leave the
+  voice-leading chapters out of placement.
+
+---
+
+## 2026-12-17 · M7a review fixes
+
+From the user's review of PR 16:
+- **The voicing search is cheaper, with the same results.** CI's unit job timed out (the cadence tests and a
+  targeted-drill test) once every caller searched every arrangement. Now each chord's candidate voicings are
+  built once and cached; a candidate's tendency tones (what must fall, rise, not rise chromatically) are worked
+  out once, not per pair; the transition cost runs in plain loops; a previous candidate that can't win (its cost
+  already 2 above the best found, 2 being the largest bonus) is skipped; and recent results are memoized (500,
+  copies handed out). Every drill's sound and staff were compared before and after: identical. The slow tests
+  went from 0.6–0.85 s to 0.03–0.12 s locally. *Alt:* raise the test timeout; rejected, the cost was real.
+- **Undo puts notes back where they would have gone.** Undo and redo restored the last column as the current
+  one, so with a given bass the next chord went to the end. The snapshot now keeps the current column.
+- **Clear keeps a drill's given bass.** `SatbEntry keepGiven` (set by the drill) makes Clear go back to the given
+  notes; elsewhere Clear empties the staff as before.
+- **A whole chord on the last given column replaces it**, as on earlier ones: a played chord replaces a column
+  when it holds that column's notes in any octave (by pitch class), or the column was given.
+- **vii°⁷ and viiø⁷ are told apart** in lesson 27.4: in vii°⁷ the 3rd and 7th are a diminished 5th (falling makes
+  unequal 5ths), in viiø⁷ a perfect 5th (falling makes parallel 5ths, an error, now shown marked). With the 7th
+  below, they're a 4th.
+- **Lesson 27.1** no longer says the checker warns about V⁴₃–I⁶'s unequal 5ths: it checks d5→P5 only with the
+  bass (the rule is unchanged).
+- **Lesson 27.1's V⁴₃ example** names the B–F pair as alto and soprano (it said tenor).
+- **Lesson 26.10's** wrong ii⁶ has its 5th only above its root, and the fixed one is really revoiced (A below
+  both D's).
+- **The leading tone may fall a chromatic half step to the next chord's 7th** (V7/V–V7, V⁶₅/V–V⁴₂): the line
+  moves on to the next tendency tone. Tested in the soprano and the bass.
+- **Find the error doesn't offer an error a warning resembles.** If the passage has a warning that looks like a
+  wrong choice (a leading tone falling in an inner voice and "unresolved leading tone"; likewise overlap and
+  crossing, hidden or unequal 5ths and parallels, wide bass spacing and spacing, a missing 5th and a missing
+  member, a doubling and a doubled leading tone or 7th), that choice isn't offered. Tested over 300 questions.
+- **Warnings have their own mark**, `warning`: amber (`--color-warning`), read out as "warning". They were grey
+  and read as "expected".
+
+---
+
 ## 2026-12-15 · M6c review fixes
 
 From the user's review of PR 15:

@@ -16,6 +16,7 @@ import { PlayAnswer } from './PlayAnswer';
 import { playRange } from './playRange';
 import { PromptView } from './PromptView';
 import { RhythmAnswer } from './RhythmAnswer';
+import { SatbAnswer } from './SatbAnswer';
 import { StaffAnswer } from './StaffAnswer';
 import { StepsAnswer } from './StepsAnswer';
 import { TapAnswer } from './TapAnswer';
@@ -202,6 +203,16 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(columns, events) => {
             onAnswer({ kind: 'melody', columns, events });
+          }}
+        />
+      );
+    case 'satb':
+      return (
+        <SatbAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(columns) => {
+            onAnswer({ kind: 'satb', columns });
           }}
         />
       );

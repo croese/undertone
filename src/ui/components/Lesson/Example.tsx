@@ -10,7 +10,7 @@ import { formatPitch, pitchToMidi } from '../../../engine/pitch';
 import { Button } from '../Button';
 import type { StaffClef } from '../Staff/types';
 import { LabelledStaff } from './LabelledStaff';
-import { parseColumns, parseLabels } from './notesText';
+import { parseColumns, parseLabels, parseWrong } from './notesText';
 import styles from './Lesson.module.css';
 
 export interface ExampleProps {
@@ -25,16 +25,25 @@ export interface ExampleProps {
   caption?: string;
   /** How the play button plays it: one column at a time, or all at once. Default: by column. */
   play?: 'columns' | 'together' | 'none';
+  /** Four-part writing (M7): each column is bass, tenor, alto, soprano, drawn as a chorale. */
+  satb?: boolean;
+  /**
+   * Notes to mark as mistakes in a four-part example, e.g. "2S 3S" (chord 2's and 3's soprano; voices S A T
+   * B). The voice-leading test checks that the checker finds an error there.
+   */
+  wrong?: string;
 }
 
 export function Example({
   notes,
-  clef = 'treble',
+  clef,
   keySig,
   labels,
   steps,
   caption,
   play = 'columns',
+  satb = false,
+  wrong,
 }: ExampleProps) {
   const { audio } = useServices();
   const columns = parseColumns(notes);
@@ -50,11 +59,13 @@ export function Example({
     <figure className={styles.example}>
       <LabelledStaff
         columns={columns}
-        clef={clef}
+        clef={clef ?? (satb || wrong !== undefined ? 'grand' : 'treble')}
         keySignature={keySig ? parseKeyId(keySig) : undefined}
         under={parseLabels(labels)}
         between={parseLabels(steps)}
         label={caption ? `${caption} (${spoken})` : spoken}
+        satb={satb || wrong !== undefined}
+        {...(wrong ? { marks: parseWrong(wrong) } : {})}
       />
       <figcaption className={styles.caption}>
         {play !== 'none' && (

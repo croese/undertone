@@ -1,0 +1,48 @@
+{
+  "id": "voice-leading.errors",
+  "title": "Four parts: find the error",
+  "description": "A progression in four parts with one rule broken. Read it and name the rule; or hear it twice and say which time had parallel 5ths or octaves.",
+  "chapter": 26,
+  "section": "26.3",
+  "order": 1,
+  "generator": "voiceLeading",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Parallel 5ths and octaves",
+      "params": {
+        "progressions": ["I IV V I", "I ii6 V I", "I vi IV V I", "I IV I6 V I"],
+        "errors": ["parallelFifths", "parallelOctaves"]
+      }
+    },
+    {
+      "label": "Doubling and the leading tone",
+      "params": {
+        "progressions": ["I IV V I", "I ii6 V I", "I vi IV V I", "I vi ii V I"],
+        "errors": [
+          "parallelFifths",
+          "parallelOctaves",
+          "doubledLeadingTone",
+          "leadingTone",
+          "incomplete"
+        ]
+      }
+    },
+    {
+      "label": "Spacing and crossing too, in minor as well",
+      "params": {
+        "progressions": ["I IV V I", "I vi IV V I", "i iv V i", "i VI iv V i", "i ii°6 V i"],
+        "errors": [
+          "parallelFifths",
+          "parallelOctaves",
+          "doubledLeadingTone",
+          "leadingTone",
+          "spacing",
+          "crossing",
+          "augmentedMelodic"
+        ]
+      }
+    }
+  ]
+}

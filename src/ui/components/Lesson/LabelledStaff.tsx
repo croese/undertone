@@ -12,7 +12,8 @@ import { keyId, type KeyContext, parseKeyId } from '../../../engine/key';
 import { formatPitch, parsePitch, type Pitch } from '../../../engine/pitch';
 import { formatRhythm, parseRhythm, type RhythmEvent } from '../../../engine/rhythm';
 import { Staff } from '../Staff/Staff';
-import type { StaffClef, StaffLayout, StaffRhythm } from '../Staff/types';
+import { VOICE_NAMES } from '../../../engine/voiceLeading';
+import type { NoteMark, StaffClef, StaffLayout, StaffRhythm } from '../Staff/types';
 import styles from './Lesson.module.css';
 
 export interface LabelledStaffProps {
@@ -26,6 +27,12 @@ export interface LabelledStaffProps {
   /** Durations, one per column (M5). With `rhythm.rhythmOnly`, `columns` may be empty. */
   durations?: readonly RhythmEvent[];
   rhythm?: StaffRhythm;
+  /**
+   * Four-part writing (M7): each column's notes are bass, tenor, alto, soprano, drawn as a chorale. `marks`
+   * colours some of them ("column:voice" → mark, columns from 0, voices 0 bass … 3 soprano).
+   */
+  satb?: boolean;
+  marks?: ReadonlyMap<string, NoteMark>;
 }
 
 export function LabelledStaff({
@@ -38,17 +45,30 @@ export function LabelledStaff({
   width,
   durations,
   rhythm,
+  satb = false,
+  marks,
 }: LabelledStaffProps) {
   const [layout, setLayout] = useState<StaffLayout | null>(null);
   const xs = layout?.columnX ?? [];
   const notesKey = columns.map((c) => c.map(formatPitch).join('+')).join(' ');
   const keyKey = keySignature ? keyId(keySignature) : '';
   const rhythmKey = durations ? formatRhythm(durations) : '';
+  const marksKey = marks ? [...marks].map(([k, m]) => `${k}=${m}`).join(' ') : '';
   const staffColumns = useMemo(() => {
+    const markOf = new Map(
+      marksKey ? marksKey.split(' ').map((e) => e.split('=') as [string, NoteMark]) : [],
+    );
     const pitched = notesKey
-      ? notesKey
-          .split(' ')
-          .map((c) => ({ notes: c.split('+').map((n) => ({ pitch: parsePitch(n) })) }))
+      ? notesKey.split(' ').map((c, i) => ({
+          notes: c.split('+').map((n, v) => {
+            const mark = markOf.get(`${String(i)}:${String(v)}`);
+            return {
+              pitch: parsePitch(n),
+              ...(satb ? { voice: VOICE_NAMES[v] ?? 'soprano' } : {}),
+              ...(mark ? { mark } : {}),
+            };
+          }),
+        }))
       : [];
     if (!rhythmKey) return pitched;
     return parseRhythm(rhythmKey).map((e, i) => ({
@@ -57,7 +77,7 @@ export function LabelledStaff({
       ...(e.rest ? { rest: true } : {}),
       ...(e.tie ? { tie: true } : {}),
     }));
-  }, [notesKey, rhythmKey]);
+  }, [notesKey, rhythmKey, marksKey, satb]);
   const signature = useMemo(() => (keyKey ? parseKeyId(keyKey) : undefined), [keyKey]);
   const onLayout = (next: StaffLayout) => {
     setLayout((prev) =>
@@ -67,7 +87,7 @@ export function LabelledStaff({
     );
   };
   const count = Math.max(columns.length, durations?.length ?? 0);
-  const w = width ?? Math.max(180, 70 + count * 46 + (keySignature ? 60 : 0));
+  const w = width ?? Math.max(180, 70 + count * (satb ? 60 : 46) + (keySignature ? 60 : 0));
   const hasLabels = under.length > 0 || between.length > 0;
   const lines = Math.max(1, ...[...under, ...between].map((l) => l.split('\n').length));
   const spoken = (l: string) => l.replace(/\n/g, ' = ');

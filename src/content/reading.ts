@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -202,6 +202,11 @@ const P = {
     '4.15%3A_Extended_Tonicization_and_Modulation_to_Closely_Related_Keys',
     'Extended Tonicization and Modulation to Closely Related Keys',
   ),
+  omtV7: omtHarmony('4.02%3A_Strengthening_Endings_with_V7', 'Strengthening Endings with V7'),
+  omtPredominantSevenths: omtHarmony(
+    '4.13%3A_Predominant_Seventh_Chords',
+    'Predominant Seventh Chords',
+  ),
   omtChromaticModulation: omtChromatic('5.06%3A_Chromatic_Modulation', 'Chromatic Modulation'),
   omtDiminishedSevenths: omtChromatic(
     '5.07%3A_Reinterpreting_Diminished_Seventh_Chords',
@@ -340,6 +345,9 @@ export const READING = {
     P.mountModulation,
     P.mt21cChromatic,
   ],
+  partWriting: [P.omtRoman, P.omtPredominants, P.mt21cMajorHarmony],
+  sixFourVoiceLeading: [P.omtCadentialSixFour, P.omtSixFours, P.omtRoman, P.mt21cMajorHarmony],
+  seventhsVoiceLeading: [P.omtV7, P.omtPredominantSevenths, P.omtSevenths, P.mt21cMajorHarmony],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

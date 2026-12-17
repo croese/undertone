@@ -1,0 +1,22 @@
+.satb {
+  /* The grand staff needs its full width; labels sit under it. */
+  min-width: 0;
+}
+
+.wrap {
+  position: relative;
+}
+
+.under {
+  position: relative;
+  height: 1.6em;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: pre;
+}

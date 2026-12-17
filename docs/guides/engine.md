@@ -161,28 +161,61 @@ stacking every other scale note. In minor it uses the raised leading tone for ch
 natural minor otherwise, as the book does.
 
 ### Voicing progressions ([`voicing.ts`](../../src/engine/voicing.ts))
-For examples that are heard or shown in four parts (the cadence before an ear-training question, cadence
-drills): the bass takes the chord's bass note low (E2–G3); the three upper voices are in close position. Each
-chord gets a handful of candidate voicings, and a shortest-path search (Viterbi: for every candidate, the cheapest
+For everything the app plays or shows in four parts (cadences before ear-training questions, the progression
+builder, widgets, drills): the bass takes the chord's bass note low (E2–A3); the three upper voices are every
+arrangement of chord tones with the soprano between E4 and G5, the tenor no higher than G4, the alto no higher than
+D5, and adjacent upper voices within an octave. A shortest-path search (Viterbi: for every candidate, the cheapest
 way to reach it from the previous chord's candidates) picks the whole sequence. Costs: a heavy penalty for any
-parallel or contrary perfect 5th or octave between two voices (`parallelPerfects`) and for an augmented 2nd in
-a voice (`augmentedSeconds`, e.g. F→G♯ in a minor; it needs spellings, not MIDI numbers), then small ones for big moves
-and for everything moving with the bass, and a bonus for soprano and bass moving apart. The last chord can be
-required to have a note on top (a PAC needs the tonic). The full voice-leading checker is M7.
+parallel or contrary perfect 5th or octave between two voices (`parallelPerfects`) and for an augmented interval in
+a voice (an augmented 2nd, F→G♯ in a minor, or an augmented 4th, F→B in IV–vii°; it needs spellings, not MIDI
+numbers), then doubling costs (a doubled root is cheapest; a first-inversion triad doubling its bass, or a
+diminished triad doubling its root, costs nearly as much as a broken rule, so V⁶ and vii° never double the leading
+tone), small ones for big moves and for everything moving with the bass, and a bonus for soprano and bass moving
+apart. The last chord can be required to have a note on top (a PAC needs the tonic). Each candidate's MIDI numbers
+and staff steps are worked out once, as the search compares every pair of candidates. Speed (M7a review): a
+chord's candidates are cached by its spelled tones and bass, a candidate's tendency tones are worked out once
+(`tendencyProfile`), a previous candidate already too costly to win is skipped (exact: no transition earns more
+than a 2-point bonus), and the last 500 results are memoized (callers get copies).
 
-**Tendency tones** (M6a, secondary chords): `voiceProgression(chords, top, tendencies)` takes, per chord, its
-leading tone and 7th (`dominantTendency(chord)`: the 3rd of V and V7, the root of vii°, vii°7 and viiø7). Then a
-doubled leading tone or 7th, a 7th that doesn't fall by step and a leading tone in the bass or soprano that doesn't
-rise by step all cost as much as a parallel, as does a voice a d5 above a leading-tone bass that doesn't fall by
-step (it would make a P5 with the bass); a leading tone in an inner voice may fall (it costs a little). To make
-that possible, the candidates grow: open as well as close position, any doubling (a doubled root is cheapest; a
-doubled 3rd of a major or minor triad costs most), and a root-position chord may leave out its 5th, so V7 → I with
-the leading tone on top ends on a tonic without its 5th. `voiceSecondaryResolution(key, degree, chord)` voices a
-secondary chord and its target (`secondaryResolution`): the target in root position, except V⁴₂/x → x⁶;
-vii°⁶₅/x and viiø⁶₅/x → x⁶ (their 7th is a 5th over the bass, and both falling to x would move a d5 to a P5, or
-make parallel 5ths); and vii°⁴₂/x → x⁶₄ (its 7th, in the bass, falls to the target's 5th). Resolutions are cached
-by key, target and chord, as the search is the slow part of a secondary-chord question. Without tendencies nothing
-changes, so the cadence drills and widgets keep their voicings.
+**Tendency tones** (M6a, secondary chords; M7, diatonic dominants): `voiceProgression(chords, top, tendencies)`
+takes, per chord, its leading tone and 7th (`dominantTendency(chord)`: the 3rd of V and V7, the root of vii°,
+vii°7 and viiø7). Then a doubled leading tone or 7th, a 7th that doesn't fall by step and a leading tone in the
+bass or soprano that doesn't rise by step all cost as much as a parallel, as does a voice a d5 above a
+leading-tone bass that doesn't fall by step (it would make a P5 with the bass); a leading tone in an inner voice
+may fall (it costs a little). Without tendencies from the caller, the 7th of any seventh chord still falls by step
+(book §27.1). `voiceAnalysed` (progression.ts) gives every dominant its tendencies, diatonic or secondary.
+`voiceSecondaryResolution(key, degree, chord)` voices a secondary chord and its target (`secondaryResolution`):
+the target in root position, except V⁴₂/x → x⁶; vii°⁶₅/x and viiø⁶₅/x → x⁶ (their 7th is a 5th over the bass, and
+both falling to x would move a d5 to a P5, or make parallel 5ths); and vii°⁴₂/x → x⁶₄ (its 7th, in the bass, falls
+to the target's 5th). Resolutions are cached by key, target and chord.
+
+### The voice-leading checker ([`voiceLeading.ts`](../../src/engine/voiceLeading.ts), M7)
+`checkVoiceLeading(chords, key, rules?)` takes four-part chords (`FourVoices`: bass, tenor, alto, soprano; a voice
+may cross another, so the order is the voices', not the pitches') with their readings if the caller knows them (a
+drill's numerals), or names them itself (`identifyChord`, `romanNumeral`). It returns every `Violation`: the rule,
+`error` or `warning`, the chord (for a motion, the chord it moves to, with `from`), the voices and a message naming
+the notes. The rules (`RULES`, each with the book section that teaches it):
+
+- **Chord by chord:** voice ranges (Open Music Theory's: S C4–G5, A G3–D5, T C3–G4, B E2–D4), spacing (more than an
+  octave between soprano and alto or alto and tenor is an error; more than a 12th between tenor and bass a
+  warning), crossing, a note outside the chord, a missing root, 3rd or 7th (only the 5th may go, and only in root
+  position: otherwise a warning), a doubled leading tone or 7th, and doubling advice (root position doubles the
+  root, a first-inversion triad its root or 5th, a diminished one its 3rd, a six-four chord its bass; vi after V may
+  double its 3rd).
+- **Between chords:** parallel 5ths and octaves (also in contrary motion), hidden 5ths and octaves in the outer
+  voices with a leaping soprano, a diminished 5th opening to a perfect 5th with the bass, overlap, augmented
+  melodic intervals (a chromatic half step, G→G♯, is fine), leaps of a 7th or more than an octave.
+- **Tendency tones:** the leading tone of a dominant (`leadingToneOf`: V, V7, vii°, vii°7, diatonic or secondary)
+  rises by step in the bass or soprano when the next chord has its target; in an inner voice it may instead fall
+  to 5̂ (a warning otherwise); it may be held when the next chord contains it (V–Imaj7). A 7th falls by step, or is
+  held (ii7 into I⁶₄); the 7th of V⁴₃ may rise with the bass into I⁶ (book §27.1). Neither applies when the next
+  chord has the same root (V–V7).
+- **Six-four chords:** `sixFourKind(prev, chord, next)` is cadential, passing, pedal or arpeggiated; any other is a
+  warning.
+
+`TRIAD_RULES` (ch. 26) leaves out the seventh-chord rules; `ALL_RULES` is ch. 27 on. `voiceLeadingErrors` keeps the
+errors, which fail an answer. Every four-part lesson example passes the checker with no errors
+(`lessonVoiceLeading.test.ts`), and so do the app's own voicings of common progressions (`voiceLeading.test.ts`).
 
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):

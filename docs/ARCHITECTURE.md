@@ -105,7 +105,8 @@ Guide: [guides/engine.md](guides/engine.md).
 | `progression.ts` | Harmonic function (book §9.4: tonic, tonic prolongation, pre-dominant, dominant), the flowchart of usual next chords and why a step goes against it, the circle-of-fifths progression, and reading a progression of numerals with lengths (M6a); the Neapolitan and augmented sixths as chromatic pre-dominants, the Picardy third at the end of a minor progression, and `voiceAnalysed`, which voices a progression with its chromatic chords' tendency tones (M6b); key changes and pivot chords in a progression ("C: I G: vi=ii V7 I") and `formatProgression`, which writes one back (M6c). |
 | `modulation.ts` | Modulation (M6c, book ch. 22–23): closely related keys, how a new key relates to the old, chromatic mediants, and `pivotChords`, every chord named in both keys (diatonic, chromatic, enharmonic: V7 ↔ Ger+6, vii°7 and V+ respelled), with a short modulation through each. |
 | `figuredBass.ts` | Figured bass (book ch. 16, M6a): a bass note and figures → the notes above it in a key, with accidentals. |
-| `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, close upper voices, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). |
+| `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, upper voices in their ranges, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). Since M7 every progression is searched over all arrangements: every 7th falls, no first-inversion triad doubles its bass, no diminished triad its root, no voice moves by an augmented interval. |
+| `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–27): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -116,7 +117,7 @@ Guide: [guides/engine.md](guides/engine.md).
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* voiceLeading (M7), postTonal (M9).
+*Planned:* postTonal (M9).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing
@@ -228,6 +229,9 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
 | `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
 | `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
+| `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
+
+Answer kind added in M7a: `satb` (four slots per chord, bass first; `null` where a voice is missing). Notated notes may carry a `voice`, drawn as a chorale.
 
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
@@ -315,6 +319,13 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   from a palette (the flowchart's usual next chords are marked) or played in (named as the Live Namer names it),
   voiced in four parts on a grand staff with each chord's function and the steps against the flowchart; Play,
   tempo, and MIDI export with the voicing and lengths. The typed text is its one source of truth.
+- *Built (M7a):* four voices on a staff: a grand-staff `StaffNote` may carry `voice` (soprano/alto up top, tenor/bass
+  below, stems up and down, each voice drawn as its own VexFlow voice). `SatbEntry` writes them (pure reducer
+  `satbModel.ts`: played notes go to voices by register, the student can move a note to another voice, which locks
+  that chord's assignment). `VoiceLeadingChecker` (Sandbox tab `?tab=voices`, and in lessons) runs the engine's
+  `checkVoiceLeading` over every run of complete chords and marks the notes and lists the findings.
+  `Drill/SatbAnswer` (the `satb` answer). Lesson widget `PartWriting` (the checker, with a progression to fix and a
+  chapter's rules); `Example` draws chorales (`satb`) with mistakes marked (`wrong`).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -482,6 +493,7 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Harmony part 1: progression and function, figured bass, secondary chords, progression builder, lessons (ch. 9, 16–18) (M6a) | **built** |
 | Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
 | Harmony part 3: modulation, pivot-chord finder (M6c) | built |
-| Voice-leading checker (M7) | planned |
+| Voice-leading checker part 1: four-part entry, the checker, drills, lessons (ch. 26–27) (M7a) | built |
+| Voice-leading checker parts 2–3: ch. 28–30 (M7b, M7c) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

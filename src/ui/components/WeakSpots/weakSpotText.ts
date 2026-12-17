@@ -26,6 +26,9 @@ const TOPICS: Record<string, string> = {
   secondary: 'Secondary chords',
   chromatic: 'Borrowed and chromatic chords',
   modulation: 'Modulation',
+  partWriting: 'Four-part writing',
+  voiceLeadingError: 'Finding voice-leading errors',
+  parallelsByEar: 'Hearing parallel 5ths and octaves',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

@@ -2,16 +2,26 @@
 import type { KeyContext } from '../../../engine/key';
 import type { Clef } from '../../../engine/notation';
 import type { Pitch } from '../../../engine/pitch';
+import type { VoiceName } from '../../../engine/voiceLeading';
 import type { Duration, TimeSignature } from '../../../engine/rhythm';
 
 export type StaffClef = Clef | 'grand';
 
-/** How a note is highlighted. Colour is never the only signal: the UI also says it in text. */
-export type NoteMark = 'selected' | 'correct' | 'wrong' | 'expected';
+/**
+ * How a note is highlighted. Colour is never the only signal: the UI also says it in text. `warning` (M7) is
+ * the voice-leading checker's style advice, amber; `wrong` is red.
+ */
+export type NoteMark = 'selected' | 'correct' | 'wrong' | 'expected' | 'warning';
 
 export interface StaffNote {
   pitch: Pitch;
   mark?: NoteMark;
+  /**
+   * Four-part writing (M7): the voice this note belongs to. On a grand staff, notes with voices are drawn
+   * as a chorale: soprano and alto on the treble staff, tenor and bass on the bass staff, as quarter notes
+   * with the upper voice's stems up and the lower voice's down.
+   */
+  voice?: VoiceName;
 }
 
 /**

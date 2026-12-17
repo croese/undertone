@@ -1,0 +1,32 @@
+{
+  "id": "voice-leading.realize",
+  "title": "Four parts: realize a progression",
+  "description": "Roman numerals under an empty grand staff: write (or play) them in four parts. Every chord needs the right bass and its root and 3rd, and the checker must find no errors: no parallel 5ths or octaves, a resolved leading tone, good spacing.",
+  "chapter": 26,
+  "section": "26.7",
+  "order": 1,
+  "generator": "voiceLeading",
+  "modes": ["write", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Major, the bass given",
+      "params": {
+        "givenBass": true,
+        "progressions": ["I IV V I", "I ii6 V I", "I IV I6 V I", "I vi IV V I"]
+      }
+    },
+    {
+      "label": "Major",
+      "params": {
+        "progressions": ["I IV V I", "I ii6 V I", "I vi IV V I", "I vi ii V I", "I IV I6 V I"]
+      }
+    },
+    {
+      "label": "Minor keys",
+      "params": {
+        "progressions": ["i iv V i", "i VI iv V i", "i ii°6 V i", "i iv i6 V i"]
+      }
+    }
+  ]
+}

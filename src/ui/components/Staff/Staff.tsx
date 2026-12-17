@@ -37,6 +37,7 @@ function readColours(el: HTMLElement): Colours {
       correct: v('--color-success', '#1a7f37'),
       wrong: v('--color-danger', '#cf222e'),
       expected: v('--color-text-muted', '#59636e'),
+      warning: v('--color-warning', '#9a6700'),
     },
   };
 }

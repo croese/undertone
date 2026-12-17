@@ -10,7 +10,7 @@ import { createRng } from './framework/rng';
 import type { Answer, Question } from './framework/types';
 
 /** Topics a generator logs that can't be narrowed to a pair of params (by design). */
-const NOT_NARROWED = new Set(['inversion']);
+const NOT_NARROWED = new Set(['inversion', 'parallelsByEar']);
 
 /**
  * What a choice answer is "about", ignoring what a focus doesn't narrow: a Roman numeral's inversion,
@@ -59,6 +59,7 @@ describe('targeted drills: focus on a confusion', () => {
         'scale',
         'scaleDegree',
         'secondary',
+        'voiceLeading',
       ].sort(),
     );
   });
@@ -68,6 +69,7 @@ describe('targeted drills: focus on a confusion', () => {
     const focus = gen.focus?.bind(gen);
     if (!focus) return;
     let narrowed = 0;
+    let unnarrowable = 0;
     for (let i = 0; i < 12; i++) {
       const q = gen.generate(createRng(1000 + i), tier.params, mode);
       const right = gen.solve(q);
@@ -81,6 +83,7 @@ describe('targeted drills: focus on a confusion', () => {
       const params = focus(tier.params, confusion);
       if (NOT_NARROWED.has(confusion.topic)) {
         expect(params).toBeNull();
+        unnarrowable++;
         continue;
       }
       expect(
@@ -105,7 +108,7 @@ describe('targeted drills: focus on a confusion', () => {
         q.input.kind === 'choice' &&
         !(q.generator === 'chord' && /inversion/i.test(q.prompt.text))
       )
-        expect(narrowed).toBeGreaterThan(0);
+        expect(narrowed + unnarrowable).toBeGreaterThan(0);
     }
   });
 

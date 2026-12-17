@@ -8,6 +8,7 @@ import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
 import { exportNotes } from './exportNotes';
+import { staffWidth } from './playRange';
 import styles from './Drill.module.css';
 
 export function PromptView({
@@ -35,7 +36,7 @@ export function PromptView({
             keySignature={prompt.staff.keySignature}
             columns={prompt.staff.columns}
             rhythm={prompt.staff.rhythm}
-            width={prompt.staff.rhythm ? 420 : 320}
+            width={staffWidth(prompt.staff, 320)}
             label="Question"
           />
         </div>
