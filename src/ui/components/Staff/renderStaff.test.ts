@@ -44,9 +44,10 @@ function draw(voices: Partial<Record<VoiceName, [string, string?]>>) {
 
 describe('renderStaff: four parts with non-chord tones', () => {
   beforeEach(() => {
-    // VexFlow and jsdom both complain about the missing canvas text metrics.
+    // No canvas: say so up front (jsdom would print "not implemented" for each text VexFlow measures), and
+    // quiet VexFlow's warning that it has no text metrics.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
   it('keeps the alto’s and tenor’s beams apart when both split the beat (review of M7b)', () => {
