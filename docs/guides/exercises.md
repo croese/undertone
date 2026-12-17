@@ -127,7 +127,10 @@ engine's checker (`engine/voiceLeading.ts`) as the judge, with chapter 26's rule
   notes are respelled), and the checker finds no errors; warnings are mentioned. The feedback marks the notes of
   each error and shows the app's voicing (`voiceAnalysed`) as one good answer.
 - *read* (find the error): one upper voice of the app's voicing moved to another chord tone, kept only if it
-  breaks exactly one rule from `errors`; name the rule. The feedback quotes the checker and the fix.
+  breaks exactly one rule from `errors`; name the rule. The feedback quotes the checker and the fix. The wrong
+  choices: always the answer's look-alike (`PARTNER`: parallel 5ths and octaves, doubled leading tone and 7th,
+  unresolved leading tone and 7th), then the drill's other errors, then others its rules cover, with any that a
+  warning in the passage makes look half right (`RESEMBLES`) offered last (M7c).
 - *hear*: the progression twice, a rest between, once with parallel 5ths or octaves planted the same way.
 Confusions: `voiceLeadingError` (rule names, narrowed by `focus`), `partWriting` (written answers), and
 `parallelsByEar` (first or second time, not narrowed). Chapter 29 (M7b) uses the same generator with chromatic

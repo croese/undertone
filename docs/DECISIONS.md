@@ -4,6 +4,58 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M7c decisions (species counterpoint; follow-ups from the M7a/M7b reviews)
+
+Asked and decided by the user (§10b):
+- **Chapter 30 ships in two parts.** M7c: the five review follow-ups below and species counterpoint (30.1–30.6:
+  checker, entry, drills, lessons). M7d: invention expositions and fugue analysis (30.7–30.8). One version
+  (0.8.0) and tag, after M7d. *Alt:* one PR for all of ch. 30; the follow-ups in a PR of their own first.
+- **Species counterpoint has a fixed rhythm per species.** You enter pitches only; the species gives the rhythm
+  (second: two half notes a bar, third: four quarters, fourth: tied half notes after a half rest). Fifth
+  species (free rhythm) is shown in examples only. *Alt:* free rhythm entry in two voices (twice the UI work);
+  first species only as writing.
+- **Cantus firmi: Fux's and a few original ones.** Fux's modal cantus firmi (*Gradus ad Parnassum*, 1725, public
+  domain) and some written for the app in major and minor, transposed for variety, above or below the
+  counterpoint. *Alt:* a cantus firmus generator as well; original ones only.
+- **Invention and fugue (M7d): lessons and an answer drill.** Short examples (Bach subjects, public domain), a
+  widget that lays a theme out in the I–I–V–V–I exposition plan, and a drill on real and tonal answers; the
+  annotated playback of a whole fugue waits for M8. *Alt:* lessons only; a labelled timeline of a whole fugue
+  now.
+
+Follow-ups from the reviews of PRs 16–17 (asked for by the user):
+- **A played chord replaces a column only when it holds its notes.** Four-part entry matched a played chord with
+  the column by note name, so C3 and G3 entered one at a time, then E4 C5 G5 played together, became "– E4 C5
+  G5". Now a played chord is added to the column when it fits; else it replaces the column if it holds each of
+  its notes at the same pitch, or an octave away in the same voice (by register), else it starts a new column.
+  Columns laid out in advance (a drill's given bass, a lesson's preset columns: any before the last) still take
+  the chord played on them, as decided in the M7a review. *Alt:* replace laid-out columns only when they hold
+  the notes too; rejected, a drill's given bass is meant to be played over, bass and all.
+- **"Find the error" always offers the answer's look-alike.** A hidden-5th warning in the faulty passage took
+  both parallel 5ths and parallel octaves out of the wrong choices, so in about 3% of parallels questions only
+  one parallels option was left. Each error now has a partner that is always offered (parallel 5ths and
+  octaves, doubled leading tone and doubled 7th, unresolved leading tone and unresolved 7th). Choices a warning
+  makes look half right are offered last rather than never, and a choice is dropped only when that rule is
+  also an error in the passage. A seeded test over every tier of the three "find the error" drills checks it.
+- **E minor i – V/III – V⁶₅ – i⁶ hasn't changed.** It voices E3 E4 G4 B4 | D3 F♯4 A4 D5 | D♯3 F♯4 A4 B4 | G3 E4 G4
+  B4 in 0.7.0, at the M7a merge and now, with and without a top note asked for. Its one checker error comes
+  from the progression, not the voicing: V⁶₅ puts the leading tone in the bass and i⁶ wants G there, so D♯
+  can't rise. Pinned as a regression case in `voicing.test.ts`.
+- **Model answers avoid a wide tenor–bass spacing.** The voicer charges 30 for a tenor more than a 12th above
+  the bass (the checker's `bassSpacing` warning): more than any doubling preference, less than a rule. Model
+  answers in `voice-leading.chromatic`, 300 seeded questions per tier, with any warning before → after: 8 → 0,
+  27 → 0, 20 → 0 (all spacing).
+- **A root-position major or minor triad prefers its root doubled to its 5th.** The voicer charged 1 for a
+  doubled 5th, less than the soprano's preference for its middle height, so i in F minor before N⁶ came out as
+  F2 C4 A♭4 C5 (a doubling warning). A doubled 5th now costs 6 in root position (a doubled 3rd 8).
+
+  With both changes, the other four-part drills' model answers lost their warnings too: `voice-leading.errors`
+  18/0/38 → 0, `voice-leading.realize` 25/13/107 → 0 (all doubling), `voice-leading.sevenths` 0/144/49 → 0/72/7.
+  What's left in the sevenths drill: V⁴₃ – I⁶ doubles the 3rd of I⁶ (the strict resolution: the bass rises to
+  3̂ and the 7th falls to it; the checker's doubling advice doesn't allow for that) and a bass that leaps down a
+  7th to V (the voicer has no cost for a 7th leap). Not changed here; noted for a later review.
+
+---
+
 ## 2026-12-17 · M7b review fixes
 
 From the user's review of PR 17:

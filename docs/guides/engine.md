@@ -170,8 +170,10 @@ parallel or contrary perfect 5th or octave between two voices (`parallelPerfects
 a voice (an augmented 2nd, F→G♯ in a minor, or an augmented 4th, F→B in IV–vii°; it needs spellings, not MIDI
 numbers), then doubling costs (a doubled root is cheapest; a first-inversion triad doubling its bass, or a
 diminished triad doubling its root, costs nearly as much as a broken rule, so V⁶ and vii° never double the leading
-tone), small ones for big moves and for everything moving with the bass, and a bonus for soprano and bass moving
-apart. The last chord can be required to have a note on top (a PAC needs the tonic). Each candidate's MIDI numbers
+tone), a doubled 5th in a root-position major or minor triad more than a soprano a step off its ideal height (M7c),
+a tenor more than a 12th above the bass more than any doubling choice but less than a rule (the checker's
+`bassSpacing` warning, M7c), small ones for big moves and for everything moving with the bass, and a bonus for
+soprano and bass moving apart. The last chord can be required to have a note on top (a PAC needs the tonic). Each candidate's MIDI numbers
 and staff steps are worked out once, as the search compares every pair of candidates. Speed (M7a review): a
 chord's candidates are cached by its spelled tones and bass, a candidate's tendency tones are worked out once
 (`tendencyProfile`), a previous candidate already too costly to win is skipped (exact: no transition earns more

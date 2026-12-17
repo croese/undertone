@@ -29,6 +29,13 @@ const SOPRANO_RANGE = [64, 79] as const;
 /** The highest tenor (G4) and alto (D5) notes. */
 const TENOR_TOP = 67;
 const ALTO_TOP = 74;
+/**
+ * Tenor and bass more than a 12th apart is a warning in the checker (voiceLeading.ts `bassSpacing`, book
+ * §26.6). It costs more than any doubling preference, less than a rule: a model answer shows it only when every
+ * other arrangement breaks a rule (review of M7b: Fr⁺⁶ and iv⁶ on a low bass, with the tenor in the treble).
+ */
+const TWELFTH = 19;
+const WIDE_SPACING = 30;
 
 /** Every octave of the chord's bass note in range (some notes have two). */
 function bassOptions(chord: ChordId): Pitch[] {
@@ -196,7 +203,9 @@ function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tende
   // A major or minor triad's 3rd is the last note to double (a major one's is often a leading tone); a
   // diminished triad's 3rd is the usual one to double (vii°⁶).
   if (third && countOf(voices, third) > 1) cost += stable ? 8 : 2;
-  if (fifth && countOf(voices, fifth) > 1) cost += 1;
+  // A root-position triad doubles its root (the checker warns otherwise, book §26.7): a doubled 5th there costs
+  // more than a soprano a step off its ideal height (review of M7b: i in F minor, F2 C4 A♭4 C5).
+  if (fifth && countOf(voices, fifth) > 1) cost += chord.inversion === 0 && stable ? 6 : 1;
   return cost;
 }
 
@@ -390,7 +399,8 @@ export function voiceProgression(
     return all;
   });
   const nodeCost = (i: number, v: readonly Pitch[]) =>
-    doublingCost(chords[i] as ChordId, v, tendencyOf[i]);
+    doublingCost(chords[i] as ChordId, v, tendencyOf[i]) +
+    (pitchToMidi(v[1] as Pitch) - pitchToMidi(v[0] as Pitch) > TWELFTH ? WIDE_SPACING : 0);
   // Viterbi: best[i][k] = lowest cost of a path ending in candidate k of chord i.
   const first = numbered[0] ?? [];
   let best = first.map((v) => 0.5 * Math.abs((v.midi[3] as number) - 72) + nodeCost(0, v.pitches));

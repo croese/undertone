@@ -1,11 +1,16 @@
 import { parsePitch, type Pitch, pitchToMidi } from '../../engine/pitch';
 import { parseProgression, type ProgressionChord } from '../../engine/progression';
 import {
+  ALL_RULES,
   checkVoiceLeading,
   type FourVoices,
   RULES,
+  TRIAD_RULES,
   voiceLeadingErrors,
 } from '../../engine/voiceLeading';
+import chromaticDrill from '../../content/drills/voice-leading-chromatic.json';
+import errorsDrill from '../../content/drills/voice-leading-errors.json';
+import seventhsDrill from '../../content/drills/voice-leading-sevenths.json';
 import { createRng } from '../framework/rng';
 import type { Answer, Mode, Question } from '../framework/types';
 import { type VoiceLeadingData, voiceLeadingGenerator } from './voiceLeading';
@@ -124,7 +129,7 @@ describe('find the error (read)', () => {
     expect(seen.size).toBeGreaterThanOrEqual(4);
   });
 
-  it('never offers, as a wrong choice, an error that a warning in the passage resembles', () => {
+  it('offers an error a warning resembles only when choices run short, or as the answer’s look-alike', () => {
     const raw = {
       progressions: [
         'I IV V I',
@@ -161,12 +166,49 @@ describe('find the error (read)', () => {
       const ids = q.input.options.map((o) => o.id);
       if (warnings.some((w) => w.rule === 'leadingToneInner')) {
         warned++;
-        if (f.error !== 'leadingTone') expect(ids).not.toContain('leadingTone');
+        // An unresolved 7th's look-alike is always offered (review of M7b).
+        if (f.error !== 'leadingTone' && f.error !== 'seventh')
+          expect(ids).not.toContain('leadingTone');
       }
       if (warnings.some((w) => w.rule === 'overlap') && f.error !== 'crossing')
         expect(ids).not.toContain('crossing');
     }
     expect(warned).toBeGreaterThan(0);
+  });
+
+  it('never gives the answer away: its look-alike is always offered (review of M7b)', () => {
+    const partner: Record<string, string> = {
+      parallelFifths: 'parallelOctaves',
+      parallelOctaves: 'parallelFifths',
+      doubledLeadingTone: 'doubledSeventh',
+      doubledSeventh: 'doubledLeadingTone',
+      leadingTone: 'seventh',
+      seventh: 'leadingTone',
+    };
+    const drills = [errorsDrill, seventhsDrill, chromaticDrill] as {
+      tiers: { params: Record<string, unknown> }[];
+    }[];
+    let parallels = 0;
+    for (const [d, drill] of drills.entries()) {
+      for (const [t, tier] of drill.tiers.entries()) {
+        const params = gen.parse(tier.params);
+        const rng = createRng(1000 + 10 * d + t);
+        for (let i = 0; i < 150; i++) {
+          const q = gen.generate(rng, params, 'read');
+          const f = q.data.faulty;
+          if (!f || q.input.kind !== 'choice') throw new Error('no error planted');
+          const ids = q.input.options.map((o) => o.id);
+          expect(ids).toContain(f.error);
+          expect(new Set(ids).size).toBe(ids.length);
+          const look = partner[f.error];
+          const rules: readonly string[] = params.rules === 'all' ? ALL_RULES : TRIAD_RULES;
+          if (look && rules.includes(look))
+            expect(ids, `${q.data.text}: ${f.error}`).toContain(look);
+          if (f.error === 'parallelFifths' || f.error === 'parallelOctaves') parallels++;
+        }
+      }
+    }
+    expect(parallels).toBeGreaterThan(100);
   });
 
   it('explains a wrong pick and logs the confusion by rule name', () => {
@@ -217,6 +259,31 @@ describe('params', () => {
 });
 
 describe('chromatic chords in four parts (ch. 29, M7b)', () => {
+  it('shows model answers with no warnings: no wide tenor–bass spacing, no doubled 5th (review of M7b)', () => {
+    // 300 seeded questions a tier: before the fix 8, 27 and 20 had a "tenor and bass far apart" warning.
+    for (const [t, tier] of chromaticDrill.tiers.entries()) {
+      const params = gen.parse({ ...chromaticDrill.params, ...tier.params });
+      const rng = createRng(500 + t);
+      for (let i = 0; i < 300; i++) {
+        const q = gen.generate(rng, params, 'write');
+        const chords = parseProgression(q.data.text, q.data.key);
+        if (!chords.ok) throw new Error(chords.error);
+        const found = checkVoiceLeading(
+          q.data.voicing.map((v, j) => ({
+            voices: v as unknown as FourVoices,
+            chord: (chords.chords[j] as ProgressionChord).chord,
+            analysis: (chords.chords[j] as ProgressionChord).analysis,
+          })),
+          q.data.key,
+        );
+        expect(
+          found.map((f) => f.message),
+          q.data.text,
+        ).toEqual([]);
+      }
+    }
+  });
+
   it('voices them without errors, and can plant an unresolved chromatic note', () => {
     const progressions = ['i N6 V i', 'i It+6 V i', 'i Ger+6 i6/4 V i', 'I iv V I'];
     for (const q of many({ rules: 'all', progressions }, 'write', 20)) {

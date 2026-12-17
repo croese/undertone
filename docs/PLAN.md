@@ -491,7 +491,15 @@ updated guides (§10b), and a pull request (§10a).
 - M7b built: chapters 28–29 (7 lessons): non-chord tones in four parts ("pick and place": the entry offers the NCTs
   that fit a selected note; the checker reads the eighths), the chromatic tendency-tone rules, and the drills
   `voice-leading.ncts` (embellish, find the NCT error) and `voice-leading.chromatic` (DECISIONS "M7b decisions").
-  *Done.* Next: M7c (ch. 30, counterpoint).
+  *Done.*
+- From the reviews of M7a–M7b (for M7c): a chord played by MIDI could overwrite a partly entered column (matched
+  by note name only); "find the error" could drop both parallels choices when the passage also had a hidden-5th
+  warning; pin E minor i – V/III – V⁶₅ – i⁶ as a voicing regression case; model answers in the chromatic drill
+  showed a wide tenor–bass spacing; i before N⁶ in F minor doubled its 5th. *Done in M7c* (DECISIONS "M7c
+  decisions").
+- Chapter 30 ships in two parts (DECISIONS "M7c decisions"). M7c: species counterpoint (30.1–30.6), with a fixed
+  rhythm per species and Fux's cantus firmi plus original ones. M7d: invention expositions and fugue analysis
+  (30.7–30.8), lessons, an exposition-layout widget and a real/tonal answer drill. 0.8.0 after M7d.
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).

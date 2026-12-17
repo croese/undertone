@@ -500,6 +500,8 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
 | Harmony part 3: modulation, pivot-chord finder (M6c) | built |
 | Voice-leading checker part 1: four-part entry, the checker, drills, lessons (ch. 26–27) (M7a) | built |
-| Voice-leading checker parts 2–3: ch. 28–30 (M7b, M7c) | planned |
+| Voice-leading checker part 2: non-chord tones, chromatic chords (ch. 28–29) (M7b) | built |
+| Species counterpoint (ch. 30.1–30.6) (M7c) | in progress |
+| Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

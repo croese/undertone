@@ -131,8 +131,10 @@ A grand-staff note with a `voice` makes [`renderStaff`](../../src/ui/components/
 VexFlow voices (soprano and alto on the treble stave, stems up and down; tenor and bass below). A missing voice is a
 ghost note, so columns stay aligned. `describeStaff` names each note's voice for screen readers.
 [`SatbEntry`](../../src/ui/components/SatbEntry/SatbEntry.tsx) keeps columns of four slots (bass first) in the pure
-reducer [`satbModel.ts`](../../src/ui/components/SatbEntry/satbModel.ts). A chord played at once makes a new column;
-single keys fill the current one. Voices are assigned by register (`assignByRegister`); 1–4 select soprano…bass,
+reducer [`satbModel.ts`](../../src/ui/components/SatbEntry/satbModel.ts). Single keys fill the current column. A chord
+played at once is added to the column where notes go when it fits; else it replaces that column if it holds the
+column's notes (each at the same pitch, or an octave away in the same voice) or the column was laid out in advance
+(a drill's given bass, a lesson's preset columns); else it starts a new column (M7c). Voices are assigned by register (`assignByRegister`); 1–4 select soprano…bass,
 Shift+1–4 moves the selected note to that voice, which locks the column so later notes don't reshuffle it.
 [`VoiceLeadingChecker`](../../src/ui/components/VoiceLeadingChecker/VoiceLeadingChecker.tsx) checks runs of complete
 columns with the engine's `checkVoiceLeading` (`checkColumns.ts`), marks errors red and warnings amber (the `warning` mark, read out as "warning"), and labels

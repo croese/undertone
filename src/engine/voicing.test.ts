@@ -1,6 +1,8 @@
 import { allKeys, formatKey, key } from './key';
 import { formatPitch, parsePitch, parsePitchName, pitchToMidi, samePitchName } from './pitch';
+import { type ProgressionChord, parseProgression, voiceAnalysed } from './progression';
 import { diatonicChord } from './roman';
+import { checkVoiceLeading, type FourVoices } from './voiceLeading';
 import { augmentedSeconds, parallelPerfects, voiceProgression } from './voicing';
 
 const names = (chords: ReturnType<typeof voiceProgression>) =>
@@ -173,5 +175,36 @@ describe('doubling and 7ths without tendencies (PLAN M7, reviews of M6a–M6c)',
         pitchToMidi(to?.[v] ?? parsePitch('C4')) - pitchToMidi(from?.[v] ?? parsePitch('C4'));
       expect([-1, -2]).toContain(move);
     }
+  });
+});
+
+describe('review follow-ups (M7c)', () => {
+  const voiced = (text: string, k: ReturnType<typeof key>) => {
+    const parsed = parseProgression(text, k);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const voicing = voiceAnalysed(parsed.chords);
+    const found = checkVoiceLeading(
+      voicing.map((v, i) => ({
+        voices: v as unknown as FourVoices,
+        chord: (parsed.chords[i] as ProgressionChord).chord,
+        analysis: (parsed.chords[i] as ProgressionChord).analysis,
+      })),
+      k,
+    );
+    return { names: names(voicing), found: found.map((f) => `${f.severity} ${f.rule} ${f.chord}`) };
+  };
+
+  it('voices i – V/III – V⁶₅ – i⁶ in E minor as it did in 0.7.0', () => {
+    // Unchanged since 0.7.0 (DECISIONS "M7c decisions"). Its one error belongs to the progression: V⁶₅ puts the
+    // leading tone in the bass, and i⁶ wants G there, so D♯ can't rise in any voicing.
+    const { names: v, found } = voiced('i V/III V65 i6', key('E', 'minor'));
+    expect(v).toEqual(['E3 E4 G4 B4', 'D3 F♯4 A4 D5', 'D♯3 F♯4 A4 B4', 'G3 E4 G4 B4']);
+    expect(found).toEqual(['error leadingTone 3']);
+  });
+
+  it('doubles the root of i before N⁶ in F minor', () => {
+    const { names: v, found } = voiced('i N6 V i', key('F', 'minor'));
+    expect(v[0]).toMatch(/^F\d .*F\d/);
+    expect(found).toEqual([]);
   });
 });
