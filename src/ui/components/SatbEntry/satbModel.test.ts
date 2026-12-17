@@ -134,4 +134,54 @@ describe('entering four parts', () => {
     const s = run([{ type: 'addMidi', midis: midi('E3 G3 C4 C5') }], initialSatb(given));
     expect(satbValue(s).map(show)).toEqual(['E3 G3 C4 C5', 'G2 - - -']);
   });
+
+  it('undo puts the next chord back where it would have gone (review of M7a)', () => {
+    const given = ['C3', 'F2', 'G2', 'C3'].map((b) => [parsePitch(b), null, null, null] as Slots);
+    let s = run(
+      [
+        { type: 'addMidi', midis: midi('G3 E4 C5') },
+        { type: 'addMidi', midis: midi('A3 F4 C5') },
+        { type: 'undo' },
+      ],
+      initialSatb(given, true),
+    );
+    expect(satbValue(s).map(show)[1]).toBe('F2 - - -');
+    s = run([{ type: 'addMidi', midis: midi('A3 F4 C5') }], s);
+    expect(satbValue(s).map(show)).toEqual(['C3 G3 E4 C5', 'F2 A3 F4 C5', 'G2 - - -', 'C3 - - -']);
+    s = run([{ type: 'undo' }, { type: 'redo' }, { type: 'addMidi', midis: midi('B3 D4 G4') }], s);
+    expect(satbValue(s).map(show)[2]).toBe('G2 B3 D4 G4');
+  });
+
+  it('Clear goes back to the given bass, and to nothing without one', () => {
+    const given = ['C3', 'G2'].map((b) => [parsePitch(b), null, null, null] as Slots);
+    const s = run(
+      [{ type: 'addMidi', midis: midi('G3 E4 C5') }, { type: 'clear' }],
+      initialSatb(given, true),
+    );
+    expect(satbValue(s).map(show)).toEqual(['C3 - - -', 'G2 - - -']);
+    expect(s.column).toBe(0);
+    const free = run([{ type: 'addMidi', midis: midi('C3 G3 E4 C5') }, { type: 'clear' }]);
+    expect(satbValue(free)).toEqual([]);
+  });
+
+  it('the whole chord played on the last given column replaces it, its bass in any octave', () => {
+    const given = ['C3', 'G2'].map((b) => [parsePitch(b), null, null, null] as Slots);
+    const s = run(
+      [
+        { type: 'addMidi', midis: midi('G3 E4 C5') },
+        { type: 'addMidi', midis: midi('G3 B3 D4 G4') },
+      ],
+      initialSatb(given, true),
+    );
+    expect(satbValue(s).map(show)).toEqual(['C3 G3 E4 C5', 'G3 B3 D4 G4']);
+    // Another bass altogether, on the last given column: still that column.
+    const other = run(
+      [
+        { type: 'addMidi', midis: midi('G3 E4 C5') },
+        { type: 'addMidi', midis: midi('B2 G3 D4 G4') },
+      ],
+      initialSatb(given, true),
+    );
+    expect(satbValue(other).map(show)).toEqual(['C3 G3 E4 C5', 'B2 G3 D4 G4']);
+  });
 });

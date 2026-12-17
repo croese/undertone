@@ -1,5 +1,11 @@
 import { parsePitch, type Pitch, pitchToMidi } from '../../engine/pitch';
-import { checkVoiceLeading, RULES, voiceLeadingErrors } from '../../engine/voiceLeading';
+import { parseProgression, type ProgressionChord } from '../../engine/progression';
+import {
+  checkVoiceLeading,
+  type FourVoices,
+  RULES,
+  voiceLeadingErrors,
+} from '../../engine/voiceLeading';
 import { createRng } from '../framework/rng';
 import type { Answer, Mode, Question } from '../framework/types';
 import { type VoiceLeadingData, voiceLeadingGenerator } from './voiceLeading';
@@ -116,6 +122,51 @@ describe('find the error (read)', () => {
       expect(gen.check(q, gen.solve(q)).correct).toBe(true);
     }
     expect(seen.size).toBeGreaterThanOrEqual(4);
+  });
+
+  it('never offers, as a wrong choice, an error that a warning in the passage resembles', () => {
+    const raw = {
+      progressions: [
+        'I IV V I',
+        'I ii6 V I',
+        'I vi IV V I',
+        'i iv V i',
+        'I ii65 V7 I',
+        'i iiø65 V7 i',
+      ],
+      rules: 'all',
+      errors: [
+        'parallelFifths',
+        'parallelOctaves',
+        'doubledLeadingTone',
+        'spacing',
+        'crossing',
+        'seventh',
+      ],
+    };
+    let warned = 0;
+    for (const q of many(raw, 'read', 300)) {
+      const f = q.data.faulty;
+      if (!f || q.input.kind !== 'choice') throw new Error('no error planted');
+      const chords = parseProgression(q.data.text, q.data.key);
+      if (!chords.ok) throw new Error(chords.error);
+      const warnings = checkVoiceLeading(
+        f.voicing.map((v, i) => ({
+          voices: v as unknown as FourVoices,
+          chord: (chords.chords[i] as ProgressionChord).chord,
+          analysis: (chords.chords[i] as ProgressionChord).analysis,
+        })),
+        q.data.key,
+      ).filter((v) => v.severity === 'warning');
+      const ids = q.input.options.map((o) => o.id);
+      if (warnings.some((w) => w.rule === 'leadingToneInner')) {
+        warned++;
+        if (f.error !== 'leadingTone') expect(ids).not.toContain('leadingTone');
+      }
+      if (warnings.some((w) => w.rule === 'overlap') && f.error !== 'crossing')
+        expect(ids).not.toContain('crossing');
+    }
+    expect(warned).toBeGreaterThan(0);
   });
 
   it('explains a wrong pick and logs the confusion by rule name', () => {

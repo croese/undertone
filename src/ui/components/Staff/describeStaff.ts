@@ -17,6 +17,7 @@ const MARK_WORDS: Record<NoteMark, string> = {
   correct: 'correct',
   wrong: 'wrong',
   expected: 'expected',
+  warning: 'warning',
 };
 
 function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>): string {

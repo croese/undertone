@@ -230,6 +230,15 @@ describe('SatbAnswer', () => {
     ];
     expect(columns[0]).toEqual(['C3', 'G3', 'E4', 'C5'].map(parsePitch));
     expect(columns[1]).toEqual([parsePitch('G2'), null, null, null]);
+
+    // Clear keeps the given bass (review of M7a).
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.keyDown(entry, { key: 'Enter' });
+    const [cleared] = onAnswer.mock.calls[1] as [unknown[][]];
+    expect(cleared).toEqual([
+      [parsePitch('C3'), null, null, null],
+      [parsePitch('G2'), null, null, null],
+    ]);
   });
 });
 

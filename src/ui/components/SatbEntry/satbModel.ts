@@ -17,6 +17,7 @@ import {
   type Letter,
   midiToPitchCandidates,
   type Pitch,
+  pitchClass,
   pitchToMidi,
   samePitch,
   staffStep,
@@ -39,6 +40,8 @@ export interface SatbSelection {
 interface Snapshot {
   columns: Slots[];
   locked: boolean[];
+  /** The column notes were going into, so undo puts the next note back where it would have gone. */
+  column: number;
 }
 
 export interface SatbState {
@@ -50,6 +53,11 @@ export interface SatbState {
   selected: SatbSelection | null;
   undo: Snapshot[];
   redo: Snapshot[];
+  /**
+   * Notes given before the student starts (a drill's bass), kept by Clear. Their columns are laid out: a chord
+   * played into one replaces what's there, whatever its bass.
+   */
+  given: Slots[];
 }
 
 export interface SatbContext {
@@ -68,21 +76,23 @@ export type SatbAction =
 const UNDO_LIMIT = 100;
 const MIDDLE_C = 60;
 
-export function initialSatb(columns: Slots[] = []): SatbState {
+export function initialSatb(columns: Slots[] = [], keepGiven = false): SatbState {
+  const copy = (cs: Slots[]) => cs.map((c) => [...c] as unknown as Slots);
   return {
-    columns: columns.map((c) => [...c] as unknown as Slots),
+    columns: copy(columns),
     locked: columns.map(() => false),
-    // Start at the first column with room: with a given bass, that's the first chord.
-    column: Math.max(
-      0,
-      columns.findIndex((c) => c.some((p) => p === null)) >= 0
-        ? columns.findIndex((c) => c.some((p) => p === null))
-        : columns.length - 1,
-    ),
+    column: startColumn(columns),
     selected: null,
     undo: [],
     redo: [],
+    given: keepGiven ? copy(columns) : [],
   };
+}
+
+/** The first column with room (with a given bass, the first chord), else the last. */
+function startColumn(columns: readonly Slots[]): number {
+  const open = columns.findIndex((c) => c.some((p) => p === null));
+  return Math.max(0, open >= 0 ? open : columns.length - 1);
 }
 
 const count = (s: Slots) => s.filter((p) => p !== null).length;
@@ -144,10 +154,16 @@ function commit(
     locked,
     column,
     selected,
-    undo: [...state.undo, { columns: state.columns, locked: state.locked }].slice(-UNDO_LIMIT),
+    undo: [...state.undo, snapshot(state)].slice(-UNDO_LIMIT),
     redo: [],
   };
 }
+
+const snapshot = (state: SatbState): Snapshot => ({
+  columns: state.columns,
+  locked: state.locked,
+  column: state.column,
+});
 
 function withSlots(state: SatbState, index: number, slots: Slots, lock?: boolean) {
   const columns = [...state.columns];
@@ -243,16 +259,20 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
       }
       // A chord played together fills the column where notes go: added to what's there when they fit
       // (the upper voices over a given bass), or instead of it when it holds those notes already (the whole
-      // chord played again, or a column laid out before the last one, as a given bass); else it starts a
-      // column of its own.
+      // chord played again, or a column laid out in advance, as a given bass); else it starts a column of its
+      // own.
       const target = targetColumn(state);
       const there = notesOf(state.columns[target] ?? EMPTY);
       const playedMidis = pitches.map(pitchToMidi);
       const fits =
         there.length + pitches.length <= 4 &&
         !there.some((p) => playedMidis.includes(pitchToMidi(p)));
+      // The played chord holds the notes already there (in any octave: the whole chord, its bass an octave
+      // up), or the column was laid out in advance (a given bass, or one before the last).
+      const playedPcs = pitches.map(pitchClass);
       const replaces =
-        there.every((p) => playedMidis.includes(pitchToMidi(p))) ||
+        there.every((p) => playedPcs.includes(pitchClass(p))) ||
+        target < state.given.length ||
         target < state.columns.length - 1;
       const column = fits || replaces ? target : state.columns.length;
       if (column >= ctx.maxColumns) return state;
@@ -368,18 +388,30 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         voice: action.voice,
       });
     }
-    case 'clear':
-      return state.columns.length === 0 ? state : commit(state, [], [], 0, null);
+    case 'clear': {
+      // Back to the given notes (a drill's bass), or to nothing.
+      const given = state.given.map((c) => [...c] as unknown as Slots);
+      const same =
+        given.length === state.columns.length &&
+        given.every((c, i) => c.every((p, v) => p === (state.columns[i]?.[v] ?? null)));
+      if (same || (given.length === 0 && state.columns.length === 0)) return state;
+      return commit(
+        state,
+        given,
+        given.map(() => false),
+        startColumn(given),
+        null,
+      );
+    }
     case 'undo': {
       const previous = state.undo.at(-1);
       if (!previous) return state;
       return {
         ...state,
         ...previous,
-        column: Math.max(0, previous.columns.length - 1),
         selected: null,
         undo: state.undo.slice(0, -1),
-        redo: [...state.redo, { columns: state.columns, locked: state.locked }],
+        redo: [...state.redo, snapshot(state)],
       };
     }
     case 'redo': {
@@ -388,9 +420,8 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
       return {
         ...state,
         ...next,
-        column: Math.max(0, next.columns.length - 1),
         selected: null,
-        undo: [...state.undo, { columns: state.columns, locked: state.locked }],
+        undo: [...state.undo, snapshot(state)],
         redo: state.redo.slice(0, -1),
       };
     }

@@ -199,46 +199,59 @@ function doublingCost(chord: ChordId, voices: readonly Pitch[], tendency?: Tende
 }
 
 /**
- * The cost of how a chord's tendency tones move to the next chord: the 7th must fall by step; the leading
- * tone must rise by step in an outer voice, and should in an inner one. With the leading tone in the bass,
- * a voice a diminished 5th above it (4̂ of the target, the 5th of vii°) must fall by step too: rising, it
- * would turn the d5 into a perfect 5th with the bass.
+ * How a candidate's tendency tones must move, worked out once per candidate (the search tries each against
+ * every candidate of the next chord). Per voice: `fall` (the 7th, and with the leading tone in the bass a voice
+ * a diminished 5th above it, 4̂ of the target: rising, it would make a perfect 5th with the bass), `rise` (the
+ * leading tone, with its penalty: a rule in an outer voice, a preference in an inner one), `noChromaticRise`
+ * (a lowered note, the Neapolitan's ♭2̂, shouldn't rise to its natural in an upper voice).
  */
-function tendencyCost(pa: readonly Pitch[], pb: readonly Pitch[], tendency?: Tendency): number {
-  if (!tendency) return 0;
-  let cost = 0;
+interface TendencyProfile {
+  fall: number[];
+  rise: { voice: number; penalty: number }[];
+  noChromaticRise: number[];
+}
+
+function tendencyProfile(pa: readonly Pitch[], tendency: Tendency): TendencyProfile | null {
+  const profile: TendencyProfile = { fall: [], rise: [], noChromaticRise: [] };
   const bass = pa[0];
   const leadingBass =
     bass !== undefined &&
     tendency.leadingTone !== undefined &&
     samePitchName(bass, tendency.leadingTone);
   pa.forEach((p, i) => {
-    const q = pb[i];
-    if (!q) return;
-    const move = pitchToMidi(q) - pitchToMidi(p);
-    if (tendency.seventh && samePitchName(p, tendency.seventh) && !(move === -1 || move === -2)) {
-      cost += RULE_PENALTY;
-    }
     if (
-      tendency.leadingTone &&
-      samePitchName(p, tendency.leadingTone) &&
-      !(move === 1 || move === 2)
-    ) {
-      cost += i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3;
-    }
-    if (
-      tendency.lowered &&
-      i > 0 &&
-      samePitchName(p, tendency.lowered) &&
-      move === 1 &&
-      q.letter === p.letter
-    ) {
-      cost += 40;
-    }
-    if (leadingBass && i > 0 && diminishedFifthAbove(bass, p) && !(move === -1 || move === -2)) {
-      cost += RULE_PENALTY;
-    }
+      (tendency.seventh && samePitchName(p, tendency.seventh)) ||
+      (leadingBass && i > 0 && diminishedFifthAbove(bass, p))
+    )
+      profile.fall.push(i);
+    if (tendency.leadingTone && samePitchName(p, tendency.leadingTone))
+      profile.rise.push({ voice: i, penalty: i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3 });
+    if (tendency.lowered && i > 0 && samePitchName(p, tendency.lowered))
+      profile.noChromaticRise.push(i);
   });
+  return profile.fall.length + profile.rise.length + profile.noChromaticRise.length > 0
+    ? profile
+    : null;
+}
+
+/**
+ * The cost of how a chord's tendency tones move to the next chord: the 7th must fall by step; the leading
+ * tone must rise by step in an outer voice, and should in an inner one; see `TendencyProfile`.
+ */
+function tendencyCost(t: TendencyProfile, a: Numbered, b: Numbered): number {
+  let cost = 0;
+  for (const i of t.fall) {
+    const move = (b.midi[i] as number) - (a.midi[i] as number);
+    if (move !== -1 && move !== -2) cost += RULE_PENALTY;
+  }
+  for (const { voice, penalty } of t.rise) {
+    const move = (b.midi[voice] as number) - (a.midi[voice] as number);
+    if (move !== 1 && move !== 2) cost += penalty;
+  }
+  for (const i of t.noChromaticRise) {
+    if ((b.midi[i] as number) - (a.midi[i] as number) === 1 && b.steps[i] === a.steps[i])
+      cost += 40;
+  }
   return cost;
 }
 
@@ -275,25 +288,60 @@ function augmentedLeaps(a: Numbered, b: Numbered): number {
   return count;
 }
 
-/** The cost of moving from one four-voice chord to the next (lower is better). */
+/** The cost of moving from one four-voice chord to the next (lower is better). Plain loops: it's the hot path. */
 function transitionCost(na: Numbered, nb: Numbered): number {
   const [a, b] = [na.midi, nb.midi];
   let cost = RULE_PENALTY * (parallelPerfects(a, b) + augmentedLeaps(na, nb));
-  const moves = b.map((m, i) => m - (a[i] ?? m));
-  const bassMove = moves[0] ?? 0;
+  const n = b.length;
+  const bassMove = (b[0] as number) - (a[0] as number);
+  const bassSign = Math.sign(bassMove);
+  let allWithBass = true;
   // Upper voices: move little; leaps beyond a major 3rd cost extra.
-  for (const move of moves.slice(1)) {
+  for (let i = 1; i < n; i++) {
+    const move = (b[i] as number) - (a[i] as number);
     const size = Math.abs(move);
     cost += size + (size > 4 ? 2 * (size - 4) : 0);
+    if (Math.sign(move) !== bassSign) allWithBass = false;
   }
   cost += 0.25 * Math.abs(bassMove);
   if (bassMove !== 0) {
     // Everything moving with the bass sounds (and often is) parallel; the soprano against it is better.
-    if (moves.slice(1).every((m) => Math.sign(m) === Math.sign(bassMove))) cost += 6;
-    if (Math.sign(moves[moves.length - 1] ?? 0) === -Math.sign(bassMove)) cost -= 2;
+    if (allWithBass) cost += 6;
+    const top = (b[n - 1] as number) - (a[n - 1] as number);
+    if (Math.sign(top) === -bassSign) cost -= 2;
   }
   return cost;
 }
+
+/** A chord's identity for the caches below: its spelled tones, quality and bass. */
+const chordKey = (c: ChordId) =>
+  `${c.quality}:${c.tones.map((t) => `${t.letter}${String(t.accidental)}`).join(',')}/${c.bass.letter}${String(c.bass.accidental)}`;
+
+const tendencyKey = (t: Tendency | undefined) =>
+  t
+    ? [t.leadingTone, t.seventh, t.doubled, t.lowered]
+        .map((n) => (n ? `${n.letter}${String(n.accidental)}` : '-'))
+        .join(',')
+    : '';
+
+/** Every voicing of a chord (bass in range, upper arrangements), numbered: the same for every caller. */
+const CANDIDATES = new Map<string, Numbered[]>();
+
+function candidatesOf(chord: ChordId): Numbered[] {
+  const id = chordKey(chord);
+  let found = CANDIDATES.get(id);
+  if (!found) {
+    found = bassOptions(chord).flatMap((bass) =>
+      upperArrangements(chord, bass).map((u) => number([bass, ...u])),
+    );
+    CANDIDATES.set(id, found);
+  }
+  return found;
+}
+
+/** Recent results: drills and cadences voice the same progressions again and again. */
+const RESULTS = new Map<string, Pitch[][]>();
+const RESULTS_LIMIT = 500;
 
 /**
  * Voice a progression: each chord as [bass, tenor, alto, soprano], low to high.
@@ -314,42 +362,48 @@ export function voiceProgression(
         ? { seventh: chord.tones[3] }
         : undefined),
   );
-  const candidates = chords.map((chord, i) => {
-    const all = bassOptions(chord).flatMap((bass) =>
-      upperArrangements(chord, bass).map((u) => [bass, ...u]),
-    );
+  const id = [
+    chords.map((c, i) => `${chordKey(c)}~${tendencyKey(tendencyOf[i])}`).join(' '),
+    topOfLast ? `${topOfLast.letter}${String(topOfLast.accidental)}` : '',
+  ].join('|');
+  const cached = RESULTS.get(id);
+  if (cached) return cached.map((v) => v.map((p) => ({ ...p })));
+
+  const numbered = chords.map((chord, i) => {
+    const all = candidatesOf(chord);
     if (i === chords.length - 1 && topOfLast) {
-      const wanted = all.filter((v) => samePitchName(v[v.length - 1] as Pitch, topOfLast));
+      const wanted = all.filter((v) => samePitchName(v.pitches[3] as Pitch, topOfLast));
       if (wanted.length > 0) return wanted;
     }
     return all;
   });
-  const numbered = candidates.map((list) => list.map(number));
   const nodeCost = (i: number, v: readonly Pitch[]) =>
     doublingCost(chords[i] as ChordId, v, tendencyOf[i]);
   // Viterbi: best[i][k] = lowest cost of a path ending in candidate k of chord i.
-  const first = candidates[0] ?? [];
-  let best = first.map(
-    (v) => 0.5 * Math.abs(pitchToMidi(v[v.length - 1] as Pitch) - 72) + nodeCost(0, v),
-  );
+  const first = numbered[0] ?? [];
+  let best = first.map((v) => 0.5 * Math.abs((v.midi[3] as number) - 72) + nodeCost(0, v.pitches));
   const back: number[][] = [];
-  for (let i = 1; i < candidates.length; i++) {
+  for (let i = 1; i < numbered.length; i++) {
     const prev = numbered[i - 1] ?? [];
-    const from: number[] = [];
     const tendency = tendencyOf[i - 1];
+    const profiles = prev.map((u) => (tendency ? tendencyProfile(u.pitches, tendency) : null));
+    const from: number[] = [];
+    const before = best;
     best = (numbered[i] ?? []).map((v) => {
       let lowest = Infinity;
       let arg = 0;
-      prev.forEach((u, k) => {
-        const c =
-          (best[k] ?? Infinity) +
-          transitionCost(u, v) +
-          (tendency ? tendencyCost(u.pitches, v.pitches, tendency) : 0);
+      for (let k = 0; k < prev.length; k++) {
+        const start = before[k] as number;
+        // A transition costs at least -2 (the contrary soprano), so this one can't beat `lowest`.
+        if (start - 2 >= lowest) continue;
+        const u = prev[k] as Numbered;
+        const profile = profiles[k];
+        const c = start + transitionCost(u, v) + (profile ? tendencyCost(profile, u, v) : 0);
         if (c < lowest) {
           lowest = c;
           arg = k;
         }
-      });
+      }
       from.push(arg);
       return lowest + nodeCost(i, v.pitches);
     });
@@ -361,7 +415,15 @@ export function voiceProgression(
     k = back[i]?.[k] ?? 0;
     path.unshift(k);
   }
-  return path.map((index, i) => candidates[i]?.[index] ?? []);
+  const result = path.map((index, i) =>
+    (numbered[i]?.[index]?.pitches ?? []).map((p) => ({ ...p })),
+  );
+  if (RESULTS.size >= RESULTS_LIMIT) RESULTS.delete(RESULTS.keys().next().value as string);
+  RESULTS.set(
+    id,
+    result.map((v) => v.map((p) => ({ ...p }))),
+  );
+  return result;
 }
 
 /**

@@ -7,8 +7,11 @@ import type { Duration, TimeSignature } from '../../../engine/rhythm';
 
 export type StaffClef = Clef | 'grand';
 
-/** How a note is highlighted. Colour is never the only signal: the UI also says it in text. */
-export type NoteMark = 'selected' | 'correct' | 'wrong' | 'expected';
+/**
+ * How a note is highlighted. Colour is never the only signal: the UI also says it in text. `warning` (M7) is
+ * the voice-leading checker's style advice, amber; `wrong` is red.
+ */
+export type NoteMark = 'selected' | 'correct' | 'wrong' | 'expected' | 'warning';
 
 export interface StaffNote {
   pitch: Pitch;

@@ -553,6 +553,17 @@ function tendencyCheck(
       if (step === 1) return;
       // Held as a member of the next chord (V–Imaj7, V–iii): it isn't left unresolved.
       if (step === 0 && nextPcs.includes(pcOf(lt.leadingTone))) return;
+      // Falling a chromatic half step to the next chord's 7th (V7/V–V7: F♯ to F; V⁶₅/V–V⁴₂ in the bass): the
+      // line moves on to the next tendency tone, which then falls in turn.
+      const nextSeventh =
+        isSeventhChord(next.quality) && !isAugmentedSixth(next.quality) ? next.tones[3] : undefined;
+      if (
+        step === -1 &&
+        q.letter === p.letter &&
+        nextSeventh !== undefined &&
+        pitchClass(q) === pcOf(nextSeventh)
+      )
+        return;
       const outer = k === 0 || k === 3;
       // In an inner voice the leading tone may fall a 3rd to 5̂ of V7–I, so I keeps its 5th (§27.3).
       const drop =

@@ -135,7 +135,7 @@ reducer [`satbModel.ts`](../../src/ui/components/SatbEntry/satbModel.ts). A chor
 single keys fill the current one. Voices are assigned by register (`assignByRegister`); 1–4 select soprano…bass,
 Shift+1–4 moves the selected note to that voice, which locks the column so later notes don't reshuffle it.
 [`VoiceLeadingChecker`](../../src/ui/components/VoiceLeadingChecker/VoiceLeadingChecker.tsx) checks runs of complete
-columns with the engine's `checkVoiceLeading` (`checkColumns.ts`), marks errors red and warnings amber, and labels
+columns with the engine's `checkVoiceLeading` (`checkColumns.ts`), marks errors red and warnings amber (the `warning` mark, read out as "warning"), and labels
 each chord with its numeral.
 
 ## 3. Why it's built this way

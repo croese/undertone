@@ -173,6 +173,20 @@ describe('tendency tones (§26.5, §27.1–27.3)', () => {
     );
   });
 
+  it('lets the leading tone fall a chromatic half step to the next 7th, in the soprano (V7/V–V7)', () => {
+    const prog = [ch('D3 A3 C4 F♯4', 'V7/V'), ch('G2 G3 B3 F4', 'V7')];
+    expect(only(prog, 'leadingTone')).toEqual([]);
+    expect(voiceLeadingErrors(checkVoiceLeading(prog, C))).toEqual([]);
+    // Not to a note that isn't the 7th: F♯ to E still leaves the leading tone hanging.
+    expect(only([ch('D3 A3 C4 F♯4', 'V7/V'), ch('G2 G3 B3 E4')], 'leadingTone')).toHaveLength(1);
+  });
+
+  it('… and in the bass (V⁶₅/V–V⁴₂)', () => {
+    const prog = [ch('F♯2 A3 D4 C5', 'V65/V'), ch('F2 G3 D4 B4', 'V42')];
+    expect(only(prog, 'leadingTone')).toEqual([]);
+    expect(voiceLeadingErrors(checkVoiceLeading(prog, C))).toEqual([]);
+  });
+
   it('flags a 7th that rises or leaps', () => {
     const v = only([ch('G2 B3 F4 D5', 'V7'), ch('C3 C4 G4 E5', 'I')], 'seventh');
     expect(v[0]?.message).toContain('The 7th of V7 in the alto (F4) rises to G4');

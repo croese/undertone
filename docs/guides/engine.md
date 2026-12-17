@@ -172,7 +172,10 @@ numbers), then doubling costs (a doubled root is cheapest; a first-inversion tri
 diminished triad doubling its root, costs nearly as much as a broken rule, so V⁶ and vii° never double the leading
 tone), small ones for big moves and for everything moving with the bass, and a bonus for soprano and bass moving
 apart. The last chord can be required to have a note on top (a PAC needs the tonic). Each candidate's MIDI numbers
-and staff steps are worked out once, as the search compares every pair of candidates.
+and staff steps are worked out once, as the search compares every pair of candidates. Speed (M7a review): a
+chord's candidates are cached by its spelled tones and bass, a candidate's tendency tones are worked out once
+(`tendencyProfile`), a previous candidate already too costly to win is skipped (exact: no transition earns more
+than a 2-point bonus), and the last 500 results are memoized (callers get copies).
 
 **Tendency tones** (M6a, secondary chords; M7, diatonic dominants): `voiceProgression(chords, top, tendencies)`
 takes, per chord, its leading tone and 7th (`dominantTendency(chord)`: the 3rd of V and V7, the root of vii°,

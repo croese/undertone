@@ -64,6 +64,17 @@ export const PLANTABLE_ERRORS = [
 ] as const satisfies readonly RuleId[];
 type PlantableError = (typeof PLANTABLE_ERRORS)[number];
 
+/** The errors a warning looks like, which a "find the error" question then doesn't offer as wrong choices. */
+const RESEMBLES: Partial<Record<RuleId, readonly PlantableError[]>> = {
+  leadingToneInner: ['leadingTone'],
+  overlap: ['crossing'],
+  bassSpacing: ['spacing'],
+  unequalFifths: ['parallelFifths'],
+  hidden: ['parallelFifths', 'parallelOctaves'],
+  omittedFifth: ['incomplete'],
+  doubling: ['doubledLeadingTone', 'doubledSeventh'],
+};
+
 /** What "hear the error" plants: the errors you can hear. */
 const AUDIBLE: readonly PlantableError[] = ['parallelFifths', 'parallelOctaves'];
 
@@ -157,6 +168,58 @@ function oneNoteChanges(
   return out;
 }
 
+/**
+ * The errors a moved note makes. The correct voicing has none, so a change in chord `i` can only break rules at
+ * chord `i` and the motions into and out of it: the checker reads chords `i-1` to `i+2` (so `i` and `i+1` keep
+ * their neighbours) and only the findings at `i` and `i+1` count.
+ */
+function changeErrors(
+  change: { voicing: Pitch[][]; column: number },
+  chords: readonly ProgressionChord[],
+  key: KeyContext,
+  rules: VoiceLeadingParams['rules'],
+): Set<RuleId> {
+  const start = Math.max(0, change.column - 1);
+  const end = Math.min(chords.length, change.column + 3);
+  const at = change.column - start;
+  const found = check4(change.voicing.slice(start, end), chords.slice(start, end), key, rules);
+  return new Set(
+    voiceLeadingErrors(found)
+      .filter((v) => v.chord === at || v.chord === at + 1)
+      .map((v) => v.rule),
+  );
+}
+
+type Change = ReturnType<typeof oneNoteChanges>[number];
+
+/** Every one-note change that breaks exactly one rule, by rule, for a progression in a key (cached). */
+const PLANTABLE = new Map<string, Map<PlantableError, Change[]>>();
+
+function plantable(
+  voicing: Pitch[][],
+  chords: readonly ProgressionChord[],
+  key: KeyContext,
+  rules: VoiceLeadingParams['rules'],
+  text: string,
+): Map<PlantableError, Change[]> {
+  const id = `${keyId(key)}|${text}|${rules}`;
+  const cached = PLANTABLE.get(id);
+  if (cached) return cached;
+  const allowed = new Set<RuleId>(ruleList(rules));
+  const byRule = new Map<PlantableError, Change[]>();
+  for (const change of oneNoteChanges(voicing, chords)) {
+    const kinds = changeErrors(change, chords, key, rules);
+    const [only] = [...kinds];
+    if (kinds.size !== 1 || only === undefined || !allowed.has(only)) continue;
+    if (!(PLANTABLE_ERRORS as readonly RuleId[]).includes(only)) continue;
+    const rule = only as PlantableError;
+    byRule.set(rule, [...(byRule.get(rule) ?? []), change]);
+  }
+  if (PLANTABLE.size >= 500) PLANTABLE.delete(PLANTABLE.keys().next().value as string);
+  PLANTABLE.set(id, byRule);
+  return byRule;
+}
+
 /** One planted error from `wanted`, or null when no single move makes just one of them. */
 function plant(
   rng: Rng,
@@ -165,22 +228,19 @@ function plant(
   key: KeyContext,
   rules: VoiceLeadingParams['rules'],
   wanted: readonly PlantableError[],
+  text: string,
 ): VoiceLeadingData['faulty'] | null {
-  const allowed = new Set(ruleList(rules));
-  const byRule = new Map<PlantableError, ReturnType<typeof oneNoteChanges>>();
-  for (const change of oneNoteChanges(voicing, chords)) {
-    const errors = voiceLeadingErrors(check4(change.voicing, chords, key, rules));
-    const kinds = new Set(errors.map((e) => e.rule));
-    const [only] = [...kinds];
-    if (kinds.size !== 1 || only === undefined) continue;
-    const rule = only as PlantableError;
-    if (!wanted.includes(rule) || !allowed.has(rule)) continue;
-    byRule.set(rule, [...(byRule.get(rule) ?? []), change]);
-  }
-  if (byRule.size === 0) return null;
-  const error = pick(rng, [...byRule.keys()].sort());
-  const change = pick(rng, byRule.get(error) ?? []);
-  return { ...change, error };
+  const all = plantable(voicing, chords, key, rules, text);
+  const kinds = [...all.keys()].filter((r) => wanted.includes(r)).sort();
+  if (kinds.length === 0) return null;
+  const error = pick(rng, kinds);
+  const change = pick(rng, all.get(error) ?? []);
+  return {
+    voicing: change.voicing.map((c) => c.map((p) => ({ ...p }))),
+    column: change.column,
+    voice: change.voice,
+    error,
+  };
 }
 
 function generate(rng: Rng, params: VoiceLeadingParams, mode: Mode): Question<VoiceLeadingData> {
@@ -194,13 +254,20 @@ function generate(rng: Rng, params: VoiceLeadingParams, mode: Mode): Question<Vo
     const base: VoiceLeadingData = { key, text, rules: params.rules, voicing };
     if (mode === 'write' || mode === 'play') return question(base, mode, params.givenBass);
     const wanted = mode === 'hear' ? AUDIBLE : params.errors;
-    const faulty = plant(rng, voicing, chords, key, params.rules, wanted);
+    const faulty = plant(rng, voicing, chords, key, params.rules, wanted, text);
     if (!faulty) continue;
     if (mode === 'hear') {
       return question({ ...base, faulty, faultyFirst: rng.next() < 0.5 }, mode, false);
     }
+    // A warning in the faulty version would make the error it resembles look right too (a leading tone that
+    // falls in an inner voice is "unresolved", in a way): don't offer that error as a wrong choice.
+    const warned = new Set(
+      check4(faulty.voicing, chords, key, params.rules).flatMap((v) =>
+        v.severity === 'warning' ? (RESEMBLES[v.rule] ?? []) : [],
+      ),
+    );
     const others = PLANTABLE_ERRORS.filter(
-      (e) => e !== faulty.error && ruleList(params.rules).includes(e),
+      (e) => e !== faulty.error && ruleList(params.rules).includes(e) && !warned.has(e),
     );
     // Wrong choices: the drill's other errors first, then any others its rules cover.
     const near = shuffle(

@@ -48,6 +48,7 @@ export function SatbAnswer({
         keySignature={spec.keySignature}
         label="Your four parts"
         initial={initial}
+        keepGiven
         maxColumns={spec.labels.length}
         under={spec.labels}
         onChange={(v) => {

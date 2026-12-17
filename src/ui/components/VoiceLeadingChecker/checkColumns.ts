@@ -2,7 +2,7 @@
  * Runs the voice-leading checker over what has been written so far in a four-part entry (M7): only
  * complete columns (all four voices) are checked, and only motions between neighbouring complete columns,
  * so a half-written chord doesn't produce findings about notes that aren't there yet. Findings come back
- * with the entry's column numbers, and as marks for the staff (errors as wrong, warnings as expected).
+ * with the entry's column numbers, and as marks for the staff (errors as wrong, warnings as warning: red and amber).
  */
 import { type ChordId, identifyChord } from '../../../engine/chord';
 import type { KeyContext } from '../../../engine/key';
@@ -68,7 +68,7 @@ export function checkColumns(
   for (const v of [...violations].sort((a, b) =>
     a.severity === b.severity ? 0 : a.severity === 'warning' ? -1 : 1,
   )) {
-    const mark: NoteMark = v.severity === 'error' ? 'wrong' : 'expected';
+    const mark: NoteMark = v.severity === 'error' ? 'wrong' : 'warning';
     for (const name of v.voices) {
       const voice = VOICE_NAMES.indexOf(name);
       for (const c of [v.chord, ...(v.from !== undefined ? [v.from] : [])]) {

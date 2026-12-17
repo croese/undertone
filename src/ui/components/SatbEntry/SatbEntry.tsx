@@ -44,6 +44,8 @@ export interface SatbEntryProps {
   label: string;
   maxColumns?: number;
   initial?: Slots[];
+  /** The `initial` notes are given (a drill's bass): Clear goes back to them. */
+  keepGiven?: boolean;
   onChange?: (columns: Slots[]) => void;
   /** Text under each column: the numerals to realize. */
   under?: readonly string[];
@@ -73,6 +75,7 @@ export function SatbEntry({
   label,
   maxColumns = 8,
   initial,
+  keepGiven = false,
   onChange,
   under = [],
   marks,
@@ -91,7 +94,7 @@ export function SatbEntry({
   const [state, dispatchRaw] = useReducer(
     (s: ReturnType<typeof initialSatb>, a: SatbAction) => satbReducer(s, a, ctx),
     null,
-    () => initialSatb(initial ?? []),
+    () => initialSatb(initial ?? [], keepGiven),
   );
   const dispatch = useCallback((a: SatbAction) => {
     dispatchRaw(a);

@@ -79,6 +79,22 @@ describe('Staff', () => {
 describe('describeStaff', () => {
   it('handles empty staffs and several columns', () => {
     expect(describeStaff({ clef: 'grand', columns: [] })).toBe('Grand staff, empty');
+    // Four parts (M7): each note by voice, a checker warning said as a warning, not "expected".
+    expect(
+      describeStaff({
+        clef: 'grand',
+        columns: [
+          {
+            notes: [
+              { pitch: parsePitch('C3'), voice: 'bass', mark: 'warning' },
+              { pitch: parsePitch('G3'), voice: 'tenor', mark: 'wrong' },
+              { pitch: parsePitch('E4'), voice: 'alto' },
+              { pitch: parsePitch('C5'), voice: 'soprano' },
+            ],
+          },
+        ],
+      }),
+    ).toContain('soprano C5, alto E4, tenor G3 (wrong), bass C3 (warning)');
     expect(
       describeStaff({
         clef: 'tenor',

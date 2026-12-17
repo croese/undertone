@@ -26,6 +26,14 @@ describe('checkColumns', () => {
     expect(marks[2]?.[2]).toBeUndefined();
   });
 
+  it('marks warnings as warnings, not as errors (review of M7a)', () => {
+    const { violations, marks } = checkColumns([col('E2 C4 G4 C5')], C);
+    expect(violations.some((v) => v.rule === 'bassSpacing')).toBe(true);
+    expect(violations.filter((v) => v.severity === 'error')).toEqual([]);
+    expect(marks[0]?.[0]).toBe('warning');
+    expect(marks[0]?.[1]).toBe('warning');
+  });
+
   it('labels complete columns with their numerals', () => {
     expect(labelColumns([col('C3 G3 E4 C5'), col('G2 D4 G4 B4'), col('D3 - - -')], C)).toEqual([
       'I',

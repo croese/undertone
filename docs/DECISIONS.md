@@ -74,6 +74,40 @@ Asked while building it:
 
 ---
 
+## 2026-12-17 · M7a review fixes
+
+From the user's review of PR 16:
+- **The voicing search is cheaper, with the same results.** CI's unit job timed out (the cadence tests and a
+  targeted-drill test) once every caller searched every arrangement. Now each chord's candidate voicings are
+  built once and cached; a candidate's tendency tones (what must fall, rise, not rise chromatically) are worked
+  out once, not per pair; the transition cost runs in plain loops; a previous candidate that can't win (its cost
+  already 2 above the best found, 2 being the largest bonus) is skipped; and recent results are memoized (500,
+  copies handed out). Every drill's sound and staff were compared before and after: identical. The slow tests
+  went from 0.6–0.85 s to 0.03–0.12 s locally. *Alt:* raise the test timeout; rejected, the cost was real.
+- **Undo puts notes back where they would have gone.** Undo and redo restored the last column as the current
+  one, so with a given bass the next chord went to the end. The snapshot now keeps the current column.
+- **Clear keeps a drill's given bass.** `SatbEntry keepGiven` (set by the drill) makes Clear go back to the given
+  notes; elsewhere Clear empties the staff as before.
+- **A whole chord on the last given column replaces it**, as on earlier ones: a played chord replaces a column
+  when it holds that column's notes in any octave (by pitch class), or the column was given.
+- **vii°⁷ and viiø⁷ are told apart** in lesson 27.4: in vii°⁷ the 3rd and 7th are a diminished 5th (falling makes
+  unequal 5ths), in viiø⁷ a perfect 5th (falling makes parallel 5ths, an error, now shown marked). With the 7th
+  below, they're a 4th.
+- **Lesson 27.1** no longer says the checker warns about V⁴₃–I⁶'s unequal 5ths: it checks d5→P5 only with the
+  bass (the rule is unchanged).
+- **Lesson 26.10's** wrong ii⁶ has its 5th only above its root, and the fixed one is really revoiced (A below
+  both D's).
+- **The leading tone may fall a chromatic half step to the next chord's 7th** (V7/V–V7, V⁶₅/V–V⁴₂): the line
+  moves on to the next tendency tone. Tested in the soprano and the bass.
+- **Find the error doesn't offer an error a warning resembles.** If the passage has a warning that looks like a
+  wrong choice (a leading tone falling in an inner voice and "unresolved leading tone"; likewise overlap and
+  crossing, hidden or unequal 5ths and parallels, wide bass spacing and spacing, a missing 5th and a missing
+  member, a doubling and a doubled leading tone or 7th), that choice isn't offered. Tested over 300 questions.
+- **Warnings have their own mark**, `warning`: amber (`--color-warning`), read out as "warning". They were grey
+  and read as "expected".
+
+---
+
 ## 2026-12-15 · M6c review fixes
 
 From the user's review of PR 15:
