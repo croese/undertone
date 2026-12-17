@@ -33,8 +33,10 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Counterpoint, part 2 (milestone 7d): lessons for chapter 30.7–30.8 (2 lessons): invention expositions, with a
   widget that lays out the four-bar I–I–V–V–I plan from a theme and lets you hear what the book's adjustments fix,
   and fugue analysis (subject, answer, countersubject, episode; real and tonal answers).
-- Fugue answer drill: real or tonal, by eye or by ear, or write the answer to a subject.
-- Staves of separate parts draw eighths, sixteenths and dotted notes, beamed by the beat.
+- Fugue answer drill: real or tonal, by eye or by ear, or write the answer to a subject, in keys up to three or
+  four sharps or flats.
+- Staves of separate parts draw eighths, sixteenths and dotted notes, beamed by the beat, and may stop part-way
+  through a beat.
 
 ### Changed
 

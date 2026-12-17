@@ -46,6 +46,29 @@ Made while building (not asked; reversible):
 
 ---
 
+## 2026-12-17 · M7d review fixes (PR 19)
+
+Asked by the user in review:
+- **Lesson 30.8's "Your turn" hides the answer.** `<FugueAnswer quiz />` shows the subject alone (and plays it
+  alone) until "Show the answer" brings in the answer staff, the explanation and the caption, which gives the
+  answer away too. The staff's spoken label says only "A fugue subject in e minor" until then.
+- **The answer drill moves subjects to other keys of their mode** (`maxKeyAccidentals`, as the counterpoint
+  drills move their cantus firmi): to the tonic in the octave nearest the subject's own, by exact interval, so
+  every note keeps its degree and the answer follows the same rule (a seeded test checks the moved answer is the
+  old one moved, note for note, with the same changed notes). A key where the subject or its answer would need a
+  double sharp or flat is skipped (c♯ minor's answer needs F𝄪). Tiers: major and minor subjects up to three
+  sharps or flats, any subject up to four. Read and hear now have over 15 questions a tier, not five; the pinned
+  answers stay, in each subject's own key. *Alt:* moving the subjects by octave as well, or to any key.
+- **Bach's example starts with the score's eighth rest** (`r/8` before C5/16), so the sixteenths are beamed in the
+  second half of the first beat, as in BWV 847.
+
+Found while making them:
+- **A staff of separate parts can stop part-way through a beat.** With the rest, the Bach excerpt is 2½ beats
+  long, and VexFlow refused a voice of 2.5 quarter beats ("The staff couldn't be drawn"). `renderLines` now counts
+  a bar's voice in sixteenths. A render test covers it, and the lesson's e2e test checks the excerpt is drawn.
+
+---
+
 ## 2026-12-17 · M7c review fixes
 
 From the user's review of PR 18. The book's pages were read again for this (§30.3–30.5).

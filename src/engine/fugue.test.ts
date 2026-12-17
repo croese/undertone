@@ -73,12 +73,14 @@ describe('fugal answers (book §30.8)', () => {
   });
 
   it('keeps the minor key’s notes in the answer: the head of Bach’s C minor fugue (BWV 847)', () => {
-    // C–B–C–G: the book's example. The subject falls a 4th to G; the tonal answer falls a 5th to C.
-    const s = parseMelody('C5/16 B4/16 C5/8 G4/8 A♭4/8');
+    // C–B–C–G after the score's eighth rest: the book's example. The subject falls a 4th to G; the tonal
+    // answer falls a 5th to C.
+    const s = parseMelody('r/8 C5/16 B4/16 C5/8 G4/8 A♭4/8');
     const a = fugueAnswer(s, c);
     expect(a.tonal).toBe(true);
-    expect(pitches(a.notes)).toBe('G5 F♯5 G5 C5 E♭5');
-    expect(pitches(realAnswer(s))).toBe('G5 F♯5 G5 D5 E♭5');
+    expect(a.changed).toEqual([4]);
+    expect(pitches(a.notes)).toBe('r G5 F♯5 G5 C5 E♭5');
+    expect(pitches(realAnswer(s))).toBe('r G5 F♯5 G5 D5 E♭5');
   });
 
   it('skips rests: a subject may start after one', () => {

@@ -123,4 +123,36 @@ describe('renderStaff: parts on their own staves (M7c)', () => {
     expect(container.querySelectorAll('.vf-barnote, .vf-stavebarline').length).toBeGreaterThan(0);
     expect(container.textContent).toContain('Cantus firmus');
   });
+
+  it('draws a part that stops part-way through a beat (BWV 847’s opening, 2½ beats)', () => {
+    const container = document.createElement('div');
+    const p = parsePitch;
+    expect(() =>
+      renderStaff(
+        container,
+        {
+          clef: 'treble',
+          columns: [],
+          width: 600,
+          lines: [
+            {
+              clef: 'treble',
+              name: 'Subject',
+              notes: [
+                { pitch: null, duration: '8', rest: true },
+                { pitch: p('C5'), duration: '16' },
+                { pitch: p('B4'), duration: '16' },
+                { pitch: p('C5'), duration: '8' },
+                { pitch: p('G4'), duration: '8' },
+                { pitch: p('A♭4'), duration: '8' },
+              ],
+            },
+          ],
+        },
+        colours,
+      ),
+    ).not.toThrow();
+    // C–B in the first beat's second half, C–G in the second beat; A♭ alone.
+    expect(container.querySelectorAll('.vf-beam')).toHaveLength(2);
+  });
 });

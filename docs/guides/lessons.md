@@ -61,7 +61,9 @@ per slot of the species' rhythm, or `-` for a blank). Mark a line with a mistake
 **Invention and fugue (ch. 30.7–30.8, M7d).** `<InventionExposition theme="d-minor" />` is the exposition
 widget (themes from `content/fugueThemes.ts`). `<FugueAnswer subject="g-major" real caption="…" />` shows a
 subject and its answer with the changed notes marked; `real` adds the real answer underneath. A short subject can
-be given inline: `notes="C5/16 B4/16 C5/8 G4/8 A♭4/8" keyName="c minor"`.
+be given inline: `notes="r/8 C5/16 B4/16 C5/8 G4/8 A♭4/8" keyName="c minor"`. `quiz` shows the subject alone,
+with a "Show the answer" button that brings in the answer, its explanation and the caption (lesson 30.8's
+"Your turn").
 
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session

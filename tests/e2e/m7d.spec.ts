@@ -43,10 +43,24 @@ test('lesson: a tonal answer, its changed note and the real answer it doesn’t 
     .locator('figure')
     .filter({ has: example })
     .screenshot({ path: test.info().outputPath('tonal-answer.png') });
-  await page
-    .locator('figure')
-    .filter({ hasText: 'BWV 847' })
-    .screenshot({ path: test.info().outputPath('bwv-847.png') });
+  const bach = page.locator('figure').filter({ hasText: 'BWV 847' });
+  await expect(bach.getByRole('img')).toHaveAccessibleName(
+    /Subject \(treble clef\): eighth rest, C5 sixteenth/,
+  );
+  await expect(bach).not.toContainText("couldn't be drawn");
+  await bach.screenshot({ path: test.info().outputPath('bwv-847.png') });
+
+  // "Your turn": the subject alone, until the answer is asked for.
+  const quiz = page.locator('figure').filter({
+    has: page.getByRole('img', { name: /\be minor/i }),
+  });
+  await expect(quiz.getByRole('img')).toHaveAccessibleName(/^A fugue subject in e minor/);
+  await expect(quiz.getByRole('img')).not.toHaveAccessibleName(/answer/i);
+  await expect(quiz.getByText(/It's tonal/)).toHaveCount(0);
+  await quiz.getByRole('button', { name: 'Show the answer' }).click();
+  await expect(quiz.getByRole('img')).toHaveAccessibleName(/Tonal answer/);
+  await expect(quiz.getByText(/It's tonal: the subject's head/)).toBeVisible();
+  await expect(quiz.getByText(/the opening B \(5̂\) is answered by E/)).toBeVisible();
 });
 
 test('drill: real or tonal, by eye', async ({ page }) => {

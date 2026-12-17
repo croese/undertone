@@ -5,7 +5,8 @@
  * - write: a subject → write its answer, notes and rhythm (the melody entry of melodic dictation), at any
  *          octave. Wrong notes are marked and explained: a head 5̂ answered a 5th up instead of by 1̂, a 5̂
  *          after the head answered by 1̂, or a note that isn't the subject's a 5th up.
- * The subjects are Undertone's own (`content/fugueThemes.ts`).
+ * The subjects are Undertone's own (`content/fugueThemes.ts`). With `maxKeyAccidentals`, a subject moves to
+ * another key of its mode, as the counterpoint drills move their cantus firmi.
  */
 import { z } from 'zod';
 import {
@@ -18,7 +19,7 @@ import {
   melodyTicks,
 } from '../../engine/fugue';
 import { parseInterval, transpose } from '../../engine/interval';
-import { degreeNote, degreeOfLetter } from '../../engine/key';
+import { degreeNote, degreeOfLetter, keyId, signatureCount } from '../../engine/key';
 import {
   formatPitch,
   formatPitchName,
@@ -44,22 +45,33 @@ import type {
   Question,
   TimedSound,
 } from '../framework/types';
-import { FUGUE_SUBJECTS, fugueSubject, type FugueSubject } from '../fugueThemes';
+import {
+  FUGUE_SUBJECTS,
+  fugueSubject,
+  type FugueSubject,
+  signaturesFor,
+  subjectIn,
+} from '../fugueThemes';
 import { parseWith } from './shared';
 
 const fugueParamsSchema = z
   .object({
     /** Subject ids from `content/fugueThemes.ts`; all by default. */
     subjects: z.array(z.string()).min(1).optional(),
+    /** Move subjects to any key of their mode with up to this many sharps or flats; 0 keeps their own. */
+    maxKeyAccidentals: z.number().int().min(0).max(4).default(0),
   })
   .strict();
 
 export interface FugueParams {
   subjects: string[];
+  maxKeyAccidentals: number;
 }
 
 export interface FugueData {
   subject: string;
+  /** The key it was moved to, as a signature count (+ sharps, − flats); absent: the subject's own key. */
+  signature?: number;
 }
 
 const QUARTER = 0.42;
@@ -71,7 +83,11 @@ const KIND = { real: 'Real answer', tonal: 'Tonal answer' } as const;
 const subjectOf = (d: FugueData): FugueSubject => {
   const s = fugueSubject(d.subject);
   if (!s) throw new Error(`Unknown fugue subject "${d.subject}"`);
-  return s;
+  if (d.signature === undefined) return s;
+  const moved = subjectIn(s, d.signature);
+  if (!moved)
+    throw new Error(`"${d.subject}" can't move to ${String(d.signature)} sharps or flats`);
+  return moved;
 };
 
 const sounding = (notes: readonly MelodyNote[]) =>
@@ -118,10 +134,15 @@ function bothSound(s: FugueSubject, a: FugueAnswer): TimedSound {
 }
 
 function generate(rng: Rng, params: FugueParams, mode: Mode): Question<FugueData> {
-  const data: FugueData = { subject: pick(rng, params.subjects) };
+  const base = subjectOf({ subject: pick(rng, params.subjects) });
+  const own = signatureCount(base.key);
+  const signatures =
+    params.maxKeyAccidentals > 0 ? signaturesFor(base, params.maxKeyAccidentals) : [];
+  const signature = signatures.length > 0 ? pick(rng, signatures) : own;
+  const data: FugueData = { subject: base.id, ...(signature !== own ? { signature } : {}) };
   const s = subjectOf(data);
   const a = fugueAnswer(s.notes, s.key);
-  const id = `fugue-${s.id}-${mode}`;
+  const id = `fugue-${s.id}-${keyId(s.key)}-${mode}`;
   const choice = {
     kind: 'choice' as const,
     options: [
@@ -351,7 +372,7 @@ export const fugueGenerator: Generator<FugueParams, FugueData> = {
     const subjects = parsed.subjects ?? FUGUE_SUBJECTS.map((s) => s.id);
     for (const id of subjects)
       if (!fugueSubject(id)) throw new Error(`Unknown fugue subject "${id}"`);
-    return { subjects };
+    return { subjects, maxKeyAccidentals: parsed.maxKeyAccidentals };
   },
   generate,
   check,

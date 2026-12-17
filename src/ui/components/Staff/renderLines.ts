@@ -174,7 +174,8 @@ export function renderLines(
       });
       flush();
       const beats = bar.reduce((sum, { note: n }) => sum + lineBeats(n), 0);
-      const voice = new Voice({ numBeats: beats, beatValue: 4 });
+      // Counted in sixteenths: a bar that stops part-way through a beat (2½ beats) is still whole ones.
+      const voice = new Voice({ numBeats: beats * 4, beatValue: 16 });
       voice.setMode(Voice.Mode.SOFT);
       voice.addTickables(notes);
       voices.push({ voice, part });

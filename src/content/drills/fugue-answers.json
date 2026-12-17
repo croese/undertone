@@ -10,20 +10,22 @@
   "params": {},
   "tiers": [
     {
-      "label": "Subjects in major keys",
+      "label": "Subjects in major keys, up to three sharps or flats",
       "params": {
-        "subjects": ["c-major", "g-major", "f-major", "d-major", "b-flat-major"]
+        "subjects": ["c-major", "g-major", "f-major", "d-major", "b-flat-major"],
+        "maxKeyAccidentals": 3
       }
     },
     {
-      "label": "Subjects in minor keys",
+      "label": "Subjects in minor keys, up to three sharps or flats",
       "params": {
-        "subjects": ["a-minor", "d-minor", "e-minor", "g-minor", "c-minor"]
+        "subjects": ["a-minor", "d-minor", "e-minor", "g-minor", "c-minor"],
+        "maxKeyAccidentals": 3
       }
     },
     {
-      "label": "Any subject",
-      "params": {}
+      "label": "Any subject, up to four sharps or flats",
+      "params": { "maxKeyAccidentals": 4 }
     }
   ]
 }

@@ -37,8 +37,9 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
   I–I–V–V–I plan built from it. Turn off "Bass lands on 5̂, then 1̂" or, in a minor key, "Raised 6th and 7th
   under V" to hear what each adjustment fixes.
 - **Fugue analysis** (the next lesson): subjects with their answers, the notes a tonal answer changes marked, and
-  the opening of Bach's C minor fugue.
-- **Fugue answers** (_Drills_ → Chapter 30): real or tonal, by eye or by ear, or write the answer yourself.
+  the opening of Bach's C minor fugue. In "Your turn", work the answer out, then press "Show the answer".
+- **Fugue answers** (_Drills_ → Chapter 30): real or tonal, by eye or by ear, or write the answer yourself. The
+  subjects move to keys up to three or four sharps or flats.
 
 ## What to try (milestone 7, part 3)
 

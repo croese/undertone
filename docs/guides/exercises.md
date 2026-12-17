@@ -152,14 +152,18 @@ Model solutions are found by the engine's solver and kept, four per exercise, ea
 
 **Fugal answers** (M7d, book ch. 30.8): [`fugue.ts`](../../src/exercises/generators/fugue.ts), over the
 original subjects in [`exercises/fugueThemes.ts`](../../src/exercises/fugueThemes.ts) (data in
-`content/fugueThemes.ts`). Param: `subjects` (ids; all by default).
+`content/fugueThemes.ts`). Params: `subjects` (ids; all by default); `maxKeyAccidentals` (0–4, default 0): move
+the subject to a random key of its mode with up to that many sharps or flats (`subjectIn`, `signaturesFor`: by
+exact interval, the tonic in the nearest octave, skipping keys where the subject or answer needs a double
+accidental). The question keeps the move as `data.signature`.
 - *read*: the subject and its answer on two staves (`Notation.lines`); real or tonal? *hear*: the same, played.
   The feedback says why (`explain`: the head and its 5̂, or no 5̂ in it) and marks the changed notes.
 - *write*: the `melody` answer (the melodic-dictation entry, nothing given): the answer's notes in the subject's
   rhythm, at any octave (the octave of the first note that lines up). A wrong note is explained by the rule: a
   head 5̂ answered a 5th up, a 5̂ after the head answered by 1̂, or simply not the subject's note a 5th up.
 Confusion `fugueAnswer` (Real answer vs Tonal answer); no `focus`, since a drill needs both kinds. The answers are
-pinned for every subject in `fugueThemes.test.ts`.
+pinned for every subject in `fugueThemes.test.ts`; a seeded test in `fugue.test.ts` checks moved subjects are
+answered by the same rule.
 
 **Non-chord tones** (M7b, book ch. 28): [`embellish.ts`](../../src/exercises/generators/embellish.ts).
 - *write*: every note of the app's voicing is given and locked (`notesLocked`, `offerNcts` on the `satb` answer

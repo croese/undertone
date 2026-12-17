@@ -234,7 +234,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
 | `generators/embellish.ts` | Non-chord tones in four parts (M7b, ch. 28): add NCTs to a given, locked progression from the menu (write, graded by the checker), or name the rule a planted NCT breaks (read). |
 | `cantusFirmi.ts` | The cantus firmi (M7c) read from `content/cantusFirmi.ts` into pitches and modes. |
-| `fugueThemes.ts` | The fugue subjects and invention themes (M7d) read from `content/fugueThemes.ts` into keys and melodies. |
+| `fugueThemes.ts` | The fugue subjects and invention themes (M7d) read from `content/fugueThemes.ts` into keys and melodies; `subjectIn` moves a subject to another key of its mode. |
 | `generators/counterpoint.ts` | Species counterpoint (M7c, ch. 30): write a counterpoint of the drill's species against a c.f. (a `counterpoint` answer, graded by the checker), or name the one rule a changed note breaks (read). C.f.s may move to another final (`maxKeyAccidentals`); model solutions are kept, four per exercise. |
 | `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
@@ -350,7 +350,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - *Built (M7d):* staff lines also draw eighths and sixteenths, dotted or not, beamed by the beat; the first bar's
   notes start after the parts' names (`linesHead`). Lesson widgets `InventionExposition` (pick a theme; the
   exposition in two parts with its plan and the adjustments, each switchable, marked and explained) and
-  `FugueAnswer` (a subject, its answer with the changed notes marked, optionally the real answer it doesn't use).
+  `FugueAnswer` (a subject, its answer with the changed notes marked, optionally the real answer it doesn't use;
+  `quiz` hides the answer until asked).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or

@@ -1,7 +1,10 @@
 import { fugueAnswer, type MelodyNote, realAnswer } from '../../engine/fugue';
+import { intervalBetween, transpose } from '../../engine/interval';
+import { degreeOfLetter, signatureCount } from '../../engine/key';
+import { type Pitch, pitchToMidi, samePitch } from '../../engine/pitch';
 import { createRng } from '../framework/rng';
 import type { Answer } from '../framework/types';
-import { fugueSubject } from '../fugueThemes';
+import { FUGUE_SUBJECTS, fugueSubject, subjectIn } from '../fugueThemes';
 import { fugueGenerator } from './fugue';
 
 const params = (subjects: string[]) => fugueGenerator.parse({ subjects });
@@ -102,6 +105,78 @@ describe('fugue answers: real or tonal', () => {
       expect(
         fugueGenerator.check(q, { kind: 'melody', columns: [], events: [] }).feedback.message,
       ).toMatch(/Nothing was written/);
+    });
+  });
+
+  describe('in other keys', () => {
+    const tier = (subjects: string[], maxKeyAccidentals: number) =>
+      fugueGenerator.parse({ subjects, maxKeyAccidentals });
+    const majors = FUGUE_SUBJECTS.filter((s) => s.key.mode === 'major').map((s) => s.id);
+    const minors = FUGUE_SUBJECTS.filter((s) => s.key.mode === 'minor').map((s) => s.id);
+    const all = FUGUE_SUBJECTS.map((s) => s.id);
+
+    it('keeps the subject’s own key without maxKeyAccidentals', () => {
+      for (let seed = 1; seed <= 40; seed++) {
+        const q = fugueGenerator.generate(createRng(seed), params(all), 'read');
+        expect(q.data.signature).toBeUndefined();
+      }
+    });
+
+    it('gives read and hear more than five questions a tier', () => {
+      for (const ids of [majors, minors]) {
+        for (const mode of ['read', 'hear'] as const) {
+          const seen = new Set<string>();
+          for (let seed = 1; seed <= 200; seed++)
+            seen.add(fugueGenerator.generate(createRng(seed), tier(ids, 3), mode).id);
+          expect(seen.size).toBeGreaterThan(15);
+        }
+      }
+    });
+
+    it('answers a moved subject by the same rule, note for note (seeded)', () => {
+      let moved = 0;
+      for (let seed = 1; seed <= 300; seed++) {
+        const mode = (['read', 'hear', 'write'] as const)[seed % 3] ?? 'read';
+        const q = fugueGenerator.generate(createRng(seed), tier(all, 4), mode);
+        const { signature } = q.data;
+        if (signature === undefined) continue;
+        moved++;
+        const own = fugueSubject(q.data.subject);
+        const s = own && subjectIn(own, signature);
+        if (!own || !s) throw new Error(`can't rebuild ${q.id}`);
+        expect(Math.abs(signature)).toBeLessThanOrEqual(4);
+        expect(s.key.mode).toBe(own.key.mode);
+        expect(signatureCount(s.key)).toBe(signature);
+        const before = fugueAnswer(own.notes, own.key);
+        const after = fugueAnswer(s.notes, s.key);
+        // The same notes are changed, so it's still real or tonal, with the same head.
+        expect([after.tonal, after.changed, after.head]).toEqual([
+          before.tonal,
+          before.changed,
+          before.head,
+        ]);
+        // The moved answer is the old answer moved by the subject's shift, every note on the same degree.
+        const from = own.notes.find((n) => n.pitch)?.pitch as Pitch;
+        const to = s.notes.find((n) => n.pitch)?.pitch as Pitch;
+        const up = pitchToMidi(to) >= pitchToMidi(from);
+        const shift = up ? intervalBetween(from, to) : intervalBetween(to, from);
+        after.notes.forEach((n, i) => {
+          const old = before.notes[i];
+          expect(n.duration).toEqual(old?.duration);
+          if (!n.pitch || !old?.pitch) {
+            expect(n.pitch).toBe(old?.pitch);
+            return;
+          }
+          expect(samePitch(n.pitch, transpose(old.pitch, shift, up ? 'up' : 'down'))).toBe(true);
+          expect(Math.abs(n.pitch.accidental)).toBeLessThanOrEqual(1);
+          expect(degreeOfLetter(s.key, n.pitch.letter)).toBe(
+            degreeOfLetter(own.key, old.pitch.letter),
+          );
+        });
+        // And the drill marks its own solution right.
+        expect(fugueGenerator.check(q, fugueGenerator.solve(q)).correct).toBe(true);
+      }
+      expect(moved).toBeGreaterThan(150);
     });
   });
 });

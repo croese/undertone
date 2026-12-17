@@ -1,8 +1,9 @@
 /** The fugue subjects and invention themes (`content/fugueThemes.ts`) read into keys and melodies (M7d). */
 import { FUGUE_SUBJECT_DATA, INVENTION_THEME_DATA } from '../content/fugueThemes';
-import { type MelodyNote, parseMelody } from '../engine/fugue';
-import { formatKey, key, type KeyContext } from '../engine/key';
-import { parsePitch, type Pitch } from '../engine/pitch';
+import { fugueAnswer, type MelodyNote, parseMelody } from '../engine/fugue';
+import { intervalBetween, transpose } from '../engine/interval';
+import { formatKey, key, keyFromSignature, type KeyContext, signatureCount } from '../engine/key';
+import { parsePitch, type Pitch, pitchToMidi } from '../engine/pitch';
 
 export interface FugueSubject {
   id: string;
@@ -45,3 +46,36 @@ export const INVENTION_THEMES: readonly InventionThemeEntry[] = INVENTION_THEME_
 
 export const fugueSubject = (id: string) => FUGUE_SUBJECTS.find((s) => s.id === id);
 export const inventionTheme = (id: string) => INVENTION_THEMES.find((t) => t.id === id);
+
+/**
+ * The subject moved to the key of its mode with `count` sharps (+) or flats (−), its tonic in the octave
+ * nearest its own; null if it or its answer would need a double sharp or flat. Its own key gives it back.
+ */
+export function subjectIn(s: FugueSubject, count: number): FugueSubject | null {
+  if (count === signatureCount(s.key)) return s;
+  const k = keyFromSignature(count, s.key.mode);
+  const from: Pitch = { ...s.key.tonic, octave: 4 };
+  const to = [3, 4, 5]
+    .map((octave): Pitch => ({ ...k.tonic, octave }))
+    .reduce((best, p) =>
+      Math.abs(pitchToMidi(p) - pitchToMidi(from)) < Math.abs(pitchToMidi(best) - pitchToMidi(from))
+        ? p
+        : best,
+    );
+  const up = pitchToMidi(to) >= pitchToMidi(from);
+  const shift = up ? intervalBetween(from, to) : intervalBetween(to, from);
+  const notes = s.notes.map((n) =>
+    n.pitch ? { ...n, pitch: transpose(n.pitch, shift, up ? 'up' : 'down') } : n,
+  );
+  const moved = { ...s, key: k, label: formatKey(k), notes };
+  const plain = (ns: readonly MelodyNote[]) =>
+    ns.every((n) => !n.pitch || Math.abs(n.pitch.accidental) <= 1);
+  return plain(notes) && plain(fugueAnswer(notes, k).notes) ? moved : null;
+}
+
+/** The signatures, up to `max` sharps or flats, a subject can move to (its own included, if in range). */
+export function signaturesFor(s: FugueSubject, max: number): number[] {
+  const out: number[] = [];
+  for (let c = -max; c <= max; c++) if (subjectIn(s, c)) out.push(c);
+  return out;
+}
