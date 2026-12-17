@@ -17,7 +17,10 @@ coverage gates (engine ≥ 90%, overall ≥ 70%), plus a few Playwright end-to-e
   - [`fakeStaffRenderer.ts`](../../src/test/fakeStaffRenderer.ts): VexFlow needs real font metrics, which jsdom
     doesn't have, so `setup.ts` mocks `loadStaffRenderer` with a fake that draws an empty `<svg>` and reports a fixed
     layout (middle line at y = 50, columns at x = 100, 160 …). Click-to-enter tests use those coordinates. Real
-    drawing is checked in a browser (and by Playwright from M2).
+    drawing is checked in a browser (and by Playwright from M2). A test can still import `renderStaff` directly
+    and draw real VexFlow into jsdom: x positions are off without text metrics, but heights come from the staff
+    lines, so vertical layout (where beams go) can be checked
+    ([`renderStaff.test.ts`](../../src/ui/components/Staff/renderStaff.test.ts)).
 - **Book fixtures** ([`tests/fixtures/book/`](../../tests/fixtures/book/)): answers from the book's practice
   exercises, run by [`src/engine/book.test.ts`](../../src/engine/book.test.ts). See [engine.md](engine.md).
 - **App-level tests** ([`src/ui/App.test.tsx`](../../src/ui/App.test.tsx)) render the real router with

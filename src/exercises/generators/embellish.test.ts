@@ -4,9 +4,11 @@ import { checkVoiceLeading, type FourVoices, voiceLeadingErrors } from '../../en
 import { createRng } from '../framework/rng';
 import type { Answer, Mode } from '../framework/types';
 import { chordsOf } from './voiceLeading';
+import nctsDrill from '../../content/drills/voice-leading-ncts.json';
 import { embellishGenerator } from './embellish';
 
 const gen = embellishGenerator;
+const drill = nctsDrill as { tiers: { params: Record<string, unknown> }[] };
 const many = (raw: Record<string, unknown>, mode: Mode, n = 40, seed = 28) => {
   const params = gen.parse(raw);
   const rng = createRng(seed);
@@ -124,6 +126,26 @@ describe('find the NCT error (read)', () => {
     expect([...seen].sort()).toEqual(
       ['nctClash', 'nonChordTone', 'parallelFifths', 'parallelOctaves'].sort(),
     );
+  });
+
+  it('plants "not a non-chord tone" mid-passage, not where a note has nothing on one side', () => {
+    // Review of M7b: at the edges almost any note is no kind of NCT, which gives the answer away.
+    let edge = 0;
+    let all = 0;
+    for (const tier of [0, 1, 2]) {
+      const raw = drill.tiers[tier]?.params ?? {};
+      for (const q of many({ ...raw, errors: ['nonChordTone'] }, 'read', 40, 100 + tier)) {
+        const faulty = q.data.faulty;
+        if (!faulty) throw new Error('no fault');
+        const last = q.data.voicing.length - 1;
+        const nct = faulty.ncts[faulty.column]?.[faulty.voice];
+        // Never an on-beat NCT on the first chord, nor an after-beat one on the last.
+        expect(nct && (nct.onBeat ? faulty.column > 0 : faulty.column < last)).toBe(true);
+        all++;
+        if (faulty.column === 0 || faulty.column === last) edge++;
+      }
+    }
+    expect(edge / all).toBeLessThan(0.1);
   });
 
   it('explains a wrong choice and logs it for a targeted drill', () => {

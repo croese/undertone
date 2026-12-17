@@ -211,6 +211,37 @@ function makeSatbNotes(
   return { notes: eighths, eighths };
 }
 
+/** A stem's usual length, the shortest that still clears its notehead with a beam, and the room between. */
+const STEM = { usual: 35, shortest: 12, apart: 4 };
+
+/**
+ * When the alto and the tenor both split a beat into eighths, the alto's beam hangs below its notes and the
+ * tenor's rises above them, into the same space between the staves; with full stems the two beams cross and
+ * read as one group of four (review of M7b). So both get flat beams on shorter stems, as long as they can be
+ * up to the usual length, the alto's beam staying above the tenor's.
+ */
+function separateInnerBeams(alto: readonly StaveNote[], tenor: readonly StaveNote[]): void {
+  const lowestAlto = Math.max(...alto.flatMap((n) => n.getYs()));
+  const highestTenor = Math.min(...tenor.flatMap((n) => n.getYs()));
+  const stem = Math.max(
+    STEM.shortest,
+    Math.min(STEM.usual, (highestTenor - lowestAlto - STEM.apart) / 2),
+  );
+  for (const notes of [alto, tenor]) {
+    const beam = notes[0]?.getBeam();
+    if (!(beam instanceof Beam)) continue;
+    // Formatting may have laid the beam out already (its bounding box): undo that, then shorten the stems.
+    beam.resetLayout();
+    for (const n of notes) {
+      n.setStemLength(stem);
+      n.getStem()?.setExtension(n.getStemExtension());
+    }
+    beam.renderOptions.flatBeams = true;
+    // VexFlow keeps a flat beam this far past the outermost notehead, plus 1.5 beam widths for one beam.
+    beam.renderOptions.minFlatBeamOffset = stem - 1.5 * beam.renderOptions.beamWidth;
+  }
+}
+
 /** Notes of one column that belong on a given staff. */
 function partFor(column: StaffColumn, clef: Clef, grand: boolean): StaffNote[] {
   if (!grand) return column.notes;
@@ -284,6 +315,8 @@ export function renderStaff(
   if (satb) {
     const beams: Beam[] = [];
     const ties: StaveTie[] = [];
+    // The alto's and tenor's eighths in each column: their beams point at each other (review of M7b).
+    const inner: { alto?: StaveNote[]; tenor?: StaveNote[] }[] = columns.map(() => ({}));
     const voices = clefs.flatMap((clef, index) =>
       SATB_VOICES[clef as 'treble' | 'bass'].map((name, k) => {
         const perColumn = columns.map((column, i) =>
@@ -301,6 +334,10 @@ export function renderStaff(
         );
         perColumn.forEach(({ notes: group, eighths }, i) => {
           if (eighths) beams.push(new Beam(eighths));
+          if (eighths && (name === 'alto' || name === 'tenor')) {
+            const pair = inner[i];
+            if (pair) pair[name] = eighths;
+          }
           // A suspension: the note held over from the chord before is tied to it.
           const n = columns[i]?.notes.find((x) => x.voice === name);
           const before = columns[i - 1]?.notes.find((x) => x.voice === name);
@@ -335,6 +372,9 @@ export function renderStaff(
       Math.max(40, first.getNoteEndX() - startX - 20),
     );
     for (const v of voices) v.voice.draw(context, staves[v.stave]);
+    // Beams lay out as they draw, once the notes have their places: keep the inner voices' apart first.
+    for (const pair of inner)
+      if (pair.alto && pair.tenor) separateInnerBeams(pair.alto, pair.tenor);
     for (const b of beams) b.setContext(context).draw();
     for (const t of ties) t.setContext(context).draw();
     const columnX = (voices[0]?.starts ?? []).map((t) => t.getAbsoluteX() + 8);

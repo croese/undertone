@@ -22,7 +22,14 @@ import {
   signatureAccidental,
   signatureCount,
 } from '../../engine/key';
-import { formatPitch, letterAt, type Pitch, pitchToMidi, staffStep } from '../../engine/pitch';
+import {
+  formatPitch,
+  letterAt,
+  type Pitch,
+  pitchClass,
+  pitchToMidi,
+  staffStep,
+} from '../../engine/pitch';
 import { type ProgressionChord, voiceAnalysed } from '../../engine/progression';
 import {
   ALL_RULES,
@@ -225,20 +232,29 @@ function embellish(
   return placed.length >= count && wanted.length === 0 ? ncts : null;
 }
 
-/** Notes a step from a chord tone, on the next letter up or down, as the key spells them. */
-function stepNotes(p: Pitch, key: KeyContext): Pitch[] {
-  return [1, -1].map((d) => {
-    const step = staffStep(p) + d;
-    const letter = letterAt(step);
-    return {
-      letter,
-      accidental: signatureAccidental(signatureCount(key), letter),
-      octave: Math.floor(step / 7),
-    };
-  });
+/** Notes `steps` letters from a chord tone (1: a step, 2: a 3rd), up and down, as the key spells them. */
+function nearNotes(p: Pitch, key: KeyContext, steps: readonly number[] = [1]): Pitch[] {
+  return steps
+    .flatMap((n) => [n, -n])
+    .map((d) => {
+      const step = staffStep(p) + d;
+      const letter = letterAt(step);
+      return {
+        letter,
+        accidental: signatureAccidental(signatureCount(key), letter),
+        octave: Math.floor(step / 7),
+      };
+    });
 }
 
-/** One bad NCT added to a good embellishment that breaks exactly one of `wanted`, or null. */
+/**
+ * One bad NCT added to a good embellishment that breaks exactly one of `wanted`, or null. Planted mid-passage
+ * (review of M7b): an NCT on the first beat or after the last chord has no note on one side, so it could be
+ * nothing else, and the question would give itself away. So an on-beat NCT never goes in the first chord or an
+ * after-beat one in the last, and the first and last chords are used only when nothing in between breaks the
+ * rule. Besides notes a step away, a note a 3rd from the chord tone (not itself a chord tone) is tried: one
+ * approached and left by leap, or left by leap the wrong way, is no kind of NCT.
+ */
 function plant(
   rng: Rng,
   voicing: Pitch[][],
@@ -248,13 +264,20 @@ function plant(
   wanted: readonly NctError[],
 ): NonNullable<EmbellishData['faulty']> | null {
   const byError = new Map<NctError, { ncts: Ncts; column: number; voice: number }[]>();
+  const last = voicing.length - 1;
   voicing.forEach((v, i) => {
+    const tones = (chords[i] as ProgressionChord).chord.tones.map(pitchClass);
     for (let k = 0; k < 4; k++) {
       if (good[i]?.[k]) continue;
       for (const onBeat of [false, true]) {
+        // Something on both sides of it.
+        if (onBeat ? i === 0 : i === last) continue;
         // Don't sit next to another NCT in the same voice: the shapes would run together.
         if (onBeat ? good[i - 1]?.[k] : good[i + 1]?.[k]) continue;
-        for (const pitch of stepNotes(v[k] as Pitch, key)) {
+        const pitches = nearNotes(v[k] as Pitch, key, [1, 2]).filter(
+          (p) => !tones.includes(pitchClass(p)),
+        );
+        for (const pitch of pitches) {
           const ncts = withNct(good, i, k, { pitch, onBeat });
           const errors = newErrors(voicing, ncts, chords, key, i);
           const [only] = [...errors];
@@ -268,7 +291,9 @@ function plant(
   const kinds = [...byError.keys()].sort();
   if (kinds.length === 0) return null;
   const error = pick(rng, kinds);
-  return { ...pick(rng, byError.get(error) ?? []), error };
+  const all = byError.get(error) ?? [];
+  const inner = all.filter((c) => c.column > 0 && c.column < last);
+  return { ...pick(rng, inner.length > 0 ? inner : all), error };
 }
 
 function generate(rng: Rng, params: EmbellishParams, mode: Mode): Question<EmbellishData> {

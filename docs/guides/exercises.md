@@ -138,9 +138,11 @@ progressions (`voice-leading.chromatic`); `chromaticTendency` can be planted.
   spec); add `count` NCTs, including the `kinds` asked for, from the menu. Graded by the checker with the NCTs
   (`answer.ncts`). The model answer is built the same way: NCTs added one at a time, each kept only if the passage
   still has no errors.
-- *read*: that model answer with one more NCT (a step above or below a chord tone, on or after the beat) that
-  breaks exactly one of parallel 5ths, parallel octaves, a clash or "not a non-chord tone"; name it. Only the
-  chords around a candidate are checked (the rest had no errors).
+- *read*: that model answer with one more NCT (a step or a 3rd above or below a chord tone, not a chord tone
+  itself, on or after the beat) that breaks exactly one of parallel 5ths, parallel octaves, a clash or "not a
+  non-chord tone"; name it. Only the chords around a candidate are checked (the rest had no errors). Never an
+  on-beat NCT on the first chord or an after-beat one on the last (nothing on one side: it would always be "not a
+  non-chord tone"), and the first and last chords only when nothing in between breaks the rule.
 Sound with NCTs goes in `timed` (the eighths); confusions `nctPlacement` and `nctError` (narrowed).
 
 **Harmony drills** (M6a, book ch. 9 and 16–18). They lean on the engine's `progression.ts`, `figuredBass.ts`

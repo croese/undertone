@@ -4,6 +4,32 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M7b review fixes
+
+From the user's review of PR 17:
+- **An NCT follows its chord tone.** In four-part entry an NCT is kept only while its voice holds the same note,
+  spelling included: moving a note by step or octave, an accidental, respelling, a played chord that gives the
+  voice another note, or a re-sort by register takes the NCT away. Moving a note to another voice (Shift+1–4,
+  a swap) moves its NCT with it. Before, an NCT stayed on the voice whatever happened to its note, and could
+  end up beside a note it didn't fit. *Alt:* re-check and keep an NCT that still fits the new note; rejected,
+  a pitch picked for one note shouldn't silently stay for another.
+- **"Not a non-chord tone" is planted mid-passage.** An on-beat NCT in the first chord, or an after-beat one in
+  the last, has no note on one side, so it is no kind of NCT whatever its pitch, and the question gave itself
+  away. The read drill no longer plants there, uses the first and last chords only when nothing in between
+  breaks the rule, and also tries notes a 3rd from the chord tone (not chord tones themselves): approached and
+  left by leap, or left by leap the wrong way. Tested: none of 120 such plants across the tiers were at an edge
+  (the bar is under 10%).
+- **The alto's and tenor's beams stay apart.** When both split the same beat into eighths, the alto's
+  down-stemmed beam and the tenor's up-stemmed beam both go into the space between the staves; with full stems
+  they crossed and read as one group of four. Both now get flat beams on shorter stems (as long as there's room,
+  at most the usual 3½ spaces, at least about one space past the notehead), the alto's above the tenor's. Stem
+  directions don't change. A renderer test draws real VexFlow into jsdom (its heights are right without text
+  metrics) and checks the beams' positions.
+- **Lesson 28.3's table** lists the escape tone under "rises a step" too, as the menu offers it both ways.
+- **CHANGELOG and README** describe chapters 28–29; the README's work-in-progress note was still at milestone 5.
+
+---
+
 ## 2026-12-17 · M7b decisions (non-chord tones, chromatic voice leading)
 
 Asked and decided by the user (§10b):

@@ -10,7 +10,8 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–5 (with lessons for chapters 1–8) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–6 and the first two parts of 7 (with lessons for chapters 1–9, 16–23 and 26–29)
+> are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -29,6 +30,18 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 7, part 2)
+
+- **Non-chord tones in four parts** (_Course_ → Chapter 28, and _Sandbox_ → Four parts): select a note and choose
+  a passing tone, neighbour, suspension, appoggiatura and more from the ones that fit; the app writes it as two
+  eighths, the checker catches parallels and clashes it makes, and Play sounds each voice's own line.
+- **Chapters 28–29** (_Course_): 7 lessons: non-chord tones in four parts (parallels they hide, how to add them),
+  and voice leading secondary dominants, borrowed chords, the Neapolitan and augmented sixths. The checker knows
+  their tendency tones: ♭2̂ falls, an augmented sixth spreads to the octave.
+- **Drills** (_Drills_ → Chapters 28–29): add non-chord tones to a given progression, find the non-chord tone
+  that breaks a rule, and four-part writing with chromatic chords.
+- **Placement test**: now goes on into chapters 28–29.
 
 ## What to try (milestone 7, part 1)
 

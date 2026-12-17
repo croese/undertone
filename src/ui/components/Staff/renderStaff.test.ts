@@ -1,0 +1,78 @@
+/**
+ * The real VexFlow renderer, drawn into jsdom. jsdom has no text metrics, so widths and x positions are off,
+ * but heights come from the staff lines and are right: enough to check where beams go.
+ */
+import { parsePitch } from '../../../engine/pitch';
+import type { VoiceName } from '../../../engine/voiceLeading';
+import { renderStaff } from './renderStaff';
+import type { StaffNote } from './types';
+
+const colours = {
+  ink: '#000',
+  marks: { selected: 'b', correct: 'g', wrong: 'r', expected: 'p', warning: 'o' },
+};
+
+/** Each beam: which way its stems point, the y span of the beam, and its noteheads' ys (from the stems' roots). */
+function beamsOf(container: HTMLElement) {
+  return [...container.querySelectorAll('.vf-beam')].map((g) => {
+    const stems = [...g.querySelectorAll('.vf-stem path')].map((p) =>
+      (p.getAttribute('d') ?? '').match(/-?[\d.]+/g)?.map(Number),
+    );
+    const bar = [...g.querySelectorAll(':scope > path')].at(-1)?.getAttribute('d') ?? '';
+    const ys = (bar.match(/-?[\d.]+/g) ?? []).map(Number).filter((_, i) => i % 2 === 1);
+    const heads = stems.map((s) => s?.[1] ?? 0);
+    const tips = stems.map((s) => s?.[3] ?? 0);
+    return {
+      down: (tips[0] ?? 0) > (heads[0] ?? 0),
+      top: Math.min(...ys),
+      bottom: Math.max(...ys),
+      heads,
+    };
+  });
+}
+
+function draw(voices: Partial<Record<VoiceName, [string, string?]>>) {
+  const container = document.createElement('div');
+  const notes: StaffNote[] = Object.entries(voices).map(([voice, [pitch, nct]]) => ({
+    pitch: parsePitch(pitch),
+    voice: voice as VoiceName,
+    ...(nct ? { nct: { pitch: parsePitch(nct), onBeat: false } } : {}),
+  }));
+  renderStaff(container, { clef: 'grand', width: 300, columns: [{ notes }] }, colours);
+  return beamsOf(container);
+}
+
+describe('renderStaff: four parts with non-chord tones', () => {
+  beforeEach(() => {
+    // VexFlow and jsdom both complain about the missing canvas text metrics.
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+
+  it('keeps the alto’s and tenor’s beams apart when both split the beat (review of M7b)', () => {
+    // IV in C: the alto C4–D4 and the tenor A3–B3, a 3rd apart across the gap between the staves.
+    const beams = draw({
+      bass: ['F2'],
+      tenor: ['A3', 'B3'],
+      alto: ['C4', 'D4'],
+      soprano: ['F4'],
+    });
+    expect(beams).toHaveLength(2);
+    const alto = beams.find((b) => b.down);
+    const tenor = beams.find((b) => !b.down);
+    if (!alto || !tenor) throw new Error('expected a down-stemmed and an up-stemmed beam');
+    // Alto stems down and tenor stems up, each beam beyond its own noteheads…
+    expect(alto.top).toBeGreaterThan(Math.max(...alto.heads));
+    expect(tenor.bottom).toBeLessThan(Math.min(...tenor.heads));
+    // …and the alto's above the tenor's, with room between: two groups, not one of four.
+    expect(alto.bottom).toBeLessThan(tenor.top);
+  });
+
+  it('leaves the stems at full length when only one inner voice has eighths', () => {
+    const [alto] = draw({ bass: ['F2'], tenor: ['A3'], alto: ['C4', 'D4'], soprano: ['F4'] });
+    if (!alto) throw new Error('no beam');
+    expect(alto.down).toBe(true);
+    // A usual stem is 3½ spaces (35px); a shortened one stops near the notehead.
+    expect(alto.bottom - Math.max(...alto.heads)).toBeGreaterThan(25);
+  });
+});

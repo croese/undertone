@@ -171,7 +171,7 @@ function commit(
   locked: boolean[],
   column: number,
   selected: SatbSelection | null,
-  ncts: NctSlots[] = fitNcts(state.ncts, columns),
+  ncts: NctSlots[] = fitNcts(state.ncts, state.columns, columns),
 ): SatbState {
   return {
     ...state,
@@ -185,10 +185,23 @@ function commit(
   };
 }
 
-/** NCTs kept beside the notes: one row per column, and none on a voice with no note. */
-function fitNcts(ncts: readonly NctSlots[], columns: readonly Slots[]): NctSlots[] {
+/**
+ * NCTs kept beside the notes: one row per column. An NCT follows its chord tone, so it's kept only while its
+ * voice holds the same note (spelling included): moving, respelling or replacing the note, or a re-sort by
+ * register that hands the voice another note, takes it away (review of M7b).
+ */
+function fitNcts(
+  ncts: readonly NctSlots[],
+  before: readonly Slots[],
+  columns: readonly Slots[],
+): NctSlots[] {
   return columns.map(
-    (c, i) => (ncts[i] ?? NO_NCTS).map((e, v) => (c[v] ? e : null)) as unknown as NctSlots,
+    (c, i) =>
+      (ncts[i] ?? NO_NCTS).map((e, v) => {
+        const now = c[v];
+        const was = before[i]?.[v];
+        return now && was && samePitch(now, was) ? e : null;
+      }) as unknown as NctSlots,
   );
 }
 
@@ -382,7 +395,7 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
       const slots = state.columns[sel.column] ?? EMPTY;
       const next = slots.map((p, v) => (v === sel.voice ? null : p)) as unknown as Slots;
       let { columns, locked } = withSlots(state, sel.column, next);
-      let ncts = fitNcts(state.ncts, columns);
+      let ncts = fitNcts(state.ncts, state.columns, columns);
       let column = sel.column;
       // An emptied column disappears unless it's the last one (where the next note goes).
       if (count(next) === 0 && sel.column < columns.length - 1) {
@@ -453,10 +466,21 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         slots[sel.voice] ?? null,
       ];
       const { columns, locked } = withSlots(state, sel.column, next as unknown as Slots, true);
-      return commit(state, columns, locked, sel.column, {
-        column: sel.column,
-        voice: action.voice,
+      // The NCTs move with their notes.
+      const ncts = state.ncts.map((r, i) => {
+        if (i !== sel.column) return r;
+        const row = [...r];
+        [row[sel.voice], row[action.voice]] = [r[action.voice] ?? null, r[sel.voice] ?? null];
+        return row as unknown as NctSlots;
       });
+      return commit(
+        state,
+        columns,
+        locked,
+        sel.column,
+        { column: sel.column, voice: action.voice },
+        fitNcts(ncts, columns, columns),
+      );
     }
     case 'clear': {
       // Back to the given notes (a drill's bass), or to nothing.
