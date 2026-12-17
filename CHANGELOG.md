@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.8.0] - Milestone 7: voice leading and counterpoint
+
 ### Added
 
 - Voice leading, part 1 (milestone 7a): four-part (SATB) writing on a grand staff, played in or clicked, with a
