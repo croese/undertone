@@ -487,7 +487,11 @@ updated guides (§10b), and a pull request (§10a).
   root), every 7th falls, and `voiceAnalysed` resolves diatonic V7 and vii°7. *Done in M7a.*
 - M7a built: four-part entry (`SatbEntry`, voices by register with an override), the live checker in the Sandbox
   and lessons, chapters 26–27 (14 lessons), and the four-part drills: realize (write, play), find the error, hear
-  the error (DECISIONS "M7 decisions"). *Done.* Next: M7b (ch. 28–29), then M7c (ch. 30, counterpoint).
+  the error (DECISIONS "M7 decisions"). *Done.*
+- M7b built: chapters 28–29 (7 lessons): non-chord tones in four parts ("pick and place": the entry offers the NCTs
+  that fit a selected note; the checker reads the eighths), the chromatic tendency-tone rules, and the drills
+  `voice-leading.ncts` (embellish, find the NCT error) and `voice-leading.chromatic` (DECISIONS "M7b decisions").
+  *Done.* Next: M7c (ch. 30, counterpoint).
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).

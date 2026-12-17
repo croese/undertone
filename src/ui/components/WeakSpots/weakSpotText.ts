@@ -29,6 +29,8 @@ const TOPICS: Record<string, string> = {
   partWriting: 'Four-part writing',
   voiceLeadingError: 'Finding voice-leading errors',
   parallelsByEar: 'Hearing parallel 5ths and octaves',
+  nctPlacement: 'Adding non-chord tones',
+  nctError: 'Finding non-chord-tone errors',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

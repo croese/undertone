@@ -95,6 +95,8 @@ export interface Tendency {
    * §20.1): it falls, or stays.
    */
   lowered?: PitchName;
+  /** A note that should fall by step (or hold) when it can: ♭6̂ in a borrowed chord (book §29.2). */
+  falls?: PitchName;
 }
 
 /**
@@ -209,10 +211,12 @@ interface TendencyProfile {
   fall: number[];
   rise: { voice: number; penalty: number }[];
   noChromaticRise: number[];
+  /** Should fall by step or hold (♭6̂ of a borrowed chord): a preference. */
+  shouldFall: number[];
 }
 
 function tendencyProfile(pa: readonly Pitch[], tendency: Tendency): TendencyProfile | null {
-  const profile: TendencyProfile = { fall: [], rise: [], noChromaticRise: [] };
+  const profile: TendencyProfile = { fall: [], rise: [], noChromaticRise: [], shouldFall: [] };
   const bass = pa[0];
   const leadingBass =
     bass !== undefined &&
@@ -226,10 +230,14 @@ function tendencyProfile(pa: readonly Pitch[], tendency: Tendency): TendencyProf
       profile.fall.push(i);
     if (tendency.leadingTone && samePitchName(p, tendency.leadingTone))
       profile.rise.push({ voice: i, penalty: i === 0 || i === pa.length - 1 ? RULE_PENALTY : 3 });
-    if (tendency.lowered && i > 0 && samePitchName(p, tendency.lowered))
-      profile.noChromaticRise.push(i);
+    if (tendency.lowered && samePitchName(p, tendency.lowered)) profile.noChromaticRise.push(i);
+    if (tendency.falls && samePitchName(p, tendency.falls)) profile.shouldFall.push(i);
   });
-  return profile.fall.length + profile.rise.length + profile.noChromaticRise.length > 0
+  return profile.fall.length +
+    profile.rise.length +
+    profile.noChromaticRise.length +
+    profile.shouldFall.length >
+    0
     ? profile
     : null;
 }
@@ -248,9 +256,13 @@ function tendencyCost(t: TendencyProfile, a: Numbered, b: Numbered): number {
     const move = (b.midi[voice] as number) - (a.midi[voice] as number);
     if (move !== 1 && move !== 2) cost += penalty;
   }
+  // The Neapolitan's ♭2̂ falls (book §29.3): rising, in any voice, breaks the rule.
   for (const i of t.noChromaticRise) {
-    if ((b.midi[i] as number) - (a.midi[i] as number) === 1 && b.steps[i] === a.steps[i])
-      cost += 40;
+    if ((b.midi[i] as number) > (a.midi[i] as number)) cost += RULE_PENALTY;
+  }
+  for (const i of t.shouldFall) {
+    const move = (b.midi[i] as number) - (a.midi[i] as number);
+    if (move !== 0 && move !== -1 && move !== -2) cost += 3;
   }
   return cost;
 }
@@ -319,7 +331,7 @@ const chordKey = (c: ChordId) =>
 
 const tendencyKey = (t: Tendency | undefined) =>
   t
-    ? [t.leadingTone, t.seventh, t.doubled, t.lowered]
+    ? [t.leadingTone, t.seventh, t.doubled, t.lowered, t.falls]
         .map((n) => (n ? `${n.letter}${String(n.accidental)}` : '-'))
         .join(',')
     : '';

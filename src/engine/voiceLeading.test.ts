@@ -231,6 +231,44 @@ describe('six-four chords (§26.11)', () => {
   });
 });
 
+describe('chromatic chords (book ch. 29)', () => {
+  it("flags the Neapolitan's ♭2̂ rising, not falling (§29.3)", () => {
+    // N⁶ in C: F–A♭–D♭. D♭5 falls to B4 in V: fine; rising to D5 is the error.
+    const good = [ch('F2 A♭3 F4 D♭5', 'N6'), ch('G2 G3 D4 B4', 'V')];
+    expect(only(good, 'chromaticTendency')).toEqual([]);
+    const bad = [ch('F2 A♭3 F4 D♭5', 'N6'), ch('G2 G3 B3 D5', 'V')];
+    expect(only(bad, 'chromaticTendency')).toMatchObject([{ voices: ['soprano'], chord: 1 }]);
+  });
+
+  it('wants N⁶ to double its bass (§29.3)', () => {
+    const doublesBass = [ch('F2 A♭3 F4 D♭5', 'N6'), ch('G2 G3 D4 B4', 'V')];
+    expect(only(doublesBass, 'doubling')).toEqual([]);
+    const doublesRoot = [ch('F2 D♭4 A♭4 D♭5', 'N6'), ch('G2 B3 G4 B4', 'V')];
+    expect(only(doublesRoot, 'doubling')[0]?.message).toMatch(/doubles its bass, 4̂/);
+  });
+
+  it("resolves an augmented sixth's ♯4̂ up and ♭6̂ down to 5̂ (§29.4)", () => {
+    // Ger+6 in C: A♭–C–E♭–F♯ (bass A♭), to I⁶₄ and V.
+    const good = [ch('A♭2 C4 E♭4 F♯4', 'Ger+6'), ch('G2 C4 E4 G4', 'I6/4'), ch('G2 B3 D4 G4', 'V')];
+    expect(only(good, 'chromaticTendency')).toEqual([]);
+    const sharpFalls = [ch('A♭2 C4 E♭4 F♯4', 'Ger+6'), ch('G2 C4 E4 E4', 'I6/4')];
+    expect(only(sharpFalls, 'chromaticTendency')).toMatchObject([{ voices: ['soprano'] }]);
+  });
+
+  it('lets ♯4̂ fall to ♮4̂ when the augmented sixth goes to V7 (§29.4)', () => {
+    // It+6 in C: A♭–C–F♯; to V7, F♯ falls to F, the 7th.
+    const prog = [ch('A♭2 C4 F♯4 C5', 'It+6'), ch('G2 B3 F4 D5', 'V7')];
+    expect(only(prog, 'chromaticTendency')).toEqual([]);
+  });
+
+  it("warns when a borrowed ♭6̂ could fall but doesn't (§29.2)", () => {
+    const falls = [ch('F2 A♭3 C4 F4', 'iv'), ch('G2 G3 B3 D4', 'V')];
+    expect(only(falls, 'mixtureSixth')).toEqual([]);
+    const rises = [ch('F2 A♭3 C4 F4', 'iv'), ch('G2 B3 D4 G4', 'V')];
+    expect(only(rises, 'mixtureSixth')).toMatchObject([{ severity: 'warning', voices: ['tenor'] }]);
+  });
+});
+
 describe("the app's own voicings pass the checker (M7)", () => {
   const MAJOR = [
     'I IV V I',
@@ -252,6 +290,19 @@ describe("the app's own voicings pass the checker (M7)", () => {
     'I V4/2 I6',
     'I iii vi ii V I',
     'I vi V/V V',
+    // Chapter 29 (M7b): secondary, borrowed, Neapolitan and augmented sixth chords.
+    'I vii°7/V V I',
+    'I V6/5/V V7 I',
+    'I iv I',
+    'I iv6 V I',
+    'I ii°6 V7 I',
+    'I ♭VI iv V I',
+    'I V ♭VI',
+    'I N6 V I',
+    'I N6 I6/4 V7 I',
+    'I It+6 V I',
+    'I Ger+6 I6/4 V I',
+    'I Fr+6 V7 I',
   ];
   const MINOR = [
     'i iv V i',
@@ -260,6 +311,13 @@ describe("the app's own voicings pass the checker (M7)", () => {
     'i ii°6 V7 i',
     'i vii°7 i',
     'i iv vii°7 i',
+    'i N6 V i',
+    'i N6 V7 i',
+    'i It+6 V i',
+    'i Fr+6 V i',
+    'i Ger+6 i6/4 V i',
+    'i V7/iv iv V i',
+    'i vii°7/V V i',
     'i VI ii°6 i6/4 V7 i',
   ];
 

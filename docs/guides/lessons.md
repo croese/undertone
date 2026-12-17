@@ -47,6 +47,10 @@ example has no checker errors and that each marked note is part of an error. `<P
 notes="…" rules="triads" caption="…" />` puts the live checker in a lesson, optionally starting from a
 progression to fix; `rules="triads"` leaves out the seventh-chord rules (chapter 26).
 
+**Non-chord tones (ch. 28, M7b).** In a four-part example a note may carry an NCT in parentheses: `E4(F4)` is E4
+then F4 on the "and", `(F4)E4` is F4 on the beat resolving to E4 (`notesText.ts`). The lesson test checks examples
+with their NCTs. `<PartWriting ncts …>` offers the NCT menu for the selected note.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
@@ -56,7 +60,7 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c) and 26–27 (M7a) get one question per lesson (`ONE_QUESTION`), to stay within 120 questions, and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a) and 28–29 (M7b) get one question per lesson (`ONE_QUESTION`), to stay within 135 questions, and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,

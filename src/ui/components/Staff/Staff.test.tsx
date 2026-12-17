@@ -95,6 +95,30 @@ describe('describeStaff', () => {
         ],
       }),
     ).toContain('soprano C5, alto E4, tenor G3 (wrong), bass C3 (warning)');
+    // Non-chord tones (M7b): the voice's two eighths in order.
+    expect(
+      describeStaff({
+        clef: 'grand',
+        columns: [
+          {
+            notes: [
+              { pitch: parsePitch('C3'), voice: 'bass' },
+              { pitch: parsePitch('G3'), voice: 'tenor' },
+              {
+                pitch: parsePitch('E4'),
+                voice: 'alto',
+                nct: { pitch: parsePitch('F4'), onBeat: true },
+              },
+              {
+                pitch: parsePitch('C5'),
+                voice: 'soprano',
+                nct: { pitch: parsePitch('D5'), onBeat: false, mark: 'wrong' },
+              },
+            ],
+          },
+        ],
+      }),
+    ).toContain('soprano C5 then D5 (wrong), alto F4 then E4, tenor G3, bass C3');
     expect(
       describeStaff({
         clef: 'tenor',

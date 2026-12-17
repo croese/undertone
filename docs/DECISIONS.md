@@ -4,6 +4,49 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M7b decisions (non-chord tones, chromatic voice leading)
+
+Asked and decided by the user (§10b):
+- **Non-chord tones are "picked and placed".** A voice may split its beat into two eighths: its chord tone and a
+  non-chord tone, before it (on the beat: suspension, retardation, appoggiatura) or after it (passing,
+  chromatic passing, neighbour, anticipation, escape). The staff draws and the checker reads them; in the
+  four-part entry you select a note and choose from the NCTs that fit it, and the app writes the pitch. The
+  embellish drill gives every note and asks for NCTs. *Alt:* free rhythm entry in four parts (biggest UI job,
+  probably two PRs); read-only NCTs (examples and find-the-error, no writing).
+- **Original examples, not Bach excerpts.** Lesson 28.1 names the chorales the book shows; every example is
+  written for the point it makes and passes the checker. *Alt:* hand-encoded chorale excerpts (transcription
+  risk, and real Bach sometimes breaks the checker's rules).
+- **The placement test's budget goes to 135 questions**, with one question per lesson in chapters 28–29 (127 now).
+  *Alt:* one question per chapter for 28–29 (coarser placement); leave 28–29 out of placement.
+
+Settled while building it (not asked):
+- **The chord tones stay the voices.** An NCT is an `Embellishment` beside a voice's chord tone, so every chord
+  rule (doubling, spacing, resolution) reads the chord as before, and only `checkEmbellishments` reads the eighths:
+  each NCT must be one of the kinds, two at once must make a 3rd, 5th, 6th or octave with each other (book §28.3),
+  and an NCT may not make parallel 5ths or octaves, a crossing or an augmented step (§28.2). Parallels between
+  chord tones on successive beats stay errors with an NCT between them. *Alt:* a free list of notes per voice,
+  with the chord tones guessed (ambiguous: a suspension's first note isn't in the chord).
+- **The kind is worked out, not stored** (`classifyNct`): from the note the voice sang before and the one it
+  sings next. The menu offers a kind only where its pitch fits, spelled by the key (in minor, the raised 6̂ and
+  7̂ when the line rises; a lower neighbour of 1̂ is the leading tone). The **double neighbour** isn't offered:
+  it needs three notes in a beat. An escape tone may go either way (the book lists it under a falling step).
+- **New rules** (from book ch. 29): `chromaticTendency` (error): the Neapolitan's ♭2̂ doesn't rise; an augmented
+  sixth's ♯4̂ rises to 5̂ (or falls to ♮4̂, the 7th of V7) and ♭6̂ falls to 5̂ when the next chord has 5̂.
+  `mixtureSixth` (warning, the book's "whenever possible"): a borrowed ♭6̂ falls by step when the next chord has
+  a note a step below. N⁶ that doesn't double its bass gets a doubling warning; augmented sixths get no doubling
+  advice (the It⁺⁶ doubles 1̂, which read as "its 3rd" before). The voicing follows: ♭2̂ never rises in any voice,
+  and ♭6̂ of a borrowed chord prefers to fall. `nonChordTone` and `nctClash` (errors) are the NCT rules.
+- **Sound with NCTs** uses the timed player (`choraleSound`): each voice its own line, a held suspension not struck
+  again. Without NCTs, chorales play as before.
+- **Drills:** `voice-leading.ncts` (`embellish` generator: write with the notes locked; read, the four NCT errors
+  always offered) and `voice-leading.chromatic` (the four-part generator with chromatic progressions;
+  `chromaticTendency` can be planted). The NCT menu is also in the Sandbox's checker and in chapter 28's
+  `PartWriting` (`ncts`).
+- **Further reading for ch. 28:** OMT 2e §4.4 "Embellishing Tones" and Mount §2.5 "Nonharmonic Tones" (checked
+  2026-12-17); Music Theory 21c has no page found for them. Chapter 29's lessons reuse the chromatic-chord topics.
+
+---
+
 ## 2026-12-15 · M7 decisions (voice-leading checker)
 
 Asked and decided by the user (§10b):

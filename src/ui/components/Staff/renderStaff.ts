@@ -28,7 +28,7 @@ import {
   splitGrandStaff,
   sortForStaff,
 } from '../../../engine/notation';
-import type { Pitch } from '../../../engine/pitch';
+import { type Pitch, pitchToMidi } from '../../../engine/pitch';
 import type { VoiceName } from '../../../engine/voiceLeading';
 import {
   bars,
@@ -166,10 +166,10 @@ const SATB_VOICES: Record<'treble' | 'bass', readonly [VoiceName, VoiceName]> = 
 };
 
 /**
- * One voice of a four-part column as a quarter note, its stem up or down; a ghost note keeps the space
- * when the voice has no note yet.
+ * One voice of a four-part column: a quarter note, or two eighths when it has a non-chord tone (M7b), its
+ * stems up or down; a ghost note keeps the space when the voice has no note yet.
  */
-function makeSatbNote(
+function makeSatbNotes(
   column: StaffColumn,
   voice: VoiceName,
   up: boolean,
@@ -177,20 +177,38 @@ function makeSatbNote(
   model: StaffModel,
   colours: Colours,
   previous: readonly Pitch[],
-): Note {
+): { notes: Note[]; eighths: StaveNote[] | null } {
   const n = column.notes.find((x) => x.voice === voice);
-  if (!n) return new GhostNote({ duration: 'q' });
-  const note = new StaveNote({
-    keys: [vexKey(n.pitch)],
-    duration: 'q',
-    clef,
-    stemDirection: up ? 1 : -1,
-  });
-  note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
-  const [symbol] = displayedAccidentals([n.pitch], model.keySignature, previous);
-  if (symbol) note.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), 0);
-  styleAll(note, n.mark ? colours.marks[n.mark] : colours.ink);
-  return note;
+  if (!n) return { notes: [new GhostNote({ duration: 'q' })], eighths: null };
+  const make = (
+    pitch: Pitch,
+    duration: string,
+    mark: NoteMark | undefined,
+    before: readonly Pitch[],
+  ) => {
+    const note = new StaveNote({
+      keys: [vexKey(pitch)],
+      duration,
+      clef,
+      stemDirection: up ? 1 : -1,
+    });
+    note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
+    const [symbol] = displayedAccidentals([pitch], model.keySignature, before);
+    if (symbol) note.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), 0);
+    styleAll(note, mark ? colours.marks[mark] : colours.ink);
+    return note;
+  };
+  if (!n.nct) return { notes: [make(n.pitch, 'q', n.mark, previous)], eighths: null };
+  const nct = { pitch: n.nct.pitch, mark: n.nct.mark ?? n.mark };
+  const chord = { pitch: n.pitch, mark: n.mark };
+  const [first, second] = n.nct.onBeat ? [nct, chord] : [chord, nct];
+  // The second eighth reads its accidental against the first one and the chord it sounds with.
+  const here = column.notes.map((x) => x.pitch);
+  const eighths = [
+    make(first.pitch, '8', first.mark, previous),
+    make(second.pitch, '8', second.mark, [...here, first.pitch]),
+  ];
+  return { notes: eighths, eighths };
 }
 
 /** Notes of one column that belong on a given staff. */
@@ -264,22 +282,46 @@ export function renderStaff(
   // Four-part writing (M7): two voices per staff, each its own VexFlow voice.
   const satb = grand && columns.some((c) => c.notes.some((n) => n.voice));
   if (satb) {
+    const beams: Beam[] = [];
+    const ties: StaveTie[] = [];
     const voices = clefs.flatMap((clef, index) =>
       SATB_VOICES[clef as 'treble' | 'bass'].map((name, k) => {
-        const notes = columns.map((column, i) =>
-          makeSatbNote(
+        const perColumn = columns.map((column, i) =>
+          makeSatbNotes(
             column,
             name,
             k === 0,
             clef,
             model,
             colours,
-            (columns[i - 1]?.notes ?? []).map((n) => n.pitch),
+            (columns[i - 1]?.notes ?? []).flatMap((n) =>
+              n.nct ? [n.pitch, n.nct.pitch] : [n.pitch],
+            ),
           ),
         );
+        perColumn.forEach(({ notes: group, eighths }, i) => {
+          if (eighths) beams.push(new Beam(eighths));
+          // A suspension: the note held over from the chord before is tied to it.
+          const n = columns[i]?.notes.find((x) => x.voice === name);
+          const before = columns[i - 1]?.notes.find((x) => x.voice === name);
+          const last = perColumn[i - 1]?.notes.at(-1);
+          const held = before?.nct && !before.nct.onBeat ? before.nct.pitch : before?.pitch;
+          if (n?.nct?.onBeat && held && last && pitchToMidi(held) === pitchToMidi(n.nct.pitch)) {
+            ties.push(
+              new StaveTie({
+                firstNote: last,
+                lastNote: group[0],
+                firstIndexes: [0],
+                lastIndexes: [0],
+              }),
+            );
+          }
+        });
+        const notes = perColumn.flatMap((g) => g.notes);
+        const starts = perColumn.map((g) => g.notes[0] as Note);
         const voice = new Voice({ numBeats: columns.length, beatValue: 4 });
         voice.addTickables(notes);
-        return { voice, notes, stave: index };
+        return { voice, notes, starts, stave: index };
       }),
     );
     const startX = Math.max(...staves.map((s) => s.getNoteStartX()));
@@ -293,7 +335,9 @@ export function renderStaff(
       Math.max(40, first.getNoteEndX() - startX - 20),
     );
     for (const v of voices) v.voice.draw(context, staves[v.stave]);
-    const columnX = (voices[0]?.notes ?? []).map((t) => t.getAbsoluteX() + 8);
+    for (const b of beams) b.setContext(context).draw();
+    for (const t of ties) t.setContext(context).draw();
+    const columnX = (voices[0]?.starts ?? []).map((t) => t.getAbsoluteX() + 8);
     return {
       staves: staves.map((stave, index) => ({
         clef: clefs[index] as Clef,

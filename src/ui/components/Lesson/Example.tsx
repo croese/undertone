@@ -5,12 +5,13 @@
  * <Example notes="C4 D4 E4 F4" steps="W|W|H" caption="…" />. Note syntax: notesText.ts.
  */
 import { useServices } from '../../../app/useServices';
+import { choraleSound } from '../../../engine/embellishment';
 import { parseKeyId } from '../../../engine/key';
 import { formatPitch, pitchToMidi } from '../../../engine/pitch';
 import { Button } from '../Button';
 import type { StaffClef } from '../Staff/types';
 import { LabelledStaff } from './LabelledStaff';
-import { parseColumns, parseLabels, parseWrong } from './notesText';
+import { parseColumns, parseLabels, parseNcts, parseWrong } from './notesText';
 import styles from './Lesson.module.css';
 
 export interface ExampleProps {
@@ -47,11 +48,20 @@ export function Example({
 }: ExampleProps) {
   const { audio } = useServices();
   const columns = parseColumns(notes);
+  const ncts = parseNcts(notes);
   const spoken = columns.map((c) => c.map(formatPitch).join('–')).join(', ');
 
   const onPlay = () => {
     const midis = columns.map((c) => c.map(pitchToMidi));
     if (play === 'together') audio.playChord(midis.flat(), 1.5);
+    // With non-chord tones (M7b), each voice plays its own eighths.
+    else if (ncts)
+      audio.playTimed(
+        choraleSound(
+          columns.map((voices, i) => ({ voices, ncts: ncts[i] ?? [] })),
+          0.8,
+        ),
+      );
     else audio.playSteps(midis, 0.7);
   };
 
@@ -65,6 +75,7 @@ export function Example({
         between={parseLabels(steps)}
         label={caption ? `${caption} (${spoken})` : spoken}
         satb={satb || wrong !== undefined}
+        ncts={ncts}
         {...(wrong ? { marks: parseWrong(wrong) } : {})}
       />
       <figcaption className={styles.caption}>

@@ -215,3 +215,18 @@ describe('params', () => {
     expect(() => gen.parse({ progressions: ['I IV Q I'] })).toThrow(/Progression "I IV Q I"/);
   });
 });
+
+describe('chromatic chords in four parts (ch. 29, M7b)', () => {
+  it('voices them without errors, and can plant an unresolved chromatic note', () => {
+    const progressions = ['i N6 V i', 'i It+6 V i', 'i Ger+6 i6/4 V i', 'I iv V I'];
+    for (const q of many({ rules: 'all', progressions }, 'write', 20)) {
+      expect(gen.check(q, gen.solve(q)).correct).toBe(true);
+    }
+    const planted = many(
+      { rules: 'all', progressions, errors: ['chromaticTendency'] },
+      'read',
+      20,
+    ).map((q) => q.data.faulty?.error);
+    expect(planted.every((e) => e === 'chromaticTendency')).toBe(true);
+  });
+});

@@ -1082,6 +1082,78 @@ export const LESSONS: readonly Lesson[] = [
     reading: 'seventhsVoiceLeading',
     tryIt: tryIt('voice-leading.sevenths', 'read', 2),
   },
+  // Chapter 28
+  {
+    id: 'ncts-in-four-parts',
+    chapter: 28,
+    title: 'Non-chord tones in four parts',
+    summary: 'An eighth beside a chord tone: passing tones, neighbours, suspensions and more.',
+    sections: [section('28.1', 'Voice Leading With Non-Chord Tones', 'VoiceLeadingNCTsIntro')],
+    reading: 'nctVoiceLeading',
+    tryIt: tryIt('voice-leading.ncts', 'write'),
+  },
+  {
+    id: 'ncts-and-parallels',
+    chapter: 28,
+    title: 'Non-chord tones and parallels',
+    summary: 'A non-chord tone can make the 5ths its chord tones avoided, or clash with another.',
+    sections: [
+      section('28.2', 'Avoiding Objectionable Parallels', 'AvoidingObjectionableParallels'),
+    ],
+    reading: 'nctVoiceLeading',
+    tryIt: tryIt('voice-leading.ncts', 'read'),
+  },
+  {
+    id: 'adding-ncts',
+    chapter: 28,
+    title: 'Adding non-chord tones to a progression',
+    summary: 'Which non-chord tone fits a repeated note, a step, or a leap of a 3rd.',
+    sections: [section('28.3', 'Adding Non-Chord Tones to a Chord Progression', 'AddingsNCTs')],
+    reading: 'nctVoiceLeading',
+    tryIt: tryIt('voice-leading.ncts', 'write', 1),
+  },
+  // Chapter 29
+  {
+    id: 'voice-leading-secondary',
+    chapter: 29,
+    title: 'Voice leading secondary chords',
+    summary:
+      'Like any dominant: the leading tone rises, the 7th falls, a raised 3rd may slip to the next 7th.',
+    sections: [section('29.1', 'Voice Leading Secondary Chords', 'VoiceLeadingSecondaryChords')],
+    reading: 'secondaryDominants',
+    tryIt: tryIt('voice-leading.chromatic', 'write'),
+  },
+  {
+    id: 'voice-leading-borrowed',
+    chapter: 29,
+    title: 'Voice leading borrowed chords',
+    summary: 'Like their diatonic twins, with ♭6̂ falling by step.',
+    sections: [section('29.2', 'Voice Leading Borrowed Chords', 'VoiceLeadingBorrowedChords')],
+    reading: 'mixture',
+    tryIt: tryIt('voice-leading.chromatic', 'write', 1),
+  },
+  {
+    id: 'voice-leading-neapolitan',
+    chapter: 29,
+    title: 'Voice leading the Neapolitan',
+    summary: 'Double the bass, and let ♭2̂ fall.',
+    sections: [
+      section('29.3', 'Voice Leading the Neapolitan Chord', 'VoiceLeadingNeapolitanChord'),
+    ],
+    reading: 'neapolitan',
+    tryIt: tryIt('voice-leading.chromatic', 'write', 2),
+  },
+  {
+    id: 'voice-leading-augmented-sixths',
+    chapter: 29,
+    title: 'Voice leading augmented sixths',
+    summary: '♯4̂ rises and ♭6̂ falls, both to 5̂.',
+    sections: [
+      section('29.4', 'Voice Leading Augmented Sixth Chords', 'VoiceLeadingAugmentedSixthChords'),
+    ],
+    reading: 'augmentedSixths',
+    tryIt: tryIt('voice-leading.chromatic', 'read', 2),
+  },
 ];
 
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l]));

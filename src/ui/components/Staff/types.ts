@@ -22,6 +22,11 @@ export interface StaffNote {
    * with the upper voice's stems up and the lower voice's down.
    */
   voice?: VoiceName;
+  /**
+   * A non-chord tone in this voice (M7b): the beat is drawn as two beamed eighths, the NCT before the chord
+   * tone (`onBeat`: a suspension, tied over when the voice held it) or after it.
+   */
+  nct?: { pitch: Pitch; onBeat: boolean; mark?: NoteMark };
 }
 
 /**

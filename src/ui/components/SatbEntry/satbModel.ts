@@ -9,7 +9,13 @@
  * C: bass, then tenor; from middle C up: soprano, then alto), so a column fills the way a chorale is written.
  * Moving a note to another voice swaps it with that voice's note and keeps the column as written from then
  * on (so a crossing can be written, and flagged by the checker).
+ *
+ * Non-chord tones (M7b, "pick and place"): a voice's note can carry one, set with `setNct` (the entry's menu
+ * offers what fits, from `engine/embellishment.ts`). With `notesLocked` (the embellish drill) the chord tones
+ * can't change: only NCTs are added or removed.
  */
+import { identifyChord } from '../../../engine/chord';
+import { type Embellishment, type NctOption, nctOptions } from '../../../engine/embellishment';
 import type { KeyContext } from '../../../engine/key';
 import { type Clef, pitchAtPosition, staffPosition } from '../../../engine/notation';
 import {
@@ -31,6 +37,16 @@ export type Slots = readonly [Pitch | null, Pitch | null, Pitch | null, Pitch | 
 
 export const EMPTY: Slots = [null, null, null, null];
 
+/** One column's non-chord tones, by voice, bass first. */
+export type NctSlots = readonly [
+  Embellishment | null,
+  Embellishment | null,
+  Embellishment | null,
+  Embellishment | null,
+];
+
+export const NO_NCTS: NctSlots = [null, null, null, null];
+
 export interface SatbSelection {
   column: number;
   /** 0 bass … 3 soprano. */
@@ -39,6 +55,7 @@ export interface SatbSelection {
 
 interface Snapshot {
   columns: Slots[];
+  ncts: NctSlots[];
   locked: boolean[];
   /** The column notes were going into, so undo puts the next note back where it would have gone. */
   column: number;
@@ -46,6 +63,8 @@ interface Snapshot {
 
 export interface SatbState {
   columns: Slots[];
+  /** Each column's non-chord tones (M7b), as long as `columns`. */
+  ncts: NctSlots[];
   /** Columns whose voices were assigned by hand: new notes fill the empty voices, nothing is re-sorted. */
   locked: boolean[];
   /** The column new notes go into. */
@@ -63,6 +82,8 @@ export interface SatbState {
 export interface SatbContext {
   key?: KeyContext;
   maxColumns: number;
+  /** The chord tones are given and can't change (the embellish drill): only NCTs can. */
+  notesLocked?: boolean;
 }
 
 export type SatbAction =
@@ -71,7 +92,9 @@ export type SatbAction =
   | { type: 'selectVoice'; voice: number }
   /** Move the selected note to another voice (swapping with that voice's note). */
   | { type: 'assignVoice'; voice: number }
-  | { type: 'setVoices'; columns: Slots[] };
+  | { type: 'setVoices'; columns: Slots[] }
+  /** Give a voice's note a non-chord tone (null: take it away). */
+  | { type: 'setNct'; column: number; voice: number; nct: Embellishment | null };
 
 const UNDO_LIMIT = 100;
 const MIDDLE_C = 60;
@@ -80,6 +103,7 @@ export function initialSatb(columns: Slots[] = [], keepGiven = false): SatbState
   const copy = (cs: Slots[]) => cs.map((c) => [...c] as unknown as Slots);
   return {
     columns: copy(columns),
+    ncts: columns.map(() => NO_NCTS),
     locked: columns.map(() => false),
     column: startColumn(columns),
     selected: null,
@@ -147,10 +171,12 @@ function commit(
   locked: boolean[],
   column: number,
   selected: SatbSelection | null,
+  ncts: NctSlots[] = fitNcts(state.ncts, columns),
 ): SatbState {
   return {
     ...state,
     columns,
+    ncts,
     locked,
     column,
     selected,
@@ -159,8 +185,16 @@ function commit(
   };
 }
 
+/** NCTs kept beside the notes: one row per column, and none on a voice with no note. */
+function fitNcts(ncts: readonly NctSlots[], columns: readonly Slots[]): NctSlots[] {
+  return columns.map(
+    (c, i) => (ncts[i] ?? NO_NCTS).map((e, v) => (c[v] ? e : null)) as unknown as NctSlots,
+  );
+}
+
 const snapshot = (state: SatbState): Snapshot => ({
   columns: state.columns,
+  ncts: state.ncts,
   locked: state.locked,
   column: state.column,
 });
@@ -232,7 +266,33 @@ function targetColumn(state: SatbState): number {
   return state.columns.length;
 }
 
+/** What a locked staff (the embellish drill) still lets you do: select notes, and set their NCTs. */
+const LOCKED_ALLOWED = new Set<SatbAction['type']>([
+  'selectColumn',
+  'selectNote',
+  'selectVoice',
+  'setNct',
+  'undo',
+  'redo',
+  'clear',
+]);
+
 export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbContext): SatbState {
+  if (ctx.notesLocked && !LOCKED_ALLOWED.has(action.type)) {
+    // Clicking a note selects it; Backspace takes its NCT away.
+    if (action.type === 'toggleAt') {
+      const pitch = pitchAtPosition(action.position, action.clef ?? 'treble', ctx.key);
+      const slots = state.columns[action.column] ?? EMPTY;
+      const voice = slots.findIndex((p) => p !== null && staffStep(p) === staffStep(pitch));
+      return voice >= 0
+        ? { ...state, column: action.column, selected: { column: action.column, voice } }
+        : state;
+    }
+    const sel = state.selected;
+    if (action.type === 'deleteSelected' && sel)
+      return satbReducer(state, { type: 'setNct', ...sel, nct: null }, ctx);
+    return state;
+  }
   switch (action.type) {
     case 'toggleAt': {
       const pitch = pitchAtPosition(action.position, action.clef ?? 'treble', ctx.key);
@@ -322,16 +382,25 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
       const slots = state.columns[sel.column] ?? EMPTY;
       const next = slots.map((p, v) => (v === sel.voice ? null : p)) as unknown as Slots;
       let { columns, locked } = withSlots(state, sel.column, next);
+      let ncts = fitNcts(state.ncts, columns);
       let column = sel.column;
       // An emptied column disappears unless it's the last one (where the next note goes).
       if (count(next) === 0 && sel.column < columns.length - 1) {
         columns = columns.filter((_, i) => i !== sel.column);
         locked = locked.filter((_, i) => i !== sel.column);
+        ncts = ncts.filter((_, i) => i !== sel.column);
         column = Math.min(column, columns.length - 1);
       }
       const remaining = columns[column] ?? EMPTY;
       const voice = [3, 2, 1, 0].find((v) => remaining[v] !== null);
-      return commit(state, columns, locked, column, voice === undefined ? null : { column, voice });
+      return commit(
+        state,
+        columns,
+        locked,
+        column,
+        voice === undefined ? null : { column, voice },
+        ncts,
+      );
     }
     case 'newColumn': {
       const current = state.columns[state.column];
@@ -340,6 +409,7 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
       return {
         ...state,
         columns: [...state.columns, EMPTY],
+        ncts: [...state.ncts, NO_NCTS],
         locked: [...state.locked, false],
         column,
         selected: null,
@@ -393,7 +463,8 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
       const given = state.given.map((c) => [...c] as unknown as Slots);
       const same =
         given.length === state.columns.length &&
-        given.every((c, i) => c.every((p, v) => p === (state.columns[i]?.[v] ?? null)));
+        given.every((c, i) => c.every((p, v) => p === (state.columns[i]?.[v] ?? null))) &&
+        state.ncts.every((r) => r.every((e) => !e));
       if (same || (given.length === 0 && state.columns.length === 0)) return state;
       return commit(
         state,
@@ -401,6 +472,7 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         given.map(() => false),
         startColumn(given),
         null,
+        given.map(() => NO_NCTS),
       );
     }
     case 'undo': {
@@ -432,6 +504,7 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         action.columns.map(() => false),
         Math.max(0, action.columns.length - 1),
         null,
+        action.columns.map(() => NO_NCTS),
       );
     case 'setVoices':
       return commit(
@@ -440,7 +513,18 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         action.columns.map(() => true),
         Math.max(0, action.columns.length - 1),
         null,
+        action.columns.map(() => NO_NCTS),
       );
+    case 'setNct': {
+      const { column, voice, nct } = action;
+      if (!state.columns[column]?.[voice]) return state;
+      const row = state.ncts[column] ?? NO_NCTS;
+      if (row[voice] === nct || (!row[voice] && !nct)) return state;
+      const ncts = state.ncts.map((r, i) =>
+        i === column ? (r.map((e, v) => (v === voice ? nct : e)) as unknown as NctSlots) : r,
+      );
+      return commit(state, state.columns, state.locked, column, { column, voice }, ncts);
+    }
     // Rhythm actions don't apply to four-part entry.
     case 'duration':
     case 'dot':
@@ -456,6 +540,11 @@ export function satbValue(state: SatbState): Slots[] {
   const out = [...state.columns];
   while (out.length > 0 && count(out.at(-1) as Slots) === 0) out.pop();
   return out;
+}
+
+/** The non-chord tones of the columns `satbValue` gives. */
+export function satbNcts(state: SatbState): NctSlots[] {
+  return state.ncts.slice(0, satbValue(state).length);
 }
 
 /** The columns as four voices each, or null while any voice of any column is missing. */
@@ -474,4 +563,31 @@ export function satbSpellings(state: SatbState): Pitch[] {
   return midiToPitchCandidates(pitchToMidi(p))
     .filter((c) => Math.abs(c.accidental) < 2 || Math.abs(p.accidental) === 2)
     .sort((a, b) => staffStep(a) - staffStep(b));
+}
+
+/**
+ * The non-chord tones the selected note can take (M7b): the menu's choices. A suspension needs the chord before
+ * to end on its chord tone, and a note after the beat needs the next chord to start on one.
+ */
+export function nctMenu(state: SatbState, key: KeyContext | undefined): NctOption[] {
+  const sel = state.selected;
+  if (!sel || !key) return [];
+  const { column, voice } = sel;
+  const here = state.columns[column]?.[voice];
+  if (!here) return [];
+  const notes = notesOf(state.columns[column] ?? EMPTY);
+  const chord = notes.length >= 3 ? identifyChord(notes, key)[0] : undefined;
+  const prev = state.columns[column - 1]?.[voice] ?? null;
+  const next = state.columns[column + 1]?.[voice] ?? null;
+  const prevNct = state.ncts[column - 1]?.[voice];
+  const nextNct = state.ncts[column + 1]?.[voice];
+  return nctOptions(
+    {
+      here,
+      chordTones: chord ? chord.tones : notes,
+      ...(prev && !(prevNct && !prevNct.onBeat) ? { before: prev } : {}),
+      ...(next && !nextNct?.onBeat ? { after: next } : {}),
+    },
+    key,
+  );
 }

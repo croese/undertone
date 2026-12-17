@@ -4,9 +4,11 @@ import {
   assignByRegister,
   completeVoices,
   initialSatb,
+  nctMenu,
   type SatbAction,
   satbReducer,
   type SatbState,
+  satbNcts,
   satbValue,
   type Slots,
 } from './satbModel';
@@ -183,5 +185,81 @@ describe('entering four parts', () => {
       initialSatb(given, true),
     );
     expect(satbValue(other).map(show)).toEqual(['C3 G3 E4 C5', 'B2 G3 D4 G4']);
+  });
+});
+
+describe('non-chord tones (M7b)', () => {
+  const given = (text: string): Slots[] => text.split(' / ').map((c) => ps(c) as unknown as Slots);
+  // I – IV – V – I in C.
+  const chorale = given('C3 G3 E4 C5 / F2 A3 F4 C5 / G2 G3 D4 B4 / C3 G3 E4 C5');
+  const locked = { ...ctx, notesLocked: true };
+  const runLocked = (actions: SatbAction[], state = initialSatb(chorale, true)) =>
+    actions.reduce((st, a) => satbReducer(st, a, locked), state);
+  const menuIds = (st: SatbState) =>
+    nctMenu(st, ctx.key).map((o) => `${o.id} ${formatPitch(o.embellishment.pitch)}`);
+
+  it('offers what fits the selected note', () => {
+    // The cursor starts on the last chord: V's B4 rose to C5, so a retardation or an appoggiatura.
+    const last = runLocked([{ type: 'selectVoice', voice: 3 }]);
+    expect(menuIds(last)).toEqual(['retardation B4', 'appoggiatura D5']);
+    // The soprano holds C5 from I to IV: upper and lower neighbours.
+    const first = runLocked([
+      { type: 'selectColumn', delta: -3 },
+      { type: 'selectVoice', voice: 3 },
+    ]);
+    expect(menuIds(first)).toEqual(['upperNeighbor D5', 'lowerNeighbor B4']);
+    // IV's alto F4: it falls a 3rd to D4 next (a passing tone), and rose a step from E4 (hold E4 over, a
+    // retardation, or leap past F4 to G4, an appoggiatura).
+    const alto = runLocked([
+      { type: 'selectColumn', delta: -2 },
+      { type: 'selectVoice', voice: 2 },
+    ]);
+    expect(menuIds(alto)).toEqual(['passing E4', 'retardation E4', 'appoggiatura G4']);
+  });
+
+  it('sets, undoes and removes an NCT; locked notes stay put', () => {
+    const nct = { pitch: parsePitch('D5'), onBeat: false };
+    let s = runLocked([{ type: 'setNct', column: 0, voice: 3, nct }]);
+    expect(satbNcts(s)[0]?.[3]).toEqual(nct);
+    // Notes can't be changed, added or deleted; Backspace takes the NCT away.
+    s = runLocked(
+      [
+        { type: 'moveStep', delta: 1 },
+        { type: 'addMidi', midis: midi('C3 E4 G4 C5') },
+        { type: 'deleteSelected' },
+      ],
+      s,
+    );
+    expect(satbValue(s).map(show)).toEqual(chorale.map(show));
+    expect(satbNcts(s)[0]?.[3]).toBeNull();
+    s = runLocked([{ type: 'undo' }], s);
+    expect(satbNcts(s)[0]?.[3]).toEqual(nct);
+    // "Remove all" (Clear) goes back to the given notes with no NCTs.
+    s = runLocked([{ type: 'clear' }], s);
+    expect(
+      satbNcts(s)
+        .flat()
+        .every((e) => e === null),
+    ).toBe(true);
+    expect(satbValue(s).map(show)).toEqual(chorale.map(show));
+  });
+
+  it('drops an NCT with its note, and keeps the others with their columns', () => {
+    const nct = { pitch: parsePitch('A3'), onBeat: false };
+    let s = initialSatb(chorale);
+    s = run(
+      [
+        { type: 'setNct', column: 2, voice: 1, nct },
+        // Empty column 1 note by note: it disappears, and V's NCT moves with V to column 1.
+        ...[0, 1, 2, 3].flatMap((voice): SatbAction[] => [
+          { type: 'selectColumn', delta: 1 - s.column },
+          { type: 'selectVoice', voice },
+          { type: 'deleteSelected' },
+        ]),
+      ],
+      s,
+    );
+    expect(satbValue(s).length).toBe(3);
+    expect(satbNcts(s)[1]?.[1]).toEqual(nct);
   });
 });

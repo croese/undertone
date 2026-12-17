@@ -5,7 +5,8 @@
  * can be moved to another voice with the S/A/T/B buttons or Shift+1–4, so a crossing can be written.
  *
  * `marks` colours notes (the checker's findings, M7) and `under` puts text under each column (the numerals
- * to realize). The editing rules are in the pure `satbReducer`; this component wires input to it, the same
+ * to realize). With `offerNcts` (M7b), a selected note gets a menu of the non-chord tones that fit it ("pick and
+ * place"); with `notesLocked` the chord tones are given and only NCTs can be added. The editing rules are in the pure `satbReducer`; this component wires input to it, the same
  * way StaffEntry does.
  */
 import {
@@ -28,8 +29,11 @@ import { hitTest, keyToAction } from '../StaffEntry/entryInput';
 import entryStyles from '../StaffEntry/StaffEntry.module.css';
 import {
   initialSatb,
+  type NctSlots,
+  nctMenu,
   type SatbAction,
   type SatbContext,
+  satbNcts,
   satbReducer,
   satbSpellings,
   satbValue,
@@ -46,7 +50,11 @@ export interface SatbEntryProps {
   initial?: Slots[];
   /** The `initial` notes are given (a drill's bass): Clear goes back to them. */
   keepGiven?: boolean;
-  onChange?: (columns: Slots[]) => void;
+  onChange?: (columns: Slots[], ncts: NctSlots[]) => void;
+  /** Offer the non-chord tones that fit the selected note (M7b). */
+  offerNcts?: boolean;
+  /** The notes are given and can't change: only non-chord tones can be added (the embellish drill). */
+  notesLocked?: boolean;
   /** Text under each column: the numerals to realize. */
   under?: readonly string[];
   /** Marks by column, then voice (0 bass … 3 soprano). */
@@ -79,6 +87,8 @@ export function SatbEntry({
   onChange,
   under = [],
   marks,
+  offerNcts = false,
+  notesLocked = false,
 }: SatbEntryProps) {
   const id = useId();
   const helpId = `${id}-help`;
@@ -88,8 +98,8 @@ export function SatbEntry({
   const [xs, setXs] = useState<number[]>([]);
   const [focused, setFocused] = useState(false);
   const ctx: SatbContext = useMemo(
-    () => ({ ...(keySignature ? { key: keySignature } : {}), maxColumns }),
-    [keySignature, maxColumns],
+    () => ({ ...(keySignature ? { key: keySignature } : {}), maxColumns, notesLocked }),
+    [keySignature, maxColumns, notesLocked],
   );
   const [state, dispatchRaw] = useReducer(
     (s: ReturnType<typeof initialSatb>, a: SatbAction) => satbReducer(s, a, ctx),
@@ -105,14 +115,15 @@ export function SatbEntry({
     onChangeRef.current = onChange;
   });
   const value = useMemo(() => satbValue(state), [state]);
+  const ncts = useMemo(() => satbNcts(state), [state]);
   const firstRender = useRef(true);
   useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    onChangeRef.current?.(value);
-  }, [value]);
+    onChangeRef.current?.(value, ncts);
+  }, [value, ncts]);
 
   useEffect(
     () =>
@@ -133,14 +144,23 @@ export function SatbEntry({
         if (!pitch) return [];
         const selected = focused && state.selected?.column === c && state.selected.voice === v;
         const mark = selected ? 'selected' : marks?.[c]?.[v];
-        return [{ pitch, voice: voiceName(v), ...(mark ? { mark } : {}) }];
+        const nct = state.ncts[c]?.[v];
+        return [
+          {
+            pitch,
+            voice: voiceName(v),
+            ...(mark ? { mark } : {}),
+            ...(nct ? { nct: { pitch: nct.pitch, onBeat: nct.onBeat } } : {}),
+          },
+        ];
       }),
     }));
     // A free slot after the last column, so there's somewhere to click for the next one.
     const last = state.columns.at(-1);
-    if ((!last || last.some((p) => p !== null)) && out.length < maxColumns) out.push({ notes: [] });
+    if (!notesLocked && (!last || last.some((p) => p !== null)) && out.length < maxColumns)
+      out.push({ notes: [] });
     return out;
-  }, [state, focused, marks, maxColumns]);
+  }, [state, focused, marks, maxColumns, notesLocked]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const svg = (e.target as Element).closest('figure')?.querySelector('svg');
@@ -174,10 +194,16 @@ export function SatbEntry({
 
   const sel = state.selected;
   const selected = sel ? state.columns[sel.column]?.[sel.voice] : undefined;
-  const spellings = satbSpellings(state);
-  const status = selected
-    ? `The ${voiceName(sel?.voice ?? 0)}'s ${formatPitch(selected)} is selected: ↑/↓ moves it, Shift+1–4 or the buttons give it to another voice, Backspace deletes.`
-    : 'Click the staff, type A–G, or play a chord (four keys together) or one note at a time.';
+  const spellings = notesLocked ? [] : satbSpellings(state);
+  const menu = offerNcts ? nctMenu(state, keySignature) : [];
+  const current = sel ? (state.ncts[sel.column]?.[sel.voice] ?? null) : null;
+  const status = notesLocked
+    ? selected
+      ? `The ${voiceName(sel?.voice ?? 0)}'s ${formatPitch(selected)} is selected: choose a non-chord tone for it below, or press Backspace to take one away.`
+      : 'Click a note, or use ←/→ and 1–4, to select it; then choose a non-chord tone for it.'
+    : selected
+      ? `The ${voiceName(sel?.voice ?? 0)}'s ${formatPitch(selected)} is selected: ↑/↓ moves it, Shift+1–4 or the buttons give it to another voice, Backspace deletes.`
+      : 'Click the staff, type A–G, or play a chord (four keys together) or one note at a time.';
 
   return (
     <div
@@ -227,14 +253,21 @@ export function SatbEntry({
       </div>
       <p id={helpId} className={entryStyles.help}>
         {focused ? status : 'Click here or press Tab to write the four parts.'}{' '}
-        <span className={entryStyles.keys}>
-          <kbd>A</kbd>–<kbd>G</kbd> note · <kbd>↑</kbd>/<kbd>↓</kbd> step (<kbd>Shift</kbd> octave)
-          · <kbd>1</kbd>–<kbd>4</kbd> select S A T B (<kbd>Shift</kbd> moves the note there) ·{' '}
-          <kbd>#</kbd> <kbd>-</kbd> <kbd>N</kbd> accidentals · <kbd>R</kbd> respell ·{' '}
-          <kbd>Space</kbd> next · <kbd>⌫</kbd> delete · <kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo
-        </span>
+        {notesLocked ? (
+          <span className={entryStyles.keys}>
+            <kbd>←</kbd>/<kbd>→</kbd> chord · <kbd>1</kbd>–<kbd>4</kbd> select S A T B ·{' '}
+            <kbd>⌫</kbd> remove the non-chord tone · <kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo
+          </span>
+        ) : (
+          <span className={entryStyles.keys}>
+            <kbd>A</kbd>–<kbd>G</kbd> note · <kbd>↑</kbd>/<kbd>↓</kbd> step (<kbd>Shift</kbd>{' '}
+            octave) · <kbd>1</kbd>–<kbd>4</kbd> select S A T B (<kbd>Shift</kbd> moves the note
+            there) · <kbd>#</kbd> <kbd>-</kbd> <kbd>N</kbd> accidentals · <kbd>R</kbd> respell ·{' '}
+            <kbd>Space</kbd> next · <kbd>⌫</kbd> delete · <kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo
+          </span>
+        )}
       </p>
-      {selected && (
+      {selected && !notesLocked && (
         <div className={entryStyles.spellings} role="group" aria-label="Move the selected note to">
           {VOICE_BUTTONS.map((b) => (
             <Button
@@ -270,6 +303,38 @@ export function SatbEntry({
           ))}
         </div>
       )}
+      {selected && sel && offerNcts && (menu.length > 0 || current) && (
+        <div
+          className={entryStyles.spellings}
+          role="group"
+          aria-label={`Non-chord tone for the ${voiceName(sel.voice)}'s ${formatPitch(selected)}`}
+        >
+          {menu.map((o) => (
+            <Button
+              key={o.id}
+              pressed={
+                !!current &&
+                current.onBeat === o.embellishment.onBeat &&
+                samePitch(current.pitch, o.embellishment.pitch)
+              }
+              onClick={() => {
+                dispatch({ type: 'setNct', ...sel, nct: o.embellishment });
+              }}
+            >
+              {o.label} ({formatPitch(o.embellishment.pitch)})
+            </Button>
+          ))}
+          {current && (
+            <Button
+              onClick={() => {
+                dispatch({ type: 'setNct', ...sel, nct: null });
+              }}
+            >
+              No non-chord tone
+            </Button>
+          )}
+        </div>
+      )}
       <div className={entryStyles.actions}>
         <Button
           onClick={() => {
@@ -285,7 +350,7 @@ export function SatbEntry({
           }}
           disabled={state.columns.length === 0}
         >
-          Clear
+          {notesLocked ? 'Remove all' : 'Clear'}
         </Button>
       </div>
     </div>

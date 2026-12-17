@@ -164,7 +164,7 @@ export function SandboxPage() {
               marked on the staff and explained below; errors break a rule, warnings are advice on
               style.
             </p>
-            <VoiceLeadingChecker keyContext={keyContext} />
+            <VoiceLeadingChecker keyContext={keyContext} offerNcts />
           </section>
         )}
       </div>

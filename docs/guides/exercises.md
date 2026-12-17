@@ -130,7 +130,18 @@ engine's checker (`engine/voiceLeading.ts`) as the judge, with chapter 26's rule
   breaks exactly one rule from `errors`; name the rule. The feedback quotes the checker and the fix.
 - *hear*: the progression twice, a rest between, once with parallel 5ths or octaves planted the same way.
 Confusions: `voiceLeadingError` (rule names, narrowed by `focus`), `partWriting` (written answers), and
-`parallelsByEar` (first or second time, not narrowed).
+`parallelsByEar` (first or second time, not narrowed). Chapter 29 (M7b) uses the same generator with chromatic
+progressions (`voice-leading.chromatic`); `chromaticTendency` can be planted.
+
+**Non-chord tones** (M7b, book ch. 28): [`embellish.ts`](../../src/exercises/generators/embellish.ts).
+- *write*: every note of the app's voicing is given and locked (`notesLocked`, `offerNcts` on the `satb` answer
+  spec); add `count` NCTs, including the `kinds` asked for, from the menu. Graded by the checker with the NCTs
+  (`answer.ncts`). The model answer is built the same way: NCTs added one at a time, each kept only if the passage
+  still has no errors.
+- *read*: that model answer with one more NCT (a step above or below a chord tone, on or after the beat) that
+  breaks exactly one of parallel 5ths, parallel octaves, a clash or "not a non-chord tone"; name it. Only the
+  chords around a candidate are checked (the rest had no errors).
+Sound with NCTs goes in `timed` (the eighths); confusions `nctPlacement` and `nctError` (narrowed).
 
 **Harmony drills** (M6a, book ch. 9 and 16–18). They lean on the engine's `progression.ts`, `figuredBass.ts`
 and secondary chords in `roman.ts`:

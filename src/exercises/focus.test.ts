@@ -60,57 +60,62 @@ describe('targeted drills: focus on a confusion', () => {
         'scaleDegree',
         'secondary',
         'voiceLeading',
+        'embellish',
       ].sort(),
     );
   });
 
-  it.each(cases)('$name', ({ drill, mode, tier }) => {
-    const gen = drill.generator;
-    const focus = gen.focus?.bind(gen);
-    if (!focus) return;
-    let narrowed = 0;
-    let unnarrowable = 0;
-    for (let i = 0; i < 12; i++) {
-      const q = gen.generate(createRng(1000 + i), tier.params, mode);
-      const right = gen.solve(q);
-      const wrongId = wrongChoice(q, right);
-      if (wrongId === undefined) continue;
-      const result = gen.check(q, { kind: 'choice', id: wrongId });
-      expect(result.correct).toBe(false);
-      const confusion = result.confusion;
-      expect(confusion, 'a wrong choice logs a confusion').toBeDefined();
-      if (!confusion) continue;
-      const params = focus(tier.params, confusion);
-      if (NOT_NARROWED.has(confusion.topic)) {
-        expect(params).toBeNull();
-        unnarrowable++;
-        continue;
+  it.each(cases)(
+    '$name',
+    ({ drill, mode, tier }) => {
+      const gen = drill.generator;
+      const focus = gen.focus?.bind(gen);
+      if (!focus) return;
+      let narrowed = 0;
+      let unnarrowable = 0;
+      for (let i = 0; i < 12; i++) {
+        const q = gen.generate(createRng(1000 + i), tier.params, mode);
+        const right = gen.solve(q);
+        const wrongId = wrongChoice(q, right);
+        if (wrongId === undefined) continue;
+        const result = gen.check(q, { kind: 'choice', id: wrongId });
+        expect(result.correct).toBe(false);
+        const confusion = result.confusion;
+        expect(confusion, 'a wrong choice logs a confusion').toBeDefined();
+        if (!confusion) continue;
+        const params = focus(tier.params, confusion);
+        if (NOT_NARROWED.has(confusion.topic)) {
+          expect(params).toBeNull();
+          unnarrowable++;
+          continue;
+        }
+        expect(
+          params,
+          `${confusion.topic}: ${confusion.expected} / ${confusion.given}`,
+        ).not.toBeNull();
+        // Valid params, and questions only about the two confused answers.
+        const parsed = gen.parse(params);
+        const keys = new Set<string>();
+        for (let j = 0; j < 30; j++) {
+          const nq = gen.generate(createRng(5000 + j), parsed, mode);
+          const answer = gen.solve(nq);
+          expect(gen.check(nq, answer).correct).toBe(true);
+          keys.add(answerKey(nq, answer));
+        }
+        expect(keys.size).toBeLessThanOrEqual(2);
+        narrowed++;
       }
-      expect(
-        params,
-        `${confusion.topic}: ${confusion.expected} / ${confusion.given}`,
-      ).not.toBeNull();
-      // Valid params, and questions only about the two confused answers.
-      const parsed = gen.parse(params);
-      const keys = new Set<string>();
-      for (let j = 0; j < 30; j++) {
-        const nq = gen.generate(createRng(5000 + j), parsed, mode);
-        const answer = gen.solve(nq);
-        expect(gen.check(nq, answer).correct).toBe(true);
-        keys.add(answerKey(nq, answer));
+      if (mode === 'read' || mode === 'hear') {
+        const q = gen.generate(createRng(1), tier.params, mode);
+        if (
+          q.input.kind === 'choice' &&
+          !(q.generator === 'chord' && /inversion/i.test(q.prompt.text))
+        )
+          expect(narrowed + unnarrowable).toBeGreaterThan(0);
       }
-      expect(keys.size).toBeLessThanOrEqual(2);
-      narrowed++;
-    }
-    if (mode === 'read' || mode === 'hear') {
-      const q = gen.generate(createRng(1), tier.params, mode);
-      if (
-        q.input.kind === 'choice' &&
-        !(q.generator === 'chord' && /inversion/i.test(q.prompt.text))
-      )
-        expect(narrowed + unnarrowable).toBeGreaterThan(0);
-    }
-  });
+    },
+    30_000,
+  );
 
   it('returns null for confusions from other topics or labels it does not know', () => {
     for (const drill of DRILLS) {

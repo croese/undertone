@@ -6,12 +6,13 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import type { KeyContext } from '../../../engine/key';
+import { choraleSound } from '../../../engine/embellishment';
 import { pitchToMidi } from '../../../engine/pitch';
 import { ALL_RULES, type RuleId } from '../../../engine/voiceLeading';
 import { useServices } from '../../../app/useServices';
 import { Button } from '../Button';
 import { KeyPicker } from '../Lesson/KeyPicker';
-import type { Slots } from '../SatbEntry/satbModel';
+import type { NctSlots, Slots } from '../SatbEntry/satbModel';
 import { SatbEntry } from '../SatbEntry/SatbEntry';
 import { checkColumns, labelColumns } from './checkColumns';
 import styles from './VoiceLeadingChecker.module.css';
@@ -25,6 +26,8 @@ export interface VoiceLeadingCheckerProps {
   /** The rules to check (a chapter's); all by default. */
   rules?: readonly RuleId[];
   label?: string;
+  /** Offer non-chord tones for the selected note (M7b: the Sandbox, and lessons from chapter 28). */
+  offerNcts?: boolean;
 }
 
 export function VoiceLeadingChecker({
@@ -33,17 +36,34 @@ export function VoiceLeadingChecker({
   initial,
   rules = ALL_RULES,
   label = 'Four-part writing',
+  offerNcts = false,
 }: VoiceLeadingCheckerProps) {
   const { audio } = useServices();
   const [columns, setColumns] = useState<Slots[]>(initial ?? []);
+  const [ncts, setNcts] = useState<NctSlots[]>([]);
   const stopRef = useRef<(() => void) | null>(null);
-  const check = useMemo(() => checkColumns(columns, key, rules), [columns, key, rules]);
+  const check = useMemo(
+    () => checkColumns(columns, key, rules, [], ncts),
+    [columns, key, rules, ncts],
+  );
   const under = useMemo(() => labelColumns(columns, key), [columns, key]);
   const errors = check.violations.filter((v) => v.severity === 'error');
   const warnings = check.violations.filter((v) => v.severity === 'warning');
 
   const play = () => {
     stopRef.current?.();
+    // With non-chord tones, each voice plays its own eighths.
+    if (ncts.some((r) => r.some((e) => e))) {
+      stopRef.current = audio.playTimed(
+        choraleSound(
+          columns.map((voices, i) => ({
+            voices,
+            ncts: ncts[i] ?? [],
+          })),
+        ),
+      );
+      return;
+    }
     const steps = columns.map((c) => c.flatMap((p) => (p ? [pitchToMidi(p)] : [])));
     stopRef.current = audio.playSteps(steps, 0.9);
   };
@@ -67,7 +87,11 @@ export function VoiceLeadingChecker({
         keySignature={key}
         label={label}
         initial={columns}
-        onChange={setColumns}
+        onChange={(c, n) => {
+          setColumns(c);
+          setNcts(n);
+        }}
+        offerNcts={offerNcts}
         under={under}
         marks={check.marks}
       />

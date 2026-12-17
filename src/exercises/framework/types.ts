@@ -6,6 +6,7 @@
  * The UI (`src/ui/components/Drill/`) draws prompts and inputs from that data; nothing here imports
  * React. That keeps generators and checking unit-testable without a DOM.
  */
+import type { Embellishment } from '../../engine/embellishment';
 import type { KeyContext } from '../../engine/key';
 import type { Clef } from '../../engine/notation';
 import type { Pitch } from '../../engine/pitch';
@@ -27,8 +28,16 @@ export type NotationMark = 'correct' | 'wrong' | 'expected';
  * draws rhythm; `mark` then marks the whole column (rests, rhythm-only notes).
  */
 export interface NotatedColumn {
-  /** With `voice` (M7) on a grand staff, the notes are drawn as a four-part chorale. */
-  notes: { pitch: Pitch; mark?: NotationMark; voice?: VoiceName }[];
+  /**
+   * With `voice` (M7) on a grand staff, the notes are drawn as a four-part chorale; `nct` (M7b) splits a
+   * voice's beat into two eighths, a non-chord tone before or after the chord tone.
+   */
+  notes: {
+    pitch: Pitch;
+    mark?: NotationMark;
+    voice?: VoiceName;
+    nct?: { pitch: Pitch; onBeat: boolean; mark?: NotationMark };
+  }[];
   duration?: Duration;
   rest?: boolean;
   tie?: boolean;
@@ -156,6 +165,10 @@ export type AnswerSpec =
       keySignature: KeyContext;
       given: (Pitch | null)[][];
       labels: string[];
+      /** Offer non-chord tones for the selected note (M7b). */
+      offerNcts?: boolean;
+      /** The given notes can't change: only non-chord tones are added (the embellish drill, M7b). */
+      notesLocked?: boolean;
     };
 
 export type Answer =
@@ -169,8 +182,11 @@ export type Answer =
   | { kind: 'rhythm'; events: RhythmEvent[] }
   /** One column per event: its notes (ignored for rests) and its rhythm. */
   | { kind: 'melody'; columns: Pitch[][]; events: RhythmEvent[] }
-  /** Four parts per chord, bass first; null where a voice wasn't written. */
-  | { kind: 'satb'; columns: (Pitch | null)[][] };
+  /**
+   * Four parts per chord, bass first; null where a voice wasn't written. `ncts` (M7b): each chord's non-chord
+   * tones, by voice.
+   */
+  | { kind: 'satb'; columns: (Pitch | null)[][]; ncts?: (Embellishment | null)[][] };
 
 /** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
 export interface Confusion {
