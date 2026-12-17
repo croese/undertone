@@ -24,7 +24,7 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
     expect(plan.map((c) => c.chapter)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29,
     ]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
@@ -67,7 +67,7 @@ describe('placementPlan', () => {
     }
   });
 
-  it('asks one question per harmony and voice-leading lesson (M6a–M7a)', () => {
+  it('asks one question per harmony and voice-leading lesson (M6a–M7b)', () => {
     for (const chapter of plan.filter((c) => c.chapter >= 9)) {
       for (const { questions } of chapter.lessons) expect(questions).toHaveLength(1);
     }
@@ -76,7 +76,8 @@ describe('placementPlan', () => {
   it('takes under twenty minutes, for someone who knows everything', () => {
     const questions = plan.flatMap((c) => c.lessons).flatMap((l) => l.questions).length;
     expect(questions).toBeGreaterThan(30);
-    expect(questions).toBeLessThanOrEqual(120);
+    // At about 9 s a question (M7b decisions: 135).
+    expect(questions).toBeLessThanOrEqual(135);
   });
 });
 

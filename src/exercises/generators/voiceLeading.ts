@@ -1,5 +1,5 @@
 /**
- * Four-part writing (book ch. 26–27, M7; DECISIONS.md "M7 decisions"). A progression of Roman numerals, and
+ * Four-part writing (book ch. 26–27 and 29, M7; DECISIONS.md "M7 decisions", "M7b decisions"). A progression of Roman numerals, and
  * the voice-leading checker (`engine/voiceLeading.ts`) as the judge:
  * - write: realize the numerals in four parts on a grand staff (SatbEntry). Right when every chord is the
  *          right chord over the right bass, spelled as the key spells it, and the checker finds no errors
@@ -61,6 +61,7 @@ export const PLANTABLE_ERRORS = [
   'crossing',
   'incomplete',
   'augmentedMelodic',
+  'chromaticTendency',
 ] as const satisfies readonly RuleId[];
 type PlantableError = (typeof PLANTABLE_ERRORS)[number];
 
@@ -73,6 +74,7 @@ const RESEMBLES: Partial<Record<RuleId, readonly PlantableError[]>> = {
   hidden: ['parallelFifths', 'parallelOctaves'],
   omittedFifth: ['incomplete'],
   doubling: ['doubledLeadingTone', 'doubledSeventh'],
+  mixtureSixth: ['chromaticTendency'],
 };
 
 /** What "hear the error" plants: the errors you can hear. */
@@ -114,9 +116,9 @@ export interface VoiceLeadingData {
 }
 
 /** A progression is in minor when it starts on the minor tonic, i (not iii or iv). */
-const modeOf = (text: string) => (/^i(?![iv])/.test(text.trim()) ? 'minor' : 'major');
+export const modeOf = (text: string) => (/^i(?![iv])/.test(text.trim()) ? 'minor' : 'major');
 
-function chordsOf(text: string, key: KeyContext): ProgressionChord[] {
+export function chordsOf(text: string, key: KeyContext): ProgressionChord[] {
   const parsed = parseProgression(text, key);
   if (!parsed.ok) throw new Error(`Progression "${text}": ${parsed.error}`);
   return parsed.chords;

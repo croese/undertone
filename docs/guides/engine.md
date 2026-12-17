@@ -213,6 +213,23 @@ the notes. The rules (`RULES`, each with the book section that teaches it):
 - **Six-four chords:** `sixFourKind(prev, chord, next)` is cadential, passing, pedal or arpeggiated; any other is a
   warning.
 
+- **Chromatic chords (M7b, book ch. 29):** the Neapolitan's ♭2̂ never rises, and N⁶ should double its bass; an
+  augmented sixth's ♯4̂ rises to 5̂ (or falls to ♮4̂, the 7th, into V7) and its ♭6̂ falls to 5̂ when the next chord
+  has 5̂ (`chromaticTendency`, an error); ♭6̂ in a borrowed chord falls by step when the next chord allows
+  (`mixtureSixth`, a warning: the book says "whenever possible"). Augmented sixths get no doubling advice.
+- **Non-chord tones (M7b, book ch. 28):** a `VoicedChord` may carry `ncts`, one
+  [`Embellishment`](../../src/engine/embellishment.ts) per voice: a pitch on the beat (before the chord tone) or
+  on the "and" (after it). `voices` stay the chord tones, so every rule above reads them as before;
+  `checkEmbellishments` then reads the eighth-note grid. Each NCT must be one of the kinds (`classifyNct` names it
+  from the notes before and after: passing, chromatic passing, neighbour, anticipation, escape, suspension,
+  retardation, appoggiatura; `nonChordTone` otherwise), two at once must be consonant with each other (`nctClash`),
+  and an NCT may not make parallel 5ths or octaves, a crossing or an augmented step on the grid. `nctKinds` names
+  them for feedback.
+
+`embellishment.ts` also has `nctOptions` (what fits one voice of one chord, with its pitch: the entry's
+"pick and place" menu; spelled by the key, the raised 6̂ and 7̂ in minor when the line rises) and `choraleSound`
+(the four lines with their eighths as timed notes; a suspension isn't struck again).
+
 `TRIAD_RULES` (ch. 26) leaves out the seventh-chord rules; `ALL_RULES` is ch. 27 on. `voiceLeadingErrors` keeps the
 errors, which fail an answer. Every four-part lesson example passes the checker with no errors
 (`lessonVoiceLeading.test.ts`), and so do the app's own voicings of common progressions (`voiceLeading.test.ts`).

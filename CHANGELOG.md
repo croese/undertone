@@ -12,12 +12,22 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   errors and warnings) in the Sandbox and in lessons.
 - Lessons for chapters 26–27 (14 lessons): voice leading triads and seventh chords.
 - Four-part drills: realize a progression (write or play), find the error, hear the error.
+- Voice leading, part 2 (milestone 7b): non-chord tones in four parts. Select a note and pick a passing tone,
+  neighbour, anticipation, escape tone, suspension, retardation or appoggiatura from the ones that fit; it is
+  drawn as beamed eighths (a suspension tied over) and played voice by voice. The checker reads them (an NCT
+  that fits no kind, two that clash, parallels they make) and the chromatic tendency tones (♭2̂ of the
+  Neapolitan, ♯4̂ and ♭6̂ of augmented sixths, a borrowed ♭6̂).
+- Lessons for chapters 28–29 (7 lessons): non-chord tones in four parts, and voice leading secondary dominants,
+  borrowed chords, the Neapolitan and augmented sixths.
+- Drills: add non-chord tones to a progression, find the non-chord tone that breaks a rule, and four-part
+  writing with chromatic chords.
 
 ### Changed
 
 - The app's four-part voicings follow the checker: no doubled leading tone in V⁶ or vii°, every 7th falls, tenor
-  and alto stay in range. Twelve lesson examples were revoiced.
-- The placement test covers chapters 26–27 (up to 120 questions).
+  and alto stay in range. Twelve lesson examples were revoiced. In chromatic chords, ♭2̂ never rises and a
+  borrowed ♭6̂ falls when it can.
+- The placement test covers chapters 26–29 (up to 135 questions).
 
 ## [0.7.0] - Milestone 6: harmony
 

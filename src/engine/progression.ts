@@ -13,7 +13,14 @@
 import type { ChordId } from './chord';
 import { leadingToneOf } from './voiceLeading';
 import { formatKey, type KeyContext, keyLabel, parseKeyLabel, sameKey } from './key';
-import { formatPitchName, type Pitch, type PitchName, pitchClass, samePitchName } from './pitch';
+import {
+  formatPitchName,
+  mod,
+  type Pitch,
+  type PitchName,
+  pitchClass,
+  samePitchName,
+} from './pitch';
 import {
   diatonicChord,
   parseRoman,
@@ -362,7 +369,7 @@ function unnamed(numeral: string, chord: ChordId, key: KeyContext): string {
  * §17–21, §27.1). Other chords have none here; `voiceProgression` still lets any 7th fall.
  */
 export function chordTendency(
-  c: Pick<ProgressionChord, 'chord' | 'analysis'>,
+  c: Pick<ProgressionChord, 'chord' | 'analysis'> & { key?: KeyContext },
 ): Tendency | undefined {
   if (c.analysis.applied !== undefined || leadingToneOf(c.chord, c.analysis))
     return dominantTendency(c.chord);
@@ -370,6 +377,12 @@ export function chordTendency(
   if (c.analysis.chromatic === 'neapolitan') {
     // ♭2̂ falls (to 1̂ or the leading tone), never up to ♮2̂ in an upper voice; N⁶ doubles its bass, 4̂.
     return { lowered: c.chord.root, ...(c.chord.inversion === 1 ? { doubled: c.chord.bass } : {}) };
+  }
+  // A borrowed chord's ♭6̂ falls by step when it can (book §29.2).
+  if (c.analysis.chromatic === 'mixture' && c.key?.mode === 'major') {
+    const flat6 = mod(pitchClass(c.key.tonic) + 8, 12);
+    const tone = c.chord.tones.find((t) => pitchClass(t) === flat6);
+    if (tone) return { falls: tone };
   }
   return undefined;
 }
@@ -379,7 +392,7 @@ export function chordTendency(
  * progression of diatonic chords is voiced as `voiceProgression` always has.
  */
 export function voiceAnalysed(
-  chords: readonly Pick<ProgressionChord, 'chord' | 'analysis'>[],
+  chords: readonly (Pick<ProgressionChord, 'chord' | 'analysis'> & { key?: KeyContext })[],
   topOfLast?: PitchName,
 ): Pitch[][] {
   const tendencies = chords.map(chordTendency);

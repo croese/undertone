@@ -56,12 +56,18 @@ export function describeStaff(
         ? [...c.notes].sort((a, b) => VOICE_ORDER.indexOf(a.voice) - VOICE_ORDER.indexOf(b.voice))
         : c.notes
       )
-        .map(
-          (n) =>
-            (n.voice ? `${n.voice} ` : '') +
-            formatPitch(n.pitch) +
-            (n.mark ? ` (${MARK_WORDS[n.mark]})` : ''),
-        )
+        .map((n) => {
+          const note = (p: typeof n.pitch, mark: NoteMark | undefined) =>
+            formatPitch(p) + (mark ? ` (${MARK_WORDS[mark]})` : '');
+          const main = note(n.pitch, n.mark);
+          // A non-chord tone (M7b): the voice's two eighths, in order.
+          const both = n.nct
+            ? n.nct.onBeat
+              ? `${note(n.nct.pitch, n.nct.mark)} then ${main}`
+              : `${main} then ${note(n.nct.pitch, n.nct.mark)}`
+            : main;
+          return (n.voice ? `${n.voice} ` : '') + both;
+        })
         .join(c.notes.some((n) => n.voice) ? ', ' : ' '),
     )
     .join('; then ');

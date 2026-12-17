@@ -1,0 +1,47 @@
+{
+  "id": "voice-leading.chromatic",
+  "title": "Chromatic chords in four parts",
+  "description": "Secondary, borrowed, Neapolitan and augmented sixth chords in four parts: raised notes rise, lowered notes fall. Write or play them in, find the broken rule, or hear the parallels.",
+  "chapter": 29,
+  "section": "29.1",
+  "order": 1,
+  "generator": "voiceLeading",
+  "modes": ["write", "play", "read", "hear"],
+  "params": {
+    "rules": "all",
+    "errors": [
+      "chromaticTendency",
+      "leadingTone",
+      "seventh",
+      "doubledLeadingTone",
+      "parallelFifths",
+      "parallelOctaves"
+    ]
+  },
+  "tiers": [
+    {
+      "label": "Secondary dominants",
+      "params": {
+        "progressions": ["I V7/V V I", "I V6/5/ii ii V7 I", "I vii°7/V V I", "I V/vi vi IV V I"]
+      }
+    },
+    {
+      "label": "Borrowed chords",
+      "params": {
+        "progressions": ["I iv V I", "I ii°6 V7 I", "I ♭VI iv V I", "I iv6 V I"]
+      }
+    },
+    {
+      "label": "Neapolitan and augmented sixths",
+      "params": {
+        "progressions": [
+          "i N6 V i",
+          "I N6 I6/4 V7 I",
+          "i It+6 V i",
+          "i Ger+6 i6/4 V i",
+          "I Fr+6 V7 I"
+        ]
+      }
+    }
+  ]
+}

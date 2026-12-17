@@ -138,6 +138,21 @@ Shift+1–4 moves the selected note to that voice, which locks the column so lat
 columns with the engine's `checkVoiceLeading` (`checkColumns.ts`), marks errors red and warnings amber (the `warning` mark, read out as "warning"), and labels
 each chord with its numeral.
 
+**Non-chord tones (M7b).** A voiced `StaffNote` may carry `nct: { pitch, onBeat }`: `makeSatbNotes` then draws the
+voice's beat as two eighths, beamed (`Beam`), the NCT first when it's on the beat; a suspension (an NCT on the beat
+the voice already sang) gets a `StaveTie` from the chord before. `columnX` is each column's first note. When the
+alto and tenor both have eighths in a column, their beams point at each other across the gap between the staves:
+`separateInnerBeams` (after the voices draw, before the beams do) gives both flat beams on shorter stems, the alto's
+above the tenor's.
+`describeStaff` says "alto F4 then E4". In `satbModel.ts` the state keeps `ncts` beside `columns` (in undo
+snapshots too). An NCT follows its chord tone: `fitNcts` keeps it only while its voice holds the same note, so
+it goes when the note is moved, respelled, replaced or re-sorted to another voice, and `assignVoice` moves it with
+its note; `setNct` sets one, and `nctMenu(state, key)` lists what fits the
+selected note (`engine/embellishment.ts`'s `nctOptions`), which `SatbEntry` shows as buttons when `offerNcts` is on.
+With `notesLocked` (the embellish drill) only selection, NCTs, undo and Clear (back to the given notes) work;
+Backspace removes the selected note's NCT. The checker plays a passage with NCTs on the audio clock
+(`choraleSound`, `AudioService.playTimed`).
+
 ## 3. Why it's built this way
 - **Lazy VexFlow** (DECISIONS.md, M1): it's twice the size of the rest of the app. `vexflow/bravura` registers one
   music font instead of six.

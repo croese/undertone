@@ -4,7 +4,8 @@
  * chords of a motion), the voices and the notes, so the UI can mark it on the staff and explain it.
  *
  * Sources: book §26.3 (objectionable parallels), §26.5 (melody), §26.6 (spacing), §26.7–26.9 and §26.12
- * (doubling), §26.11 (six-four chords), §27.1–27.4 (sevenths, V7–I, vii°7). The book gives its voice ranges
+ * (doubling), §26.11 (six-four chords), §27.1–27.4 (sevenths, V7–I, vii°7), §28.2–28.3 (non-chord tones: see
+ * `checkEmbellishments`), §29.2–29.4 (♭6̂ in borrowed chords, the Neapolitan, augmented sixths). The book gives its voice ranges
  * only in a figure, so the ranges (and the tenor–bass limit of a 12th) follow Open Music Theory §1.19 (the bass
  * to E2); hidden
  * 5ths and octaves, overlap and unequal 5ths, which the book doesn't cover, follow common textbook practice
@@ -14,6 +15,13 @@
  * wants (a chapter turns on only the rules it has taught).
  */
 import { type ChordId, identifyChord, isAugmentedSixth, isSeventhChord } from './chord';
+import {
+  beatNotes,
+  type ChordEmbellishments,
+  classifyNct,
+  NCT_NAMES,
+  type NctKind,
+} from './embellishment';
 import { intervalBetween, simpleNumber } from './interval';
 import type { KeyContext } from './key';
 import {
@@ -25,6 +33,7 @@ import {
   type PitchName,
   pitchToMidi,
   staffStep,
+  letterIndex,
 } from './pitch';
 import { type RomanAnalysis, romanNumeral } from './roman';
 
@@ -37,9 +46,12 @@ export type FourVoices = readonly [Pitch, Pitch, Pitch, Pitch];
 
 /** A chord as written in four parts, with its reading when the caller knows it (a drill's numerals). */
 export interface VoicedChord {
+  /** The chord tones. */
   voices: FourVoices;
   chord?: ChordId;
   analysis?: RomanAnalysis | null;
+  /** Non-chord tones (M7b, ch. 28), by voice: each splits that voice's beat into two eighths. */
+  ncts?: ChordEmbellishments;
 }
 
 export type Severity = 'error' | 'warning';
@@ -65,7 +77,11 @@ export type RuleId =
   | 'leadingTone'
   | 'leadingToneInner'
   | 'seventh'
-  | 'sixFour';
+  | 'sixFour'
+  | 'nonChordTone'
+  | 'nctClash'
+  | 'chromaticTendency'
+  | 'mixtureSixth';
 
 export interface RuleInfo {
   severity: Severity;
@@ -101,6 +117,14 @@ export const RULES: Readonly<Record<RuleId, RuleInfo>> = {
   },
   seventh: { severity: 'error', name: 'Unresolved 7th', section: '27.1' },
   sixFour: { severity: 'warning', name: 'Six-four chord', section: '26.11' },
+  nonChordTone: { severity: 'error', name: 'Not a non-chord tone', section: '28.3' },
+  nctClash: { severity: 'error', name: 'Clashing non-chord tones', section: '28.3' },
+  chromaticTendency: {
+    severity: 'error',
+    name: 'Unresolved chromatic note',
+    section: '29.3',
+  },
+  mixtureSixth: { severity: 'warning', name: 'Borrowed ♭6̂ not falling', section: '29.2' },
 };
 
 /** Every rule: chapter 27 and later check them all. */
@@ -382,6 +406,15 @@ function doublingCheck(
     });
   };
   const diminished = chord.quality === 'dim';
+  // An augmented sixth has no doubling rule of its own (book §29.4); the It⁺⁶ doubles 1̂, and its tendency
+  // tones are checked as they move.
+  if (analysis?.chromatic === 'augmentedSixth' || isAugmentedSixth(chord.quality)) return;
+  // N⁶ doubles its bass, 4̂ (its 3rd), not its ♭2̂ (book §29.3).
+  if (analysis?.chromatic === 'neapolitan') {
+    if (chord.inversion === 1 && doubled !== 1)
+      warn(`${label} in ${where} doubles its ${member}. The Neapolitan sixth doubles its bass, 4̂.`);
+    return;
+  }
   if (chord.inversion === 0) {
     if (doubled === 0 || diminished) return;
     // V–vi (V–VI in minor): the leading tone rises and the others fall, so vi doubles its 3rd (§26.7).
@@ -418,6 +451,7 @@ function checkMotion(
   b: FourVoices,
   ra: Reading,
   rb: Reading,
+  key: KeyContext,
   out: Violation[],
 ): void {
   const where = `from ${chordNo(i - 1)} to ${chordNo(i)}`;
@@ -522,7 +556,7 @@ function checkMotion(
       });
     }
   }
-  tendencyCheck(i, a, b, ra, rb, out);
+  tendencyCheck(i, a, b, ra, rb, key, out);
 }
 
 function ordinalNumber(n: number): string {
@@ -536,6 +570,7 @@ function tendencyCheck(
   b: FourVoices,
   ra: Reading,
   rb: Reading,
+  key: KeyContext,
   out: Violation[],
 ): void {
   const [c, next] = [ra.chord, rb.chord];
@@ -607,6 +642,274 @@ function tendencyCheck(
       });
     });
   }
+  chromaticCheck(i, a, b, ra, rb, key, out);
+}
+
+/**
+ * Chapter 29's chromatic tendency tones: the Neapolitan's ♭2̂ falls (§29.3); an augmented sixth's ♯4̂ rises
+ * to 5̂ (or falls to ♮4̂, the 7th of V7) and its ♭6̂ falls to 5̂ when the next chord has 5̂ (V, V7, I⁶₄; §29.4);
+ * ♭6̂ in a borrowed chord falls by step when the next chord lets it (§29.2, a warning: "whenever possible").
+ */
+function chromaticCheck(
+  i: number,
+  a: FourVoices,
+  b: FourVoices,
+  ra: Reading,
+  rb: Reading,
+  key: KeyContext,
+  out: Violation[],
+): void {
+  const [c, next] = [ra.chord, rb.chord];
+  if (!c || !next) return;
+  const where = `from ${chordNo(i - 1)} to ${chordNo(i)}`;
+  const label = ra.analysis?.text ?? c.symbol;
+  const nextPcs = next.tones.map(pcOf);
+  const push = (k: number, rule: 'chromaticTendency' | 'mixtureSixth', message: string) => {
+    out.push({
+      rule,
+      severity: RULES[rule].severity,
+      chord: i,
+      from: i - 1,
+      voices: [name(k)],
+      message,
+    });
+  };
+  const moves = (k: number) => {
+    const [p, q] = [a[k] as Pitch, b[k] as Pitch];
+    return { p, q, step: midi(q) - midi(p), letters: staffStep(q) - staffStep(p) };
+  };
+  if (ra.analysis?.chromatic === 'neapolitan') {
+    a.forEach((p, k) => {
+      if (pitchClass(p) !== pcOf(c.root)) return;
+      const { q, step } = moves(k);
+      if (step > 0)
+        push(
+          k,
+          'chromaticTendency',
+          `The Neapolitan's ♭2̂ in the ${name(k)} (${formatPitch(p)}) rises to ${formatPitch(q)} ${where}. ♭2̂ falls, to the nearest note of the next chord (1̂ or the leading tone).`,
+        );
+    });
+  }
+  if (ra.analysis?.chromatic === 'augmentedSixth' || isAugmentedSixth(c.quality)) {
+    const sharp4 = c.tones[c.tones.length - 1] as PitchName;
+    const flat6 = c.tones[0] as PitchName;
+    const five = mod(pcOf(sharp4) + 1, 12);
+    if (!nextPcs.includes(five)) return;
+    const nextSeventh = isSeventhChord(next.quality) ? next.tones[3] : undefined;
+    a.forEach((p, k) => {
+      const { q, step, letters } = moves(k);
+      if (pitchClass(p) === pcOf(sharp4)) {
+        const toFive = step === 1 && letters === 1;
+        const toSeventh =
+          step === -1 &&
+          letters === 0 &&
+          nextSeventh !== undefined &&
+          pitchClass(q) === pcOf(nextSeventh);
+        if (!toFive && !toSeventh)
+          push(
+            k,
+            'chromaticTendency',
+            `The ♯4̂ of ${label} in the ${name(k)} (${formatPitch(p)}) goes to ${formatPitch(q)} ${where}. It rises by half step to 5̂ (or, into V7, falls to ♮4̂, its 7th).`,
+          );
+      } else if (pitchClass(p) === pcOf(flat6) && !(step === -1 && letters === -1)) {
+        push(
+          k,
+          'chromaticTendency',
+          `The ♭6̂ of ${label} in the ${name(k)} (${formatPitch(p)}) goes to ${formatPitch(q)} ${where}. It falls by half step to 5̂.`,
+        );
+      }
+    });
+    return;
+  }
+  if (ra.analysis?.chromatic === 'mixture' && key.mode === 'major') {
+    const flat6 = mod(pitchClass(key.tonic) + 8, 12);
+    a.forEach((p, k) => {
+      if (pitchClass(p) !== flat6) return;
+      const { q, step, letters } = moves(k);
+      if (step === 0 || (letters === -1 && (step === -1 || step === -2))) return;
+      // "Whenever possible": only when the next chord has a note a step below.
+      const below = [1, 2].some((d) =>
+        next.tones.some(
+          (t) =>
+            pcOf(t) === mod(flat6 - d, 12) &&
+            mod(letterIndex(p.letter) - letterIndex(t.letter), 7) === 1,
+        ),
+      );
+      if (below)
+        push(
+          k,
+          'mixtureSixth',
+          `The borrowed ♭6̂ of ${label} in the ${name(k)} (${formatPitch(p)}) goes to ${formatPitch(q)} ${where}. Let ♭6̂ fall by step when it can.`,
+        );
+    });
+  }
+}
+
+/** A note on the eighth-note grid of a passage with non-chord tones. */
+interface Slot {
+  pitch: Pitch;
+  /** It's a non-chord tone. */
+  nct: boolean;
+}
+
+/** Each chord's two eighths, per voice: the chord tone twice, or the chord tone and its NCT. */
+function slotsOf(chords: readonly VoicedChord[]): Slot[][][] {
+  return chords.map((c) =>
+    c.voices.map((p, k) => {
+      const e = c.ncts?.[k];
+      if (!e)
+        return [
+          { pitch: p, nct: false },
+          { pitch: p, nct: false },
+        ];
+      const nct = { pitch: e.pitch, nct: true };
+      const chord = { pitch: p, nct: false };
+      return e.onBeat ? [nct, chord] : [chord, nct];
+    }),
+  );
+}
+
+const CONSONANT = new Set(['m3', 'M3', 'm6', 'M6', 'P5', 'P1', 'P8']);
+
+/** Two notes a consonance (book §28.3: 3rds, 5ths, 6ths, octaves), compound intervals reduced. */
+function consonant(a: Pitch, b: Pitch): boolean {
+  const [lo, hi] = midi(a) <= midi(b) ? [a, b] : [b, a];
+  const i = intervalBetween(lo, hi);
+  const n = simpleNumber(i.number);
+  return CONSONANT.has(`${i.quality}${String(n === 8 && i.number > 1 ? 8 : n)}`);
+}
+
+/**
+ * Non-chord tones (book §28.2–28.3): each must be a real NCT (`classifyNct`: a passing tone, neighbour,
+ * suspension…), two at once must be consonant with each other, and none may make parallel 5ths or octaves,
+ * a voice crossing or an augmented step on the eighth-note grid. The chord tones are checked as chords
+ * already; this reads only the motions an NCT takes part in.
+ */
+function checkEmbellishments(
+  chords: readonly VoicedChord[],
+  readings: readonly Reading[],
+  out: Violation[],
+): void {
+  if (!chords.some((c) => c.ncts?.some((e) => e))) return;
+  const slots = slotsOf(chords);
+  const at = (t: number, k: number) => slots[Math.floor(t / 2)]?.[k]?.[t % 2] as Slot;
+  const chordOf = (t: number) => Math.floor(t / 2);
+  const seen = new Set(out.map((v) => `${v.rule}|${String(v.chord)}|${v.voices.join()}`));
+  const push = (v: Violation) => {
+    const id = `${v.rule}|${String(v.chord)}|${v.voices.join()}`;
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push(v);
+  };
+  // Each NCT is one of the kinds.
+  chords.forEach((c, i) => {
+    const tones = readings[i]?.chord?.tones.map(pcOf) ?? [];
+    c.ncts?.forEach((e, k) => {
+      if (!e) return;
+      if (tones.includes(pitchClass(e.pitch))) return; // a chord tone: a leap within the chord
+      if (nctKindAt(chords, i, k)) return;
+      push({
+        rule: 'nonChordTone',
+        severity: RULES.nonChordTone.severity,
+        chord: i,
+        voices: [name(k)],
+        message: `In ${chordNo(i)}, the ${name(k)}'s ${formatPitch(e.pitch)} isn't in the chord and isn't a non-chord tone: not a passing tone, neighbour, anticipation or escape tone after the beat, nor a suspension, retardation or appoggiatura on it. Check the notes on either side.`,
+      });
+    });
+  });
+
+  const total = chords.length * 2;
+  for (let t = 0; t < total; t++) {
+    // Two NCTs at once: consonant with each other (§28.3).
+    for (let x = 0; x < 4; x++) {
+      for (let y = x + 1; y < 4; y++) {
+        const [p, q] = [at(t, x), at(t, y)];
+        if (!p.nct || !q.nct) continue;
+        // An NCT on the beat lasts its eighth; one on the "and" too: same slot, same time.
+        if (!consonant(p.pitch, q.pitch))
+          push({
+            rule: 'nctClash',
+            severity: RULES.nctClash.severity,
+            chord: chordOf(t),
+            voices: [name(x), name(y)],
+            message: `In ${chordNo(chordOf(t))}, the ${name(x)}'s and ${name(y)}'s non-chord tones (${notes([p.pitch, q.pitch])}) sound together and clash. Two non-chord tones at once should make a 3rd, 5th, 6th or octave; else move one of them to another beat.`,
+          });
+      }
+    }
+    // Crossing, with an NCT.
+    for (let k = 0; k < 3; k++) {
+      const [lo, hi] = [at(t, k), at(t, k + 1)];
+      if ((lo.nct || hi.nct) && midi(hi.pitch) < midi(lo.pitch))
+        push({
+          rule: 'crossing',
+          severity: RULES.crossing.severity,
+          chord: chordOf(t),
+          voices: [name(k), name(k + 1)],
+          message: `In ${chordNo(chordOf(t))}, a non-chord tone takes the ${name(k + 1)} (${formatPitch(hi.pitch)}) below the ${name(k)} (${formatPitch(lo.pitch)}): the voices cross.`,
+        });
+    }
+    if (t + 1 >= total) continue;
+    const [i, j] = [chordOf(t), chordOf(t + 1)];
+    const where = i === j ? `in ${chordNo(i)}` : `from ${chordNo(i)} to ${chordNo(j)}`;
+    const span = i === j ? {} : { from: i };
+    const involved = (k: number) => at(t, k).nct || at(t + 1, k).nct;
+    for (let x = 0; x < 4; x++) {
+      const [a1, b1] = [at(t, x).pitch, at(t + 1, x).pitch];
+      const m1 = midi(b1) - midi(a1);
+      // An augmented step into or out of an NCT (♭6̂ to ♯7̂ in minor).
+      if (involved(x) && m1 !== 0) {
+        const iv = intervalBetween(a1, b1);
+        if ((iv.quality === 'A' || iv.quality === 'AA') && iv.number > 1)
+          push({
+            rule: 'augmentedMelodic',
+            severity: RULES.augmentedMelodic.severity,
+            chord: j,
+            ...span,
+            voices: [name(x)],
+            message: `The ${name(x)} moves by an augmented ${ordinalNumber(iv.number)} ${where}, into or out of a non-chord tone (${notes([a1, b1])}). Spell or choose the non-chord tone so the line moves by step.`,
+          });
+      }
+      for (let y = x + 1; y < 4; y++) {
+        if (!involved(x) && !involved(y)) continue;
+        const [a2, b2] = [at(t, y).pitch, at(t + 1, y).pitch];
+        const m2 = midi(b2) - midi(a2);
+        if (m1 === 0 || m2 === 0) continue;
+        const before = perfect(a1, a2);
+        if (before === null || before !== perfect(b1, b2)) continue;
+        const rule = before === 5 ? 'parallelFifths' : 'parallelOctaves';
+        push({
+          rule,
+          severity: RULES[rule].severity,
+          chord: j,
+          ...span,
+          voices: [name(x), name(y)],
+          message: `A non-chord tone makes parallel ${before === 5 ? '5ths' : 'octaves'} between the ${name(x)} and ${name(y)} ${where} (${notes([a1, a2])} to ${notes([b1, b2])}). Use another non-chord tone, or put it in another voice.`,
+        });
+      }
+    }
+  }
+}
+
+/** What the NCT in voice `k` of chord `i` is, from the voice's notes around it (null: none fits). */
+function nctKindAt(chords: readonly VoicedChord[], i: number, k: number): NctKind | null {
+  const c = chords[i] as VoicedChord;
+  const e = c.ncts?.[k];
+  if (!e) return null;
+  const notesIn = (j: number) => {
+    const d = chords[j];
+    return d ? beatNotes(d.voices[k] as Pitch, d.ncts?.[k]) : [];
+  };
+  return classifyNct(e, c.voices[k] as Pitch, notesIn(i - 1).at(-1), notesIn(i + 1)[0]);
+}
+
+/** The names of the non-chord tones in a passage, by chord, then voice (null: none, or not a valid one). */
+export function nctKinds(chords: readonly VoicedChord[]): (string | null)[][] {
+  return chords.map((c, i) =>
+    c.voices.map((_, k) => {
+      const kind = nctKindAt(chords, i, k);
+      return kind ? NCT_NAMES[kind] : null;
+    }),
+  );
 }
 
 /** The note a half step above, on the next letter. */
@@ -649,6 +952,7 @@ export function checkVoiceLeading(
         c.voices,
         readings[i - 1] as Reading,
         r,
+        key,
         out,
       );
     const chord = r.chord;
@@ -671,6 +975,7 @@ export function checkVoiceLeading(
       }
     }
   });
+  checkEmbellishments(chords, readings, out);
   const allowed = new Set(rules);
   return out
     .filter((v) => allowed.has(v.rule))

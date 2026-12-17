@@ -29,7 +29,7 @@ flowchart TB
   end
 
   subgraph Core["engine/ (pure TS)"]
-    Engine[pitch · spelling · interval · scale · key · chord · roman · rhythm · voiceLeading · postTonal]
+    Engine[pitch · spelling · interval · scale · key · chord · roman · rhythm · voiceLeading · embellishment · postTonal]
   end
 
   subgraph App
@@ -106,7 +106,8 @@ Guide: [guides/engine.md](guides/engine.md).
 | `modulation.ts` | Modulation (M6c, book ch. 22–23): closely related keys, how a new key relates to the old, chromatic mediants, and `pivotChords`, every chord named in both keys (diatonic, chromatic, enharmonic: V7 ↔ Ger+6, vii°7 and V+ respelled), with a short modulation through each. |
 | `figuredBass.ts` | Figured bass (book ch. 16, M6a): a bass note and figures → the notes above it in a key, with accidentals. |
 | `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, upper voices in their ranges, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). Since M7 every progression is searched over all arrangements: every 7th falls, no first-inversion triad doubles its bass, no diminished triad its root, no voice moves by an augmented interval. |
-| `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–27): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
+| `embellishment.ts` | Non-chord tones in four parts (M7b, book ch. 28): an `Embellishment` (a pitch on or after the beat) per voice, `classifyNct` (passing, neighbour, suspension… from the notes around it), `nctOptions` (what fits one note, with its pitch: the "pick and place" menu) and `choraleSound` (the lines as timed notes). |
+| `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–29; non-chord tones and chromatic tendency tones since M7b): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -229,7 +230,8 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/secondary.ts` | Secondary dominants and leading-tone chords (V7/V, vii°7/ii): read, write, play, and by ear (which chord the resolution tonicizes). |
 | `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
 | `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
-| `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
+| `generators/embellish.ts` | Non-chord tones in four parts (M7b, ch. 28): add NCTs to a given, locked progression from the menu (write, graded by the checker), or name the rule a planted NCT breaks (read). |
+| `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
 
 Answer kind added in M7a: `satb` (four slots per chord, bass first; `null` where a voice is missing). Notated notes may carry a `voice`, drawn as a chorale.
 
@@ -326,6 +328,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   `checkVoiceLeading` over every run of complete chords and marks the notes and lists the findings.
   `Drill/SatbAnswer` (the `satb` answer). Lesson widget `PartWriting` (the checker, with a progression to fix and a
   chapter's rules); `Example` draws chorales (`satb`) with mistakes marked (`wrong`).
+- *Built (M7b):* non-chord tones: a voiced `StaffNote` may carry `nct` (drawn as two beamed eighths, a suspension
+  tied over); `SatbEntry` keeps them beside the notes and, with `offerNcts`, shows the NCTs that fit the selected
+  note as buttons ("pick and place"); `notesLocked` (the embellish drill) allows only NCTs. `VoiceLeadingChecker`
+  passes them to the checker and plays the eighths (`playTimed`). In lessons, `E4(F4)` and `(F4)E4` write an NCT.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or

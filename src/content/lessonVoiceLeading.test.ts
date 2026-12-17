@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseColumns, parseWrong } from '../ui/components/Lesson/notesText';
+import { parseColumns, parseNcts, parseWrong } from '../ui/components/Lesson/notesText';
 import { type Pitch, pitchToMidi } from '../engine/pitch';
 import { augmentedSeconds, parallelPerfects } from '../engine/voicing';
 import { key, type KeyContext, parseKeyId } from '../engine/key';
@@ -23,11 +23,24 @@ import { pitchClass } from '../engine/pitch';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
 const lessons: Record<string, string> = Object.fromEntries(
-  ['ch09', 'ch16', 'ch17', 'ch18', 'ch19', 'ch20', 'ch21', 'ch22', 'ch23', 'ch26', 'ch27'].flatMap(
-    (chapter) =>
-      readdirSync(join(lessonDir, chapter))
-        .filter((f) => f.endsWith('.mdx'))
-        .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),
+  [
+    'ch09',
+    'ch16',
+    'ch17',
+    'ch18',
+    'ch19',
+    'ch20',
+    'ch21',
+    'ch22',
+    'ch23',
+    'ch26',
+    'ch27',
+    'ch28',
+    'ch29',
+  ].flatMap((chapter) =>
+    readdirSync(join(lessonDir, chapter))
+      .filter((f) => f.endsWith('.mdx'))
+      .map((f) => [`${chapter}/${f}`, readFileSync(join(lessonDir, chapter, f), 'utf8')]),
   ),
 );
 
@@ -286,16 +299,19 @@ describe('the voice-leading checker on the harmony lesson examples (M7)', () => 
   });
 });
 
-/** The four-part examples of the voice-leading chapters (ch. 26–27), read by their labels. */
+/** The four-part examples of the voice-leading chapters (ch. 26–29), read by their labels. */
 const fourPart = examples.filter((e) => e.satb);
 
 function checkedExample(found: Found) {
   const { columns, chords } = parsedLabels(found);
   const start = parseKeyId(found.keySig ?? 'C-major');
+  // Chapter 28's examples carry non-chord tones (M7b): checked with them.
+  const ncts = parseNcts(found.notes);
   const voiced: VoicedChord[] = columns.map((c, i) => ({
     voices: c as unknown as FourVoices,
     chord: (chords[i] as ProgressionChord).chord,
     analysis: (chords[i] as ProgressionChord).analysis,
+    ...(ncts?.[i] ? { ncts: ncts[i] } : {}),
   }));
   return { columns, chords, errors: voiceLeadingErrors(checkVoiceLeading(voiced, start)) };
 }

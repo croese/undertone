@@ -1,0 +1,36 @@
+{
+  "id": "voice-leading.ncts",
+  "title": "Non-chord tones in four parts",
+  "description": "Embellish a four-part progression with passing tones, neighbours, suspensions and more, without parallels or clashes; or find the non-chord tone that breaks a rule.",
+  "chapter": 28,
+  "section": "28.3",
+  "order": 1,
+  "generator": "embellish",
+  "modes": ["write", "read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Two non-chord tones",
+      "params": {
+        "count": 2,
+        "progressions": ["I IV V I", "I vi IV V I", "I ii6 V I"]
+      }
+    },
+    {
+      "label": "With a suspension",
+      "params": {
+        "count": 2,
+        "kinds": ["suspension"],
+        "progressions": ["I IV V I", "I vi ii6 V I", "I IV I6 V I", "I V vi IV V I"]
+      }
+    },
+    {
+      "label": "Three, in minor too",
+      "params": {
+        "count": 3,
+        "kinds": ["passing", "suspension"],
+        "progressions": ["I IV V I", "i iv V i", "i VI iv V i", "I vi ii6 V7 I"]
+      }
+    }
+  ]
+}

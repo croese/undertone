@@ -16,7 +16,7 @@ import {
   VOICE_NAMES,
 } from '../../../engine/voiceLeading';
 import type { NoteMark } from '../Staff/types';
-import type { Slots } from '../SatbEntry/satbModel';
+import type { NctSlots, Slots } from '../SatbEntry/satbModel';
 
 export interface ColumnsCheck {
   violations: Violation[];
@@ -34,6 +34,7 @@ export function checkColumns(
   key: KeyContext,
   rules: readonly RuleId[] = ALL_RULES,
   readings: Readings = [],
+  ncts: readonly NctSlots[] = [],
 ): ColumnsCheck {
   const isComplete = (c: Slots) => c.every((p) => p !== null);
   const violations: Violation[] = [];
@@ -47,7 +48,12 @@ export function checkColumns(
     while (end + 1 < columns.length && isComplete(columns[end + 1] as Slots)) end++;
     const run = columns.slice(start, end + 1).map((voices, i) => {
       const reading = readings[start + i];
-      return { voices: voices as unknown as FourVoices, ...(reading ?? {}) };
+      const e = ncts[start + i];
+      return {
+        voices: voices as unknown as FourVoices,
+        ...(reading ?? {}),
+        ...(e?.some((x) => x) ? { ncts: e } : {}),
+      };
     });
     for (const v of checkVoiceLeading(run, key, rules)) {
       violations.push({

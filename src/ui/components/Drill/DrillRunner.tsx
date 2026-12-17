@@ -211,8 +211,8 @@ function AnswerInput({
         <SatbAnswer
           spec={input}
           disabled={disabled}
-          onAnswer={(columns) => {
-            onAnswer({ kind: 'satb', columns });
+          onAnswer={(columns, ncts) => {
+            onAnswer({ kind: 'satb', columns, ...(ncts ? { ncts } : {}) });
           }}
         />
       );

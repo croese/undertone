@@ -66,9 +66,9 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): Pl
  * Chapters with one question per lesson: chapter 4 (M5b, DECISIONS.md "M5b decisions"), whose six lessons at
  * two each would have passed the 60-question budget, and the harmony chapters 9 and 16–18 (M6a decisions:
  * one each, with the budget raised to 80), 19–21 (M6b decisions: the budget raised to 105), 22–23 (M6c) and
- * the voice-leading chapters 26–27 (M7 decisions: the budget raised to 120).
+ * the voice-leading chapters 26–27 (M7 decisions: the budget raised to 120) and 28–29 (M7b decisions: 135).
  */
-const ONE_QUESTION = new Set([4, 9, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27]);
+const ONE_QUESTION = new Set([4, 9, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29]);
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(
