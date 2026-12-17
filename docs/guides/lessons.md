@@ -51,6 +51,13 @@ progression to fix; `rules="triads"` leaves out the seventh-chord rules (chapter
 then F4 on the "and", `(F4)E4` is F4 on the beat resolving to E4 (`notesText.ts`). The lesson test checks examples
 with their NCTs. `<PartWriting ncts …>` offers the NCT menu for the selected note.
 
+**Counterpoint (ch. 30, M7c).** `<Counterpoint cf="fux-d" species={2} below notes="…" caption="…" />` puts the
+counterpoint checker in a lesson with a cantus firmus from `content/cantusFirmi.ts`, starting from `notes` (one
+per slot of the species' rhythm, or `-` for a blank). Mark a line with a mistake to fix `fix`: the lesson test
+(`lessonCounterpoint.test.ts`) expects exactly one error in it, and none at all (not even a warning) in any other.
+`species={5}` shows a florid line, unchecked: each note with its value after a slash and `~` for a tie
+(`notes="D5/h A4/h C5/q B4/q A4/h …"`); the test checks its bars add up and its downbeats are consonant.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
@@ -60,7 +67,7 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a) and 28–29 (M7b) get one question per lesson (`ONE_QUESTION`), to stay within 135 questions, and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b) and 30 (M7c) get one question per lesson (`ONE_QUESTION`), to stay within 135 questions, and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,

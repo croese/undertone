@@ -21,13 +21,28 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   borrowed chords, the Neapolitan and augmented sixths.
 - Drills: add non-chord tones to a progression, find the non-chord tone that breaks a rule, and four-part
   writing with chromatic chords.
+- Counterpoint, part 1 (milestone 7c): species counterpoint. Write a counterpoint against a cantus firmus (Fux's
+  six modal ones, or originals in major and minor) in first to fourth species, above or below, and a checker
+  marks and explains every broken rule as you write; "Show a solution" writes a correct one. Two parts are drawn
+  on their own staves, each in its own rhythm, with ties and rests; long lines scroll.
+- Lessons for chapter 30.1–30.6 (6 lessons): species counterpoint, first to fourth species, and florid (fifth
+  species) counterpoint.
+- Counterpoint drills for each species: write a counterpoint, or find the rule a counterpoint breaks.
 
 ### Changed
 
 - The app's four-part voicings follow the checker: no doubled leading tone in V⁶ or vii°, every 7th falls, tenor
   and alto stay in range. Twelve lesson examples were revoiced. In chromatic chords, ♭2̂ never rises and a
   borrowed ♭6̂ falls when it can.
-- The placement test covers chapters 26–29 (up to 135 questions).
+- The placement test covers chapters 26–30 (130 questions).
+
+### Fixed (reviews of milestones 7a and 7b)
+
+- A chord played into a partly written four-part column no longer overwrites it: it fills the column, or starts a
+  new one, unless it holds the column's notes.
+- "Find the error" in four parts always offers the answer's look-alike (parallel 5ths beside parallel octaves).
+- Four-part model answers avoid a tenor more than a 12th above the bass, and double the root of a root-position
+  triad rather than its 5th.
 
 ## [0.7.0] - Milestone 6: harmony
 

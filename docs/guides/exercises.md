@@ -127,11 +127,28 @@ engine's checker (`engine/voiceLeading.ts`) as the judge, with chapter 26's rule
   notes are respelled), and the checker finds no errors; warnings are mentioned. The feedback marks the notes of
   each error and shows the app's voicing (`voiceAnalysed`) as one good answer.
 - *read* (find the error): one upper voice of the app's voicing moved to another chord tone, kept only if it
-  breaks exactly one rule from `errors`; name the rule. The feedback quotes the checker and the fix.
+  breaks exactly one rule from `errors`; name the rule. The feedback quotes the checker and the fix. The wrong
+  choices: always the answer's look-alike (`PARTNER`: parallel 5ths and octaves, doubled leading tone and 7th,
+  unresolved leading tone and 7th), then the drill's other errors, then others its rules cover, with any that a
+  warning in the passage makes look half right (`RESEMBLES`) offered last (M7c).
 - *hear*: the progression twice, a rest between, once with parallel 5ths or octaves planted the same way.
 Confusions: `voiceLeadingError` (rule names, narrowed by `focus`), `partWriting` (written answers), and
 `parallelsByEar` (first or second time, not narrowed). Chapter 29 (M7b) uses the same generator with chromatic
 progressions (`voice-leading.chromatic`); `chromaticTendency` can be planted.
+
+**Species counterpoint** (M7c, book ch. 30): [`counterpoint.ts`](../../src/exercises/generators/counterpoint.ts),
+over the cantus firmi in [`exercises/cantusFirmi.ts`](../../src/exercises/cantusFirmi.ts) (data in
+`content/cantusFirmi.ts`). Params: `species`, `cantusFirmi` (ids), `position` (above, below, either; fourth species
+is always above), `maxKeyAccidentals` (move the c.f. to another final, its mode kept) and `errors`.
+- *write*: the `counterpoint` answer (CounterpointEntry against the c.f.). Right when every note is written and
+  the checker finds no errors; warnings are mentioned. The feedback marks the notes of each error and shows a model
+  solution.
+- *read*: a model solution with one note changed so that it breaks exactly one rule from `errors` (`plantOne`
+  tries only changes that could break it, so a question checks a few dozen lines, not every note against every
+  slot); name the rule. Choices: the answer's look-alike (`PARTNER`) when the drill has it, then its other errors.
+Model solutions are found by the engine's solver and kept, four per exercise, each from its own fixed seed
+(`solutionFor`), so a seed always gives the same question. Confusions `counterpoint` (written) and `cpError`
+(narrowed by `focus`). Sound goes in `timed`; the score in `Notation.lines`.
 
 **Non-chord tones** (M7b, book ch. 28): [`embellish.ts`](../../src/exercises/generators/embellish.ts).
 - *write*: every note of the app's voicing is given and locked (`notesLocked`, `offerNcts` on the `satb` answer

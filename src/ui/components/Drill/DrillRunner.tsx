@@ -17,6 +17,7 @@ import { playRange } from './playRange';
 import { PromptView } from './PromptView';
 import { RhythmAnswer } from './RhythmAnswer';
 import { SatbAnswer } from './SatbAnswer';
+import { CounterpointAnswer } from './CounterpointAnswer';
 import { StaffAnswer } from './StaffAnswer';
 import { StepsAnswer } from './StepsAnswer';
 import { TapAnswer } from './TapAnswer';
@@ -213,6 +214,16 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(columns, ncts) => {
             onAnswer({ kind: 'satb', columns, ...(ncts ? { ncts } : {}) });
+          }}
+        />
+      );
+    case 'counterpoint':
+      return (
+        <CounterpointAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(line) => {
+            onAnswer({ kind: 'counterpoint', line });
           }}
         />
       );

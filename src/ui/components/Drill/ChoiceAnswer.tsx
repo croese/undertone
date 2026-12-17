@@ -65,6 +65,7 @@ export function ChoiceAnswer({
                 clef={o.staff.clef}
                 keySignature={o.staff.keySignature}
                 columns={o.staff.columns}
+                lines={o.staff.lines}
                 rhythm={o.staff.rhythm}
                 width={340}
                 label={o.label}

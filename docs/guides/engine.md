@@ -170,8 +170,10 @@ parallel or contrary perfect 5th or octave between two voices (`parallelPerfects
 a voice (an augmented 2nd, F→G♯ in a minor, or an augmented 4th, F→B in IV–vii°; it needs spellings, not MIDI
 numbers), then doubling costs (a doubled root is cheapest; a first-inversion triad doubling its bass, or a
 diminished triad doubling its root, costs nearly as much as a broken rule, so V⁶ and vii° never double the leading
-tone), small ones for big moves and for everything moving with the bass, and a bonus for soprano and bass moving
-apart. The last chord can be required to have a note on top (a PAC needs the tonic). Each candidate's MIDI numbers
+tone), a doubled 5th in a root-position major or minor triad more than a soprano a step off its ideal height (M7c),
+a tenor more than a 12th above the bass more than any doubling choice but less than a rule (the checker's
+`bassSpacing` warning, M7c), small ones for big moves and for everything moving with the bass, and a bonus for
+soprano and bass moving apart. The last chord can be required to have a note on top (a PAC needs the tonic). Each candidate's MIDI numbers
 and staff steps are worked out once, as the search compares every pair of candidates. Speed (M7a review): a
 chord's candidates are cached by its spelled tones and bass, a candidate's tendency tones are worked out once
 (`tendencyProfile`), a previous candidate already too costly to win is skipped (exact: no transition earns more
@@ -233,6 +235,25 @@ the notes. The rules (`RULES`, each with the book section that teaches it):
 `TRIAD_RULES` (ch. 26) leaves out the seventh-chord rules; `ALL_RULES` is ch. 27 on. `voiceLeadingErrors` keeps the
 errors, which fail an answer. Every four-part lesson example passes the checker with no errors
 (`lessonVoiceLeading.test.ts`), and so do the app's own voicings of common progressions (`voiceLeading.test.ts`).
+
+### Species counterpoint ([`counterpoint.ts`](../../src/engine/counterpoint.ts), M7c)
+An exercise is a cantus firmus (whole notes, one per bar), a mode (`{ final, mode }`: the church modes, plus major
+and minor), a species (1–4) and which part is on top. Each species has a fixed rhythm, so a counterpoint is just a
+pitch per slot (`CpLine`, `null` for one not written): `slotCount` and `cpRhythm` lay the slots out in bars (second
+species two halves a bar, third four quarters, fourth a half rest and then halves tied over each barline; the last
+bar a whole note). `modeKey` gives the key signature (the parent major's), `leadingTone` the note the cadence
+raises (none in phrygian), `allowedNotes` the mode's notes and its raised 6th and 7th.
+
+`checkCounterpoint(exercise, line)` reads a complete or partial line (a rule waits for the notes it needs) against
+book §30.2–30.5: the start and end, the cadence formula for each species, consonance on strong beats, passing
+tones on weak ones (in third species also neighbours and the cambiata), suspensions in fourth species, parallel
+and direct perfect consonances across each barline, 5ths or octaves on successive downbeats (second species, with
+the book's exception for a leap of a 4th), runs of 3rds and 6ths, leaps, repeated notes, outlined tritones and
+notes outside the mode (the raised 6th and 7th where a cadence needs them). Each finding is an error or a warning (`CP_RULES`), with the slots to mark
+and a message. `solveCounterpoint` finds a line with no findings by depth-first search, steps before leaps, in a
+random order, restarting when a search runs long; `counterpointSound` plays both parts with ties held;
+`cpStaffLines` gives the two parts as staff lines (the upper first, clefs by register, each written note with its
+slot), and `spellInMode` spells a played key as a note of the mode.
 
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):

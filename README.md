@@ -31,6 +31,17 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 7, part 3)
+
+- **Species counterpoint** (_Sandbox_ → Counterpoint): choose a cantus firmus (Fux's, or one in a major or minor
+  key), a species and a side, then write a line against it: click, type letters or play it in, one note at a
+  time. Every broken rule is marked and explained as you write; "Show a solution" writes a correct one, and Play
+  sounds both parts.
+- **Chapter 30.1–30.6** (_Course_): 6 lessons: species counterpoint, first to fourth species (each with an example
+  to fix and one to write), and florid counterpoint.
+- **Counterpoint drills** (_Drills_ → Chapter 30): write a counterpoint in each species, or find the rule one breaks.
+- **Placement test**: now goes on into chapter 30.
+
 ## What to try (milestone 7, part 2)
 
 - **Non-chord tones in four parts** (_Course_ → Chapter 28, and _Sandbox_ → Four parts): select a note and choose

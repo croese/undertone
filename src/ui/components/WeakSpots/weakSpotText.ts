@@ -31,6 +31,8 @@ const TOPICS: Record<string, string> = {
   parallelsByEar: 'Hearing parallel 5ths and octaves',
   nctPlacement: 'Adding non-chord tones',
   nctError: 'Finding non-chord-tone errors',
+  counterpoint: 'Writing species counterpoint',
+  cpError: 'Finding counterpoint errors',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

@@ -56,8 +56,41 @@ export interface StaffRhythm {
   hideTimeSignature?: boolean;
 }
 
+/**
+ * One note of a StaffLine (M7c): a whole, half or quarter note, a rest, or (no pitch, no rest) a slot not
+ * written yet, which keeps its place in time and draws nothing.
+ */
+export interface LineNote {
+  pitch: Pitch | null;
+  duration: 'w' | 'h' | 'q';
+  rest?: boolean;
+  /** Tied to the next note of the line. */
+  tie?: boolean;
+  /** A slot not written yet that's selected: a cross on the middle line shows where the next note goes. */
+  cursor?: boolean;
+  mark?: NoteMark;
+  /** The note's index in `StaffLayout.columnX`: what a click on it selects. */
+  slot?: number;
+}
+
+/**
+ * A part with its own rhythm on its own staff (M7c, species counterpoint): bars of four beats, bar lines
+ * drawn, no time signature.
+ */
+export interface StaffLine {
+  clef: Clef;
+  /** Written above the staff, and read first in the description: "Cantus firmus". */
+  name: string;
+  notes: LineNote[];
+}
+
 export interface StaffModel {
   clef: StaffClef;
+  /**
+   * Parts on separate staves, top first, joined by a bracket and lined up in time (M7c). When given, `clef`
+   * and `columns` are ignored, and the layout's `columnX` is the x of each note with a `slot`.
+   */
+  lines?: StaffLine[];
   keySignature?: KeyContext;
   columns: StaffColumn[];
   rhythm?: StaffRhythm;

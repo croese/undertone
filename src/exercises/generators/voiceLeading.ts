@@ -65,7 +65,10 @@ export const PLANTABLE_ERRORS = [
 ] as const satisfies readonly RuleId[];
 type PlantableError = (typeof PLANTABLE_ERRORS)[number];
 
-/** The errors a warning looks like, which a "find the error" question then doesn't offer as wrong choices. */
+/**
+ * The errors a warning looks like: a "find the error" question offers them last among the wrong choices, since
+ * the warning makes them look half right (a leading tone that falls in an inner voice is "unresolved", in a way).
+ */
 const RESEMBLES: Partial<Record<RuleId, readonly PlantableError[]>> = {
   leadingToneInner: ['leadingTone'],
   overlap: ['crossing'],
@@ -75,6 +78,20 @@ const RESEMBLES: Partial<Record<RuleId, readonly PlantableError[]>> = {
   omittedFifth: ['incomplete'],
   doubling: ['doubledLeadingTone', 'doubledSeventh'],
   mixtureSixth: ['chromaticTendency'],
+};
+
+/**
+ * Each error's usual look-alike, always offered beside it: with only one of a pair among the choices, the pair
+ * gives the answer away (review of M7b: a hidden-5th warning used to take parallel octaves out of a parallel 5ths
+ * question).
+ */
+const PARTNER: Partial<Record<PlantableError, PlantableError>> = {
+  parallelFifths: 'parallelOctaves',
+  parallelOctaves: 'parallelFifths',
+  doubledLeadingTone: 'doubledSeventh',
+  doubledSeventh: 'doubledLeadingTone',
+  leadingTone: 'seventh',
+  seventh: 'leadingTone',
 };
 
 /** What "hear the error" plants: the errors you can hear. */
@@ -261,26 +278,24 @@ function generate(rng: Rng, params: VoiceLeadingParams, mode: Mode): Question<Vo
     if (mode === 'hear') {
       return question({ ...base, faulty, faultyFirst: rng.next() < 0.5 }, mode, false);
     }
-    // A warning in the faulty version would make the error it resembles look right too (a leading tone that
-    // falls in an inner voice is "unresolved", in a way): don't offer that error as a wrong choice.
+    const found = check4(faulty.voicing, chords, key, params.rules);
+    // A rule broken in the passage can't be a wrong choice (by construction only the planted one is, but say so).
+    const broken = new Set(voiceLeadingErrors(found).map((v) => v.rule));
     const warned = new Set(
-      check4(faulty.voicing, chords, key, params.rules).flatMap((v) =>
-        v.severity === 'warning' ? (RESEMBLES[v.rule] ?? []) : [],
-      ),
+      found.flatMap((v) => (v.severity === 'warning' ? (RESEMBLES[v.rule] ?? []) : [])),
     );
-    const others = PLANTABLE_ERRORS.filter(
-      (e) => e !== faulty.error && ruleList(params.rules).includes(e) && !warned.has(e),
-    );
-    // Wrong choices: the drill's other errors first, then any others its rules cover.
-    const near = shuffle(
-      rng,
-      others.filter((e) => params.errors.includes(e)),
-    );
-    const far = shuffle(
-      rng,
-      others.filter((e) => !params.errors.includes(e)),
-    );
-    const choices = shuffle(rng, [faulty.error, ...[...near, ...far].slice(0, 3)]);
+    const offered = (e: PlantableError) =>
+      e !== faulty.error && ruleList(params.rules).includes(e) && !broken.has(e);
+    const partner = PARTNER[faulty.error];
+    const others = PLANTABLE_ERRORS.filter((e) => offered(e) && e !== partner);
+    // Wrong choices: the answer's look-alike, then the drill's other errors, then any others its rules cover;
+    // each group with the ones a warning makes look half right last.
+    const ordered = (es: PlantableError[]) =>
+      shuffle(rng, es).sort((x, y) => Number(warned.has(x)) - Number(warned.has(y)));
+    const near = ordered(others.filter((e) => params.errors.includes(e)));
+    const far = ordered(others.filter((e) => !params.errors.includes(e)));
+    const first = partner && offered(partner) ? [partner] : [];
+    const choices = shuffle(rng, [faulty.error, ...[...first, ...near, ...far].slice(0, 3)]);
     return question({ ...base, faulty, choices }, mode, false);
   }
   throw new Error('No four-part question fits these settings');

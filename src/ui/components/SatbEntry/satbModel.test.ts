@@ -137,6 +137,46 @@ describe('entering four parts', () => {
     expect(satbValue(s).map(show)).toEqual(['E3 G3 C4 C5', 'G2 - - -']);
   });
 
+  it('a played chord replaces a column only when it holds its notes (review of M7b)', () => {
+    // C3 and G3 one at a time, then E4 C5 G5 together: not the same notes, and five don't fit, so a new column.
+    const repro = run([
+      { type: 'addMidi', midis: midi('C3') },
+      { type: 'addMidi', midis: midi('G3') },
+      { type: 'addMidi', midis: midi('E4 C5 G5') },
+    ]);
+    expect(show(satbValue(repro)[0] as Slots)).toBe('C3 G3 - -');
+    expect(satbValue(repro)).toHaveLength(2);
+    expect(repro.column).toBe(1);
+    // Three upper notes over a lone bass: added.
+    const added = run([
+      { type: 'addMidi', midis: midi('C3') },
+      { type: 'addMidi', midis: midi('G3 E4 C5') },
+    ]);
+    expect(satbValue(added).map(show)).toEqual(['C3 G3 E4 C5']);
+    // The same notes again, or the bass an octave away (still the bass), when they don't fit: replaced.
+    const octave = run([
+      { type: 'addMidi', midis: midi('C3') },
+      { type: 'addMidi', midis: midi('G3') },
+      { type: 'addMidi', midis: midi('C2 G3 E4 C5') },
+    ]);
+    expect(satbValue(octave).map(show)).toEqual(['C2 G3 E4 C5']);
+    const again = run([
+      { type: 'addMidi', midis: midi('C3') },
+      { type: 'addMidi', midis: midi('G3') },
+      { type: 'addMidi', midis: midi('C3 G3 E4 C5') },
+    ]);
+    expect(satbValue(again).map(show)).toEqual(['C3 G3 E4 C5']);
+    // A C an octave up is the tenor's note now, not the bass's: no replacing, and it doesn't fit.
+    const role = run([
+      { type: 'addMidi', midis: midi('C3') },
+      { type: 'addMidi', midis: midi('G3') },
+      { type: 'addMidi', midis: midi('E3') },
+      { type: 'addMidi', midis: midi('G2 C4 E4 G4') },
+    ]);
+    expect(show(satbValue(role)[0] as Slots)).toBe('C3 E3 G3 -');
+    expect(satbValue(role)).toHaveLength(2);
+  });
+
   it('undo puts the next chord back where it would have gone (review of M7a)', () => {
     const given = ['C3', 'F2', 'G2', 'C3'].map((b) => [parsePitch(b), null, null, null] as Slots);
     let s = run(

@@ -68,6 +68,7 @@ export function FeedbackPanel({
             clef={feedback.answer.clef}
             keySignature={feedback.answer.keySignature}
             columns={feedback.answer.columns}
+            lines={feedback.answer.lines}
             rhythm={feedback.answer.rhythm}
             width={staffWidth(feedback.answer, 260)}
             label="Correct answer"
@@ -82,6 +83,7 @@ export function FeedbackPanel({
               clef={feedback.given.clef}
               keySignature={feedback.given.keySignature}
               columns={feedback.given.columns}
+              lines={feedback.given.lines}
               rhythm={feedback.given.rhythm}
               width={staffWidth(feedback.given, 260)}
               label="Your answer"

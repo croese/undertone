@@ -4,6 +4,124 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M7c review fixes
+
+From the user's review of PR 18. The book's pages were read again for this (§30.3–30.5).
+- **Third species allows a dissonant neighbour tone** on a weak beat: approached by step and left by step back to
+  the note before (C5–B4–C5 over A4, as in lesson 30.6's florid example, bar 7). The book (§30.4) names only
+  passing tones and the cambiata, but lesson 30.4 teaches the neighbour, as most counterpoint texts do. Second
+  species still allows passing tones only (§30.3 rule 3). The rule is now named "Weak-beat dissonance that isn't
+  allowed", and its message says which kinds each species allows.
+- **The 7̂–5̂–6̂–7̂ cadence below the c.f. uses the raised 7th on both quarters.** A raised 7th on the bar's first
+  quarter may turn away and come back on its last quarter (third species only) instead of rising at once to the
+  final. The solver now never puts the natural 7th there, so a model answer doesn't have ♮7̂ and ♯7̂ in one bar.
+  **♭6̂–♯7̂ stays an error** (an augmented 2nd, a leap the line may not make): in aeolian and minor the formula
+  takes the raised 6th (A aeolian: G♯–E–F♯–G♯–A), which was already allowed, and the leap's message now says to
+  raise the 6th. In dorian and mixolydian 6̂ is already a whole step below ♯7̂. *Alt:* allow the augmented 2nd at
+  this cadence; rejected, no rule of the chapter allows an augmented melodic interval, and nothing needs it.
+- **Lesson 30.2's "below the c.f." sentence was wrong.** Every c.f. here ends 2̂–1̂, so the counterpoint has the
+  leading tone both above and below; only the intervals change (6th to octave above; 3rd to unison, or 10th to
+  octave, below).
+- **Third species: no check of 5ths and octaves on successive downbeats; the lesson changed.** The book's §30.4
+  has no such rule, only the one for every species: a perfect consonance on a downbeat is approached by contrary
+  motion (from the last quarter before it), which the checker applies. Lesson 30.4 said parallels apply "from
+  strong beat to strong beat"; it now says what the book and checker do. *Alt:* check them as in second species;
+  not in the book, and three quarters between downbeats break them up more than one half note does.
+- **Second species keeps its exception; the lesson states it.** §30.3 rule 5: avoid 8ves on consecutive downbeats,
+  and 5ths "unless there is the leap of a 4th" after the first. The checker already allowed 5ths after a leap of a
+  4th or more; lesson 30.3's rule 4 now says so.
+- **Fourth species: no parallels check.** §30.5 says nothing about 5ths or octaves, on the weak beats or
+  otherwise: a consonant tied note is a syncopation that "can be left in any manner". Lesson 30.5's example keeps
+  its 6–5, 6–5 (C5 over F4, then B4 over E4, on the weak beats of bars 2 and 3). Other texts differ on 5ths on
+  successive weak beats behind a chain of syncopations; if a stricter rule is wanted, it would be a new check
+  (and the lesson's example would change). *Alt:* a warning for 5ths or 8ves on successive weak beats.
+
+---
+
+## 2026-12-17 · M7c decisions (species counterpoint; follow-ups from the M7a/M7b reviews)
+
+Asked and decided by the user (§10b):
+- **Chapter 30 ships in two parts.** M7c: the five review follow-ups below and species counterpoint (30.1–30.6:
+  checker, entry, drills, lessons). M7d: invention expositions and fugue analysis (30.7–30.8). One version
+  (0.8.0) and tag, after M7d. *Alt:* one PR for all of ch. 30; the follow-ups in a PR of their own first.
+- **Species counterpoint has a fixed rhythm per species.** You enter pitches only; the species gives the rhythm
+  (second: two half notes a bar, third: four quarters, fourth: tied half notes after a half rest). Fifth
+  species (free rhythm) is shown in examples only. *Alt:* free rhythm entry in two voices (twice the UI work);
+  first species only as writing.
+- **Cantus firmi: Fux's and a few original ones.** Fux's modal cantus firmi (*Gradus ad Parnassum*, 1725, public
+  domain) and some written for the app in major and minor, transposed for variety, above or below the
+  counterpoint. *Alt:* a cantus firmus generator as well; original ones only.
+- **Invention and fugue (M7d): lessons and an answer drill.** Short examples (Bach subjects, public domain), a
+  widget that lays a theme out in the I–I–V–V–I exposition plan, and a drill on real and tonal answers; the
+  annotated playback of a whole fugue waits for M8. *Alt:* lessons only; a labelled timeline of a whole fugue
+  now.
+
+Made while building species counterpoint (not asked; reversible):
+- **The rules are the book's (§30.2–30.5), with three small additions.** In third species below a phrygian c.f., the
+  bar before the last may also run 4̂–5̂–6̂–7̂ (D–E–F–G under E phrygian's F): the book's formulas for "below" all
+  need a raised 7̂, which phrygian doesn't have, and without it no counterpoint below Fux's E c.f. can be written.
+  Two warnings come from the rules of melody (§26.5) and common practice, not ch. 30: a leap larger than a 4th not
+  followed by a step back, and crossed voices. Warnings never fail an answer.
+- **Raised notes.** In the church modes the raised 7th (and in aeolian the raised 6th on the way up to it) is allowed
+  only in the last two bars, where the cadence needs it; in the original minor-key c.f.s anywhere, as in a minor
+  key. A raised 7th must rise to the final, a raised 6th to the raised 7th.
+- **Starts and ends**: an octave or unison (the book's first-species rule), in every species.
+- **Fourth species is written above the c.f. only** (the book's examples and rules are for that case).
+- **Fifth species is shown, not checked.** One original florid example (the book's is Lassus); its downbeats and bar
+  lengths are tested, not the full rules.
+- **Cantus firmi.** Fux's six, at the pitches of Open Music Theory 2e's transcription ("Gradus ad Parnassum
+  Exercises", CC BY-SA 4.0; the melodies are public domain, the credit is for the transcription). Six originals in
+  major and minor; the C major one was rewritten during development (its first version forced a descent that no
+  fourth-species line could follow). The drills move a c.f. to another final with the mode kept, up to two sharps
+  or flats (`maxKeyAccidentals`), in their second tier.
+- **Entry: one note per slot.** A letter or played key writes the next note (the selected slot while it's empty,
+  else the one after it); clicks, arrows and accidentals work as on every staff. A played chord writes its top
+  note above the c.f., its lowest below it.
+- **The two-part staff draws each bar as its own stave**, sized by its busiest part and stretched to fill; a staff
+  too long for its box scrolls sideways. Formatting each part as one long voice gave the last bar half the width.
+- **Model solutions are found by a search** (depth-first with random restarts) and kept, four per exercise, each
+  from its own fixed seed, so a seed still always gives the same question. Search times have a long tail, so a
+  search restarts early (after 300 nodes, up to 40 tries), and a note that breaks a rule on its own (a strong-beat
+  dissonance, a repeated note, a leap) is ruled out before the full check: over every c.f., species and side the
+  median is 3 ms and the slowest 0.6 s (it was 2.6 s). The drills' smoke test keeps a 30 s budget per drill
+  (third species takes ~5 s alone; the pre-push run, all files at once, went past an earlier 30 s).
+- **Placement**: chapter 30 has one question per lesson (`ONE_QUESTION`), 130 questions in all (the budget is
+  135). Its "find the error" questions are multiple choice, so counterpoint counts for placement.
+
+Follow-ups from the reviews of PRs 16–17 (asked for by the user):
+- **A played chord replaces a column only when it holds its notes.** Four-part entry matched a played chord with
+  the column by note name, so C3 and G3 entered one at a time, then E4 C5 G5 played together, became "– E4 C5
+  G5". Now a played chord is added to the column when it fits; else it replaces the column if it holds each of
+  its notes at the same pitch, or an octave away in the same voice (by register), else it starts a new column.
+  Columns laid out in advance (a drill's given bass, a lesson's preset columns: any before the last) still take
+  the chord played on them, as decided in the M7a review. *Alt:* replace laid-out columns only when they hold
+  the notes too; rejected, a drill's given bass is meant to be played over, bass and all.
+- **"Find the error" always offers the answer's look-alike.** A hidden-5th warning in the faulty passage took
+  both parallel 5ths and parallel octaves out of the wrong choices, so in about 3% of parallels questions only
+  one parallels option was left. Each error now has a partner that is always offered (parallel 5ths and
+  octaves, doubled leading tone and doubled 7th, unresolved leading tone and unresolved 7th). Choices a warning
+  makes look half right are offered last rather than never, and a choice is dropped only when that rule is
+  also an error in the passage. A seeded test over every tier of the three "find the error" drills checks it.
+- **E minor i – V/III – V⁶₅ – i⁶ hasn't changed.** It voices E3 E4 G4 B4 | D3 F♯4 A4 D5 | D♯3 F♯4 A4 B4 | G3 E4 G4
+  B4 in 0.7.0, at the M7a merge and now, with and without a top note asked for. Its one checker error comes
+  from the progression, not the voicing: V⁶₅ puts the leading tone in the bass and i⁶ wants G there, so D♯
+  can't rise. Pinned as a regression case in `voicing.test.ts`.
+- **Model answers avoid a wide tenor–bass spacing.** The voicer charges 30 for a tenor more than a 12th above
+  the bass (the checker's `bassSpacing` warning): more than any doubling preference, less than a rule. Model
+  answers in `voice-leading.chromatic`, 300 seeded questions per tier, with any warning before → after: 8 → 0,
+  27 → 0, 20 → 0 (all spacing).
+- **A root-position major or minor triad prefers its root doubled to its 5th.** The voicer charged 1 for a
+  doubled 5th, less than the soprano's preference for its middle height, so i in F minor before N⁶ came out as
+  F2 C4 A♭4 C5 (a doubling warning). A doubled 5th now costs 6 in root position (a doubled 3rd 8).
+
+  With both changes, the other four-part drills' model answers lost their warnings too: `voice-leading.errors`
+  18/0/38 → 0, `voice-leading.realize` 25/13/107 → 0 (all doubling), `voice-leading.sevenths` 0/144/49 → 0/72/7.
+  What's left in the sevenths drill: V⁴₃ – I⁶ doubles the 3rd of I⁶ (the strict resolution: the bass rises to
+  3̂ and the 7th falls to it; the checker's doubling advice doesn't allow for that) and a bass that leaps down a
+  7th to V (the voicer has no cost for a 7th leap). Not changed here; noted for a later review.
+
+---
+
 ## 2026-12-17 · M7b review fixes
 
 From the user's review of PR 17:

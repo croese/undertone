@@ -9,7 +9,9 @@ describe('built-in drills', () => {
     expect(drillById('nope')).toBeUndefined();
   });
 
-  // One test per drill, so each has its own time budget and a failure names the drill.
+  // One test per drill, so each has its own time budget and a failure names the drill. 30 s: the counterpoint
+  // drills (M7c) find their model solutions as they go: third species takes ~5 s alone, and much longer
+  // when every test file runs at once.
   it.each(DRILLS.map((d) => [d.id, d] as const))(
     '%s generates questions whose right answers check as right, in every tier and mode',
     (_id, drill) => {
@@ -23,5 +25,6 @@ describe('built-in drills', () => {
         }
       }
     },
+    30_000,
   );
 });

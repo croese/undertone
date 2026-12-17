@@ -7,6 +7,7 @@ import { cadenceGenerator } from './generators/cadence';
 import { embellishGenerator } from './generators/embellish';
 import { chordGenerator } from './generators/chord';
 import { chromaticGenerator } from './generators/chromatic';
+import { counterpointGenerator } from './generators/counterpoint';
 import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
 import { melodicDictationGenerator } from './generators/melodicDictation';
@@ -56,5 +57,6 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     modulationGenerator,
     voiceLeadingGenerator,
     embellishGenerator,
+    counterpointGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

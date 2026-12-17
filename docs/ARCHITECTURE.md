@@ -108,6 +108,7 @@ Guide: [guides/engine.md](guides/engine.md).
 | `voicing.ts` | Four-voice block chords for heard and shown progressions: low bass, upper voices in their ranges, smooth motion, a chosen top note at the end (M3); with tendency tones, leading tones and 7ths that resolve, and a secondary chord's resolution (M6a). Since M7 every progression is searched over all arrangements: every 7th falls, no first-inversion triad doubles its bass, no diminished triad its root, no voice moves by an augmented interval. |
 | `embellishment.ts` | Non-chord tones in four parts (M7b, book ch. 28): an `Embellishment` (a pitch on or after the beat) per voice, `classifyNct` (passing, neighbour, suspension… from the notes around it), `nctOptions` (what fits one note, with its pitch: the "pick and place" menu) and `choraleSound` (the lines as timed notes). |
 | `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–29; non-chord tones and chromatic tendency tones since M7b): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
+| `counterpoint.ts` | Species counterpoint (M7c, book ch. 30.1–30.5): modes (a final and a name; the parent major's signature; the raised leading tone), each species' fixed rhythm (`cpRhythm`: slots to write, ties and the fourth species' rest), `checkCounterpoint(exercise, line)` (every broken rule of §30.2–30.5 on a complete or partial line, each an error or a warning, with the slots to mark), `solveCounterpoint` (a correct line by depth-first search with random restarts), `counterpointSound`, and the two parts as staff lines (`cpStaffLines`, `cpClefs`). |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -231,9 +232,12 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/chromatic.ts` | Chromatic chords by numeral (M6b): borrowed chords, the Neapolitan, augmented sixths, and telling them from secondary chords; read, write, play, and by ear in a short progression against the chords listed to compare. |
 | `generators/modulation.ts` | Modulation (M6c): closely related keys (read, and write the signature of one); a voiced modulation through a pivot (diatonic, chromatic or enharmonic, by chord type) → the new key or the pivot's two numerals (read), or where it went after a cadence (hear). |
 | `generators/embellish.ts` | Non-chord tones in four parts (M7b, ch. 28): add NCTs to a given, locked progression from the menu (write, graded by the checker), or name the rule a planted NCT breaks (read). |
+| `cantusFirmi.ts` | The cantus firmi (M7c) read from `content/cantusFirmi.ts` into pitches and modes. |
+| `generators/counterpoint.ts` | Species counterpoint (M7c, ch. 30): write a counterpoint of the drill's species against a c.f. (a `counterpoint` answer, graded by the checker), or name the one rule a changed note breaks (read). C.f.s may move to another final (`maxKeyAccidentals`); model solutions are kept, four per exercise. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
 
 Answer kind added in M7a: `satb` (four slots per chord, bass first; `null` where a voice is missing). Notated notes may carry a `voice`, drawn as a chorale.
+Answer kind added in M7c: `counterpoint` (one pitch per slot of the species' rhythm). `Notation.lines`: parts on their own staves, each with its own rhythm.
 
 Answer kinds added in M5b: `taps` (tap times in seconds from the rhythm's start, latency already removed) and
 `rhythm` (`RhythmEvent`s). `Generator.placement: false` keeps a generator's questions out of the placement test.
@@ -332,6 +336,14 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   tied over); `SatbEntry` keeps them beside the notes and, with `offerNcts`, shows the NCTs that fit the selected
   note as buttons ("pick and place"); `notesLocked` (the embellish drill) allows only NCTs. `VoiceLeadingChecker`
   passes them to the checker and plays the eighths (`playTimed`). In lessons, `E4(F4)` and `(F4)E4` write an NCT.
+- *Built (M7c):* parts on their own staves: `StaffModel.lines` (each a clef, a name and notes with whole, half or
+  quarter values, rests, ties, marks and the slot a click selects) is drawn by `Staff/renderLines.ts`, one stave per
+  bar per part, the bars sized by their busiest part (`Staff/lines.ts`); a long score scrolls sideways.
+  `Counterpoint/CounterpointEntry` writes a counterpoint (pure reducer `cpModel.ts`: one note per slot, letters,
+  clicks and played keys write the next note); `CounterpointChecker` (Sandbox tab `?tab=counterpoint`, with c.f.,
+  species and side pickers and "Show a solution"; and in lessons) marks and lists the checker's findings.
+  `Drill/CounterpointAnswer`. Lesson widget `Counterpoint` (a c.f., a species, a line to study or fix; `species={5}`
+  shows a florid line, unchecked).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -391,6 +403,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   loaded on demand by `lessonContent.ts` (one chunk per lesson). Not formatted by Prettier.
 - `reading.ts` (M4) — "Further reading" links per topic in every source of `docs/SOURCES.md`, all checked.
 - `drills/*.json` — drill definitions.
+- `cantusFirmi.ts` (M7c) — the cantus firmi as data (Fux's six and originals: id, source, final, mode, notes as text).
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
@@ -500,6 +513,8 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Harmony part 2: mixture, Neapolitan, augmented sixths, melodic dictation (M6b) | built |
 | Harmony part 3: modulation, pivot-chord finder (M6c) | built |
 | Voice-leading checker part 1: four-part entry, the checker, drills, lessons (ch. 26–27) (M7a) | built |
-| Voice-leading checker parts 2–3: ch. 28–30 (M7b, M7c) | planned |
+| Voice-leading checker part 2: non-chord tones, chromatic chords (ch. 28–29) (M7b) | built |
+| Species counterpoint (ch. 30.1–30.6) (M7c) | built |
+| Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | planned |
 | Analysis & form (M8) | planned |
 | Jazz & post-tonal (M9) | planned |

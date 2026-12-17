@@ -330,26 +330,35 @@ export function satbReducer(state: SatbState, action: SatbAction, ctx: SatbConte
         const p = pitches[0] as Pitch;
         return addNote(state, ctx, targetColumn(state), p);
       }
-      // A chord played together fills the column where notes go: added to what's there when they fit
-      // (the upper voices over a given bass), or instead of it when it holds those notes already (the whole
-      // chord played again, or a column laid out in advance, as a given bass); else it starts a column of its
-      // own.
+      // A chord played together fills the column where notes go. A column you're entering is replaced only when
+      // the chord holds its notes: each at the same pitch, or an octave away in the same voice (the whole chord
+      // played again, its bass an octave up). Matching by note name alone let E4 C5 G5 wipe out a C3 and G3
+      // entered one at a time (review of M7b).
       const target = targetColumn(state);
-      const there = notesOf(state.columns[target] ?? EMPTY);
+      const slots = state.columns[target] ?? EMPTY;
+      const there = notesOf(slots);
       const playedMidis = pitches.map(pitchToMidi);
       const fits =
         there.length + pitches.length <= 4 &&
         !there.some((p) => playedMidis.includes(pitchToMidi(p)));
-      // The played chord holds the notes already there (in any octave: the whole chord, its bass an octave
-      // up), or the column was laid out in advance (a given bass, or one before the last).
-      const playedPcs = pitches.map(pitchClass);
-      const replaces =
-        there.every((p) => playedPcs.includes(pitchClass(p))) ||
-        target < state.given.length ||
-        target < state.columns.length - 1;
-      const column = fits || replaces ? target : state.columns.length;
+      const roles = assignByRegister(pitches);
+      const holds =
+        there.length > 0 &&
+        slots.every((p, v) => {
+          if (!p) return true;
+          const role = roles[v];
+          return (
+            playedMidis.includes(pitchToMidi(p)) ||
+            (role !== null && role !== undefined && pitchClass(role) === pitchClass(p))
+          );
+        });
+      // Added when it fits; else it replaces a column that holds its notes or was laid out in advance (a drill's
+      // given bass, a lesson's preset columns: any before the last); else it starts a new column.
+      const laidOut = target < state.given.length || target < state.columns.length - 1;
+      const replaces = !fits && (holds || laidOut);
+      const column = replaces || fits ? target : state.columns.length;
       if (column >= ctx.maxColumns) return state;
-      const notes = column === target && fits ? [...there, ...pitches] : pitches;
+      const notes = column === target && !replaces ? [...there, ...pitches] : pitches;
       const { columns, locked } = withSlots(state, column, assignByRegister(notes), false);
       return commit(state, columns, locked, column, null);
     }
