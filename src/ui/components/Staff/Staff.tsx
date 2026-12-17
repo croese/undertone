@@ -116,7 +116,8 @@ export function Staff({
   }, [clef, keySignature, columns, lines, rhythm, effectiveWidth, theme]);
 
   const notes = describeStaff({ clef, keySignature, columns, rhythm, ...(lines ? { lines } : {}) });
-  const description = label ? `${label}. ${notes}` : notes;
+  // A label that is a sentence (a lesson caption) already ends in a full stop.
+  const description = label ? `${label}${/[.!?]$/.test(label) ? '' : '.'} ${notes}` : notes;
   return (
     <figure className={styles.staff} role="img" aria-label={description}>
       <div

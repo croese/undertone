@@ -40,7 +40,13 @@ function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>):
   return `${head}: ${body}`;
 }
 
-const LINE_VALUES = { w: 'whole', h: 'half', q: 'quarter' } as const;
+const LINE_VALUES = {
+  w: 'whole',
+  h: 'half',
+  q: 'quarter',
+  '8': 'eighth',
+  '16': 'sixteenth',
+} as const;
 
 /** Parts on their own staves (M7c): each part's name, then its notes, bar by bar. */
 function describeLines(model: Pick<StaffModel, 'keySignature' | 'lines'>): string {
@@ -63,10 +69,11 @@ function describeLines(model: Pick<StaffModel, 'keySignature' | 'lines'>): strin
         continue;
       }
       flush();
+      const value = `${n.dots ? 'dotted ' : ''}${LINE_VALUES[n.duration]}`;
       const what = n.rest
-        ? `${LINE_VALUES[n.duration]} rest`
+        ? `${value} rest`
         : n.pitch
-          ? `${formatPitch(n.pitch)}${n.duration === 'w' ? '' : ` ${LINE_VALUES[n.duration]}`}`
+          ? `${formatPitch(n.pitch)}${n.duration === 'w' && !n.dots ? '' : ` ${value}`}`
           : 'the next note goes here';
       const mark = n.mark && !n.cursor ? ` (${MARK_WORDS[n.mark]})` : '';
       notes.push(`${what}${n.tie ? ' tied to' : ''}${mark}`);

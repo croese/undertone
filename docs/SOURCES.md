@@ -29,6 +29,10 @@ by script, so lessons don't link them individually.
   pitches of the transcription in *Open Music Theory* 2e, "Gradus ad Parnassum Exercises" (CC BY-SA 4.0), credited
   there and in lesson 30.1. The original cantus firmi and every counterpoint in the chapter 30 lessons were written
   for Undertone (M7c).
+- **Fugue subjects and invention themes** (`src/content/fugueThemes.ts`, M7d): written for Undertone; none is a
+  quotation. Lesson 30.8 quotes the first five notes of the subject of Bach's Fugue in C minor (WTC I, BWV 847,
+  public domain), the book's own example, transcribed from memory and checked against the book's description
+  (the subject falls a 4th where the answer falls a 5th). Bach's inventions are named and linked, not quoted.
 
 ## Attribution format (adapted passages)
 Footnote on the lesson:

@@ -1,0 +1,29 @@
+{
+  "id": "fugue.answers",
+  "title": "Fugue answers: real or tonal",
+  "description": "A fugue subject and its answer: is the answer real or tonal? By eye, by ear, or write the answer yourself.",
+  "chapter": 30,
+  "section": "30.8",
+  "order": 1,
+  "generator": "fugueAnswer",
+  "modes": ["read", "hear", "write"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Subjects in major keys",
+      "params": {
+        "subjects": ["c-major", "g-major", "f-major", "d-major", "b-flat-major"]
+      }
+    },
+    {
+      "label": "Subjects in minor keys",
+      "params": {
+        "subjects": ["a-minor", "d-minor", "e-minor", "g-minor", "c-minor"]
+      }
+    },
+    {
+      "label": "Any subject",
+      "params": {}
+    }
+  ]
+}

@@ -163,7 +163,10 @@ Backspace removes the selected note's NCT. The checker plays a passage with NCTs
 draws one VexFlow stave per bar per part, each bar as wide as its busiest part needs
 ([`lines.ts`](../../src/ui/components/Staff/lines.ts)), stretched to fill, and formats the parts bar by bar so
 notes sounding together line up. A score wider than its box scrolls: the Staff draws it at `minLinesWidth` at
-least, and the renderer clears the width VexFlow sets on the box.
+least, and the renderer clears the width VexFlow sets on the box. Since M7d a note may also be an eighth or a
+sixteenth (`8`, `16`), and dotted (`dots: 1`); eighths and sixteenths in the same beat share a beam, made before
+formatting. The first bar's notes start after the longest part name (`linesHead`), so a high note there doesn't
+run into it.
 [`CounterpointEntry`](../../src/ui/components/Counterpoint/CounterpointEntry.tsx) writes a counterpoint with the
 pure reducer [`cpModel.ts`](../../src/ui/components/Counterpoint/cpModel.ts): one pitch per slot; a letter or a
 played key writes the next note (the selected slot while it's empty, else the one after it), a click on the

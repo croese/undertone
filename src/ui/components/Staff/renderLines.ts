@@ -10,6 +10,8 @@
  */
 import {
   Accidental,
+  Beam,
+  Dot,
   Formatter,
   GhostNote,
   Renderer,
@@ -22,7 +24,7 @@ import {
 } from 'vexflow/bravura';
 import { displayedAccidentals } from '../../../engine/notation';
 import { samePitch, type Pitch } from '../../../engine/pitch';
-import { barWidths, LINE_BEATS, linesHeight, LINES_HEAD } from './lines';
+import { barWidths, lineBeats, linesHead, linesHeight, nameWidth } from './lines';
 import type { LineNote, StaffLayout, StaffLine, StaffModel } from './types';
 import { ACCIDENTAL_CODES, type Colours, keySpec, vexKey } from './vexCommon';
 
@@ -39,7 +41,7 @@ function splitBars(line: StaffLine): { note: LineNote; index: number }[][] {
   line.notes.forEach((note, index) => {
     const bar = Math.floor(beat / 4);
     (bars[bar] ??= []).push({ note, index });
-    beat += LINE_BEATS[note.duration];
+    beat += lineBeats(note);
   });
   return bars;
 }
@@ -64,10 +66,11 @@ export function renderLines(
 
   // Bar widths: what the busiest part needs, stretched to fill the staff; the first bar also has the clef.
   const natural = barWidths(lines);
-  const room = model.width - LEFT * 2 - 10 - LINES_HEAD;
+  const head = linesHead(lines);
+  const room = model.width - LEFT * 2 - 10 - head;
   const total = natural.reduce((a, b) => a + b, 0);
   const stretch = total > 0 ? Math.max(1, room / total) : 1;
-  const widths = natural.map((w, b) => w * stretch + (b === 0 ? LINES_HEAD : 0));
+  const widths = natural.map((w, b) => w * stretch + (b === 0 ? head : 0));
   const xs = widths.map((_, b) => LEFT + 10 + widths.slice(0, b).reduce((a, w) => a + w, 0));
 
   const spec = keySpec(model);
@@ -90,11 +93,16 @@ export function renderLines(
       new StaveConnector(top, bottom).setType(type).setContext(context).draw();
     }
   }
-  // The first bar's notes start at the same x in all parts (their clefs may differ in width).
-  const startX = Math.max(...firstBars.map((s) => s.getNoteStartX()));
+  // The first bar's notes start at the same x in all parts (their clefs may differ in width), after the parts'
+  // names.
+  const startX = Math.max(
+    ...firstBars.map((s) => s.getNoteStartX()),
+    LEFT + 16 + Math.max(0, ...lines.map((l) => nameWidth(l.name))) + 6,
+  );
   for (const s of firstBars) s.setNoteStartX(startX);
 
   const made = lines.map(() => [] as Note[]);
+  const beams: Beam[] = [];
   const slots: { slot: number; note: Note }[] = [];
   const split = lines.map(splitBars);
   widths.forEach((_, b) => {
@@ -112,15 +120,17 @@ export function renderLines(
               ? new StaveNote({
                   keys: [`${MIDDLE_LINE[line.clef]}${n.cursor ? '/x2' : ''}`],
                   duration: `${n.duration}${n.rest ? 'r' : ''}`,
+                  dots: n.dots ?? 0,
                   clef: line.clef,
                 })
-              : new GhostNote({ duration: n.duration });
+              : new GhostNote({ duration: `${n.duration}${n.dots ? 'd' : ''}` });
           if ((n.rest || n.cursor) && n.mark)
             note.setStyle({ fillStyle: colours.marks[n.mark], strokeStyle: colours.marks[n.mark] });
         } else {
           const staveNote = new StaveNote({
             keys: [vexKey(n.pitch)],
             duration: n.duration,
+            dots: n.dots ?? 0,
             clef: line.clef,
           });
           staveNote.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
@@ -138,11 +148,32 @@ export function renderLines(
           staveNote.setStyle({ fillStyle: colour, strokeStyle: colour });
           note = staveNote;
         }
+        if (n.dots && note instanceof StaveNote) Dot.buildAndAttach([note], { all: true });
         made[part]?.push(note);
         if (n.slot !== undefined) slots.push({ slot: n.slot, note });
         return note;
       });
-      const beats = bar.reduce((sum, { note: n }) => sum + LINE_BEATS[n.duration], 0);
+      // Eighths and sixteenths are beamed by the beat (before formatting: beams change stems and spacing).
+      let beat = 0;
+      let group: StaveNote[] = [];
+      let groupBeat = -1;
+      const flush = () => {
+        if (group.length > 1) beams.push(new Beam(group));
+        group = [];
+      };
+      bar.forEach(({ note: n }, i) => {
+        const note = notes[i];
+        const beamable =
+          (n.duration === '8' || n.duration === '16') && !n.rest && note instanceof StaveNote;
+        if (!beamable || Math.floor(beat) !== groupBeat) flush();
+        if (beamable) {
+          group.push(note);
+          groupBeat = Math.floor(beat);
+        }
+        beat += lineBeats(n);
+      });
+      flush();
+      const beats = bar.reduce((sum, { note: n }) => sum + lineBeats(n), 0);
       const voice = new Voice({ numBeats: beats, beatValue: 4 });
       voice.setMode(Voice.Mode.SOFT);
       voice.addTickables(notes);
@@ -161,6 +192,7 @@ export function renderLines(
       voice.draw(context, bars[i]);
     });
   });
+  for (const beam of beams) beam.setContext(context).draw();
 
   // Ties join a note to the next one of the same pitch, across the bar line between them.
   lines.forEach((line, part) => {

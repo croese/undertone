@@ -940,13 +940,18 @@ export function counterpointSound(
 /** How a note of a counterpoint score is highlighted (the Staff's NoteMark). */
 export type CpMark = 'selected' | 'correct' | 'wrong' | 'expected' | 'warning';
 
-/** One part of a counterpoint score: the Staff's StaffLine, kept here so drills and the UI build it alike. */
+/**
+ * One part of a score on its own staff: the Staff's StaffLine, kept here so drills and the UI build it alike.
+ * Counterpoint uses whole, half and quarter notes; fugue subjects and answers (M7d) also eighths, sixteenths
+ * and dots.
+ */
 export interface CpStaffLine {
   clef: Clef;
   name: string;
   notes: {
     pitch: Pitch | null;
-    duration: 'w' | 'h' | 'q';
+    duration: 'w' | 'h' | 'q' | '8' | '16';
+    dots?: 1;
     rest?: boolean;
     tie?: boolean;
     mark?: CpMark;

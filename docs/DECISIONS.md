@@ -4,6 +4,48 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M7d decisions (invention expositions, fugue analysis)
+
+Asked and decided by the user (§10b):
+- **The invention exposition widget builds and plays; you don't write it.** Pick a theme (several given, major
+  and minor) and the widget lays out the book's four-bar plan (§30.7): the theme, the bass an octave lower, both
+  up a 5th, then the tonic, I–I–V–V–I, with the bar's harmony held in the other voice. The book's adjustments
+  can be turned on and off to hear why they're needed. *Alt:* a quiz mode placing each statement; writing both
+  parts freely (needs two-part free-rhythm entry and a checker the book doesn't define).
+- **The answer drill names and writes.** Read and hear: is this answer real or tonal? Write: given a subject,
+  write its answer (the melodic-dictation entry, pitches and rhythm). *Alt:* naming only; writing only.
+- **Subjects are original; Bach is named and linked.** The drill's subjects and the widget's themes are written
+  for the app, and the engine works out each answer by the usual rule (in the subject's head 5̂ is answered by
+  1̂, otherwise up a 5th), checked by tests. The lessons describe Bach's C minor fugue (BWV 847, the book's
+  example) and the inventions in C and E minor in words with links, and quote only short Bach openings, marked
+  for the user to check in review. *Alt:* Bach's subjects with his answers (a small fixed set, transcribed from
+  memory: none could be checked against a readable score); originals only.
+
+Made while building (not asked; reversible):
+- **The tonal-answer rule.** The book (§30.8) and Wikipedia only describe the first notes ("answered by the tonic
+  instead of the supertonic"). The engine uses the usual textbook form: the head is the subject's opening on 1̂
+  and 5̂ (the key's own), with step-neighbours that come back (C–B–C), up to the first other note; each 5̂ in it
+  is answered by 1̂ (up a 4th), everything else up a 5th. Subjects that modulate to the dominant, which need the
+  answer to come back, aren't covered; the original subjects don't. Every subject's answer is pinned in a test.
+- **The exposition's adjustments, as built.** §30.7 names three: the theme's contour from V back to I (bars
+  4–5), a theme landing on 3̂ (the bass's first note of bar 3 should be 5̂), and ↑6̂/↑7̂ in minor. The first two are
+  the same change at two places, the bass's landing note under a new harmony, so they are one switch (5̂ under V
+  in bar 3, 1̂ at bar 5); the raised notes are the other. The voice without the theme holds the note its
+  statement landed on, instead of a counterpoint, so the plan is easy to hear (the lesson says so).
+- **The theme moves up a 5th along the scale**, not by exact interval: the exposition stays in the home key, over
+  V (in C major, F stays F). In minor the scale for those bars is melodic minor going up when `raised` is on.
+- **The d minor theme lands on 5̂.** Landing on 3̂ (F) left the upper voice on C♯ in bar 4 and the closing 3̂ (F)
+  a diminished 4th above it. A test checks every theme's upper voice for augmented and diminished leaps.
+- **Lesson 30.7's try-it is the answer drill by ear** (hearing a theme come back a 5th up): there is no drill on
+  inventions, and every lesson needs one. In the placement test both lessons ask a real-or-tonal question, 132
+  questions in all (budget 135).
+- **Part names no longer collide with a high first note**: the first bar's notes start after the longest name
+  (also in the counterpoint staves, whose first bar moves a little to the right).
+- **The answer drill marks a tonal answer's changed notes** with the `expected` mark (screen readers say
+  "expected").
+
+---
+
 ## 2026-12-17 · M7c review fixes
 
 From the user's review of PR 18. The book's pages were read again for this (§30.3–30.5).

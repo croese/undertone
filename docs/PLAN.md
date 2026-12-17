@@ -503,6 +503,9 @@ updated guides (§10b), and a pull request (§10a).
 - M7c built: chapter 30.1–30.6 (6 lessons): the species counterpoint checker and solver (`engine/counterpoint.ts`),
   a two-part staff with each part's rhythm, counterpoint entry, the Sandbox's Counterpoint tab, and four drills
   `counterpoint.first` … `counterpoint.fourth` (write, find the error). *Done.*
+- M7d built: chapter 30.7–30.8 (2 lessons): invention expositions (`InventionExposition`: the I–I–V–V–I plan from a
+  theme, the book's adjustments switchable) and fugue analysis (`FugueAnswer`, real and tonal answers by
+  `engine/fugue.ts`), and the drill `fugue.answers` (read, hear, write). *Done: M7 complete (0.8.0).*
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).
