@@ -1,0 +1,45 @@
+{
+  "id": "counterpoint.second",
+  "title": "Second species counterpoint",
+  "description": "Write two half notes against each note of the cantus firmus: consonant on the downbeat, a dissonance on the weak half only as a passing tone; or find the rule a counterpoint breaks.",
+  "chapter": 30,
+  "section": "30.3",
+  "order": 1,
+  "generator": "counterpoint",
+  "modes": ["write", "read"],
+  "params": {
+    "species": 2,
+    "errors": [
+      "cpDissonance",
+      "cpWeakDissonance",
+      "cpParallel",
+      "cpDirect",
+      "cpDownbeatParallels",
+      "cpLeap",
+      "cpRepeated",
+      "cpCadence"
+    ]
+  },
+  "tiers": [
+    {
+      "label": "Fux’s cantus firmi, counterpoint above",
+      "params": {
+        "position": "above"
+      }
+    },
+    {
+      "label": "Fux’s cantus firmi in any key up to two sharps or flats, above or below",
+      "params": {
+        "position": "either",
+        "maxKeyAccidentals": 2
+      }
+    },
+    {
+      "label": "Original cantus firmi in major and minor, above or below",
+      "params": {
+        "cantusFirmi": ["c-major", "g-major", "f-major", "d-minor", "e-minor", "g-minor"],
+        "position": "either"
+      }
+    }
+  ]
+}

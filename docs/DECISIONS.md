@@ -22,6 +22,35 @@ Asked and decided by the user (§10b):
   annotated playback of a whole fugue waits for M8. *Alt:* lessons only; a labelled timeline of a whole fugue
   now.
 
+Made while building species counterpoint (not asked; reversible):
+- **The rules are the book's (§30.2–30.5), with three small additions.** In third species below a phrygian c.f., the
+  bar before the last may also run 4̂–5̂–6̂–7̂ (D–E–F–G under E phrygian's F): the book's formulas for "below" all
+  need a raised 7̂, which phrygian doesn't have, and without it no counterpoint below Fux's E c.f. can be written.
+  Two warnings come from the rules of melody (§26.5) and common practice, not ch. 30: a leap larger than a 4th not
+  followed by a step back, and crossed voices. Warnings never fail an answer.
+- **Raised notes.** In the church modes the raised 7th (and in aeolian the raised 6th on the way up to it) is allowed
+  only in the last two bars, where the cadence needs it; in the original minor-key c.f.s anywhere, as in a minor
+  key. A raised 7th must rise to the final, a raised 6th to the raised 7th.
+- **Starts and ends**: an octave or unison (the book's first-species rule), in every species.
+- **Fourth species is written above the c.f. only** (the book's examples and rules are for that case).
+- **Fifth species is shown, not checked.** One original florid example (the book's is Lassus); its downbeats and bar
+  lengths are tested, not the full rules.
+- **Cantus firmi.** Fux's six, at the pitches of Open Music Theory 2e's transcription ("Gradus ad Parnassum
+  Exercises", CC BY-SA 4.0; the melodies are public domain, the credit is for the transcription). Six originals in
+  major and minor; the C major one was rewritten during development (its first version forced a descent that no
+  fourth-species line could follow). The drills move a c.f. to another final with the mode kept, up to two sharps
+  or flats (`maxKeyAccidentals`), in their second tier.
+- **Entry: one note per slot.** A letter or played key writes the next note (the selected slot while it's empty,
+  else the one after it); clicks, arrows and accidentals work as on every staff. A played chord writes its top
+  note above the c.f., its lowest below it.
+- **The two-part staff draws each bar as its own stave**, sized by its busiest part and stretched to fill; a staff
+  too long for its box scrolls sideways. Formatting each part as one long voice gave the last bar half the width.
+- **Model solutions are found by a search** (depth-first with random restarts, ~1–140 ms) and kept, four per
+  exercise, each from its own fixed seed, so a seed still always gives the same question. The drills' smoke test
+  has a 30 s budget for the first third-species solutions.
+- **Placement**: chapter 30 has one question per lesson (`ONE_QUESTION`), 130 questions in all (the budget is
+  135). Its "find the error" questions are multiple choice, so counterpoint counts for placement.
+
 Follow-ups from the reviews of PRs 16–17 (asked for by the user):
 - **A played chord replaces a column only when it holds its notes.** Four-part entry matched a played chord with
   the column by note name, so C3 and G3 entered one at a time, then E4 C5 G5 played together, became "– E4 C5

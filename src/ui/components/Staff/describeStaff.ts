@@ -1,5 +1,5 @@
 /** Text description of a staff for screen readers (the SVG itself is hidden from assistive tech). */
-import { formatKey } from '../../../engine/key';
+import { formatKey, signatureCount } from '../../../engine/key';
 import { formatPitch } from '../../../engine/pitch';
 import { durationName, formatTimeSignature } from '../../../engine/rhythm';
 import type { NoteMark, StaffModel } from './types';
@@ -40,9 +40,48 @@ function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>):
   return `${head}: ${body}`;
 }
 
+const LINE_VALUES = { w: 'whole', h: 'half', q: 'quarter' } as const;
+
+/** Parts on their own staves (M7c): each part's name, then its notes, bar by bar. */
+function describeLines(model: Pick<StaffModel, 'keySignature' | 'lines'>): string {
+  // The signature, not a key: a modal part (D dorian) has C major's.
+  const count = model.keySignature ? signatureCount(model.keySignature) : 0;
+  const head =
+    count === 0
+      ? ''
+      : `${String(Math.abs(count))} ${count > 0 ? 'sharp' : 'flat'}${Math.abs(count) === 1 ? '' : 's'} in the key signature. `;
+  const parts = (model.lines ?? []).map((line) => {
+    const notes: string[] = [];
+    let blanks = 0;
+    const flush = () => {
+      if (blanks > 0) notes.push(blanks === 1 ? 'a blank' : `${String(blanks)} blanks`);
+      blanks = 0;
+    };
+    for (const n of line.notes) {
+      if (!n.pitch && !n.rest && !n.cursor) {
+        blanks++;
+        continue;
+      }
+      flush();
+      const what = n.rest
+        ? `${LINE_VALUES[n.duration]} rest`
+        : n.pitch
+          ? `${formatPitch(n.pitch)}${n.duration === 'w' ? '' : ` ${LINE_VALUES[n.duration]}`}`
+          : 'the next note goes here';
+      const mark = n.mark && !n.cursor ? ` (${MARK_WORDS[n.mark]})` : '';
+      notes.push(`${what}${n.tie ? ' tied to' : ''}${mark}`);
+    }
+    flush();
+    const written = line.notes.some((n) => n.pitch || n.rest);
+    return `${line.name} (${CLEF_NAMES[line.clef].toLowerCase()} clef): ${written ? notes.join(', ') : 'empty'}`;
+  });
+  return `${head}${parts.join('. ')}`;
+}
+
 export function describeStaff(
-  model: Pick<StaffModel, 'clef' | 'keySignature' | 'columns' | 'rhythm'>,
+  model: Pick<StaffModel, 'clef' | 'keySignature' | 'columns' | 'rhythm' | 'lines'>,
 ): string {
+  if (model.lines) return describeLines(model);
   if (model.rhythm?.rhythmOnly || model.columns.some((c) => c.duration)) {
     return describeRhythm(model);
   }

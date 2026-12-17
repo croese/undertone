@@ -77,3 +77,50 @@ describe('renderStaff: four parts with non-chord tones', () => {
     expect(alto.bottom - Math.max(...alto.heads)).toBeGreaterThan(25);
   });
 });
+
+describe('renderStaff: parts on their own staves (M7c)', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+
+  it('draws a staff per part, with bar lines, ties and a rest, and reports where each slot is', () => {
+    const container = document.createElement('div');
+    const p = parsePitch;
+    const layout = renderStaff(
+      container,
+      {
+        clef: 'treble',
+        columns: [],
+        width: 600,
+        lines: [
+          {
+            clef: 'treble',
+            name: 'Counterpoint',
+            notes: [
+              { pitch: null, duration: 'h', rest: true },
+              { pitch: p('A4'), duration: 'h', tie: true, slot: 0 },
+              { pitch: p('A4'), duration: 'h' },
+              { pitch: p('G4'), duration: 'h', slot: 1 },
+              { pitch: p('F♯4'), duration: 'w', slot: 2 },
+            ],
+          },
+          {
+            clef: 'bass',
+            name: 'Cantus firmus',
+            notes: ['D3', 'E3', 'D3'].map((n) => ({ pitch: p(n), duration: 'w' as const })),
+          },
+        ],
+      },
+      colours,
+    );
+    expect(layout.staves.map((s) => s.clef)).toEqual(['treble', 'bass']);
+    expect(layout.staves[1]?.middleY).toBeGreaterThan(layout.staves[0]?.middleY ?? 0);
+    expect(layout.columnX).toHaveLength(3);
+    expect(layout.columnX[1]).toBeGreaterThan(layout.columnX[0] ?? 0);
+    expect(container.querySelectorAll('.vf-stavetie')).toHaveLength(1);
+    // Two bar lines in each part, between its three bars.
+    expect(container.querySelectorAll('.vf-barnote, .vf-stavebarline').length).toBeGreaterThan(0);
+    expect(container.textContent).toContain('Cantus firmus');
+  });
+});

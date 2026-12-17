@@ -61,6 +61,7 @@ describe('targeted drills: focus on a confusion', () => {
         'secondary',
         'voiceLeading',
         'embellish',
+        'counterpoint',
       ].sort(),
     );
   });

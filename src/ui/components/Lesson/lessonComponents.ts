@@ -8,6 +8,7 @@ import { AugmentedSixthBuilder } from './AugmentedSixthBuilder';
 import { CadencePlayer } from './CadencePlayer';
 import { ChordExplorer } from './ChordExplorer';
 import { ChordNamer } from './ChordNamer';
+import { Counterpoint } from './Counterpoint';
 import { DeeperDive } from './DeeperDive';
 import { DiatonicChords } from './DiatonicChords';
 import { Example } from './Example';
@@ -31,6 +32,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   CadencePlayer,
   ChordExplorer,
   ChordNamer,
+  Counterpoint,
   DeeperDive,
   DiatonicChords,
   Example,

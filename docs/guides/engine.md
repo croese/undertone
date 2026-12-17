@@ -236,6 +236,24 @@ the notes. The rules (`RULES`, each with the book section that teaches it):
 errors, which fail an answer. Every four-part lesson example passes the checker with no errors
 (`lessonVoiceLeading.test.ts`), and so do the app's own voicings of common progressions (`voiceLeading.test.ts`).
 
+### Species counterpoint ([`counterpoint.ts`](../../src/engine/counterpoint.ts), M7c)
+An exercise is a cantus firmus (whole notes, one per bar), a mode (`{ final, mode }`: the church modes, plus major
+and minor), a species (1–4) and which part is on top. Each species has a fixed rhythm, so a counterpoint is just a
+pitch per slot (`CpLine`, `null` for one not written): `slotCount` and `cpRhythm` lay the slots out in bars (second
+species two halves a bar, third four quarters, fourth a half rest and then halves tied over each barline; the last
+bar a whole note). `modeKey` gives the key signature (the parent major's), `leadingTone` the note the cadence
+raises (none in phrygian), `allowedNotes` the mode's notes and its raised 6th and 7th.
+
+`checkCounterpoint(exercise, line)` reads a complete or partial line (a rule waits for the notes it needs) against
+book §30.2–30.5: the start and end, the cadence formula for each species, consonance on strong beats, passing
+tones, neighbours and the cambiata on weak ones, suspensions in fourth species, parallel and direct perfect
+consonances, 5ths or octaves on successive downbeats, runs of 3rds and 6ths, leaps, repeated notes, outlined
+tritones and notes outside the mode. Each finding is an error or a warning (`CP_RULES`), with the slots to mark
+and a message. `solveCounterpoint` finds a line with no findings by depth-first search, steps before leaps, in a
+random order, restarting when a search runs long; `counterpointSound` plays both parts with ties held;
+`cpStaffLines` gives the two parts as staff lines (the upper first, clefs by register, each written note with its
+slot), and `spellInMode` spells a played key as a note of the mode.
+
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):
 1. If the notes form a chord, spell them as that chord.

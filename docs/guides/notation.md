@@ -155,6 +155,23 @@ With `notesLocked` (the embellish drill) only selection, NCTs, undo and Clear (b
 Backspace removes the selected note's NCT. The checker plays a passage with NCTs on the audio clock
 (`choraleSound`, `AudioService.playTimed`).
 
+### Parts on their own staves (counterpoint, M7c)
+`StaffModel.lines` draws parts with their own rhythms, top first, joined by a bracket: each line has a clef, a name
+(written above its staff) and notes with a value (`w`, `h`, `q`), a rest, a tie to the next note, a mark, and the
+`slot` a click selects (`StaffLayout.columnX[slot]`). A note with no pitch keeps its place and draws nothing; with
+`cursor` it draws a cross on the middle line (where the next note goes). [`renderLines.ts`](../../src/ui/components/Staff/renderLines.ts)
+draws one VexFlow stave per bar per part, each bar as wide as its busiest part needs
+([`lines.ts`](../../src/ui/components/Staff/lines.ts)), stretched to fill, and formats the parts bar by bar so
+notes sounding together line up. A score wider than its box scrolls: the Staff draws it at `minLinesWidth` at
+least, and the renderer clears the width VexFlow sets on the box.
+[`CounterpointEntry`](../../src/ui/components/Counterpoint/CounterpointEntry.tsx) writes a counterpoint with the
+pure reducer [`cpModel.ts`](../../src/ui/components/Counterpoint/cpModel.ts): one pitch per slot; a letter or a
+played key writes the next note (the selected slot while it's empty, else the one after it), a click on the
+counterpoint's staff puts a note in the nearest slot (on the selected note: takes it away), ←/→ select, ↑/↓,
+accidentals and respelling change the selected note. [`CounterpointChecker`](../../src/ui/components/Counterpoint/CounterpointChecker.tsx)
+runs `checkCounterpoint` as you write, marks errors red and warnings amber, lists them, plays both parts and can
+write a solution.
+
 ## 3. Why it's built this way
 - **Lazy VexFlow** (DECISIONS.md, M1): it's twice the size of the rest of the app. `vexflow/bravura` registers one
   music font instead of six.

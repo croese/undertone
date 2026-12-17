@@ -1,0 +1,45 @@
+{
+  "id": "counterpoint.first",
+  "title": "First species counterpoint",
+  "description": "Write note against note: a whole note against each note of the cantus firmus, all consonant, the perfect ones reached by contrary motion; or find the rule a counterpoint breaks.",
+  "chapter": 30,
+  "section": "30.2",
+  "order": 1,
+  "generator": "counterpoint",
+  "modes": ["write", "read"],
+  "params": {
+    "species": 1,
+    "errors": [
+      "cpDissonance",
+      "cpParallel",
+      "cpDirect",
+      "cpImperfectRun",
+      "cpLeap",
+      "cpRepeated",
+      "cpTritoneOutline",
+      "cpCadence"
+    ]
+  },
+  "tiers": [
+    {
+      "label": "Fux’s cantus firmi, counterpoint above",
+      "params": {
+        "position": "above"
+      }
+    },
+    {
+      "label": "Fux’s cantus firmi in any key up to two sharps or flats, above or below",
+      "params": {
+        "position": "either",
+        "maxKeyAccidentals": 2
+      }
+    },
+    {
+      "label": "Original cantus firmi in major and minor, above or below",
+      "params": {
+        "cantusFirmi": ["c-major", "g-major", "f-major", "d-minor", "e-minor", "g-minor"],
+        "position": "either"
+      }
+    }
+  ]
+}

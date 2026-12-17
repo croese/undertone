@@ -24,6 +24,12 @@ https://human.libretexts.org/Bookshelves/Music/Music_Theory/Fundamentals_Functio
 text and license: their Pressbooks sites refuse automated link checks. Toby Rush's theory pages load their links
 by script, so lessons don't link them individually.
 
+## Musical material
+- **Fux's cantus firmi** (*Gradus ad Parnassum*, 1725): public domain. `src/content/cantusFirmi.ts` follows the
+  pitches of the transcription in *Open Music Theory* 2e, "Gradus ad Parnassum Exercises" (CC BY-SA 4.0), credited
+  there and in lesson 30.1. The original cantus firmi and every counterpoint in the chapter 30 lessons were written
+  for Undertone (M7c).
+
 ## Attribution format (adapted passages)
 Footnote on the lesson:
 > Adapted from *[Title]* by [Author(s)], [URL], licensed [License]. Changes: [rewritten / condensed / examples changed].

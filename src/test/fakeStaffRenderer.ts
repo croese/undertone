@@ -9,6 +9,23 @@ import type { StaffLayout, StaffModel } from '../ui/components/Staff/types';
 export const renderedModels = new WeakMap<HTMLElement, StaffModel>();
 
 export function fakeLayout(model: StaffModel): StaffLayout {
+  // Parts on their own staves (M7c): staves 100 px apart, each note with a slot at 100 + 30 × slot.
+  if (model.lines) {
+    const columnX: number[] = [];
+    for (const line of model.lines)
+      for (const n of line.notes) if (n.slot !== undefined) columnX[n.slot] = 100 + n.slot * 30;
+    return {
+      staves: model.lines.map((line, i) => ({
+        clef: line.clef,
+        middleY: 60 + i * 100,
+        lineSpacing: 10,
+        noteStartX: 80,
+        endX: model.width,
+      })),
+      columnX,
+      height: 80 + model.lines.length * 100,
+    };
+  }
   const clefs = model.clef === 'grand' ? (['treble', 'bass'] as const) : ([model.clef] as const);
   return {
     staves: clefs.map((clef, i) => ({

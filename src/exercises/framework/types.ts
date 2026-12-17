@@ -6,6 +6,7 @@
  * The UI (`src/ui/components/Drill/`) draws prompts and inputs from that data; nothing here imports
  * React. That keeps generators and checking unit-testable without a DOM.
  */
+import type { CpExercise, CpStaffLine } from '../../engine/counterpoint';
 import type { Embellishment } from '../../engine/embellishment';
 import type { KeyContext } from '../../engine/key';
 import type { Clef } from '../../engine/notation';
@@ -48,6 +49,8 @@ export interface Notation {
   clef: Clef | 'grand';
   keySignature?: KeyContext;
   columns: NotatedColumn[];
+  /** Parts on their own staves, each with its own rhythm (M7c, species counterpoint): `columns` is then empty. */
+  lines?: CpStaffLine[];
   /** Rhythm (M5): time signature, a one-line rhythm-only staff, explicit beams (column indices). */
   rhythm?: {
     timeSignature?: TimeSignature;
@@ -169,7 +172,9 @@ export type AnswerSpec =
       offerNcts?: boolean;
       /** The given notes can't change: only non-chord tones are added (the embellish drill, M7b). */
       notesLocked?: boolean;
-    };
+    }
+  /** Write a species counterpoint (M7c): one note per slot of the species' rhythm, against the c.f. */
+  | { kind: 'counterpoint'; exercise: CpExercise };
 
 export type Answer =
   | { kind: 'choice'; id: string }
@@ -186,7 +191,9 @@ export type Answer =
    * Four parts per chord, bass first; null where a voice wasn't written. `ncts` (M7b): each chord's non-chord
    * tones, by voice.
    */
-  | { kind: 'satb'; columns: (Pitch | null)[][]; ncts?: (Embellishment | null)[][] };
+  | { kind: 'satb'; columns: (Pitch | null)[][]; ncts?: (Embellishment | null)[][] }
+  /** The counterpoint's notes, one per slot (null: not written). */
+  | { kind: 'counterpoint'; line: (Pitch | null)[] };
 
 /** A mistake as data: what was expected vs. what was given (PLAN §6 "Mistake tracking"). */
 export interface Confusion {

@@ -34,6 +34,7 @@ import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
 import { Staff } from '../ui/components/Staff/Staff';
 import { StaffEntry } from '../ui/components/StaffEntry/StaffEntry';
 import { VoiceLeadingChecker } from '../ui/components/VoiceLeadingChecker/VoiceLeadingChecker';
+import { CounterpointChecker } from '../ui/components/Counterpoint/CounterpointChecker';
 import { useInputStore } from '../state/inputStore';
 import { selectCurrentKey, useKeyStore } from '../state/keyStore';
 import styles from './Page.module.css';
@@ -86,6 +87,7 @@ const TABS = [
   { id: 'ladder', label: 'Chord ladder' },
   { id: 'progression', label: 'Progressions' },
   { id: 'voices', label: 'Four parts' },
+  { id: 'counterpoint', label: 'Counterpoint' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -165,6 +167,17 @@ export function SandboxPage() {
               style.
             </p>
             <VoiceLeadingChecker keyContext={keyContext} offerNcts />
+          </section>
+        )}
+        {tab === 'counterpoint' && (
+          <section className={styles.card} aria-label="Counterpoint checker">
+            <p className={styles.muted}>
+              Choose a cantus firmus and a species, then write a counterpoint against it: click the
+              staff, type note names, or play it one note at a time. Every broken rule of species
+              counterpoint is marked and explained below. “Show a solution” writes one that breaks
+              none.
+            </p>
+            <CounterpointChecker choose />
           </section>
         )}
       </div>

@@ -500,6 +500,9 @@ updated guides (§10b), and a pull request (§10a).
 - Chapter 30 ships in two parts (DECISIONS "M7c decisions"). M7c: species counterpoint (30.1–30.6), with a fixed
   rhythm per species and Fux's cantus firmi plus original ones. M7d: invention expositions and fugue analysis
   (30.7–30.8), lessons, an exposition-layout widget and a real/tonal answer drill. 0.8.0 after M7d.
+- M7c built: chapter 30.1–30.6 (6 lessons): the species counterpoint checker and solver (`engine/counterpoint.ts`),
+  a two-part staff with each part's rhythm, counterpoint entry, the Sandbox's Counterpoint tab, and four drills
+  `counterpoint.first` … `counterpoint.fourth` (write, find the error). *Done.*
 
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).

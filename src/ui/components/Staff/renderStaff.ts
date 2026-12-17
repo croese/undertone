@@ -1,6 +1,7 @@
 /**
- * Draws a StaffModel with VexFlow (SVG). The only module that imports VexFlow, loaded on demand by
- * Staff.tsx so the ~1 MB library and its music font aren't in the first download.
+ * Draws a StaffModel with VexFlow (SVG). With `renderLines.ts` and `vexCommon.ts`, the only modules that
+ * import VexFlow, loaded on demand by Staff.tsx so the ~1 MB library and its music font aren't in the first
+ * download.
  *
  * Notation decisions (which accidentals to print, which staff a note goes on) come from the engine
  * (`engine/notation.ts`); this file only translates them into VexFlow objects.
@@ -21,7 +22,6 @@ import {
   Voice,
   type Note,
 } from 'vexflow/bravura';
-import { signatureCount } from '../../../engine/key';
 import {
   type Clef,
   displayedAccidentals,
@@ -45,33 +45,14 @@ import type {
   StaveLayout,
   StaffNote,
 } from './types';
+import { renderLines } from './renderLines';
+import { ACCIDENTAL_CODES, type Colours, keySpec, vexKey } from './vexCommon';
 
-const ACCIDENTAL_CODES: Record<string, string> = {
-  '♯': '#',
-  '♭': 'b',
-  '♮': 'n',
-  '𝄪': '##',
-  '𝄫': 'bb',
-};
 const STAVE_GAP = 90;
 const TOP = 30;
 const LEFT = 10;
 
-export interface Colours {
-  ink: string;
-  marks: Record<NoteMark, string>;
-}
-
-function keySpec(model: StaffModel): string | null {
-  if (!model.keySignature) return null;
-  const count = signatureCount(model.keySignature);
-  if (count === 0) return null;
-  return count > 0 ? `sharps_${String(count)}` : `flats_${String(-count)}`;
-}
-
-function vexKey(p: Pitch): string {
-  return `${p.letter.toLowerCase()}/${String(p.octave)}`;
-}
+export type { Colours };
 
 function makeNote(
   notes: readonly StaffNote[],
@@ -256,6 +237,7 @@ export function renderStaff(
   model: StaffModel,
   colours: Colours,
 ): StaffLayout {
+  if (model.lines) return renderLines(container, model, model.lines, colours);
   container.replaceChildren();
   const grand = model.clef === 'grand';
   const clefs: Clef[] = grand ? ['treble', 'bass'] : [model.clef as Clef];

@@ -35,6 +35,7 @@ export function PromptView({
             clef={prompt.staff.clef}
             keySignature={prompt.staff.keySignature}
             columns={prompt.staff.columns}
+            lines={prompt.staff.lines}
             rhythm={prompt.staff.rhythm}
             width={staffWidth(prompt.staff, 320)}
             label="Question"

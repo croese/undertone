@@ -1,0 +1,35 @@
+{
+  "id": "counterpoint.fourth",
+  "title": "Fourth species counterpoint",
+  "description": "Write half notes tied over the barline: suspensions that resolve down by step, and consonant syncopations; or find the rule a counterpoint breaks.",
+  "chapter": 30,
+  "section": "30.5",
+  "order": 1,
+  "generator": "counterpoint",
+  "modes": ["write", "read"],
+  "params": {
+    "species": 4,
+    "errors": [
+      "cpSuspension",
+      "cpDissonance",
+      "cpLeap",
+      "cpRepeated",
+      "cpTritoneOutline",
+      "cpCadence"
+    ]
+  },
+  "tiers": [
+    {
+      "label": "Fux’s cantus firmi in any key up to two sharps or flats",
+      "params": {
+        "maxKeyAccidentals": 2
+      }
+    },
+    {
+      "label": "Original cantus firmi in major and minor",
+      "params": {
+        "cantusFirmi": ["c-major", "g-major", "f-major", "d-minor", "e-minor", "g-minor"]
+      }
+    }
+  ]
+}

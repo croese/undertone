@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -43,6 +43,13 @@ const OMT =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/';
 const OMT_HARMONY =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/';
+const OMT_COUNTERPOINT =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/02%3A_Counterpoint_and_Galant_Schemas/';
+const omtCp = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_COUNTERPOINT + path,
+});
 const SJ =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/';
 const MOUNT =
@@ -351,6 +358,18 @@ export const READING = {
   sixFourVoiceLeading: [P.omtCadentialSixFour, P.omtSixFours, P.omtRoman, P.mt21cMajorHarmony],
   seventhsVoiceLeading: [P.omtV7, P.omtPredominantSevenths, P.omtSevenths, P.mt21cMajorHarmony],
   nctVoiceLeading: [P.omtEmbellishing, P.mountNonharmonic, P.omtRoman],
+  speciesCounterpoint: [
+    omtCp('2.01%3A_Introduction_to_Species_Counterpoint', 'Introduction to Species Counterpoint'),
+    omtCp('2.07%3A_Gradus_ad_Parnassum_Exercises', 'Gradus ad Parnassum Exercises'),
+  ],
+  firstSpecies: [omtCp('2.02%3A_First-Species_Counterpoint', 'First-Species Counterpoint')],
+  secondSpecies: [omtCp('2.03%3A_Second-Species_Counterpoint', 'Second-Species Counterpoint')],
+  thirdSpecies: [omtCp('2.04%3A_Third-Species_Counterpoint', 'Third-Species Counterpoint')],
+  fourthSpecies: [omtCp('2.05%3A_Fourth-Species_Counterpoint', 'Fourth-Species Counterpoint')],
+  fifthSpecies: [
+    omtCp('2.06%3A_Fifth-Species_Counterpoint', 'Fifth-Species Counterpoint'),
+    omtCp('2.08%3A_16th-Century_Contrapuntal_Style', '16th-Century Contrapuntal Style'),
+  ],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

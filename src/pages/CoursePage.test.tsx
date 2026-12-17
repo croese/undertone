@@ -47,8 +47,8 @@ describe('Course page', () => {
     expect(within(ch6).getByRole('link', { name: '6.5 Sus chords' })).toBeInTheDocument();
     expect(within(ch6).getByRole('link', { name: 'Triad qualities' })).toBeInTheDocument();
     const later = screen.getByRole('region', { name: 'Later chapters' });
-    expect(within(later).getByText(/Chapter 30: Introduction to Counterpoint/)).toHaveTextContent(
-      'coming in M7',
+    expect(within(later).getByText(/Chapter 24: Binary and Ternary Forms/)).toHaveTextContent(
+      'coming in M8',
     );
 
     await user.click(within(ch1).getByRole('link', { name: '1.4 Accidentals' }));
