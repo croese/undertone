@@ -76,7 +76,8 @@ function describeLines(model: Pick<StaffModel, 'keySignature' | 'lines'>): strin
           ? `${formatPitch(n.pitch)}${n.duration === 'w' && !n.dots ? '' : ` ${value}`}`
           : 'the next note goes here';
       const mark = n.mark && !n.cursor ? ` (${MARK_WORDS[n.mark]})` : '';
-      notes.push(`${what}${n.tie ? ' tied to' : ''}${mark}`);
+      const labels = [n.above, n.below].filter(Boolean).join(', ');
+      notes.push(`${what}${n.tie ? ' tied to' : ''}${mark}${labels ? ` [${labels}]` : ''}`);
     }
     flush();
     const written = line.notes.some((n) => n.pitch || n.rest);

@@ -4,6 +4,80 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M8a decisions (non-chord tones in a melody, motives: ch. 10–11)
+
+Asked and decided by the user (§10b):
+- **The NCT drill names, writes and hears.** Read: a melody over chords with one note marked; which non-chord tone
+  is it? Write: given the chords and the chord tones around a gap, write the named NCT ("a lower neighbour", "a 4–3
+  suspension"). Hear: a short figure over a held chord, with only the types that are clear by ear (passing,
+  neighbor, suspension, appoggiatura, anticipation, pedal). *Alt:* naming only; marking every NCT in a whole
+  melody (a much larger entry).
+- **The incomplete neighbor is the leftover shape.** The book (10.11) doesn't define it and OMT doesn't cover it.
+  NCTs are named by shape: an appoggiatura is reached by leap and left by step, accented; an escape tone is reached
+  by step and left by leap the other way. An unaccented note reached by leap and left by step, which neither fits,
+  is an incomplete neighbor. The lesson says some books use the term for appoggiaturas and escape tones too.
+  *Alt:* an umbrella term, accepted for any appoggiatura or escape tone; the lesson only.
+- **Drill melodies are generated; lesson melodies are original.** A drill builds a progression (the existing
+  engine), a chord-tone line over it, then puts in NCTs of the tier's kinds, so every answer is known by
+  construction and checked by the classifier. Lessons use original melodies, and name the book's examples with
+  links. *Alt:* a fixed set of hand-written melodies.
+- **The motive drill names and writes.** Read and hear: a motive and an altered version; which alteration
+  (inversion, retrograde, augmentation, diminution, intervallic or rhythmic change, ornamentation, extension, or
+  only transposed)? Write: the inversion, retrograde, augmentation or diminution of a motive. As in the book,
+  inversion is tonal (along the scale) unless called real; retrograde reverses the rhythm as well as the pitches.
+  The widget applies each alteration to a motive and plays both. *Alt:* naming only.
+
+Made while building (agent):
+- **`melody.ts` split out of `fugue.ts`.** Melodies with rhythm (parsing, staff lines, sound) are now used by
+  fugues, NCTs and motives; `fugue.ts` keeps only the fugue rules. `moveToKey` replaces the fugue drill's own
+  key move. No behaviour change.
+- **"Neighbour" in the UI, `neighbor` in code**, as in M7b.
+- **Accent compares a note with the next one.** A note is accented when it starts on a stronger beat than the
+  note after it (beat 1 > 3 > 2, 4 > the "and"s). The book says accented NCTs fall on the beat; comparing with the
+  next onset handles eighths and held notes the same way, so a suspension on a downbeat is accented and a passing
+  eighth on an "and" isn't. An eighth on a beat before an eighth on its "and" counts as accented.
+- **Labels are OMT's abbreviations** (PT, NT, APP, ET, DN, ANT, PED, SUS with its figure, RET; IN for the
+  incomplete neighbour), above the melody; numerals with figures (V⁷, I⁶₄) under the bass.
+- **Hear and write use subsets.** Hear: passing, neighbour, appoggiatura, anticipation, pedal and suspension, as
+  decided, but over a short progression, not a held chord (anticipations and suspensions need a chord change).
+  Write leaves out double neighbours (two notes) and pedal points (in the bass). A tier asking only for kinds a
+  mode can't use falls back to the mode's own list.
+- **Progressions are a fixed short list** per mode (and two for pedal points) rather than the progression
+  generator: four chords of two beats leave room for one figure and keep the melodies singable.
+- **The write answer is graded by the analyser,** so any note of the right shape is right, not only the one the
+  generator placed.
+- **Both motive staves share one clef,** chosen for both together, so the shapes can be compared by eye.
+- **Lessons 11.4 and 11.5 (phrases, subphrases) use the motive drill** for their try-it; phrases get their own
+  drill with periods in M8b (ch. 13).
+- **Placement now has 148 questions** (budget ≤ 165).
+
+---
+
+## 2026-12-17 · M8 decisions (analysis and form, ch. 10–15 and 24–25)
+
+Asked and decided by the user (§10b):
+- **Four parts, one version.** M8a: ch. 10–11 (non-chord tones in a melody; motives and their transformations).
+  M8b: ch. 13 and 12 (phrases and periods; forms in popular music), which builds the annotated playback engine
+  (a timeline of labels over a score, followed during playback). M8c: ch. 14–15 (accompaniment textures, the
+  clave and pattern player; contrast between sections). M8d: ch. 24–25 (binary, ternary, sonata, rondo). One
+  version (0.9.0) and tag, after M8d. *Alt:* three parts (ch. 12–15 in one, about 23 lessons); the playback
+  engine first, with the form chapters.
+- **Form examples: originals, plus timelines of named works.** Phrases, periods, binary and ternary forms get
+  short original pieces, complete, playable and annotated. Sonata and rondo, too long to write out, get annotated
+  timelines of named public-domain works (bar numbers, themes, keys), linked to the score on IMSLP and to a
+  recording; themes may be quoted briefly. No new dependency. *Alt:* whole works from CC0/public-domain encodings
+  (OpenScore, Mutopia), needing a MusicXML parser and a licence check per file; originals only (miniature
+  sonatas and rondos).
+- **Pop music: original sketches, real songs named.** The pop-music chapters (12, 14, 15) use short originals in
+  each form or pattern (a verse–chorus song as sections and chords, a 12-bar blues, AABA, Alberti bass, son clave,
+  reggae offbeats) that play in the app. Real songs are named and described in words, with links, never
+  transcribed. *Alt:* real songs described only, with only ch. 14's patterns playable.
+- **Placement: mixed, budget about 165.** One question per lesson in ch. 10, 11 and 13, whose answers can be
+  checked from notation; one per chapter in ch. 12, 14, 15, 24 and 25, which are mostly listening and analysis.
+  *Alt:* one per lesson everywhere (about 185); one per chapter (about 140).
+
+---
+
 ## 2026-12-17 · M7d decisions (invention expositions, fugue analysis)
 
 Asked and decided by the user (§10b):

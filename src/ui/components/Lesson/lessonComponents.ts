@@ -18,8 +18,10 @@ import { HarmonicFlowchart } from './HarmonicFlowchart';
 import { IntervalExplorer } from './IntervalExplorer';
 import { InventionExposition } from './InventionExposition';
 import { Keys } from './Keys';
+import { MelodyExample } from './MelodyExample';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { MixturePalette } from './MixturePalette';
+import { MotiveTransformer } from './MotiveTransformer';
 import { NeapolitanExplorer } from './NeapolitanExplorer';
 import { NoteExplorer } from './NoteExplorer';
 import { PartWriting } from './PartWriting';
@@ -45,8 +47,10 @@ export const LESSON_COMPONENTS: MDXComponents = {
   InventionExposition,
   Keys,
   KeySignatureExplorer,
+  MelodyExample,
   Metronome,
   MixturePalette,
+  MotiveTransformer,
   NeapolitanExplorer,
   NoteExplorer,
   PartWriting,

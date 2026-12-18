@@ -255,9 +255,46 @@ random order, restarting when a search runs long; `counterpointSound` plays both
 `cpStaffLines` gives the two parts as staff lines (the upper first, clefs by register, each written note with its
 slot), and `spellInMode` spells a played key as a note of the mode.
 
+### Melodies with rhythm ([`melody.ts`](../../src/engine/melody.ts), M7d; its own module since M8a)
+A `MelodyNote` is a pitch (or `null`, a rest) with a `Duration` and an optional tie, written as text like
+`r/16 C5/16 D5/8. E5/q~ E5/8` (`parseMelody`, `formatMelody`). `shiftSteps` moves a pitch along a scale;
+`moveToKey` moves a whole melody to another key by the exact interval between the tonics, the new tonic in the
+nearest octave. `melodyStaffLine(name, clef, notes, marks, labels)` puts a melody on a staff, with optional text
+above and below each note; `melodyClef` picks treble or bass by the middle of the range; `melodySound` puts it on
+the audio clock, ties held.
+
+### Non-chord tones in a melody ([`nct.ts`](../../src/engine/nct.ts), M8a)
+A melody over chords (book ch. 10). The chords are text, a numeral and a length each (`parseHarmony("I/h V7/q.
+I/q", key)`, numerals by `parseRoman`). `readMelody` reads every note against the chord sounding at its onset:
+in the chord, a chord tone; otherwise a non-chord tone named by its shape, from how it's reached and left (the
+same note, a step or a leap, and which way) and whether it's accented. The table is in the module's header.
+Pairs come first: a step to one side, then the other side, then back between them is a double neighbour, and two
+NCTs filling a 4th between chord tones are two passing tones. An anticipation must be left by the same note, as a
+chord tone of a *different* next chord. A suspension's figure is the generic interval above the chord's bass, a
+2nd written as 9 (9–8, 7–6, 4–3). A note with no type's shape is `unexplained`.
+
+**Accent** (DECISIONS "M8a, made while building"): a note is accented when its onset has more metric weight
+than the next note's (`metricWeight`: beat 1 > beat 3 > beats 2 and 4 > the "and"s > the rest). The book defines
+accent by beat; comparing with the next note covers eighths and held notes the same way. `beatName` words an
+onset ("bar 2, the "and" of beat 1"). `describeReading` says why a note reads as it does. The incomplete neighbour
+is "the leftover shape" (DECISIONS "M8a decisions"): reached by leap, left by step, unaccented; accented, the same
+shape is an appoggiatura.
+
+`harmonyBass` writes each chord's bass note, the first near D3 and each next in the nearest octave; `harmonySound` plays them as block
+chords from E3 up. `prettyNumeral` sets figures as superscripts and subscripts for staff labels.
+
+### Melodic alteration ([`motive.ts`](../../src/engine/motive.ts), M8a)
+The book's alterations of a motive (§11.2), each a function of the notes and key: `transposeSteps` (along the
+scale), `invert` (about the first note: tonal along the scale, or real by exact intervals), `retrograde` (the
+notes and rhythm backwards; a tie joins the same two notes as before), `augment` and `diminish` (every value
+doubled or halved; they throw beyond a whole note or a 32nd), and the inexact ones: `changeInterval`,
+`changeRhythm`, `ornament` (a note split in two, the second half a passing or neighbour note) and `extend` (notes
+added at the end, stepping on the way the motive ended). `exactReadings(a, b,
+key)` lists every exact alteration that turns `a` into `b`; the drill uses it to make sure a question has one
+answer.
+
 ### Invention expositions and fugal answers ([`fugue.ts`](../../src/engine/fugue.ts), M7d)
-Melodies here have rhythm: a `MelodyNote` is a pitch (or `null`, a rest) with a `Duration` and an optional tie,
-written as text like `r/16 C5/16 D5/8. E5/q~ E5/8` (`parseMelody`, `formatMelody`).
+Melodies come from `melody.ts`.
 
 `fugueAnswer(subject, key)` answers a fugue subject (book §30.8). A real answer is every note a perfect 5th up
 (`realAnswer`). A tonal answer changes the subject's **head**: the opening notes on 1̂ and 5̂ (the key's own,
@@ -273,8 +310,7 @@ the scale (V), then the tonic with 3̂ a 10th above. The voice without the theme
 landed on. The book's adjustments are `options`: `landing` puts the bass on 5̂ at bar 3 and on 1̂ at bar 5
 (nearest to where the theme landed), and `raised` uses ↑6̂ and ↑7̂ in the statements over V in minor. Each change
 is listed in `adjustments` (bar, voice, note indices, from and to). Octave moves are exact; moves by a 5th take
-each letter's accidental from the scale. `melodyStaffLine`, `melodyClef` and `melodySound` put a melody on a
-staff and on the audio clock.
+each letter's accidental from the scale.
 
 ### Spelling played notes ([`spelling.ts`](../../src/engine/spelling.ts))
 PLAN §5's strategy 2, for when nothing says what was meant (the Sandbox, MIDI entry on the staff):

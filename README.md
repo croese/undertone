@@ -31,6 +31,18 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 8, part 1)
+
+- **Non-chord tones** (_Course_ → Chapter 10): each lesson shows a melody over chords with its non-chord tones
+  labelled and explained; press Play to hear it. In "Incomplete neighbours", name the tones in "Your turn", then
+  press "Show the analysis".
+- **Melodic alteration** (_Course_ → Chapter 11): Bach's motive and its inversion; then the motive transformer:
+  pick a motive and an alteration (try "Real inversion (exact intervals)" against the tonal one) and hear both.
+- **Non-chord tones in a melody** (_Drills_ → Chapter 10): name the marked note, name the one non-chord tone by
+  ear, or write a given one into the gap.
+- **Motive alterations** (_Drills_ → Chapter 11): how is the later version altered? Or write its inversion,
+  retrograde, augmentation or diminution.
+
 ## What to try (milestone 7, part 4)
 
 - **Invention expositions** (_Course_ → Chapter 30 → Invention expositions): pick a theme and hear the four-bar

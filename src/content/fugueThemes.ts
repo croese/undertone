@@ -1,6 +1,6 @@
 /**
  * Fugue subjects and invention themes (book ch. 30.7–30.8, M7d; DECISIONS "M7d decisions"), as data: melodies
- * as text (`engine/fugue.ts` `parseMelody`), read by `exercises/fugueThemes.ts`. All written for Undertone:
+ * as text (`engine/melody.ts` `parseMelody`), read by `exercises/fugueThemes.ts`. All written for Undertone:
  * none is a quotation. The answers are worked out by the engine, not stored.
  */
 

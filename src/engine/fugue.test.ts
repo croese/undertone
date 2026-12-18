@@ -1,15 +1,12 @@
+import { EXPOSITION_HARMONY, fugueAnswer, inventionExposition, realAnswer } from './fugue';
 import {
   melodyClef,
   melodySound,
   melodyStaffLine,
-  EXPOSITION_HARMONY,
   formatMelody,
-  fugueAnswer,
-  inventionExposition,
   melodyTicks,
   parseMelody,
-  realAnswer,
-} from './fugue';
+} from './melody';
 import { key } from './key';
 import { formatPitch, type Pitch } from './pitch';
 import { WHOLE } from './rhythm';

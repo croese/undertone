@@ -34,6 +34,11 @@ by script, so lessons don't link them individually.
   public domain), the book's own example, transcribed from memory and checked against the book's description
   (the subject falls a 4th where the answer falls a 5th). Bach's inventions are named and linked, not quoted.
 
+- **Melodies and motives for ch. 10–11** (`src/content/motives.ts` and the lesson examples, M8a): written for
+  Undertone; the drill's melodies are generated. Lesson 11.2 quotes the eight-sixteenth motive that opens Bach's
+  Invention No. 1 in C major (BWV 772, public domain), the book's own example: a sixteenth rest, then C D E F D E
+  C, and its tonal inversion. Other works (and every real song) are named and linked, not quoted.
+
 ## Attribution format (adapted passages)
 Footnote on the lesson:
 > Adapted from *[Title]* by [Author(s)], [URL], licensed [License]. Changes: [rewritten / condensed / examples changed].

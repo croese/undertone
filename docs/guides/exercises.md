@@ -165,6 +165,33 @@ Confusion `fugueAnswer` (Real answer vs Tonal answer); no `focus`, since a drill
 pinned for every subject in `fugueThemes.test.ts`; a seeded test in `fugue.test.ts` checks moved subjects are
 answered by the same rule.
 
+**Non-chord tones in a melody** (M8a, book ch. 10): [`nct.ts`](../../src/exercises/generators/nct.ts). Melodies
+are generated: a skeleton of quarter-note chord tones over a short progression (major, minor, or one over a
+held tonic for pedal points), with one figure placed in it by a template for the kind (a suspension is prepared,
+tied over the barline and resolved down). A candidate is kept only if `readMelody` reads the target as the kind
+asked for and every other note as a chord tone, and the melody is singable (C4–A5, no augmented or diminished
+leaps, nothing over an octave); up to 400 tries. Params: `kinds`, `keyModes`, `maxKeyAccidentals` (default 3),
+`chordTones` (read mode may mark a chord tone instead, a quarter of the time).
+- *read*: the melody and bass on two staves, numerals under the bass, one note marked; name it (or "Chord tone").
+- *hear*: the melody over the chords, played; name its one NCT. Only passing, neighbour, appoggiatura,
+  anticipation, pedal and suspension (`HEARABLE`): the others differ from these only on paper.
+- *write*: the melody with a gap; write the asked-for NCT there (a `staff` answer, one note). Graded by
+  `readMelody` on the melody with the note in, so any note of the right shape is right (`WRITABLE` leaves out
+  double neighbours, two notes, and pedal points, which are in the bass).
+A tier whose `kinds` don't fit the mode uses the mode's own list. The feedback labels every NCT (OMT's
+abbreviations, PT NT APP…) and explains the target. Confusion `nct`.
+
+**Melodic alteration** (M8a, book ch. 11.2): [`motive.ts`](../../src/exercises/generators/motive.ts), over the
+original motives in [`exercises/motives.ts`](../../src/exercises/motives.ts) (data in `content/motives.ts`).
+Params: `alterations` (at least two), `motives`, `maxKeyAccidentals` (default 0; moves the motive with
+`moveToKey`). A variant must have exactly one reading (`exactReadings`), so a transposition that is also a
+tonal inversion is never asked.
+- *read*: the motive and a later version on two staves, one clef for both; name the alteration. *hear*: played.
+- *write*: an exact alteration (transposition, inversion, retrograde, augmentation, diminution), from a given
+  first note (a `melody` answer, any octave); trailing rests are ignored, and the feedback says which note or
+  value is off.
+Confusion `motive`.
+
 **Non-chord tones** (M7b, book ch. 28): [`embellish.ts`](../../src/exercises/generators/embellish.ts).
 - *write*: every note of the app's voicing is given and locked (`notesLocked`, `offerNcts` on the `satb` answer
   spec); add `count` NCTs, including the `kinds` asked for, from the menu. Graded by the checker with the NCTs
