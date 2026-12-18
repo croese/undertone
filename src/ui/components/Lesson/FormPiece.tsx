@@ -3,8 +3,9 @@
  * built by `exercises/forms.ts` from the M8b phrase library). A timeline of its sections (repeats played), phrases,
  * keys and cadences follows playback; click a section to hear just that one. A small form is also on a staff, as
  * written, with repeat signs, phrase letters, cadences and numerals (each new key named where it starts), the
- * phrase sounding now highlighted. Under it, why it's the form it is. `quiz` numbers the sections and hides the
- * analysis until "Show the form".
+ * phrase sounding now highlighted. Under it, why it's the form it is. `quiz` hides the analysis until "Show the
+ * form": a small form's phrases are numbered in the order they're played and its score written out, with no
+ * sections or repeat signs; a large form's large sections are numbered.
  *
  * <FormPiece piece="rounded-binary" keyName="F major" />
  * <FormPiece piece="sonata" quiz />
@@ -23,6 +24,7 @@ import {
   formTimeline,
   LARGE_QUARTER_SECONDS,
   largeSections,
+  playedPiece,
   playedSections,
 } from '../../../exercises/forms';
 import { keyOf } from '../../../exercises/motives';
@@ -79,33 +81,39 @@ export function FormPiece({
   const first = timeline.rows[0];
   const showStaff = staff ?? !large;
 
-  // The phrase sounding now (in the piece as written: a repeat sounds its section's phrases again).
+  // Before "Show the form", the score is written out as played, its phrases numbered, with no sections or repeat
+  // signs, so its shape doesn't give the form away (PR 23 review); then as written.
+  const written = shown || large;
+  const score = useMemo(() => (written ? piece : playedPiece(piece)), [written, piece]);
+  // The phrase sounding now (as written, a repeat sounds its section's phrases again; as played, in order).
   const now = useMemo(() => {
     if (beat === null) return -1;
+    if (!written)
+      return score.phrases.findIndex((p) => beat >= p.start && beat < p.start + p.beats);
     const o = playedSections(piece).find((x) => beat >= x.start && beat < x.start + x.s.beats);
     if (!o) return -1;
     const at = o.s.start + (beat - o.start);
     return piece.phrases.findIndex((p) => at >= p.start && at < p.start + p.beats);
-  }, [beat, piece]);
+  }, [beat, piece, score, written]);
   const lines = useMemo(
     () =>
       showStaff
-        ? formLines(piece, {
-            sections: shown ? 'letters' : 'numbers',
+        ? formLines(score, {
+            ...(shown ? { sections: 'letters' as const } : {}),
             phraseLabels: shown ? 'letters' : 'numbers',
             cadences: shown,
             numerals: true,
             marked: now >= 0 ? [now] : [],
           })
         : [],
-    [piece, shown, now, showStaff],
+    [score, shown, now, showStaff],
   );
   const playSpan = (i: number) => {
     const s = first?.spans[i];
     if (s) play(sound, { from: s.start * qs, to: s.end * qs });
   };
   const why = useMemo(() => explain(piece, large), [piece, large]);
-  const label = `${caption ?? `A piece in ${formatKey(k)}`}${shown ? '' : ' (sections numbered)'}`;
+  const label = `${caption ?? `A piece in ${formatKey(k)}`}${shown ? '' : large ? ' (sections numbered)' : ' (phrases numbered)'}`;
   return (
     <figure className={styles.example}>
       <FormTimeline
@@ -149,7 +157,7 @@ export function FormPiece({
             lines={lines}
             barsPerSystem={PHRASE_BARS}
             fitBars
-            label={`The piece as written, a phrase a line${shown ? ', with its cadences' : ''}`}
+            label={`The piece as ${written ? 'written' : 'played'}, a phrase a line${shown ? ', with its cadences' : ''}`}
           />
         </div>
       )}

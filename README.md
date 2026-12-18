@@ -33,7 +33,7 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 ## What to try (milestone 8, part 4)
 
 - **Binary and ternary forms** (_Course_ → Chapter 24): each lesson plays an original piece, repeats included,
-  with the score under the timeline; click a section to hear it alone. "Ternary form" ends with a minuet and trio,
+  with the score under the timeline; click a section to hear it alone. "Ternary form" ends with a compound ternary on a minuet and trio's plan,
   and "Rounded binary or ternary?" puts the two side by side.
 - **Sonata and rondo forms** (_Course_ → Chapter 25): miniature sonatas and rondos to play, and real works (Mozart,
   Park, Beethoven) laid out bar by bar, with their scores a click away on IMSLP.

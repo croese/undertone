@@ -48,7 +48,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   play with a timeline of sections, phrases, keys and cadences, repeats included; click a section to hear it. The
   score shows repeat signs, phrase letters, cadences and numerals, each new key named where it starts.
 - Lessons for chapter 24 (7 lessons): binary and ternary form, sectional and continuous, balanced, rounded and
-  simple binary, the binary principle, ternary and compound ternary (a minuet and trio), and telling rounded
+  simple binary, the binary principle, ternary and compound ternary (a minuet and trio's plan), and telling rounded
   binary from ternary.
 - Lessons for chapter 25 (5 lessons): sonata form (with the sonatina and the monothematic sonata), the four
   structural functions, rondo form (five-part, seven-part and sonata rondo), rondo character, and the forms of a
@@ -65,6 +65,18 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 - Labels can be written above and below notes on a staff, and are read out in the staff's description.
 - A long score wraps onto several lines, each with its clef and key signature.
+
+### Fixed (review of milestone 8d)
+
+- A binary or ternary question no longer gives the form away by its shape: the piece is written out as played,
+  eight numbered phrases, with no sections, repeat signs or "again". So is a lesson's quiz piece.
+- Developments work over the earlier themes, in other keys; a retransition doesn't begin like the refrain.
+- The compound ternary example is no longer called a minuet (minuets are in 3/4; the example is in 4/4), and the
+  lesson says so.
+- Simple binary's last phrase starts with a new idea; leaps are checked where a repeat goes back to its start.
+- Mozart K. 310: the recapitulation's transition, secondary theme (from bar 104) and closing (from bar 129) are
+  shown apart.
+- Slow tests got explicit timeouts.
 
 ### Fixed (review of milestone 8c)
 

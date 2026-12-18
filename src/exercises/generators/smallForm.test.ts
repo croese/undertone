@@ -56,9 +56,41 @@ describe('binary and ternary forms: the drill', () => {
         expect(q.prompt.text).not.toMatch(
           /rounded|balanced|simple|ternary|sectional,|continuous,/i,
         );
-        expect(q.prompt.timeline?.rows.map((r) => r.name)).toEqual(['Sections']);
+        expect(q.prompt.timeline?.rows.map((r) => r.name)).toEqual([
+          q.data.kind === 'type' ? 'Phrases' : 'Sections',
+        ]);
       }
   });
+
+  it('can’t give the form away by the shape of its prompt: every form looks the same until answered (PR 23 review)', () => {
+    const type = gen.parse({ kinds: ['type'], maxKeyAccidentals: 3 });
+    for (const mode of ['read', 'hear'] as const) {
+      const shapes = new Map<string, Set<string>>();
+      for (let seed = 1; seed <= 60; seed++) {
+        const q = gen.generate(createRng(seed), type, mode);
+        const a = gen.solve(q);
+        if (a.kind !== 'choice') throw new Error('not a choice');
+        // Rows, spans (where they start and end, labels and details): no sections, repeats or "again".
+        const shape = JSON.stringify(
+          q.prompt.timeline?.rows.map((r) => [
+            r.name,
+            r.spans.map((x) => [x.start, x.end, x.label, x.detail]),
+          ]),
+        );
+        expect(shape).not.toMatch(/again|repeat|Section/i);
+        const staff = JSON.stringify(q.prompt.staff?.lines ?? []);
+        expect(staff).not.toMatch(/‖|again|Section/);
+        if (mode === 'read') {
+          // What's written over the notes: the phrases numbered in order, the same whatever the form.
+          const labels = staff.match(/"above":"[^"]*"/g)?.join(',') ?? '';
+          shapes.set(shape + labels, (shapes.get(shape + labels) ?? new Set()).add(a.id));
+        } else shapes.set(shape, (shapes.get(shape) ?? new Set()).add(a.id));
+      }
+      // One shape for all of them, and it was every form.
+      expect([...shapes.keys()], mode).toHaveLength(1);
+      expect([...shapes.values()][0]?.size, mode).toBe(SMALL_FORMS.length);
+    }
+  }, 30_000);
 
   it('explains and names the form in full in the feedback, and focuses a confusion', () => {
     const p = gen.parse({ forms: ['roundedBinary', 'ternary'] });

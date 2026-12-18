@@ -165,11 +165,27 @@ describe('playing', () => {
 });
 
 describe('showing', () => {
-  it('numbers sections and repeats until revealed', () => {
+  it('numbers phrases as played (or sections and repeats) until revealed', () => {
     const p = built('rounded-binary');
     const hidden = formTimeline(p, { reveal: false });
-    expect(hidden.rows).toHaveLength(1);
-    expect(hidden.rows[0]?.spans.map((s) => s.label)).toEqual(['1', '1 again', '2', '2 again']);
+    expect(hidden.rows.map((r) => r.name)).toEqual(['Phrases']);
+    expect(hidden.rows[0]?.spans.map((s) => s.label)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+    ]);
+    // Ternary, played: the same eight phrases, so nothing gives the form away (PR 23 review).
+    const ternary = formTimeline(built('ternary'), { reveal: false });
+    expect(ternary.rows[0]?.spans.map((s) => [s.start, s.end])).toEqual(
+      hidden.rows[0]?.spans.map((s) => [s.start, s.end]),
+    );
+    const sections = formTimeline(p, { reveal: false, numbered: 'sections' });
+    expect(sections.rows[0]?.spans.map((s) => s.label)).toEqual(['1', '1 again', '2', '2 again']);
     const shown = formTimeline(p, { reveal: true });
     expect(shown.rows.map((r) => r.name)).toEqual(['Sections', 'Phrases', 'Keys']);
     // Each phrase with its cadence; keys short, as the book writes them, and in full for screen readers.

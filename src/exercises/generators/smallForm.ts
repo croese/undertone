@@ -4,8 +4,10 @@
  * - type:        simple, balanced or rounded binary, or ternary?
  * - continuity:  a binary piece: sectional or continuous (§24.2)?
  * - principle:   a binary piece: does it follow the binary principle (§24.6)?
- * Read: the piece on a staff, sections and phrases numbered, repeat signs and numerals (each new key named where
- * it starts), no cadences. Hear: it plays, repeats included, its sections numbered on a timeline that follows it.
+ * Read: the piece on a staff with numerals (each new key named where it starts), no cadences; hear: it plays,
+ * repeats included, on a timeline that follows it. Asked its type, the piece is written out as played, its phrases
+ * numbered 1–8 (every piece has eight as played, binary or ternary), with no sections or repeat signs, so its
+ * shape gives nothing away. Asked about a binary piece's sections, they're numbered, with repeat signs.
  *
  * Pieces are built from the phrase openings and endings of `content/phrases.ts` (`exercises/forms.ts`) in a random
  * major key: a random choice for the form asked, kept when the engine reads it as that form and it has no
@@ -46,6 +48,7 @@ import {
   formSections,
   formSound,
   formTimeline,
+  playedPiece,
 } from '../forms';
 import { PHRASE_BARS } from '../phrases';
 import { parseWith } from './shared';
@@ -92,8 +95,9 @@ export function randomSmallForm(rng: Rng, form: SmallForm, end: FirstEnd): strin
     const k = pick(rng, ['IV', 'V', 'vi']);
     const a = `${o1}/${half1} ${o2}/${pick(rng, endings('pac'))}`;
     const b = `${oB}@${k}/${pick(rng, endings('hc'))} ${pick(rng, [oB, oC])}@${k}/${close}`;
-    const repeats = randomInt(rng, 2) === 0;
-    return `A${repeats ? '::' : ':'} ${a} | B${repeats ? '::' : ':'} ${b} | A: ${a}`;
+    // Eight phrases as played, as many as a two-reprise binary: A or B repeated, never both (PR 23 review).
+    const repeatA = randomInt(rng, 2) === 0;
+    return `A${repeatA ? '::' : ':'} ${a} | B${repeatA ? ':' : '::'} ${b} | A: ${a}`;
   }
   const end1 =
     end === 'half' ? pick(rng, endings('hc')) : end === 'dominant' ? `${close}@V` : close;
@@ -103,7 +107,8 @@ export function randomSmallForm(rng: Rng, form: SmallForm, end: FirstEnd): strin
       ? `${o1}/${pick(rng, endings('pac'))}`
       : form === 'balancedBinary'
         ? `${oX}/${close}`
-        : `${oX}/${pick(
+        : // A new opening: neither the first phrase's nor the second's (PR 23 review).
+          `${oC}/${pick(
             rng,
             endings('pac').filter((e) => e !== close),
           )}`;
@@ -226,17 +231,26 @@ function question(
         '{key}',
         formatKey(piece.key),
       ),
+      // Asked its type, a piece is written out as played, its phrases numbered: binary and ternary pieces have
+      // the same number of phrases, so neither the sections nor the repeats give the answer away (PR 23 review).
+      // Asked about a binary piece's sections, they're numbered.
       ...(mode === 'read'
         ? {
-            staff: formNotation(piece, {
-              sections: 'numbers',
-              phraseLabels: 'numbers',
-              numerals: true,
-            }),
+            staff:
+              data.kind === 'type'
+                ? formNotation(playedPiece(piece), { phraseLabels: 'numbers', numerals: true })
+                : formNotation(piece, {
+                    sections: 'numbers',
+                    phraseLabels: 'numbers',
+                    numerals: true,
+                  }),
           }
         : {}),
       timed: { notes: formSound(piece) },
-      timeline: formTimeline(piece, { reveal: false }),
+      timeline: formTimeline(piece, {
+        reveal: false,
+        numbered: data.kind === 'type' ? 'phrases' : 'sections',
+      }),
     },
     input: { kind: 'choice', options },
   };

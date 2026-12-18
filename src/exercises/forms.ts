@@ -416,8 +416,10 @@ export function formProblems(piece: FormPieceBuilt): string[] {
         );
     });
   };
-  check(piece.melody, 'melody', MELODY_LOW, MELODY_HIGH);
-  check(piece.bass, 'bass', 36, 64);
+  // As played: a repeat goes back to its section's start, and mustn't leap there either.
+  const played = playedPiece(piece);
+  check(played.melody, 'melody', MELODY_LOW, MELODY_HIGH);
+  check(played.bass, 'bass', 36, 64);
   return problems;
 }
 
@@ -433,6 +435,42 @@ export function playOrder(piece: FormPieceBuilt): { section: number; repeat: boo
         ]
       : [{ section: i, repeat: false }],
   );
+}
+
+/**
+ * The piece as it's played, repeats written out: each section in `playOrder`, none repeated, its phrases (octaves
+ * and bass as built) in a row. A quiz writes a piece this way, so repeat signs and sections don't give its form
+ * away; `formProblems` checks its leaps, where a repeat goes back to the start.
+ */
+export function playedPiece(piece: FormPieceBuilt): FormPieceBuilt {
+  // Each phrase's bass notes, one per chord.
+  const bassOf = new Map<BuiltFormPhrase, MelodyNote[]>();
+  let at = 0;
+  for (const p of piece.phrases) {
+    bassOf.set(p, piece.bass.slice(at, at + p.spans.length));
+    at += p.spans.length;
+  }
+  let beat = 0;
+  const sections = playOrder(piece).map(({ section }): BuiltSection => {
+    const s = piece.sections[section] as BuiltSection;
+    const start = beat;
+    const phrases = s.phrases.map((p) => {
+      const copy = { ...p, start: beat };
+      beat += p.beats;
+      return copy;
+    });
+    return { spec: { ...s.spec, repeated: false }, phrases, start, beats: beat - start };
+  });
+  const order = playOrder(piece).flatMap(({ section }) => piece.sections[section]?.phrases ?? []);
+  const phrases = sections.flatMap((s) => s.phrases);
+  return {
+    key: piece.key,
+    sections,
+    phrases,
+    melody: phrases.flatMap((p) => p.melody),
+    spans: phrases.flatMap((p) => shift(p.spans, p.start * QUARTER)),
+    bass: order.flatMap((p) => bassOf.get(p) ?? []),
+  };
 }
 
 /** The piece as played, repeats included: chords, bass and melody. */
@@ -615,6 +653,11 @@ export interface FormTimelineOptions {
   /** Name the sections (and show phrases, keys and cadences), or just number them. */
   reveal: boolean;
   /**
+   * Unrevealed, a small form's numbers: its phrases in the order they're played (the default: every piece looks
+   * alike, so the number of sections and repeats don't give its form away), or its sections ("1", "1 again").
+   */
+  numbered?: 'phrases' | 'sections';
+  /**
    * A large form: numbered by its large sections (a transition, closing or retransition counted with the section
    * before it); revealed, its sections, letter scheme and keys.
    */
@@ -627,7 +670,12 @@ export interface FormTimelineOptions {
  * phrases with their letters, keys, and cadences. A large form: see `large`.
  */
 export function formTimeline(piece: FormPieceBuilt, opts: FormTimelineOptions): Timeline {
-  const { reveal, large = false, quarterSeconds = FORM_QUARTER_SECONDS } = opts;
+  const {
+    reveal,
+    large = false,
+    numbered = 'phrases',
+    quarterSeconds = FORM_QUARTER_SECONDS,
+  } = opts;
   const played = playedSections(piece);
   const length = played.reduce((a, o) => a + o.s.beats, 0);
   const timeline = (rows: TimelineRow[]): Timeline => ({
@@ -680,6 +728,21 @@ export function formTimeline(piece: FormPieceBuilt, opts: FormTimelineOptions): 
       detail: reveal ? `${label}, ${keyName(piece, k)}` : label,
     };
   });
+  if (!reveal && numbered === 'phrases') {
+    let n = 0;
+    return timeline([
+      {
+        name: 'Phrases',
+        spans: played.flatMap((o) =>
+          o.s.phrases.map((p) => {
+            n++;
+            const start = o.start + (p.start - o.s.start);
+            return { start, end: start + p.beats, label: String(n), detail: `Phrase ${String(n)}` };
+          }),
+        ),
+      },
+    ]);
+  }
   if (!reveal) return timeline([{ name: 'Sections', spans: sectionSpans }]);
   const phraseSpans: TimelineSpan[] = [];
   for (const o of played)

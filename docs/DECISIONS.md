@@ -4,6 +4,30 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M8d review fixes (PR 23)
+
+Asked by the user's review:
+- **A type question's prompt looks the same whatever the form.** Sections, repeat signs and "again" gave ternary
+  (three sections) away from binary (two). Now the piece is written out as played (`playedPiece`): read shows the
+  score with its phrases numbered 1–8 and no sections, repeat signs or cadences; hear shows a timeline of eight
+  numbered phrases. Ternary is written `A:: | B: | A:` (or `A: | B:: | A:`), so it's eight phrases long as played,
+  like every binary type. `FormPiece`'s `quiz` does the same for a small form. Continuity and principle questions
+  keep numbered sections: those are only asked of binary pieces. A test checks the prompt's shape is the same for
+  every form, read and heard. *Alt:* equal blocks with no numbers (less to talk about in feedback).
+- **Developments develop earlier themes.** A random development's phrases open like A's or B's, in vi, ii or IV;
+  so do the lesson pieces' (sonata, monothematic, sonata rondo; each passes in seven keys). A random retransition
+  never opens like the refrain it leads back to.
+- **The minuet and trio is a compound ternary in 4/4.** The phrase library is in 4/4 only, so the example is now
+  "an original compound ternary with a minuet and trio's plan", and the lesson says real minuets are in triple
+  meter (3/4), with a mistake about hearing one in four. *Alt:* a 3/4 phrase library (a larger change, for a
+  later milestone if wanted).
+- **Simple binary's last phrase opens with a new idea**, not phrase 2's opening.
+- **`formProblems` checks leaps as played**: where a repeat goes back to its section's start, too.
+- **K. 310's recapitulation is split**: TR 88–103, S 104–128, C 129–133. OMT 3.8 matches bars 97–103 with 16–22
+  and puts the ESC at bar 129.
+- **Slow generator tests have explicit timeouts** (30 s); the double-period test in `phrase.test.ts` runs 60
+  seeds, not 120.
+
 ## 2026-12-18 · M8d decisions (binary, ternary, sonata and rondo forms: ch. 24 and 25)
 
 Asked and decided by the user (§10b):
@@ -15,8 +39,8 @@ Asked and decided by the user (§10b):
   (outside the content rules).
 - **The ch. 24 drill asks one property at a time.** Of an original piece: its type (simple, balanced or rounded
   binary, or ternary), sectional or continuous, or whether it follows the binary principle. Tiers add types and
-  properties. Read: a staff with sections and phrases numbered, repeat signs and numerals (each new key named where
-  it starts), no cadences; hear: a timeline of numbered sections. *Alt:* the full name at once ("two-reprise
+  properties. Read: a staff with phrases numbered, and numerals (each new key named where it starts), no cadences;
+  hear: a timeline of numbered phrases (sections for continuity and principle; see the review fixes above). *Alt:* the full name at once ("two-reprise
   continuous rounded binary"), as a multi-part answer.
 - **The ch. 25 drill names the large form**, from a plan of sections, themes and keys (read) or from a played
   miniature with its large sections numbered (hear), and asks which key an episode or secondary theme is in (V,
@@ -54,9 +78,8 @@ Made while building (agent):
   run about a minute and a half.
 - **Named works' bar numbers come from Open Music Theory 2e** (3.6, 3.8, 3.9) and, for the Rachmaninoff, from the
   book's figures; each was checked against the page, and the IMSLP links against IMSLP (2026-12-18). Where a source
-  gives no boundary (K. 310's recapitulated secondary theme, where the Pathétique's first episode begins), spans are
-  merged and a note says why. Bars a source leaves unassigned (Rachmaninoff 43–44) are left blank.
-- **The minuet and trio is a six-section piece** (two reprises of the minuet, two of the trio, the minuet again
+  gives no boundary (where the Pathétique's first episode begins), spans are merged and a note says why. Bars a source leaves unassigned (Rachmaninoff 43–44) are left blank.
+- **The compound ternary is a six-section piece** (two reprises of the minuet, two of the trio, the minuet again
   without repeats). The engine's small forms take two or three sections, so its lesson explains it and the
   widget gives no automatic name.
 - **Ch. 24 and 25 get one placement question each** (`ONE_PER_CHAPTER`): each chapter's lessons share one drill.

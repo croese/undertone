@@ -86,17 +86,23 @@ const endings = (c: Cadence) => PHRASE_ENDINGS.filter((e) => e.cadence === c).ma
 
 /** A random miniature in `form`. */
 export function randomLargeForm(rng: Rng, form: LargeForm): string {
-  const [oA = '', oB = '', oC = '', oT = '', oD = ''] = shuffle(rng, OPENINGS);
+  const [oA = '', oB = '', oC = '', oT = ''] = shuffle(rng, OPENINGS);
   const hc = () => pick(rng, endings('hc'));
   const pac = () => pick(rng, endings('pac'));
   const a = `${oA}/${hc()} ${oA}/${pac()}`;
   const bEnd = [hc(), pac()];
   const theme = (o: string, k: KeyDegree, [h, p]: string[]) => `${o}@${k}/${h} ${o}@${k}/${p}`;
   const transition = (k: KeyDegree) => `T=Transition: ${oT}/${hc()}@${k}`;
-  const retransition = (k: KeyDegree) => `R=Retransition: ${pick(rng, OPENINGS)}@${k}/${hc()}@I`;
+  // A retransition leads back to the refrain: it doesn't begin like it (PR 23 review).
+  const retransition = (k: KeyDegree) =>
+    `R=Retransition: ${pick(
+      rng,
+      OPENINGS.filter((o) => o !== oA),
+    )}@${k}/${hc()}@I`;
+  // A development works over earlier themes: the openings of A and B, in other keys (PR 23 review).
   const dev = () => {
     const [d1, d2] = shuffle(rng, ['vi', 'ii', 'IV'] as const);
-    return `Dev=Development: ${oD}@${d1}/${hc()} ${pick(rng, OPENINGS)}@${d2}/${hc()}@I`;
+    return `Dev=Development: ${pick(rng, [oA, oB])}@${d1}/${hc()} ${pick(rng, [oA, oB])}@${d2}/${hc()}@I`;
   };
   if (form === 'sonata' || form === 'sonatina') {
     const exposition = [

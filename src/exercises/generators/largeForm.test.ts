@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { classifyLargeForm, LARGE_FORMS } from '../../engine/form';
 import { C_MAJOR } from '../../engine/key';
 import { createRng } from '../framework/rng';
-import { buildForm, formProblems, largeSections } from '../forms';
+import { buildForm, formProblems, largeSections, parseForm } from '../forms';
+import { FORM_PIECES } from '../../content/forms';
 import { largeFormGenerator, randomLargeForm } from './largeForm';
 
 const gen = largeFormGenerator;
+
+/** Every development phrase opens like a phrase of A or B; no retransition opens like A (PR 23 review). */
+function developsEarlierThemes(text: string): void {
+  const sections = parseForm(text);
+  const openings = (theme: string) =>
+    sections.filter((s) => s.theme === theme).flatMap((s) => s.phrases.map((p) => p.opening));
+  const earlier = new Set([...openings('A'), ...openings('B')]);
+  for (const o of openings('Dev')) expect(earlier, text).toContain(o);
+  const refrain = sections.find((s) => s.theme === 'A')?.phrases[0]?.opening;
+  for (const o of openings('R')) expect(o, text).not.toBe(refrain);
+}
 
 describe('sonata and rondo forms: the drill', () => {
   const all = gen.parse({ kinds: ['form', 'key'], maxKeyAccidentals: 3 });
@@ -34,6 +46,15 @@ describe('sonata and rondo forms: the drill', () => {
       }
       expect(good, form).toBeGreaterThan(3);
     }
+  }, 30_000);
+
+  it('develops earlier themes, and leads back to the refrain without beginning like it (PR 23 review)', () => {
+    const rng = createRng(5);
+    for (const form of LARGE_FORMS)
+      for (let i = 0; i < 30; i++) developsEarlierThemes(randomLargeForm(rng, form));
+    const large = FORM_PIECES.filter((p) => p.text.includes('Dev') || p.text.includes('R='));
+    expect(large.length).toBeGreaterThanOrEqual(3);
+    for (const p of large) developsEarlierThemes(p.text);
   });
 
   it('read: a plan of themes and keys; hear: large sections numbered; never the form’s name', () => {

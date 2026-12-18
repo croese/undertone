@@ -25,14 +25,23 @@ test('lesson: a rounded binary piece, its timeline, score and explanation', asyn
   await example.screenshot({ path: test.info().outputPath('rounded-binary.png') });
 });
 
-test('lesson: a quiz piece numbers its sections until "Show the form"', async ({ page }) => {
+test('lesson: a quiz piece numbers its phrases as played until "Show the form"', async ({
+  page,
+}) => {
   await page.goto('/course/rounded-binary');
+  await page.addStyleTag({ content: HIDE_DOCK });
   const quiz = page.locator('figure').filter({ hasText: 'Does the opening come back' });
-  const sections = quiz.getByRole('list', { name: 'Sections' });
-  await expect(sections).toContainText('1 again');
-  await expect(quiz.getByRole('list', { name: 'Phrases' })).toHaveCount(0);
+  // No sections, repeats or "again" give the form away: eight numbered phrases, written out as played.
+  const phrases = quiz.getByRole('list', { name: 'Phrases' });
+  await expect(phrases.getByRole('listitem')).toHaveCount(8);
+  await expect(phrases).not.toContainText('again');
+  await expect(quiz.getByRole('list', { name: 'Sections' })).toHaveCount(0);
+  await expect(quiz.locator('.vf-stave').first()).toBeVisible();
+  await page.waitForTimeout(1200);
+  await quiz.screenshot({ path: test.info().outputPath('quiz.png') });
   await quiz.getByRole('button', { name: 'Show the form' }).click();
-  await expect(quiz.getByRole('list', { name: 'Phrases' })).toBeVisible();
+  await expect(quiz.getByRole('list', { name: 'Sections' })).toBeVisible();
+  await expect(quiz.getByRole('list', { name: 'Phrases' })).toContainText('a HC');
   await expect(quiz.getByText(/balanced binary\./)).toBeVisible();
 });
 
@@ -45,6 +54,9 @@ test('lesson: a named work as a timeline and table, with its sources', async ({ 
   await expect(
     work.getByRole('row', { name: /Secondary theme 23–44 C major \(III\)/ }),
   ).toBeVisible();
+  // The recapitulation's secondary theme from about bar 104, its closing after the ESC at bar 129.
+  await expect(work.getByRole('row', { name: /Secondary theme 104–128 A minor/ })).toBeVisible();
+  await expect(work.getByRole('row', { name: /Closing 129–133 A minor/ })).toBeVisible();
   await expect(work.getByRole('link', { name: 'IMSLP' })).toHaveAttribute(
     'href',
     /imslp\.org\/wiki\/Piano_Sonata_No\.8/,
@@ -68,6 +80,10 @@ test('drill: binary and ternary forms, read', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('heading', { name: /which form is this piece/ })).toBeVisible();
   await expect(page.locator('.vf-stave').first()).toBeVisible();
+  // Rounded binary or ternary: the same eight numbered phrases either way (PR 23 review).
+  const prompt = page.getByRole('list', { name: 'Phrases' }).first();
+  await expect(prompt.getByRole('listitem')).toHaveCount(8);
+  await expect(page.getByRole('list', { name: 'Sections' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Ternary', exact: true }).click();
   const feedback = page.getByRole('region', { name: 'Feedback' });
   await expect(feedback).toContainText(/In full: .*(rounded binary|ternary)\./);
