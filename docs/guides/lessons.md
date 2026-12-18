@@ -98,7 +98,9 @@ that each section changes something and that a caption counting the changes ("Tw
 original piece from `content/forms.ts` with its timeline (repeats played; click a section to hear it), the score
 for a small form (`staff` to override; it fits its box, `fitBars`) and why it's the form it is; `quiz` hides the
 analysis until "Show the form": a small form is written out as played with its phrases numbered (no sections or
-repeat signs), a large one numbers its large sections. The pieces pass in C, G, F, D, B♭, E♭ and A major (tested).
+repeat signs), a large one numbers its large sections. `numbered="sections"` numbers a small form's sections, as
+written with repeat signs, for a quiz about its halves once the lesson has said it's binary or ternary; a quiz
+numbered by phrases mustn't mention sections in its caption (`lessonForms.test.ts` checks). The pieces pass in C, G, F, D, B♭, E♭ and A major (tested).
 `<WorkTimeline work="mozart-k310-i" />` draws a named work's sections, themes and keys bar by bar, with a table,
 the source of the bar numbers and an IMSLP link; it has no sound. `lessonForms.test.ts` checks every `FormPiece`
 builds without problems in its key and every `WorkTimeline`'s spans are in order.

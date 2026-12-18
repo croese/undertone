@@ -28,9 +28,9 @@ test('lesson: a rounded binary piece, its timeline, score and explanation', asyn
 test('lesson: a quiz piece numbers its phrases as played until "Show the form"', async ({
   page,
 }) => {
-  await page.goto('/course/rounded-binary');
+  await page.goto('/course/rounded-binary-or-ternary');
   await page.addStyleTag({ content: HIDE_DOCK });
-  const quiz = page.locator('figure').filter({ hasText: 'Does the opening come back' });
+  const quiz = page.locator('figure').filter({ hasText: 'Rounded binary or ternary?' });
   // No sections, repeats or "again" give the form away: eight numbered phrases, written out as played.
   const phrases = quiz.getByRole('list', { name: 'Phrases' });
   await expect(phrases.getByRole('listitem')).toHaveCount(8);
@@ -41,8 +41,33 @@ test('lesson: a quiz piece numbers its phrases as played until "Show the form"',
   await quiz.screenshot({ path: test.info().outputPath('quiz.png') });
   await quiz.getByRole('button', { name: 'Show the form' }).click();
   await expect(quiz.getByRole('list', { name: 'Sections' })).toBeVisible();
-  await expect(quiz.getByRole('list', { name: 'Phrases' })).toContainText('a HC');
-  await expect(quiz.getByText(/balanced binary\./)).toBeVisible();
+  await expect(quiz.getByRole('list', { name: 'Phrases' })).toContainText('a′ PAC');
+  await expect(quiz.getByText(/rounded binary\./)).toBeVisible();
+});
+
+test('lesson: a quiz about a binary piece’s halves numbers its sections (PR 23 follow-up)', async ({
+  page,
+}) => {
+  await page.goto('/course/sectional-and-continuous');
+  const quiz = page.locator('figure').filter({ hasText: 'Listen to section 1' });
+  // The caption's "section 1" is on the timeline and the score, with its repeat.
+  await expect(quiz.getByRole('list', { name: 'Sections' })).toContainText('1 again');
+  await expect(quiz.getByRole('list', { name: 'Phrases' })).toHaveCount(0);
+  await expect(quiz.getByRole('button', { name: 'Show the form' })).toBeVisible();
+});
+
+test('lesson: the first binary piece shows what its text describes (PR 23 follow-up)', async ({
+  page,
+}) => {
+  await page.goto('/course/binary-and-ternary');
+  const first = page.locator('figure').filter({ hasText: 'each half is played twice' });
+  // Sections, phrases, keys and cadences at once, not a quiz.
+  await expect(
+    first.getByRole('list', { name: 'Sections' }).getByLabel(/A \(repeat\)/),
+  ).toHaveCount(1);
+  await expect(first.getByRole('list', { name: 'Phrases' })).toContainText('PAC');
+  await expect(first.getByRole('list', { name: 'Keys' })).toBeVisible();
+  await expect(first.getByRole('button', { name: 'Show the form' })).toHaveCount(0);
 });
 
 test('lesson: a named work as a timeline and table, with its sources', async ({ page }) => {

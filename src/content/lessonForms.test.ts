@@ -3,7 +3,8 @@
  * The forms in the ch. 12–13 lessons (M8b): every `PhraseDiagram` builds, keeps the drill's part-writing rules
  * (`pieceProblems`), and, with two phrases or more, makes one of the book's forms; every `PopSketch` builds in its
  * key and is the form it shows. The ch. 24–25 lessons (M8d): every `FormPiece` names a piece that builds without
- * problems in its key, and every `WorkTimeline` a named work whose spans fit their rows.
+ * problems in its key (and a quiz's caption talks only about what it shows), and every `WorkTimeline` a named work
+ * whose spans fit their rows.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -73,6 +74,22 @@ describe('lesson forms', () => {
     expect(formProblems(buildForm(data.text, keyOf(attr(tag, 'keyName') ?? 'C major')))).toEqual(
       [],
     );
+  });
+
+  // A small form's quiz numbers its phrases as played unless numbered="sections"; its caption mustn't talk about
+  // sections it doesn't show (PR 23 follow-up). `numbered` only goes on a small form's quiz.
+  it.each(pieces.map((d) => [d.lesson, d.tag]))('the caption fits what %s shows: %s', (_, tag) => {
+    const large = !!formPiece(attr(tag, 'piece') ?? '')?.large;
+    const quiz = /\bquiz\b/.test(tag);
+    const numbered = attr(tag, 'numbered');
+    if (numbered !== undefined) {
+      expect(numbered).toMatch(/^(phrases|sections)$/);
+      expect(quiz && !large, 'numbered is for a small form’s quiz').toBe(true);
+    }
+    if (quiz && !large && numbered !== 'sections')
+      expect(attr(tag, 'caption') ?? '').not.toMatch(
+        /\bsection|repeat sign|cadences? (?:is|are) shown/i,
+      );
   });
 
   it.each(works.map((d) => [d.lesson, d.tag]))('%s: %s', (_, tag) => {

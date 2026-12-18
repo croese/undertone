@@ -77,6 +77,9 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Mozart K. 310: the recapitulation's transition, secondary theme (from bar 104) and closing (from bar 129) are
   shown apart.
 - Slow tests got explicit timeouts.
+- Chapter 24's quizzes about a piece's halves number its sections again, so "Listen to section 1" points at
+  something; the first piece in "Binary and ternary forms" shows its sections, keys and cadences, as its text
+  describes.
 
 ### Fixed (review of milestone 8c)
 

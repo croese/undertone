@@ -5,10 +5,13 @@
  * written, with repeat signs, phrase letters, cadences and numerals (each new key named where it starts), the
  * phrase sounding now highlighted. Under it, why it's the form it is. `quiz` hides the analysis until "Show the
  * form": a small form's phrases are numbered in the order they're played and its score written out, with no
- * sections or repeat signs; a large form's large sections are numbered.
+ * sections or repeat signs; a large form's large sections are numbered. `numbered="sections"` numbers a small form's
+ * sections instead, as written with its repeat signs: for a quiz about its halves, when the lesson has already said
+ * whether it's binary or ternary.
  *
  * <FormPiece piece="rounded-binary" keyName="F major" />
  * <FormPiece piece="sonata" quiz />
+ * <FormPiece piece="simple-binary" quiz numbered="sections" caption="Listen to section 1. Could the piece end there?" />
  */
 import { useMemo, useState } from 'react';
 import { formPiece } from '../../../content/forms';
@@ -41,8 +44,10 @@ export interface FormPieceProps {
   keyName?: string;
   /** Show the score (default: for a small form, not for a large one). */
   staff?: boolean;
-  /** Number the sections and hide the analysis until asked. */
+  /** Hide the analysis until asked, numbering a small form's phrases as played (or its sections; see `numbered`). */
   quiz?: boolean;
+  /** For a small form's quiz: number its phrases as played (default) or its sections, as written. */
+  numbered?: 'phrases' | 'sections';
   caption?: string;
 }
 
@@ -61,6 +66,7 @@ export function FormPiece({
   keyName = 'C major',
   staff,
   quiz = false,
+  numbered = 'phrases',
   caption,
 }: FormPieceProps) {
   const data = formPiece(id);
@@ -71,8 +77,8 @@ export function FormPiece({
   const piece = useMemo(() => buildForm(data.text, k), [data.text, k]);
   const qs = large ? LARGE_QUARTER_SECONDS : FORM_QUARTER_SECONDS;
   const timeline = useMemo(
-    () => formTimeline(piece, { reveal: shown, large, quarterSeconds: qs }),
-    [piece, shown, large, qs],
+    () => formTimeline(piece, { reveal: shown, large, quarterSeconds: qs, numbered }),
+    [piece, shown, large, qs, numbered],
   );
   const sound = useMemo(() => formSound(piece, qs), [piece, qs]);
   const { play, stop, origin, until } = usePlayback();
@@ -83,7 +89,7 @@ export function FormPiece({
 
   // Before "Show the form", the score is written out as played, its phrases numbered, with no sections or repeat
   // signs, so its shape doesn't give the form away (PR 23 review); then as written.
-  const written = shown || large;
+  const written = shown || large || numbered === 'sections';
   const score = useMemo(() => (written ? piece : playedPiece(piece)), [written, piece]);
   // The phrase sounding now (as written, a repeat sounds its section's phrases again; as played, in order).
   const now = useMemo(() => {
@@ -99,21 +105,25 @@ export function FormPiece({
     () =>
       showStaff
         ? formLines(score, {
-            ...(shown ? { sections: 'letters' as const } : {}),
+            ...(shown
+              ? { sections: 'letters' as const }
+              : numbered === 'sections'
+                ? { sections: 'numbers' as const }
+                : {}),
             phraseLabels: shown ? 'letters' : 'numbers',
             cadences: shown,
             numerals: true,
             marked: now >= 0 ? [now] : [],
           })
         : [],
-    [score, shown, now, showStaff],
+    [score, shown, now, showStaff, numbered],
   );
   const playSpan = (i: number) => {
     const s = first?.spans[i];
     if (s) play(sound, { from: s.start * qs, to: s.end * qs });
   };
   const why = useMemo(() => explain(piece, large), [piece, large]);
-  const label = `${caption ?? `A piece in ${formatKey(k)}`}${shown ? '' : large ? ' (sections numbered)' : ' (phrases numbered)'}`;
+  const label = `${caption ?? `A piece in ${formatKey(k)}`}${shown ? '' : large || numbered === 'sections' ? ' (sections numbered)' : ' (phrases numbered)'}`;
   return (
     <figure className={styles.example}>
       <FormTimeline

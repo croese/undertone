@@ -399,7 +399,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   tune on a timeline, click one to hear it, a table of the elements with each change marked; `quiz`).
 - *Built (M8d):* lesson widgets `FormPiece` (an original piece from `content/forms.ts`: its timeline, repeats played,
   sections clickable; for a small form the score with the phrase sounding marked; the form explained; `quiz`
-  numbers a small form's phrases as played, or a large form's sections, until "Show the form") and `WorkTimeline` (a named work's sections, themes and keys as a
+  numbers a small form's phrases as played, or its sections with `numbered="sections"`, or a large form's sections,
+  until "Show the form") and `WorkTimeline` (a named work's sections, themes and keys as a
   timeline a beat a bar and as a table, with its source and IMSLP links; no sound). `Staff`'s `fitBars` keeps a
   piece's score inside its box.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill

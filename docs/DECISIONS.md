@@ -27,6 +27,12 @@ Asked by the user's review:
   and puts the ESC at bar 129.
 - **Slow generator tests have explicit timeouts** (30 s); the double-period test in `phrase.test.ts` runs 60
   seeds, not 120.
+- **A ch. 24 quiz about a piece's halves numbers its sections** (`FormPiece numbered="sections"`, as written with
+  repeat signs), as the continuity drill does: the lesson has already said the piece is binary or ternary, and
+  the questions ("Listen to section 1", "the second half", "the middle") need sections to point at. Only "Rounded
+  binary or ternary?" asks the form, so only it numbers phrases. The first piece in 24.1 isn't a quiz: its text
+  describes sections, keys and cadences. A test keeps phrase-numbered quiz captions free of "section".
+  *Alt:* reword every caption to phrase numbers (awkward with repeats written out).
 
 ## 2026-12-18 · M8d decisions (binary, ternary, sonata and rondo forms: ch. 24 and 25)
 
