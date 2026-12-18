@@ -79,11 +79,11 @@ export function playbackRoute(
     builtIn: !toMidi || output === 'both',
     sink: toMidi
       ? {
-          noteOn: (m, v) => {
-            midi.sendNote(m, v, channel);
+          noteOn: (m, v, ch) => {
+            midi.sendNote(m, v, ch ?? channel);
           },
-          noteOff: (m) => {
-            midi.sendNote(m, 0, channel);
+          noteOff: (m, ch) => {
+            midi.sendNote(m, 0, ch ?? channel);
           },
         }
       : null,

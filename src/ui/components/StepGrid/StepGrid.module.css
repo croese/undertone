@@ -1,0 +1,60 @@
+.wrap {
+  overflow-x: auto;
+  margin: var(--space-3) 0;
+}
+
+.grid {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: var(--text-sm);
+}
+
+.name {
+  padding-right: var(--space-2);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.count {
+  min-width: 1.1rem;
+  font-weight: 400;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.count.beat {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.cell {
+  width: 1.1rem;
+  height: 1.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-surface);
+}
+
+.cell.beat {
+  border-left-color: var(--color-text-muted);
+}
+
+.next tr:first-child > * {
+  padding-top: var(--space-2);
+}
+
+.on {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.now {
+  outline: 2px solid var(--color-text);
+  outline-offset: -1px;
+}
+
+.on.now {
+  background: var(--color-text);
+}

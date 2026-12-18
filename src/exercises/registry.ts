@@ -25,6 +25,8 @@ import { motiveGenerator } from './generators/motive';
 import { nctGenerator } from './generators/nct';
 import { phraseGenerator } from './generators/phrase';
 import { popFormGenerator } from './generators/popForm';
+import { textureGenerator } from './generators/texture';
+import { contrastGenerator } from './generators/contrast';
 import { functionGenerator } from './generators/harmonicFunction';
 import { progressionGenerator } from './generators/progression';
 import { romanGenerator } from './generators/roman';
@@ -68,5 +70,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     motiveGenerator,
     phraseGenerator,
     popFormGenerator,
+    textureGenerator,
+    contrastGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

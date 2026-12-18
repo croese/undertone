@@ -336,6 +336,21 @@ and chorus share their chords, **contrasting** when not. `explainPopForm` gives 
 quick change (`hasQuickChange`) and turnaround (`hasTurnaround`) and which choruses have them. `aCadence` in
 `phrase.ts` gives a cadence's name with its article ("an imperfect authentic cadence", "an HC").
 
+### Accompaniment patterns ([`texture.ts`](../../src/engine/texture.ts), M8c)
+Book ch. 14. A pattern (`ACCOMPANIMENTS[id]`) is a cycle of 16 or 32 sixteenth steps in 4/4 and its parts. A part
+has a role, `chord`, `bass`, `broken` (one line through the chord, in the order `order` gives: Alberti 0 2 1 2) or
+a drum (`kick`, `snare`, `stick`, `hat`, `clave`, each with its General MIDI note in `DRUM_NOTES`), and its
+`onsets`. A note lasts until the part's next onset unless `length` says less (`partLengths`); `play` is how long
+it sounds, when a chord is written as a quarter but played detached. `stepValues(start, length)` writes a length as
+tied notes that start where the usual notation allows (a quarter on a beat, a half on beat 1 or 3, never across a
+bar line): the "1 (2) &" rhythm's second chord is an eighth tied to a half. The son clave is `[0, 6, 12, 20, 24]`
+over two bars (3–2). `StepGrid` is the grid the UI draws: a row a part, its onsets.
+
+### Stem direction ([`notation.ts`](../../src/engine/notation.ts), M8c)
+`stemDirection(positions)`: the note farthest from the middle line decides, down when it's above (or on the line),
+up when below; equally far above and below goes down (Gould). One note, a chord or a beamed group: pass all their
+staff positions.
+
 ### Invention expositions and fugal answers ([`fugue.ts`](../../src/engine/fugue.ts), M7d)
 Melodies come from `melody.ts`.
 

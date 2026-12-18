@@ -176,6 +176,12 @@ bars, each with its clef and key signature again, its own bracket, and the part 
 over the next); the phrase drill writes four bars a line, one phrase each. A label over a note inside the stave
 (a cadence over a whole note) is lifted clear of the top line once the bar is formatted; over a stem going up,
 VexFlow already places it above the stem.
+Since M8c stems on a part staff go by where the notes sit (`stemDirection`): down on or above the middle line, up
+below it; a chord by its note farthest from the middle; a beamed group all one way, from the note farthest from
+the middle in the whole group (set on each note before `new Beam`). A staff-line note may be a chord: `also` lists
+the other pitches (keys sorted low to high, an accidental per key); `describeStaff` reads "chord C4 E4 G4".
+[`StepGrid`](../../src/ui/components/StepGrid/StepGrid.tsx) draws a pattern's rhythm next to the staff: a row a
+part, a cell a sixteenth, a block of rows a bar, the step sounding outlined.
 [`CounterpointEntry`](../../src/ui/components/Counterpoint/CounterpointEntry.tsx) writes a counterpoint with the
 pure reducer [`cpModel.ts`](../../src/ui/components/Counterpoint/cpModel.ts): one pitch per slot; a letter or a
 played key writes the next note (the selected slot while it's empty, else the one after it), a click on the

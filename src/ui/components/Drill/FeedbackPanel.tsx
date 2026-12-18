@@ -8,6 +8,7 @@ import type { CheckResult } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { StepGrid } from '../StepGrid/StepGrid';
 import { FormTimeline } from '../Timeline/FormTimeline';
 import { usePlayhead } from '../Timeline/usePlayback';
 import { TapTimeline } from '../Tap/TapTimeline';
@@ -73,6 +74,9 @@ export function FeedbackPanel({
       </p>
       <p className={styles.message}>{feedback.message}</p>
       {feedback.taps && <TapTimeline taps={feedback.taps} />}
+      {feedback.grid && (
+        <StepGrid grid={feedback.grid} beat={beat} label="The pattern, step by step" />
+      )}
       {feedback.timeline && (
         <FormTimeline timeline={feedback.timeline} beat={beat} label="The analysis" />
       )}

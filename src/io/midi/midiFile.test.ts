@@ -44,6 +44,22 @@ describe('writeMidiFile', () => {
     expect(file.endTick).toBe(3 * PPQ);
   });
 
+  it('puts a note on its own channel when it has one (M8c: drums on 10)', () => {
+    const file = readMidiFile(
+      writeMidiFile(
+        [
+          { midi: 60, start: 0, duration: 0.5 },
+          { midi: 36, start: 0, duration: 0.1, channel: 10 },
+        ],
+        { channel: 3 },
+      ),
+    );
+    expect(file.notes.map((n) => [n.midi, n.channel])).toEqual([
+      [60, 3],
+      [36, 10],
+    ]);
+  });
+
   it('writes chords as notes that start and end together', () => {
     const file = readMidiFile(writeMidiFile(stepsToNotes([[60, 64, 67]], 2)));
     expect(file.notes.map((n) => [n.midi, n.startTick, n.endTick])).toEqual([

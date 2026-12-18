@@ -73,7 +73,7 @@ function describeLines(model: Pick<StaffModel, 'keySignature' | 'lines'>): strin
       const what = n.rest
         ? `${value} rest`
         : n.pitch
-          ? `${formatPitch(n.pitch)}${n.duration === 'w' && !n.dots ? '' : ` ${value}`}`
+          ? `${n.also?.length ? `chord ${[n.pitch, ...n.also].map(formatPitch).join(' ')}` : formatPitch(n.pitch)}${n.duration === 'w' && !n.dots ? '' : ` ${value}`}`
           : 'the next note goes here';
       const mark = n.mark && !n.cursor ? ` (${MARK_WORDS[n.mark]})` : '';
       const labels = [n.above, n.below].filter(Boolean).join(', ');

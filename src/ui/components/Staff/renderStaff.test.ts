@@ -156,3 +156,100 @@ describe('renderStaff: parts on their own staves (M7c)', () => {
     expect(container.querySelectorAll('.vf-beam')).toHaveLength(2);
   });
 });
+
+describe('renderStaff: stems on a part staff go by where the notes sit (M8c)', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+
+  let lastContainer = document.createElement('div');
+  const down = (path: Element) => {
+    const [, y1 = 0, , y2 = 0] =
+      (path.getAttribute('d') ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
+    return y2 > y1;
+  };
+  /** Each beam's stems, by direction (true: down). */
+  const beams = () =>
+    [...lastContainer.querySelectorAll('.vf-beam')].map((g) =>
+      [...g.querySelectorAll('.vf-stem path')].map(down),
+    );
+
+  /** Each stem's direction, in drawing order: true when it points down. */
+  function stemsDown(
+    notes: { pitch: string | string[]; duration: 'q' | '8' | '16' | 'h' }[],
+    clef: 'treble' | 'bass' = 'treble',
+  ) {
+    const container = document.createElement('div');
+    renderStaff(
+      container,
+      {
+        clef,
+        columns: [],
+        width: 600,
+        lines: [
+          {
+            clef,
+            name: 'Part',
+            notes: notes.map(({ pitch, duration }) => {
+              const [first, ...rest] = (Array.isArray(pitch) ? pitch : [pitch]).map(parsePitch);
+              return { pitch: first ?? null, duration, ...(rest.length ? { also: rest } : {}) };
+            }),
+          },
+        ],
+      },
+      colours,
+    );
+    lastContainer = container;
+    return [...container.querySelectorAll('.vf-stem path')].map((path) => {
+      const [, y1 = 0, , y2 = 0] =
+        (path.getAttribute('d') ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
+      return y2 > y1;
+    });
+  }
+
+  it('turns a note on or above the middle line down, and one below it up', () => {
+    expect(
+      stemsDown([
+        { pitch: 'C5', duration: 'q' },
+        { pitch: 'B4', duration: 'q' },
+        { pitch: 'A4', duration: 'q' },
+        { pitch: 'E4', duration: 'q' },
+      ]),
+    ).toEqual([true, true, false, false]);
+    expect(
+      stemsDown(
+        [
+          { pitch: 'E3', duration: 'h' },
+          { pitch: 'G2', duration: 'h' },
+        ],
+        'bass',
+      ),
+    ).toEqual([true, false]);
+  });
+
+  it('gives a beamed group one direction, from the note farthest from the middle line', () => {
+    // Beamed by the beat. A4 G5 A4 A4: G5 is farthest (above), so all four down; E4 C5 E4 C5: E4 is farthest
+    // (below), all up.
+    stemsDown(
+      ['A4', 'G5', 'A4', 'A4', 'E4', 'C5', 'E4', 'C5'].map((pitch) => ({
+        pitch,
+        duration: '16' as const,
+      })),
+    );
+    expect(beams()).toEqual([
+      [true, true, true, true],
+      [false, false, false, false],
+    ]);
+  });
+
+  it('draws a chord on one stem, its direction from the outer notes', () => {
+    // C4 E4 G4: all below the middle line, up. G4 C5 E5: E5 is 3 above, G4 2 below, down.
+    expect(
+      stemsDown([
+        { pitch: ['C4', 'E4', 'G4'], duration: 'h' },
+        { pitch: ['G4', 'C5', 'E5'], duration: 'h' },
+      ]),
+    ).toEqual([false, true]);
+  });
+});

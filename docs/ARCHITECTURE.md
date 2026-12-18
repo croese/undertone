@@ -114,10 +114,11 @@ Guide: [guides/engine.md](guides/engine.md).
 | `timeline.ts` | The annotated playback engine's model (M8b): a piece as rows of labelled spans in beats (sections, phrases, cadences, chords), `beatAt` (elapsed seconds → the beat sounding), `spanAt`, `barOf`/`barsText`, `sequence` (spans end to end), `sliceTimeline`. Times in beats, so a timeline doesn't depend on tempo. |
 | `phrase.ts` | Phrases in combination (M8b, book ch. 13): `cadenceAt` (PAC, IAC, HC, PC, DC from the last two chords and the melody's last note) and `explainCadence`, `conclusiveness`, `phraseLetters` (a, a′, b by opening and cadence), `classifyPhrases` (the book's §13.8 table: parallel or contrasting period, repeated phrase, phrase group or chain, asymmetrical, double or repeated period) and `explainForm`. |
 | `popForm.ts` | Form in popular music (M8b, book ch. 12): sections as bars of Roman numerals, `isTwelveBarBlues` (with the quick change and a turnaround), `isClosed` and `explainOpenClosed`, `chordLetters`, `classifyPopForm` (simple or contrasting verse–chorus, AABA, ABAC, 12-bar blues) and `explainPopForm`. |
+| `texture.ts` | Accompaniment patterns (M8c, book ch. 14): each pattern as data in sixteenth steps over one or two bars (`ACCOMPANIMENTS`: chorale, arpeggios, Alberti bass, block-chord rhythms, afterbeats and offbeats, 3+3+2, the son clave, the reggaeton beat, longer groupings), a part's role (chords, bass, broken chord, or a drum with its General MIDI note), onsets, written and sounding length; `partLengths`, `stepValues` (a length as tied notes the usual notation allows), `StepGrid`. |
 | `motive.ts` | Melodic alteration (M8a, book ch. 11.2): transposition along the scale, inversion (tonal or real, about the first note), retrograde (rhythm too), augmentation, diminution, and the inexact ones (a changed interval or rhythm, ornamentation, extension); `exactReadings` (every exact alteration that turns one melody into another). |
 | `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed). Melodies come from `melody.ts`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
-| `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
+| `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split; `stemDirection` (M8c: by the note farthest from the middle line). |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
 | `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
 | `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
@@ -155,7 +156,8 @@ Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/f
   minor thirds). `unlock()` must run in a user gesture; `installUnlockOnFirstGesture` does it on the first
   pointer/key press (and keeps listening until audio has started). `preload()` imports Tone.js after the first
   render and starts loading the samples, so `unlock()` can call `Tone.start()` synchronously inside the gesture
-  and the first note is piano. Notes that can't play yet (audio locked or samples loading) are queued and start
+  and the first note is piano. Since M8c it also builds a drum kit from Tone.js synths (`drums.ts`: kick, snare,
+  side stick, hi-hat, clave) and a synth lead, for timed notes whose `voice` is `drums` or `lead`. Notes that can't play yet (audio locked or samples loading) are queued and start
   once possible, if still held; the synth is used only if samples fail or take over 1 s after audio starts. Never rejects: status becomes `unavailable` and a later
   call retries. MIDI input isn't a user gesture: a MIDI note while audio is locked sets `inputStore.soundBlocked`
   and the dock shows a "click anywhere to turn on sound" prompt.
@@ -246,6 +248,10 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/nct.ts` | Non-chord tones in a melody (M8a, ch. 10): name the marked note of a generated melody over chords (read; NCT or chord tone), name the one NCT by ear (hear: passing, neighbour, appoggiatura, anticipation, pedal, suspension), or write a given NCT into a gap (write: one note, graded by `readMelody`). |
 | `phrases.ts` | Pieces of phrases (M8b): `buildPiece` (openings and endings from `content/phrases.ts` in a key, optionally elided), `pieceProblems` (part-writing faults within a phrase, a cadence that doesn't read as meant, range, leaps), `pieceSound`, `pieceLines` (a phrase a system, letters, cadences, numerals), `pieceTimeline`. Shared by the phrase drill and `PhraseDiagram`. |
 | `popSketch.ts` | Pop-form sketches (M8b): `buildSketch` (sections from `content/popSections.ts` in a key, blues variants), `sketchSound` (comping pattern, root bass, melody; one section or all), `sketchTimeline` (sections, chords bar by bar), `sectionLine` (a lead-sheet staff), `SKETCHES` per form. Shared by the pop-form drill and `PopSketch`. |
+| `textures.ts` | Accompaniments over a progression (M8c): `chordSpans`, `realize` (a pattern's parts as notes over the chords, voiced close or open, chorale tops, anticipations), `partsSound` (velocity, hold, register shift, voice), `partsLines` (a staff a part, numerals under the lowest), `patternGrid`, `chordTimeline`, `textureExample`. Shared by the texture drill and `PatternPlayer`. |
+| `contrast.ts` | Contrast between sections (M8c): the elements and their values (`ELEMENTS`, `SectionSettings`), `contrastTune` (four bars of an M8b original), `minorBars`/`minorMelody`, `sectionSound` (melody, chords, bass by the settings), `contrastPlayback` (sections in a row, with a timeline), `changedElements`, `parseSettings`/`parseSections` (lesson text). Shared by the contrast drill and `ContrastExample`. |
+| `generators/texture.ts` | Accompaniment patterns (M8c, ch. 14): name the pattern from the staff and step grid (read) or by ear (hear). |
+| `generators/contrast.ts` | Contrast between sections (M8c, ch. 15): two sections of a tune play, the second with one element changed; name it (hear). The feedback says what changed and what stayed. |
 | `generators/phrase.ts` | Phrases in combination (M8b, ch. 13): name what two to four generated phrases make, by eye (a phrase a row, numerals under the bass) or by ear (a timeline of numbered phrases); or which cadence ends one phrase. |
 | `generators/popForm.ts` | Form in popular music (M8b, ch. 12): name a sketch's form from its numbered sections and chord chart, or by ear; simple or contrasting verse–chorus; whether a section is open or closed. |
 | `generators/motive.ts` | Melodic alteration (M8a, ch. 11): how a later version of a motive is altered, by eye or by ear; or write an exact alteration (a `melody` answer, at any octave). |
@@ -381,6 +387,12 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   (phrases a row on the staff, letters, cadences and numerals, the timeline below, click a phrase to hear it;
   `elide`, `quiz`) and `PopSketch` (a song sketch's timeline and chord chart, a section's melody as a lead sheet,
   open or closed, the form explained; click a section to hear it).
+- *Built (M8c):* stems on a part staff go by where the notes sit (single notes, chords and beamed groups), and a
+  staff-line note may be a chord (`also`). `StepGrid` (a row a part, a cell a sixteenth, a block of rows a bar; the
+  step sounding marked as it plays) on texture prompts and feedback (`prompt.grid`, `feedback.grid`). Lesson
+  widgets `PatternPlayer` (a pattern on the staff and grid with its chords' timeline; with `patterns`, the player:
+  choose the pattern and progression, change the tempo, mute parts; `quiz`) and `ContrastExample` (sections of a
+  tune on a timeline, click one to hear it, a table of the elements with each change marked; `quiz`).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -448,6 +460,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   an ending's cadence).
 - `popSections.ts` (M8b) — original pop-song sections in C major, in sets (a song's verse, pre-chorus, chorus and
   bridge; a tune's A, B and C; a blues): chords a bar, melody, comping pattern.
+- `textureProgressions.ts` (M8c) — common four-bar progressions for the accompaniment patterns (Roman numerals).
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
@@ -569,5 +582,6 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | built |
 | Analysis & form part 1: non-chord tones in a melody, motives and phrases (ch. 10–11) (M8a) | built |
 | Analysis & form part 2: phrases in combination, pop forms, the annotated playback engine (ch. 12–13) (M8b) | built |
-| Analysis & form parts 3–4 (ch. 14–15, 24–25) (M8c–M8d) | planned |
+| Analysis & form part 3: accompaniment textures, the clave and pattern player, contrast between sections (ch. 14–15) (M8c) | built |
+| Analysis & form part 4 (ch. 24–25) (M8d) | planned |
 | Jazz & post-tonal (M9) | planned |

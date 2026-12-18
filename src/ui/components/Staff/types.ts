@@ -63,6 +63,8 @@ export interface StaffRhythm {
  */
 export interface LineNote {
   pitch: Pitch | null;
+  /** More notes struck with `pitch`, making a chord on one stem (M8c: block-chord accompaniments). */
+  also?: readonly Pitch[];
   duration: 'w' | 'h' | 'q' | '8' | '16';
   /** A dotted note (M7d). */
   dots?: 1;

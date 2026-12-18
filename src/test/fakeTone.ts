@@ -40,6 +40,35 @@ export function fakeTone(opts: { samplerFails?: boolean } = {}) {
         times.push(time);
       }
     },
+    // The drum kit (M8c): each hit recorded as "drum:<kind>".
+    MembraneSynth: class {
+      toDestination() {
+        return this;
+      }
+      triggerAttackRelease(_note: unknown, _duration: number, time?: number) {
+        calls.push('drum:kick');
+        times.push(time);
+      }
+    },
+    NoiseSynth: class {
+      constructor(private o: { noise?: { type?: string } } = {}) {}
+      toDestination() {
+        return this;
+      }
+      triggerAttackRelease(_duration: number, time?: number) {
+        calls.push(`drum:${this.o.noise?.type === 'pink' ? 'stick' : 'snare'}`);
+        times.push(time);
+      }
+    },
+    MetalSynth: class {
+      toDestination() {
+        return this;
+      }
+      triggerAttackRelease(_note: unknown, _duration: number, time?: number) {
+        calls.push('drum:hat');
+        times.push(time);
+      }
+    },
     PolySynth: class extends Voice {
       constructor() {
         super('synth');

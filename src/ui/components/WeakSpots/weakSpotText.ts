@@ -40,6 +40,8 @@ const TOPICS: Record<string, string> = {
   phraseCadence: 'Cadences in a melody',
   popForm: 'Forms in popular music',
   openClosed: 'Open and closed sections',
+  texture: 'Accompaniment patterns',
+  contrast: 'Contrast between sections',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

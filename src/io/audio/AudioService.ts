@@ -22,6 +22,7 @@
  * is ready are queued and start as soon as it is, if still held.
  */
 
+import { createDrumKit, type DrumKit } from './drums';
 import { schedule, type TimedEvent } from './scheduler';
 
 export type AudioStatus = 'locked' | 'loading' | 'sampler' | 'synth-fallback' | 'unavailable';
@@ -34,6 +35,12 @@ export interface TimedNote {
   start: number;
   length: number;
   velocity?: number;
+  /**
+   * M8c: `drums` plays General MIDI drum notes on the built-in kit (`drums.ts`) and on MIDI out's channel 10;
+   * `lead` plays on a synth with a timbre unlike the piano's, always built in (like clicks): a MIDI output on one
+   * channel couldn't tell it from the piano.
+   */
+  voice?: 'piano' | 'drums' | 'lead';
 }
 
 /** A metronome click: the first beat of a bar is accented, divisions are quieter. */
@@ -76,9 +83,13 @@ type StatusListener = (status: AudioStatus) => void;
 
 /** Somewhere else to send playback, e.g. a MIDI output. */
 export interface NoteSink {
-  noteOn(midi: number, velocity: number): void;
-  noteOff(midi: number): void;
+  /** `channel` 1–16 when a note must go on a channel of its own (drums: 10); otherwise the sink's. */
+  noteOn(midi: number, velocity: number, channel?: number): void;
+  noteOff(midi: number, channel?: number): void;
 }
+
+/** General MIDI's drum channel. */
+export const DRUM_CHANNEL = 10;
 
 export interface PlaybackRoute {
   builtIn: boolean;
@@ -100,6 +111,8 @@ export class AudioService {
   private sampler: Voice | null = null;
   private synth: Voice | null = null;
   private clickVoice: ClickVoice | null = null;
+  private drumKit: DrumKit | null = null;
+  private lead: Voice | null = null;
   private samplesLoaded = false;
   private samplesFailed = false;
   /** Audio context running (after a user gesture). */
@@ -398,6 +411,7 @@ export class AudioService {
       this.timedTimers = [];
       for (const m of this.timedBuiltIn) this.noteOff(m);
       this.timedBuiltIn.clear();
+      this.lead?.releaseAll(this.toneModule?.immediate());
       for (const [m, sink] of this.timedSink) sink.noteOff(m);
       this.timedSink.clear();
       if (this.stopSteps === stop) this.stopSteps = () => undefined;
@@ -428,7 +442,24 @@ export class AudioService {
   private bookNote(note: TimedNote, time: number): void {
     const Tone = this.toneModule;
     if (!Tone) return;
+    if (note.voice === 'drums') {
+      this.bookDrums(note, time);
+      return;
+    }
     const velocity = note.velocity ?? 90;
+    if (note.voice === 'lead') {
+      this.lead ??= new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'sawtooth' },
+        envelope: { attack: 0.02, decay: 0.2, sustain: 0.6, release: 0.3 },
+        volume: -14,
+      }).toDestination();
+      for (const m of note.midis) {
+        const name = Tone.Frequency(m, 'midi').toNote();
+        this.lead.triggerAttack(name, time, velocity / 127);
+        this.lead.triggerRelease(name, time + note.length * 0.95);
+      }
+      return;
+    }
     const voice = this.route.builtIn ? this.voice() : null;
     for (const m of note.midis) {
       const name = Tone.Frequency(m, 'midi').toNote();
@@ -457,6 +488,28 @@ export class AudioService {
         },
         wait + note.length * 950,
       ),
+    );
+  }
+
+  /** Drum hits: the built-in kit, and MIDI out on channel 10 (no note-off needed, but sent for tidiness). */
+  private bookDrums(note: TimedNote, time: number): void {
+    const Tone = this.toneModule;
+    if (!Tone) return;
+    const velocity = note.velocity ?? 90;
+    if (this.route.builtIn && this.started) {
+      this.drumKit ??= createDrumKit(Tone);
+      for (const m of note.midis) this.drumKit.hit(m, time, velocity);
+    }
+    const sink = this.route.sink;
+    if (!sink) return;
+    const wait = Math.max(0, (time - Tone.getContext().currentTime) * 1000);
+    this.timedTimers.push(
+      globalThis.setTimeout(() => {
+        for (const m of note.midis) sink.noteOn(m, velocity, DRUM_CHANNEL);
+      }, wait),
+      globalThis.setTimeout(() => {
+        for (const m of note.midis) sink.noteOff(m, DRUM_CHANNEL);
+      }, wait + 100),
     );
   }
 

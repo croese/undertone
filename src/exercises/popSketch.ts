@@ -64,7 +64,7 @@ const VARIANTS: Record<string, (bars: string[], melody: string[]) => void> = {
 };
 
 /** A melody's notes split into bars of 4/4, as text. */
-function melodyBars(text: string): string[] {
+export function melodyBars(text: string): string[] {
   const bars: string[][] = [];
   let at = 0;
   for (const token of text.trim().split(/\s+/)) {

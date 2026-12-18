@@ -21,10 +21,14 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
   throw new Error('placement never finished');
 }
 
+/** Chapters with one question in all: pop forms (M8b), accompaniments and contrast (M8c). */
+const ONE_IN_ALL = [12, 14, 15];
+
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
     expect(plan.map((c) => c.chapter)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28,
+      29, 30,
     ]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
@@ -32,8 +36,8 @@ describe('placementPlan', () => {
   it('asks one or two read/hear questions per lesson (write only where nothing else exists), from drills that have those modes', () => {
     for (const { chapter, lessons } of plan) {
       for (const [i, { lesson, questions }] of lessons.entries()) {
-        // Chapter 12 asks one question in all, on its first lesson.
-        if (chapter === 12 && i > 0) {
+        // Chapters 12, 14 and 15 ask one question in all, on their first lesson.
+        if (ONE_IN_ALL.includes(chapter) && i > 0) {
           expect(questions).toHaveLength(0);
           continue;
         }
@@ -73,11 +77,13 @@ describe('placementPlan', () => {
   });
 
   it('asks one question per lesson from chapter 9 on: melody, harmony, voice leading, counterpoint (M6a–M8a)', () => {
-    for (const chapter of plan.filter((c) => c.chapter >= 9 && c.chapter !== 12)) {
+    for (const chapter of plan.filter((c) => c.chapter >= 9 && !ONE_IN_ALL.includes(c.chapter))) {
       for (const { questions } of chapter.lessons) expect(questions).toHaveLength(1);
     }
-    const pop = plan.find((c) => c.chapter === 12);
-    expect(pop?.lessons.flatMap((l) => l.questions)).toHaveLength(1);
+    for (const n of ONE_IN_ALL) {
+      const chapter = plan.find((c) => c.chapter === n);
+      expect(chapter?.lessons.flatMap((l) => l.questions)).toHaveLength(1);
+    }
   });
 
   it('takes under twenty-five minutes, for someone who knows everything', () => {

@@ -30,8 +30,23 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Drills: name the form of two to four phrases or the cadence that ends one (by eye or by ear); name a song
   sketch's form, simple or contrasting verse–chorus, or whether a section is open or closed.
 - The placement test covers chapters 12–13 (156 questions).
+- Analysis and form, part 3 (milestone 8c): accompaniments and contrast. A pattern player shows an accompaniment
+  on a staff and on a grid of sixteenth notes that lights up as it plays; choose the pattern, the progression and
+  the tempo, and mute parts. Drums (kick, snare, side stick, hi-hat, clave) are synthesized.
+- Lessons for chapter 14 (7 lessons): texture, the chorale texture, arpeggios and the Alberti bass, block-chord
+  rhythms ("1 (2) &", "Barbara Ann"), afterbeats and polka and reggae offbeats, 3+3+2 and the son clave, and
+  distinctive bass lines.
+- Lessons for chapter 15 (3 lessons): the elements of music, and contrast in a rondo and in a pop song, each with
+  sections of an original tune to compare, element by element.
+- Drills: name an accompaniment pattern (from the staff and grid, or by ear); hear two sections and name the
+  element that changed (harmony, rhythm, timbre, texture, articulation, dynamics or register).
+- The placement test covers chapters 14–15 (158 questions).
+- MIDI export puts drums on channel 10 and a synth lead on channel 2.
 
 ### Changed
+
+- Stems on a part's staff go up or down by where the notes sit, chords and beamed groups included (they all went
+  up before).
 
 - Labels can be written above and below notes on a staff, and are read out in the staff's description.
 - A long score wraps onto several lines, each with its clef and key signature.

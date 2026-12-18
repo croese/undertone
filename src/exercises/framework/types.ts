@@ -14,6 +14,8 @@ import type { Pitch } from '../../engine/pitch';
 import type { Duration, RhythmEvent, TimeSignature } from '../../engine/rhythm';
 import type { VoiceName } from '../../engine/voiceLeading';
 import type { Timeline } from '../../engine/timeline';
+import type { StepGrid } from '../../engine/texture';
+import type { TimedNote } from '../../engine/rhythmPlayback';
 import type { Rng } from './rng';
 
 /** read = staff → answer; write = enter on the staff; hear = sound → answer; play = answer on a keyboard. */
@@ -69,7 +71,8 @@ export interface Notation {
  * the audio clock (AudioService.playTimed) instead of `audio`'s even steps.
  */
 export interface TimedSound {
-  notes: { midis: number[]; start: number; length: number }[];
+  /** M8c: a velocity (dynamics) and a voice (drums, or a synth lead) as well. */
+  notes: TimedNote[];
   clicks?: { at: number; level: 'bar' | 'beat' | 'division' }[];
 }
 
@@ -88,6 +91,8 @@ export interface Prompt {
   timed?: TimedSound;
   /** Labelled spans over `timed` (M8b: sections, phrases), drawn as a timeline that follows playback. */
   timeline?: Timeline;
+  /** A pattern's parts as rows of sixteenth steps (M8c), its playhead following `timeline`. */
+  grid?: StepGrid;
 }
 
 export interface ChoiceOption {
@@ -237,6 +242,8 @@ export interface Feedback {
   timed?: TimedSound;
   /** Labelled spans over `timed` (M8b), the answer's analysis: drawn as a timeline that follows playback. */
   timeline?: Timeline;
+  /** The answer's pattern as a step grid (M8c), following `timeline`. */
+  grid?: StepGrid;
   /** Tapped rhythms: the taps on a timeline. */
   taps?: TapFeedback;
 }

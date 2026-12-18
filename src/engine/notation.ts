@@ -29,6 +29,19 @@ export function staffPosition(p: Pitch, clef: Clef): number {
 }
 
 /**
+ * Which way the stems go for one voice on a staff (a note alone, or a beamed group): the note farthest from the
+ * middle line decides. Above the middle line, or on it, stems go down; below it, up. When the farthest notes
+ * above and below are equally far, down (Gould, *Behind Bars*: the usual choice). `positions` are staff
+ * positions (`staffPosition`: 0 is the middle line, + is higher).
+ */
+export function stemDirection(positions: readonly number[]): 'up' | 'down' {
+  if (positions.length === 0) return 'up';
+  const highest = Math.max(...positions);
+  const lowest = Math.min(...positions);
+  return highest >= -lowest ? 'down' : 'up';
+}
+
+/**
  * The note at a staff position, with the accidental the key signature gives it (clicking the B line in
  * F major enters B♭).
  */

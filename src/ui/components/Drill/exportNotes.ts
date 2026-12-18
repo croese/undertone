@@ -19,9 +19,16 @@ export function notationNotes(notation: Notation): MidiFileNote[] {
   );
 }
 
+/** Timed notes as MIDI file notes: drums on channel 10 (General MIDI), the synth lead on channel 2 (M8c). */
 export function timedNotes(timed: TimedSound): MidiFileNote[] {
   return timed.notes.flatMap((n) =>
-    n.midis.map((midi) => ({ midi, start: n.start, duration: n.length })),
+    n.midis.map((midi) => ({
+      midi,
+      start: n.start,
+      duration: n.length,
+      ...(n.velocity === undefined ? {} : { velocity: n.velocity }),
+      ...(n.voice === 'drums' ? { channel: 10 } : n.voice === 'lead' ? { channel: 2 } : {}),
+    })),
   );
 }
 

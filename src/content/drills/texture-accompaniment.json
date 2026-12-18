@@ -1,0 +1,68 @@
+{
+  "id": "texture.accompaniment",
+  "title": "Accompaniment patterns",
+  "description": "An accompaniment over a progression: chorale texture, arpeggios, Alberti bass, block-chord rhythms, afterbeats and offbeats, 3+3+2 and the son clave. Name it from the staff and grid, or by ear.",
+  "chapter": 14,
+  "section": "14.1",
+  "order": 1,
+  "generator": "texture",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Piano textures: chorale, arpeggios, Alberti bass, repeated chords",
+      "params": { "patterns": ["chorale", "arpeggios", "alberti", "quarters", "eighths"] }
+    },
+    {
+      "label": "Block-chord rhythms, afterbeats and offbeats",
+      "params": {
+        "patterns": [
+          "quarters",
+          "eighths",
+          "oneTwoAnd",
+          "barbaraAnn",
+          "afterbeats",
+          "polka",
+          "reggae"
+        ]
+      }
+    },
+    {
+      "label": "Grooves of 3s and 2s",
+      "params": {
+        "patterns": [
+          "threeThreeTwo",
+          "sonClave",
+          "reggaeton",
+          "threes4Twos2",
+          "threes8Twos4",
+          "threeThreeFour"
+        ]
+      }
+    },
+    {
+      "label": "Every pattern, in keys up to three sharps or flats",
+      "params": {
+        "patterns": [
+          "chorale",
+          "arpeggios",
+          "alberti",
+          "quarters",
+          "eighths",
+          "oneTwoAnd",
+          "barbaraAnn",
+          "afterbeats",
+          "polka",
+          "reggae",
+          "threeThreeTwo",
+          "sonClave",
+          "reggaeton",
+          "threes4Twos2",
+          "threes8Twos4",
+          "threeThreeFour"
+        ],
+        "maxKeyAccidentals": 3
+      }
+    }
+  ]
+}
