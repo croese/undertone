@@ -120,7 +120,9 @@ Guide: [guides/engine.md](guides/engine.md).
 | `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed). Melodies come from `melody.ts`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split; `stemDirection` (M8c: by the note farthest from the middle line). |
-| `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
+| `jazz.ts` | Jazz chords (M9a, book ch. 31.1–31.6), next to `chord.ts`: a chord is its members counted from the major scale of the root (`JazzMember`: number, alter). `parseJazzSymbol` (book-style symbols and common aliases), `makeJazzChord` (members, notes by the rule as `tones`, as usually written as `shown`), `acceptsSpelling`, `JAZZ_FAMILIES` (the book's §31.4 list), `identifyJazz` (held notes → readings, the 5th or root possibly left out), `describeMembers`, `stackJazzChord`. |
+| `jazzVoicing.ts` | Voicing jazz chords (M9a, book ch. 31.7): `guideTones`, `jazzVoicings` (guide tones alone, spread, close), `voiceJazz` (a progression's voicings whose upper notes move least). |
+| `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings; with `{ jazz: true }` (M9a) also jazz chords, when they say more than the ordinary reading. |
 | `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
 | `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
 | `tapTiming.ts` | Tapped rhythms (M5b): `gradeTaps` matches taps to onsets within ⅛ of a beat (at least 35 ms), in order: the matching with the most hits, then the least total error, since neighbouring windows can overlap; `estimateLatency` is the median offset of taps from clicks, for calibration. |
@@ -128,7 +130,7 @@ Guide: [guides/engine.md](guides/engine.md).
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* postTonal (M9).
+*Planned:* postTonal (M9c–d).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing
@@ -258,6 +260,8 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/popForm.ts` | Form in popular music (M8b, ch. 12): name a sketch's form from its numbered sections and chord chart, or by ear; simple or contrasting verse–chorus; whether a section is open or closed. |
 | `generators/smallForm.ts` | Binary and ternary forms (M8d, ch. 24): one property of a random original piece at a time: its type, sectional or continuous, the binary principle; read (the score, numbered) or hear (a numbered timeline); a type question's piece is written out as played, so its shape doesn't give the form away. |
 | `generators/largeForm.ts` | Sonata and rondo forms (M8d, ch. 25): name the form of a random original miniature from its plan (read) or by ear (hear, its large sections numbered), or the key of a theme or episode heard after the first section. |
+| `generators/jazzChord.ts` | Jazz chords (M9a, ch. 31.1–31.6): name a chord from the staff (read) or its type by ear (hear), write it, or play it in any voicing with the root lowest. |
+| `generators/jazzVoicing.ts` | Guide tones and voicings (M9a, ch. 31.7): spread or close, and the lower guide tone (read), spread or close (hear); write or play the 3rds and 7ths through a progression, by step or staying. `JAZZ_PROGRESSIONS`, shared with `JazzVoicings`. |
 | `generators/motive.ts` | Melodic alteration (M8a, ch. 11): how a later version of a motive is altered, by eye or by ear; or write an exact alteration (a `melody` answer, at any octave). |
 | `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
@@ -288,7 +292,7 @@ runs, grades and counts towards mastery like Practice today. Its JSON file forma
 ### App state (`src/state/`) — Zustand
 | Store | Holds | Persisted |
 |---|---|---|
-| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); tap latency in ms, `null` until calibrated (M5b) | yes (IndexedDB) |
+| `settingsStore` | MIDI input id, "play sound for my keyboard", capture mode + hold ms, QWERTY on/labels, theme, practice minutes; MIDI output id, channel, playback output (built-in / MIDI / both), keyboard echo (M3b); tap latency in ms, `null` until calibrated (M5b); `jazzNamer`, the Live Namer's jazz switch (M9a) | yes (IndexedDB) |
 | `inputStore` | MIDI status, devices and outputs, output connected, loopback inputs left out / chosen input loops back, playback going to MIDI, held/sounding/latched notes, sustain, latch, QWERTY octave, audio status, `soundBlocked` (MIDI note arrived while audio locked), event log (last 40), last chord/sequence; written by `app/wiring.ts` | no |
 | `keyStore` | the key in use: `chosen` (Sandbox key selector) and `detected` (KeyTracker in `app/wiring.ts`); `selectCurrentKey` = chosen ?? detected ?? C major. Used by the Live Namer and the dock's spelling (M1) | no |
 | `progressStore` | SRS items (Map by id), recent mistakes and targeted sessions (M3b), finished lesson try-its (`lessonRecords`, M4), loaded from IndexedDB at startup; `recordSession` grades and saves a finished session (M2); `recordFocusSession` and `recordLessonSession` save one without grading (M3b, M4); `recordPlacement` seeds placed-out drill tiers (M4b) | IndexedDB tables (not `persist`) |
@@ -403,6 +407,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   until "Show the form") and `WorkTimeline` (a named work's sections, themes and keys as a
   timeline a beat a bar and as a table, with its source and IMSLP links; no sound). `Staff`'s `fitBars` keeps a
   piece's score inside its box.
+- *Built (M9a):* lesson widgets `JazzChords` (symbols stacked on a staff, playable), `JazzChordExplorer` (type or
+  choose a symbol: its notes on the staff and in a table by number) and `JazzVoicings` (a progression in any key as
+  guide tones, spread or close voicings). `ChordNamer` takes `jazz`, and the Live Namer has a "Jazz chords" switch.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -597,4 +604,5 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Analysis & form part 2: phrases in combination, pop forms, the annotated playback engine (ch. 12–13) (M8b) | built |
 | Analysis & form part 3: accompaniment textures, the clave and pattern player, contrast between sections (ch. 14–15) (M8c) | built |
 | Analysis & form part 4: binary, ternary, sonata and rondo forms (ch. 24–25) (M8d) | built |
-| Jazz & post-tonal (M9) | planned |
+| Jazz part 1: chord symbols, guide tones and voicings (ch. 31.1–31.7) (M9a) | built |
+| Jazz part 2 and popular harmony, set theory, serialism and minimalism (ch. 31.8–35) (M9b–d) | planned |

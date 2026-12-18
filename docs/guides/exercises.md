@@ -284,6 +284,16 @@ Targeted sessions are practice-only: `recordFocusSession` saves the session (ite
 mistakes, but no SRS item. They run from the Weak Spots page (`/drills/:id?mode=&tier=&focus=<key>`) or as Practice
 today's weak-spot blocks.
 
+**Jazz chords and voicings** (M9a).
+- [`jazzChord.ts`](../../src/exercises/generators/jazzChord.ts) (`jazzChord`) draws a root and one of `types`
+  (suffixes as in `JAZZ_SUFFIXES`). Read offers symbols on the same root; hear asks for the type; write takes
+  either spelling of an altered note; play takes any voicing with the root lowest. A wrong answer names the members
+  that differ, and, if what was written or played is another chord, says which. Confusions: `jazzChord`, with
+  targeted sessions (`focus`).
+- [`jazzVoicing.ts`](../../src/exercises/generators/jazzVoicing.ts) (`jazzVoicing`): read and hear show one
+  five-note voicing of one of `types`; write and play give a progression from `JAZZ_PROGRESSIONS` with its roots and
+  the first chord's guide tones, and grade the other 3rds and 7ths chord by chord. Confusions: `jazzVoicing`.
+
 **Binary, ternary, sonata and rondo forms** (M8d).
 - [`forms.ts`](../../src/exercises/forms.ts) builds a piece from text (`buildForm(text, key)`): sections split by
   `|`, each `Theme[=Name]` then `::` (repeated) or `:`, then phrases `opening[@K]/ending[@K]` from

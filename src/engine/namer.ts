@@ -11,6 +11,7 @@ import {
   simplifyInterval,
   type SpelledInterval,
 } from './interval';
+import { identifyJazz, type JazzReading } from './jazz';
 import { degreeNameOf, type KeyContext } from './key';
 import { type DegreeName } from './scale';
 import { type Pitch, pitchToMidi } from './pitch';
@@ -37,6 +38,8 @@ export type NamerResult =
       simple: string | null;
     }
   | { kind: 'chord'; pitches: Pitch[]; best: ChordReading; alternatives: ChordReading[] }
+  /** A jazz chord (M9a), only when asked for: extensions, alterations, rootless voicings. */
+  | { kind: 'jazz'; pitches: Pitch[]; best: JazzReading; alternatives: JazzReading[] }
   /** Three or more notes that don't form a known chord. */
   | { kind: 'notes'; pitches: Pitch[] };
 
@@ -52,11 +55,53 @@ function reading(chord: ChordId, key: KeyContext): ChordReading {
   };
 }
 
-export function nameNotes(midis: readonly number[], key: KeyContext): NamerResult {
+/** A left-hand voicing without its root has four notes at most. */
+const ROOTLESS_MAX = 4;
+
+/**
+ * The jazz reading of held notes, when it says more than the ordinary one: nothing ordinary fits, or the
+ * lowest note is a jazz chord's root (C–E–G–A is C6 in a jazz chart, though Am7/C otherwise). A triad or
+ * seventh chord in an inversion keeps its ordinary name and Roman numeral.
+ *
+ * With the root in the bass the name is hardly in doubt, so the only alternatives worth showing are chords
+ * with exactly the same notes (C6 = Am7) and, for up to four notes, the rootless left-hand voicing they may
+ * be (B♭–D–E–A for C13), not an inversion that also needs a note left out.
+ */
+function jazzNotes(
+  midis: readonly number[],
+  key: KeyContext,
+  ordinary?: ChordId,
+): NamerResult | null {
+  const [best, ...others] = identifyJazz(midis, key);
+  if (!best) return null;
+  if (ordinary && (!best.rootInBass || ordinary.inversion === 0)) return null;
+  return {
+    kind: 'jazz',
+    pitches: best.pitches,
+    best,
+    alternatives: others
+      .filter(
+        (o) =>
+          !best.rootInBass ||
+          o.missing.length === 0 ||
+          (o.missing.includes('root') && best.pitches.length <= ROOTLESS_MAX),
+      )
+      .slice(0, MAX_ALTERNATIVES),
+  };
+}
+
+/** Name held notes. `jazz`: also as the chords of book ch. 31 (the Live Namer's "Jazz chords" switch). */
+export function nameNotes(
+  midis: readonly number[],
+  key: KeyContext,
+  { jazz = false }: { jazz?: boolean } = {},
+): NamerResult {
   const unique = [...new Set(midis)].sort((a, b) => a - b);
   if (unique.length === 0) return { kind: 'empty' };
   const chords = identifyChord(unique, key);
   const best = chords[0];
+  const asJazz = jazz ? jazzNotes(unique, key, best) : null;
+  if (asJazz) return asJazz;
   if (best) {
     return {
       kind: 'chord',

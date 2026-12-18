@@ -40,6 +40,8 @@ export interface SettingsState {
    * in rhythm drills. `null` until calibrated.
    */
   tapLatencyMs: number | null;
+  /** The Live Namer also names jazz chords: extensions, alterations, rootless voicings (M9a). */
+  jazzNamer: boolean;
 }
 
 export interface SettingsActions {
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   playbackOutput: 'builtin',
   midiEchoInput: false,
   tapLatencyMs: null,
+  jazzNamer: false,
 };
 
 /** Bump when SettingsState changes shape, and handle the old shape in `migrate`. */
@@ -96,6 +99,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
         playbackOutput: s.playbackOutput,
         midiEchoInput: s.midiEchoInput,
         tapLatencyMs: s.tapLatencyMs,
+        jazzNamer: s.jazzNamer,
       }),
       // Unknown or missing fields fall back to defaults, so adding a setting needs no migration.
       merge: (persisted, current) => ({ ...current, ...(persisted as Partial<SettingsState>) }),

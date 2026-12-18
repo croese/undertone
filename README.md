@@ -10,7 +10,8 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) and the first part of milestone 9 (chapter 31.1–31.7, jazz chords)
+> are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -29,6 +30,16 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 9, part 1)
+
+- **Jazz chord symbols** (_Course_ → Chapter 31): type a symbol such as `F#m11` or `C7(#9)` and see and hear its
+  notes, numbered from the root. "The jazz chord list" has every chord in the chapter.
+- **Guide tones and voicings** (_Course_ → Chapter 31): take ii–V–I through any key as guide tones, spread or close
+  voicings, and watch the 3rds and 7ths trade places.
+- **Jazz chord symbols** and **Guide tones and jazz voicings** (_Drills_ → Chapter 31): name, write, play and hear
+  them.
+- **Live Namer** (_Sandbox_): turn on "Jazz chords" and play C–E–B♭–D–A.
 
 ## What to try (milestone 8, part 4)
 

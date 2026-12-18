@@ -1,0 +1,59 @@
+{
+  "id": "jazz.chords",
+  "title": "Jazz chord symbols",
+  "description": "Ninths, elevenths, thirteenths, sus chords and altered dominants: C9, Fm11, G7(♯9,♯5). Name them, write them, play them, and tell them apart by ear.",
+  "chapter": 31,
+  "section": "31.1",
+  "order": 1,
+  "generator": "jazzChord",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Ninth chords",
+      "params": { "types": ["9", "Δ9", "m9", "m9(♭5)", "mΔ9"], "maxRootAccidental": 0 }
+    },
+    {
+      "label": "Sixths, added notes and sus chords",
+      "params": {
+        "types": ["6", "m6", "6/9", "m6/9", "(add9)", "m(add9)", "7sus", "9sus", "9(13)"]
+      }
+    },
+    {
+      "label": "Altered dominants",
+      "params": {
+        "types": [
+          "7(♭5)",
+          "7(♯5)",
+          "7(♭9)",
+          "7(♯9)",
+          "7(♯9,♭5)",
+          "7(♯9,♯5)",
+          "7(♭9,♯5)",
+          "7(♭9,♭5)"
+        ]
+      }
+    },
+    {
+      "label": "Elevenths and thirteenths, with the rest",
+      "params": {
+        "types": [
+          "9(♯11)",
+          "9(13)",
+          "13(♯11)",
+          "Δ9(♯11)",
+          "Δ13(♯11)",
+          "Δ7(♯5)",
+          "m11",
+          "m7(11)",
+          "m13",
+          "m11(♭5)",
+          "13sus",
+          "13sus(♭9)",
+          "7(♯11,♯9)"
+        ],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

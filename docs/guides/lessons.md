@@ -105,6 +105,13 @@ numbered by phrases mustn't mention sections in its caption (`lessonForms.test.t
 the source of the bar numbers and an IMSLP link; it has no sound. `lessonForms.test.ts` checks every `FormPiece`
 builds without problems in its key and every `WorkTimeline`'s spans are in order.
 
+**Jazz (ch. 31, M9a).** `<JazzChords symbols="C7|C9|C9(13)" caption="…" />` stacks each symbol's notes on a staff.
+`<JazzChordExplorer start="C9" families="dominant|major" />` lets the reader type or choose a symbol (`families`:
+ids in `JAZZ_FAMILIES`; default all). `<JazzVoicings progression="ii-V-I" voicing="guide" keySig="F-major" />` voices
+a progression (`guide`, `spread`, `close`). `<ChordNamer jazz />` names jazz chords.
+[`lessonJazz.test.ts`](../../src/content/lessonJazz.test.ts) checks that symbols are in the course's style and that the
+worked examples are what the engine makes of them.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
@@ -114,7 +121,7 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d), 10–11 (M8a) and 13 (M8b) get one question per lesson (`ONE_QUESTION`), and chapters 12, 14, 15, 24 and 25 one question in all (`ONE_PER_CHAPTER`: its other lessons pass with the first), to stay within 165 questions (160 since M8d), and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d), 10–11 (M8a) and 13 (M8b) get one question per lesson (`ONE_QUESTION`), and chapters 12, 14, 15, 24, 25 and 31 one question in all (`ONE_PER_CHAPTER`: its other lessons pass with the first), to stay within 165 questions (161 since M9a), and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass, except a
 `ONE_PER_CHAPTER` chapter: one question is too little to stop on, so a wrong answer there fails its lessons and

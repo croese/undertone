@@ -60,6 +60,11 @@ by script, so lessons don't link them individually.
   bar numbers come from *Open Music Theory* 2e, 3.6, 3.8 and 3.9 (CC BY-SA 4.0), credited on each timeline, and,
   for the Rachmaninoff, from the book's own figures (§24.7); each links its score on IMSLP.
 
+- **Jazz chords for ch. 31.1–31.7** (`src/engine/jazz.ts`, `src/content/lessons/ch31/`, M9a): the chord types and
+  how their symbols are written follow the book's list (§31.4), checked against its figures in
+  `tests/fixtures/book/ch31.json`. The notes in examples are worked out by the engine, progressions are the common
+  ones (ii–V–I and longer circles of fifths), and the wording is the app's own. No tune is quoted.
+
 ## Attribution format (adapted passages)
 Footnote on the lesson:
 > Adapted from *[Title]* by [Author(s)], [URL], licensed [License]. Changes: [rewritten / condensed / examples changed].

@@ -4,6 +4,37 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M9 decisions, and M9a (jazz chords, symbols and voicings: ch. 31.1–31.7)
+
+Asked and decided by the user (§10b):
+- **M9 ships in four parts, one version.** M9a: ch. 31.1–31.7 (chord symbols, voicings). M9b: 31.8–31.11 and
+  ch. 32. M9c: ch. 33 (set theory). M9d: ch. 34–35. Version 0.10.0 and its tag come after M9d; until then entries
+  go under CHANGELOG "[Unreleased]".
+- **Jazz chords are a module of their own** (`engine/jazz.ts`): a list of members counted from the major scale of
+  the root, next to `chord.ts` and its fixed qualities. *Alt:* add ninths, thirteenths and alterations to
+  `chord.ts` as more qualities, which would reach Roman numerals, figured bass and every existing drill.
+- **The Live Namer names jazz chords only when asked**: a "Jazz chords" switch, off by default and remembered
+  (`settingsStore.jazzNamer`). *Alt:* always on (classical learners would see C6 for Am7/C); lesson only.
+- **Two drills, chords then voicings**: `jazz.chords` and `jazz.voicings`. *Alt:* one drill with more tiers.
+
+Made while building (agent):
+- **Symbols are written as in the book**: Δ for a major 7th, alterations in brackets, C9(13) for a 13th chord
+  without its 11th (C13 strictly has every note). The parser also reads maj, M, ma, –, -, ø, °, +, #, b and 69, and
+  shows its reading in the book's style. "alt" is refused with a reason: it names a choice of chords, not one.
+- **Two spellings, both right.** `tones` follow the rule (♯9 of C is D♯); `shown` is the readable one the book
+  prints (E♭, and a natural rather than C♭ or a double accidental). Write questions take either.
+- **The namer's jazz reading yields to the ordinary one** for a triad or seventh chord in an inversion, which keeps
+  its Roman numeral; C–E–G–A is C6 with the switch on and Am7/C with it off (as decided in the M1 review). With the root in
+  the bass, alternatives are only chords with the same notes, or, up to four notes, a voicing without its root.
+- **Voicings are chosen as a path** (`voiceJazz`): each chord has a few candidates and the one whose upper notes
+  move least over the whole progression wins, so the 3rd and 7th take turns as the book describes.
+- **Notes on the grand staff still split at middle C**, so a right-hand note can be on the bass staff; the widget
+  says so. *Alt:* split by hand, which needs ledger lines for low right-hand notes.
+- **One placement question for all of ch. 31** (`ONE_PER_CHAPTER`), as for ch. 12, 14, 15, 24 and 25: 161 in all,
+  within the budget of 165.
+- **The jazz ear questions ask for the type, not the root**, and the voicing drill has no targeted sessions yet:
+  its answers (spread or close) are too few to narrow.
+
 ## 2026-12-18 · M8d review fixes (PR 23)
 
 Asked by the user's review:

@@ -5,6 +5,19 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Added
+
+- Jazz, part 1 (milestone 9a): jazz chord symbols with ninths, elevenths, thirteenths, sus chords and altered
+  dominants. Type a symbol, in the course's style or another common one, and see its notes on the staff, numbered
+  from the root.
+- Lessons for chapter 31.1–31.7 (7 lessons): jazz chord basics, symbol specifics (6 or 13, sus or 11, ♭5 or ♯11),
+  altered dominants, the chord list, writing and analyzing jazz chords, guide tones and voicings.
+- A voicing player: ii–V–I and longer circles of fifths in any key, as guide tones, spread or close voicings.
+- Drills: name, write, play or recognize a jazz chord; take the guide tones through a progression, or tell spread
+  voicings from close ones.
+- The Live Namer can name jazz chords, including voicings without a root: turn on "Jazz chords" (off by default).
+- The placement test covers chapter 31.1–31.7 (161 questions).
+
 ## [0.9.0] - Milestone 8: analysis and form
 
 ### Added

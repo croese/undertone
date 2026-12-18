@@ -1,0 +1,168 @@
+{
+  "chapter": 31,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, §31.1, 31.4–31.6",
+  "url": "https://musictheory.pugetsound.edu/mt21c/ChordLabels.html",
+  "notes": "Every chord in the book's list (§31.4, read from its figures) and its worked examples, with notes spelled as the book prints them. Where the book stacks alterations (♯9 over ♭5) they're written with a comma, and 6 over 9 as 6/9. F13sus(♭9) is printed without its 5th.",
+  "cases": [
+    { "ref": "31.4.1", "kind": "jazz", "symbol": "C6", "notes": ["C", "E", "G", "A"] },
+    { "ref": "31.4.1", "kind": "jazz", "symbol": "Cm6", "notes": ["C", "E♭", "G", "A"] },
+    { "ref": "31.4.1", "kind": "jazz", "symbol": "C(add9)", "notes": ["C", "D", "E", "G"] },
+    { "ref": "31.4.1", "kind": "jazz", "symbol": "Cm(add9)", "notes": ["C", "D", "E♭", "G"] },
+    { "ref": "31.4.1", "kind": "jazz", "symbol": "C6/9", "notes": ["C", "E", "G", "A", "D"] },
+    { "ref": "31.4.1", "kind": "jazz", "symbol": "Cm6/9", "notes": ["C", "E♭", "G", "A", "D"] },
+    { "ref": "31.4.2", "kind": "jazz", "symbol": "C7", "notes": ["C", "E", "G", "B♭"] },
+    { "ref": "31.4.2", "kind": "jazz", "symbol": "C9", "notes": ["C", "E", "G", "B♭", "D"] },
+    {
+      "ref": "31.4.2",
+      "kind": "jazz",
+      "symbol": "C9(♯11)",
+      "notes": ["C", "E", "G", "B♭", "D", "F♯"]
+    },
+    {
+      "ref": "31.4.2",
+      "kind": "jazz",
+      "symbol": "C9(13)",
+      "notes": ["C", "E", "G", "B♭", "D", "A"]
+    },
+    {
+      "ref": "31.4.2",
+      "kind": "jazz",
+      "symbol": "C13(♯11)",
+      "notes": ["C", "E", "G", "B♭", "D", "F♯", "A"]
+    },
+    { "ref": "31.4.3", "kind": "jazz", "symbol": "CΔ7", "notes": ["C", "E", "G", "B"] },
+    { "ref": "31.4.3", "kind": "jazz", "symbol": "CΔ9", "notes": ["C", "E", "G", "B", "D"] },
+    {
+      "ref": "31.4.3",
+      "kind": "jazz",
+      "symbol": "CΔ9(♯11)",
+      "notes": ["C", "E", "G", "B", "D", "F♯"]
+    },
+    {
+      "ref": "31.4.3",
+      "kind": "jazz",
+      "symbol": "CΔ13(♯11)",
+      "notes": ["C", "E", "G", "B", "D", "F♯", "A"]
+    },
+    { "ref": "31.4.3", "kind": "jazz", "symbol": "CΔ7(♯5)", "notes": ["C", "E", "G♯", "B"] },
+    { "ref": "31.4.3", "kind": "jazz", "symbol": "CΔ7(♭5)", "notes": ["C", "E", "G♭", "B"] },
+    { "ref": "31.4.4", "kind": "jazz", "symbol": "Cm7", "notes": ["C", "E♭", "G", "B♭"] },
+    { "ref": "31.4.4", "kind": "jazz", "symbol": "Cm9", "notes": ["C", "E♭", "G", "B♭", "D"] },
+    {
+      "ref": "31.4.4",
+      "kind": "jazz",
+      "symbol": "Cm11",
+      "notes": ["C", "E♭", "G", "B♭", "D", "F"]
+    },
+    { "ref": "31.4.4", "kind": "jazz", "symbol": "Cm7(11)", "notes": ["C", "E♭", "G", "B♭", "F"] },
+    {
+      "ref": "31.4.4",
+      "kind": "jazz",
+      "symbol": "Cm13",
+      "notes": ["C", "E♭", "G", "B♭", "D", "F", "A"]
+    },
+    {
+      "ref": "31.4.4",
+      "kind": "jazz",
+      "symbol": "Cm13(♯11)",
+      "notes": ["C", "E♭", "G", "B♭", "D", "F♯", "A"]
+    },
+    { "ref": "31.4.5", "kind": "jazz", "symbol": "Cm7(♭5)", "notes": ["C", "E♭", "G♭", "B♭"] },
+    { "ref": "31.4.5", "kind": "jazz", "symbol": "Cm9(♭5)", "notes": ["C", "E♭", "G♭", "B♭", "D"] },
+    {
+      "ref": "31.4.5",
+      "kind": "jazz",
+      "symbol": "Cm11(♭5)",
+      "notes": ["C", "E♭", "G♭", "B♭", "D", "F"]
+    },
+    { "ref": "31.4.6", "kind": "jazz", "symbol": "Csus", "notes": ["C", "F", "G"] },
+    { "ref": "31.4.6", "kind": "jazz", "symbol": "C7sus", "notes": ["C", "F", "G", "B♭"] },
+    { "ref": "31.4.6", "kind": "jazz", "symbol": "C9sus", "notes": ["C", "F", "G", "B♭", "D"] },
+    {
+      "ref": "31.4.6",
+      "kind": "jazz",
+      "symbol": "C13sus",
+      "notes": ["C", "F", "G", "B♭", "D", "A"]
+    },
+    {
+      "ref": "31.4.6",
+      "kind": "jazz",
+      "symbol": "C7sus(♭9)",
+      "notes": ["C", "F", "G", "B♭", "D♭"]
+    },
+    {
+      "ref": "31.4.6",
+      "kind": "jazz",
+      "symbol": "C13sus(♭9)",
+      "notes": ["C", "F", "G", "B♭", "D♭", "A"]
+    },
+    { "ref": "31.4.7", "kind": "jazz", "symbol": "C7(♭5)", "notes": ["C", "E", "G♭", "B♭"] },
+    { "ref": "31.4.7", "kind": "jazz", "symbol": "C7(♯5)", "notes": ["C", "E", "A♭", "B♭"] },
+    { "ref": "31.4.7", "kind": "jazz", "symbol": "C7(♭9)", "notes": ["C", "E", "G", "B♭", "D♭"] },
+    { "ref": "31.4.7", "kind": "jazz", "symbol": "C7(♯9)", "notes": ["C", "E", "G", "B♭", "E♭"] },
+    {
+      "ref": "31.4.7",
+      "kind": "jazz",
+      "symbol": "C7(♯9,♭5)",
+      "notes": ["C", "E", "G♭", "B♭", "E♭"]
+    },
+    {
+      "ref": "31.4.7",
+      "kind": "jazz",
+      "symbol": "C7(♯9,♯5)",
+      "notes": ["C", "E", "A♭", "B♭", "E♭"]
+    },
+    {
+      "ref": "31.4.7",
+      "kind": "jazz",
+      "symbol": "C7(♭9,♯5)",
+      "notes": ["C", "E", "A♭", "B♭", "D♭"]
+    },
+    {
+      "ref": "31.4.7",
+      "kind": "jazz",
+      "symbol": "C7(♭9,♭5)",
+      "notes": ["C", "E", "G♭", "B♭", "D♭"]
+    },
+    { "ref": "31.4.8", "kind": "jazz", "symbol": "CmΔ7", "notes": ["C", "E♭", "G", "B"] },
+    { "ref": "31.4.8", "kind": "jazz", "symbol": "CmΔ9", "notes": ["C", "E♭", "G", "B", "D"] },
+    { "ref": "31.4.8", "kind": "jazz", "symbol": "Cdim", "notes": ["C", "E♭", "G♭"] },
+    { "ref": "31.4.8", "kind": "jazz", "symbol": "C°7", "notes": ["C", "E♭", "F♯", "A"] },
+    { "ref": "31.4.8", "kind": "jazz", "symbol": "Cdim(Δ7)", "notes": ["C", "E♭", "F♯", "B"] },
+    {
+      "ref": "31.4.8",
+      "kind": "jazz",
+      "symbol": "C7(♯11,♯9)",
+      "notes": ["C", "E", "G", "B♭", "E♭", "G♭"]
+    },
+    {
+      "ref": "31.1",
+      "kind": "jazz",
+      "symbol": "C13",
+      "notes": ["C", "E", "G", "B♭", "D", "F", "A"]
+    },
+    { "ref": "31.1", "kind": "jazz", "symbol": "C+7", "notes": ["C", "E", "G♯", "B♭"] },
+    { "ref": "31.5", "kind": "jazz", "symbol": "DmΔ11", "notes": ["D", "F", "A", "C♯", "E", "G"] },
+    { "ref": "31.5", "kind": "jazz", "symbol": "D11", "notes": ["D", "F♯", "A", "C", "E", "G"] },
+    { "ref": "31.5", "kind": "jazz", "symbol": "DΔ11", "notes": ["D", "F♯", "A", "C♯", "E", "G"] },
+    {
+      "ref": "31.5",
+      "kind": "jazz",
+      "symbol": "E7(♯11,♯9,♯5)",
+      "notes": ["E", "G♯", "C", "D", "G", "A♯"]
+    },
+    {
+      "ref": "31.5",
+      "kind": "jazz",
+      "symbol": "E7(♯11,♯9,♯5)",
+      "notes": ["E", "G♯", "C", "D", "G", "B♭"]
+    },
+    {
+      "ref": "31.6",
+      "kind": "jazz",
+      "symbol": "E♭7(♯11,♯9)",
+      "notes": ["E♭", "G", "B♭", "D♭", "G♭", "A"]
+    },
+    { "ref": "31.6", "kind": "jazz", "symbol": "F13sus(♭9)", "notes": ["F", "B♭", "E♭", "G♭", "D"] }
+  ]
+}

@@ -536,6 +536,12 @@ updated guides (§10b), and a pull request (§10a).
 
 ### M9 — Jazz & post-tonal (Ch. 31–35)
 - Jazz chord symbols, voicings, chord-scale table; set-theory calculator; 12-tone matrix; minimalism players.
+- M9 ships in four parts, one version (0.10.0) after M9d (DECISIONS "M9 decisions"). M9a: ch. 31.1–31.7 (chord
+  symbols, voicings). M9b: 31.8–31.11 and ch. 32. M9c: ch. 33 (set theory). M9d: ch. 34–35.
+- M9a built: chapter 31.1–31.7 (7 lessons): jazz chord symbols (`engine/jazz.ts`: a parser, spelling, naming held
+  notes; `JazzChords`, `JazzChordExplorer`), guide tones and five-note voicings (`engine/jazzVoicing.ts`,
+  `JazzVoicings`), a "Jazz chords" switch in the Live Namer, and the drills `jazz.chords` and `jazz.voicings`
+  (read, write, hear, play). Placement: one question in all for ch. 31 (161 questions). *Done.*
 
 ---
 

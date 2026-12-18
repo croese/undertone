@@ -6,6 +6,56 @@ import { formatPitch } from './pitch';
 
 const C = key('C', 'major');
 
+describe('nameNotes with jazz chords (M9a)', () => {
+  const jazz = (midis: number[]) => nameNotes(midis, C, { jazz: true });
+  const symbol = (midis: number[]) => {
+    const r = jazz(midis);
+    return r.kind === 'jazz'
+      ? r.best.chord.symbol
+      : r.kind === 'chord'
+        ? r.best.chord.symbol
+        : r.kind;
+  };
+
+  it('is off unless asked for', () => {
+    expect(nameNotes([48, 52, 58, 62, 69], C).kind).toBe('notes');
+    expect(symbol([48, 52, 58, 62, 69])).toBe('C9(13)');
+  });
+
+  it('keeps the ordinary name and numeral of triads and sevenths, in any inversion', () => {
+    for (const midis of [
+      [60, 64, 67],
+      [64, 67, 72],
+      [59, 62, 65, 67],
+      [60, 64, 70],
+      [48, 64, 67, 71],
+    ])
+      expect(jazz(midis)).toEqual(nameNotes(midis, C));
+  });
+
+  it('reads a sixth chord from its bass, and lists a rootless voicing’s readings', () => {
+    expect(symbol([60, 64, 67, 69])).toBe('C6');
+    const r = jazz([58, 62, 64, 69]);
+    expect(r.kind).toBe('jazz');
+    if (r.kind === 'jazz') expect(r.alternatives.map((a) => a.chord.symbol)).toContain('C9(13)');
+  });
+
+  it('offers only chords with the same notes when the root is in the bass', () => {
+    const alternatives = (midis: number[]) => {
+      const r = jazz(midis);
+      return r.kind === 'jazz' ? r.alternatives.map((a) => a.chord.symbol) : null;
+    };
+    // C E B♭ D A: C9(13) without its 5th; B♭Δ9(♯11) would need a note left out too.
+    expect(alternatives([48, 52, 58, 62, 69])).not.toContain('B♭Δ9(♯11)');
+    expect(alternatives([60, 64, 67, 69])).toContain('Am7');
+  });
+
+  it('leaves clusters, intervals and single notes alone', () => {
+    for (const midis of [[], [60], [60, 64], [60, 61, 62, 63]])
+      expect(jazz(midis)).toEqual(nameNotes(midis, C));
+  });
+});
+
 describe('nameNotes (Live Namer)', () => {
   it('handles nothing held', () => {
     expect(nameNotes([], C)).toEqual({ kind: 'empty' });
