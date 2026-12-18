@@ -8,6 +8,7 @@
  *   major scale) gets one write question. Drills answered by tapping or writing a rhythm
  *   (`generator.placement === false`) aren't asked.
  * - A lesson passes with every answer right. After a wrong answer its remaining question is skipped.
+ * - In chapter 12 (pop forms) only the first lesson asks; the chapter's other lessons pass or fail with it.
  * - The test stops after the first chapter where fewer than half the lessons pass.
  *
  * `placementPlan` builds the questions; `placementProgress` replays the answers so far into "what's next"
@@ -69,7 +70,16 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): Pl
  * the voice-leading chapters 26–27 (M7 decisions: the budget raised to 120), 28–29 (M7b decisions: 135),
  * counterpoint, chapter 30 (M7c), and the melody chapters 10–11 (M8 decisions: about 165 by the end of M8).
  */
-const ONE_QUESTION = new Set([4, 9, 10, 11, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30]);
+const ONE_QUESTION = new Set([
+  4, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+]);
+
+/**
+ * Chapters with one question in all (M8 decisions): chapter 12, pop forms, mostly listening. Its first lesson
+ * asks it; the others have none and are placed with the first. One question is too little to judge where to
+ * stop, so a wrong answer fails the chapter's lessons but the test goes on (PR 21 review).
+ */
+const ONE_PER_CHAPTER = new Set([12]);
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(
@@ -82,11 +92,14 @@ export function placementPlan(
       chapter,
       lessons: lessons
         .filter((l) => l.chapter === chapter)
-        .map((lesson) => ({
+        .map((lesson, i) => ({
           lesson,
-          questions: questionsFor(lesson, drills, ONE_QUESTION.has(chapter) ? 1 : 2),
+          questions:
+            ONE_PER_CHAPTER.has(chapter) && i > 0
+              ? []
+              : questionsFor(lesson, drills, ONE_QUESTION.has(chapter) ? 1 : 2),
         }))
-        .filter((l) => l.questions.length > 0),
+        .filter((l) => l.questions.length > 0 || ONE_PER_CHAPTER.has(chapter)),
     }))
     .filter((c) => c.lessons.length > 0);
 }
@@ -117,8 +130,10 @@ export function placementProgress(
   const placed: string[] = [];
   for (const [index, { chapter, lessons }] of plan.entries()) {
     let passed = 0;
+    // In a one-question chapter, the lessons with no question go with the one that has it.
+    let asked = true;
     for (const { lesson, questions } of lessons) {
-      let ok = true;
+      let ok: boolean = questions.length > 0 ? true : asked;
       for (const question of questions) {
         if (!ok) break;
         const answer = answers[i];
@@ -135,12 +150,14 @@ export function placementProgress(
         ok = answer;
         i++;
       }
+      if (questions.length > 0) asked = ok;
       if (ok) {
         passed++;
         placed.push(lesson.id);
       }
     }
-    if (passed * 2 < lessons.length) return { kind: 'done', placed, stoppedAt: chapter };
+    if (passed * 2 < lessons.length && !ONE_PER_CHAPTER.has(chapter))
+      return { kind: 'done', placed, stoppedAt: chapter };
   }
   return { kind: 'done', placed, stoppedAt: null };
 }

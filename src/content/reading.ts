@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -47,6 +47,13 @@ const OMT_COUNTERPOINT =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/02%3A_Counterpoint_and_Galant_Schemas/';
 const OMT_FORM =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/03%3A_Form/';
+const OMT_POP =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/07%3A_Popular_Music/';
+const omtPop = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_POP + path,
+});
 const omtForm = (path: string, title: string): ReadingLink => ({
   source: 'omt',
   title,
@@ -401,6 +408,39 @@ export const READING = {
       '3.02%3A_The_Phrase_Archetypes_and_Unique_Forms',
       'The Phrase, Archetypes, and Unique Forms',
     ),
+  ],
+  // Form in popular music (ch. 12, M8b).
+  popForm: [
+    omtPop(
+      '7.04%3A_Introduction_to_Form_in_Popular_Music',
+      'Introduction to Form in Popular Music',
+    ),
+    omtPop('7.05%3A_AABA_Form_and_Strophic_Form', 'AABA Form and Strophic Form'),
+    omtPop('7.06%3A_Verse-Chorus_Form', 'Verse-Chorus Form'),
+  ],
+  blues: [
+    omtPop('7.05%3A_AABA_Form_and_Strophic_Form', 'AABA Form and Strophic Form'),
+    omtPop('7.08%3A_Blues-Based_Schemas', 'Blues-Based Schemas'),
+  ],
+  // Phrases in combination (ch. 13, M8b).
+  sentences: [
+    omtForm(
+      '3.02%3A_The_Phrase_Archetypes_and_Unique_Forms',
+      'The Phrase, Archetypes, and Unique Forms',
+    ),
+    omtForm('3.03%3A_Hybrid_Phrase-Level_Forms', 'Hybrid Phrase-Level Forms'),
+    mount('04%3A_Form/4.01%3A_Sentences_and_Periods', 'Sentences and Periods'),
+  ],
+  periods: [
+    omtForm(
+      '3.02%3A_The_Phrase_Archetypes_and_Unique_Forms',
+      'The Phrase, Archetypes, and Unique Forms',
+    ),
+    mount(
+      '02%3A_Diatonic_Polyphony_and_Functional_Harmony/2.12%3A_Phrases_Cadences_and_Harmonic_Function',
+      'Phrases, Cadences, and Harmonic Function',
+    ),
+    mount('04%3A_Form/4.01%3A_Sentences_and_Periods', 'Sentences and Periods'),
   ],
 } satisfies Record<string, ReadingLink[]>;
 

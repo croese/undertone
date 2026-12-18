@@ -303,6 +303,39 @@ added at the end, stepping on the way the motive ended). `exactReadings(a, b,
 key)` lists every exact alteration that turns `a` into `b`; the drill uses it to make sure a question has one
 answer.
 
+### Timelines ([`timeline.ts`](../../src/engine/timeline.ts), M8b)
+A `Timeline` is rows of labelled spans over a piece, in beats (`start`, `end`, `label`, an optional `detail`), with
+the beats per bar and the seconds per beat. `beatAt(t, seconds)` turns time since the start into a beat (`null`
+before 0 or past the end); `spanAt(row, beat)` finds the span sounding (−1 for none). `sequence` lays labelled
+lengths end to end, `sliceTimeline` cuts a window out (spans clipped, the window moved to 0), and `barsText` words a
+span ("bars 5–8"). It holds no sound and no time of day: the UI turns the audio clock into a beat with it.
+
+### Phrases, cadences and periods ([`phrase.ts`](../../src/engine/phrase.ts), M8b)
+Book ch. 13. `cadenceAt(spans, melody, key)` names how a phrase ends from its last two chords and the melody's
+last note: V–I with 1̂ on top and both chords in root position is a PAC, any other V–I an IAC, ending on V an HC,
+IV–I a plagal cadence, V–vi deceptive (vii°–I is imperfect). `explainCadence` says why. A phrase is summed up as a `PhraseInfo`: an
+opening id (phrases with the same opening are "a" and "a′", `phraseLetters`) and its cadence.
+`classifyPhrases` follows §13.8:
+- two phrases are a **period** when the second ends more conclusively (`conclusiveness`: PAC 3, IAC and PC 2,
+  HC and DC 1), **parallel** when they open alike, **contrasting** when not; three phrases the same way are an
+  asymmetrical period;
+- phrases whose last cadence is an HC make no period: a **phrase group** when some of them open alike, a
+  **phrase chain** when none do;
+- four phrases are a **double period** when the third opens like the first and the fourth cadence is above all the
+  others, or a **repeated period** when phrases 2 and 4 end alike and each pair is a period.
+`explainForm` gives the reasons in words. The tests use the book's §13.9 answers.
+
+### Pop forms ([`popForm.ts`](../../src/engine/popForm.ts), M8b)
+Book ch. 12. A `PopSection` is a kind (verse, chorus, bridge, …), a name and its bars, one chord numeral each, or
+two joined by `-` (`"ii-V"`). `isClosed` says whether a section ends on the tonic, or is a blues chorus with a turnaround (it closes on I in
+bar 11; the V in bar 12 is a link back, not an ending); `explainOpenClosed` says why.
+`chordLetters` letters sections by their chords (the same bars, the same letter), and `classifyPopForm` names the
+form: **AABA** (32-bar song form), **ABAC**, the **twelve-bar blues** (`isTwelveBarBlues`: I I I I IV IV I I V IV
+I I, a quick change to IV in bar 2 and a turnaround V in bar 12 allowed), and verse–chorus, **simple** when verse
+and chorus share their chords, **contrasting** when not. `explainPopForm` gives the reasons, naming a blues's
+quick change (`hasQuickChange`) and turnaround (`hasTurnaround`) and which choruses have them. `aCadence` in
+`phrase.ts` gives a cadence's name with its article ("an imperfect authentic cadence", "an HC").
+
 ### Invention expositions and fugal answers ([`fugue.ts`](../../src/engine/fugue.ts), M7d)
 Melodies come from `melody.ts`.
 

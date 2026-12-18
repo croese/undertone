@@ -19,10 +19,22 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Drills: name the non-chord tone in a generated melody (by eye or by ear) or write one into a gap; name how a
   motive is altered (by eye or by ear) or write its inversion, retrograde, augmentation or diminution.
 - The placement test covers chapters 10–11 (148 questions).
+- Analysis and form, part 2 (milestone 8b): playback you can follow. Phrase diagrams and song sketches play with a
+  timeline under them (phrases, cadences, sections, a chord chart) that highlights what's sounding; click a
+  phrase or section to hear just that.
+- Lessons for chapter 12 (5 lessons): verse–chorus form (simple and contrasting), AABA, ABAC, the 12-bar blues
+  (with the quick change and turnaround), and open and closed sections, each with an original sketch of chords,
+  bass and melody.
+- Lessons for chapter 13 (7 lessons): the perfect authentic cadence, the sentence, the period (parallel and
+  contrasting), asymmetrical and double periods, phrase groups and chains, and elision.
+- Drills: name the form of two to four phrases or the cadence that ends one (by eye or by ear); name a song
+  sketch's form, simple or contrasting verse–chorus, or whether a section is open or closed.
+- The placement test covers chapters 12–13 (156 questions).
 
 ### Changed
 
 - Labels can be written above and below notes on a staff, and are read out in the staff's description.
+- A long score wraps onto several lines, each with its clef and key signature.
 
 ## [0.8.0] - Milestone 7: voice leading and counterpoint
 

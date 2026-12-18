@@ -4,6 +4,93 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M8b review fixes (PR 21)
+
+- **Prompts don't say open or closed.** The section's span in a question's timeline gave the answer in "Now
+  playing", its tooltip and its label; now only the feedback and lessons say it (`openClosed: false`), and a test
+  checks every open-or-closed prompt, read and hear.
+- **Chapter 12's one placement question never ends the test.** A wrong answer fails the chapter's lessons, and the
+  test goes on to the next chapter. One question is too little to decide the student should stop there.
+- **Next stops the sound.** `useDrillSession` stops what's playing and clears `playing`, and ignores a late
+  `onStart`, so a new question's timeline (read mode plays nothing by itself) doesn't follow the old sound.
+- **A blues chorus with a turnaround is closed**, as the open-and-closed lesson says (after OMT): it closes on I in
+  bar 11, and V in bar 12 links back to the top. `explainPopForm` names the quick change and the turnaround, and the
+  choruses that have them.
+- **The chord chart goes four bars a line**, so a 12-bar chorus is three lines of four (I I I I / IV IV I I / V IV I
+  I), not ten bars and two.
+- **Wrapped staves have room for their labels.** The gap between systems is 60px (was 30), and a label over a
+  stemless or stem-down note is lifted clear of the stave's top line.
+- **Elided phrases are both named while they overlap** (a timeline's `nowRows`), and cadence names take the right
+  article (`aCadence`: "an imperfect authentic cadence", "an IAC").
+- **No double period whose first pair is already a period.** HC IAC HC PAC fits §13.8's rule (phrase 4 above
+  all the others) but sounds like a period and then another; the drill asks only for double periods where
+  phrase 2 is no more conclusive than phrase 1 (`weakFirstPair`). The classifier keeps the book's rule.
+- **No augmented leaps in the bass.** `iac-inverted` went IV–V⁶, F2 up to B2, an augmented 4th; it's now vi–V⁶
+  (A–B), with the melody's first note E instead of F to fit vi. `pieceProblems` rejects augmented leaps in the bass,
+  and a test builds every opening with every ending in seven keys.
+- **More sketches:** a second original tune for AABA (`harbor`), ABAC (`skyline`) and simple verse–chorus
+  (`porch-light`), so no form is a single tune.
+
+---
+
+## 2026-12-18 · M8b decisions (phrases in combination, form in popular music: ch. 13 and 12)
+
+Asked and decided by the user (§10b):
+- **The playback engine follows the audio clock from `onStart`.** A pure `engine/timeline.ts` holds spans in
+  beats with labels (sections, phrases, cadences); the UI works out the current beat each animation frame from
+  the time `playTimed`'s `onStart` reports, and highlights the span sounding. No new dependency, nothing in the
+  UI touches Tone.js, and it's tested with a fake clock. *Alt:* a `Tone.Draw` callback per span (exact, but ties
+  the timeline to Tone.js and needs a second path for MIDI out); a timer per span (drifts on long forms and in a
+  throttled tab).
+- **The ch. 13 drill names the form, read and hear.** Generated originals of two to four phrases, built from
+  original openings and cadential endings, with chosen cadences: name the combination (parallel or contrasting
+  period, repeated phrase, phrase group or chain, asymmetrical period, double or repeated period), or name the
+  cadence that ends a phrase (PAC, IAC, HC, PC, DC). Wrong answers explain by the cadences and the openings.
+  *Alt:* also writing a consequent's ending; a fixed set of hand-written examples.
+- **The ch. 12 drill names sections and forms.** Original sketches (sections of chords, a bass and a melody) on
+  a timeline. Read: from the timeline, name the form (simple or contrasting verse–chorus, AABA, ABAC, 12-bar
+  blues), or say whether a section is open or closed. Hear: one section or the whole sketch plays; name the
+  section or the form. Generated from section templates in random keys. *Alt:* the form only; marking where
+  each section starts by tapping along.
+- **Pop sketches have chords, a bass and a melody.** Each section has a comping pattern, a root bass and a short
+  original melody, with the hook in the chorus, so sections sound different even when they share a progression.
+  Lessons show them as a timeline of bars with chord symbols, and a melody staff. *Alt:* chords and bass only
+  (a simple verse–chorus can't then be told apart by ear); drums too (left for ch. 14's pattern player, M8c).
+
+Made while building (agent):
+- **The phrase drill is in major keys only.** The phrases are built from openings and endings written in C major
+  and moved to the key; in minor, the raised 7th and the chords' qualities would need their own endings. The
+  book's ch. 13 examples are mostly major too. *Alt:* minor versions of each ending (later, if wanted).
+- **Form questions use PAC, IAC and HC; PC and DC only in cadence questions.** §13.8 ranks cadences by how
+  conclusive they are; a plagal or deceptive ending would make the form depend on where they rank, which the book
+  doesn't settle (we rank PC with the IAC and DC with the HC, `conclusiveness`).
+- **Part-writing faults are checked within each phrase.** A new phrase starts afresh after a cadence; parallels
+  across the join (a PAC's octave to the next opening's) aren't voice leading in the book's sense. Every pair of
+  openings and endings passes in seven keys (275 combinations), a few melodies changed to get there.
+- **Read mode never asks for a simple verse–chorus form.** With sections numbered and the same chords, it looks
+  like one section four times; only the melodies tell verse from chorus, so it's asked by ear and in the
+  "simple or contrasting" question, where the sections are named.
+- **Hear questions name the form or open/closed, not the section.** The decision above said "name the section";
+  what a section *is* (verse, pre-chorus, bridge) depends on the whole song, so the drill asks open or closed for
+  one section and the form for the whole. *Alt:* name a section played alone (often ambiguous).
+- **A chord chart, not boxes drawn to scale.** Pop sketches show a row of bars with chord symbols under the
+  section bands, and a lead sheet (melody with symbols); the timeline is a table screen readers can read, the
+  current bar marked (`aria-current`).
+- **The blues allows a quick change and a turnaround, not V in bar 10.** Both are in Wikipedia's "Twelve-bar
+  blues". Wikipedia does mention V in bar 10: a footnote describes V–V–I in bars 9–11 as the older form, the
+  standard one being V–IV–I. The drill keeps to the book's progression (§12.4, V–IV–I) and its two common
+  variants, so `isTwelveBarBlues` doesn't accept V in bar 10. (Corrected in the PR 21 review: this said
+  Wikipedia doesn't list it.)
+- **Ch. 12 gets one placement question in all.** Its five lessons share one drill (`ONE_PER_CHAPTER`: the first
+  lesson asks, the others pass with it); ch. 13 one per lesson. The test is 156 questions (budget about 165).
+- **Terms.** Sentences use OMT's *presentation* and *continuation* (the book only names the sentence); verse–chorus
+  forms are *simple* or *contrasting* after Covach, as the book has it; *period* only when the last cadence is
+  more conclusive (§13.3).
+- **A long score wraps** (`barsPerSystem`): four phrases of four bars don't fit one line, and a line per phrase
+  shows the form at a glance.
+
+---
+
 ## 2026-12-17 · M8a follow-up: the bass's range and leaps (PR 20)
 
 - **The bass never goes below C2 and never leaps past an octave.** Dropping one bass note let the next pick the

@@ -74,6 +74,15 @@ behind "Show the analysis". `<MotiveTransformer />` picks a motive from `content
 shows both on one clef, played and explained; give a motive inline with `notes`, `keyName` and `name` (it comes
 first) and choose the starting alteration with `alteration`.
 
+**Phrases and pop forms (ch. 12–13, M8b).** `<PhraseDiagram keyName="C major" phrases="step-down/hc-plain
+step-down/pac-passing" caption="…" />` writes phrases from `content/phrases.ts` (melody, bass, numerals, phrase
+labels and cadences) with a timeline under it: ▶ plays the piece and the timeline follows, the sounding phrase
+marked; a phrase on the timeline plays just that phrase. `elide` overlaps the phrases; `quiz` hides the form and
+cadences behind a button. One phrase gets the cadence explained, more the form. `<PopSketch form="aaba" />` (or
+`sketch="…"` for a set one) shows a pop sketch as a lead sheet and a chord chart, playing chords, bass and melody;
+click a section to hear it alone. [`lessonForms.test.ts`](../../src/content/lessonForms.test.ts) builds every one
+in the lessons and checks it has no faults and makes one of the book's forms (a sketch, the form it names).
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
@@ -83,9 +92,11 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d) and 10–11 (M8a) get one question per lesson (`ONE_QUESTION`), to stay within 165 questions (148 since M8a), and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d), 10–11 (M8a) and 13 (M8b) get one question per lesson (`ONE_QUESTION`), and chapter 12 one question in all (`ONE_PER_CHAPTER`: its other lessons pass with the first), to stay within 165 questions (156 since M8b), and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
-lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
+lesson passes with every answer right; the test stops after the first chapter where fewer than half pass, except a
+`ONE_PER_CHAPTER` chapter: one question is too little to stop on, so a wrong answer there fails its lessons and
+the test goes on.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,
 `placementStore.record` marks the passed lessons *placed out* (counted as done; *done* still wins once its try-it
 is finished) and `progressStore.recordPlacement` gives each tested drill tier an SRS item due in about three weeks

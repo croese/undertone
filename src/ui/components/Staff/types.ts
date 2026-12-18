@@ -98,6 +98,11 @@ export interface StaffModel {
    * and `columns` are ignored, and the layout's `columnX` is the x of each note with a `slot`.
    */
   lines?: StaffLine[];
+  /**
+   * With `lines`, wrap onto a new system every this many bars (M8b: a phrase a row), each system with its own
+   * clefs and key signature. By default one system, which scrolls if it's too wide.
+   */
+  barsPerSystem?: number;
   keySignature?: KeyContext;
   columns: StaffColumn[];
   rhythm?: StaffRhythm;

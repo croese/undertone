@@ -111,6 +111,9 @@ Guide: [guides/engine.md](guides/engine.md).
 | `counterpoint.ts` | Species counterpoint (M7c, book ch. 30.1–30.5): modes (a final and a name; the parent major's signature; the raised leading tone), each species' fixed rhythm (`cpRhythm`: slots to write, ties and the fourth species' rest), `checkCounterpoint(exercise, line)` (every broken rule of §30.2–30.5 on a complete or partial line, each an error or a warning, with the slots to mark), `solveCounterpoint` (a correct line by depth-first search with random restarts), `counterpointSound`, and the two parts as staff lines (`cpStaffLines`, `cpClefs`). |
 | `melody.ts` | A melody with rhythm (M7d; its own module since M8a): `MelodyNote`, `parseMelody`/`formatMelody` (`C4/q D4/8. r/16 E4/h~`), `melodyTicks`, `isStep`, `shiftSteps` (along a scale), `moveToKey` (the same melody in another key, its tonic in the nearest octave), and a melody as a staff line with labels above and below its notes (`melodyStaffLine`, `melodyClef`) and as timed notes (`melodySound`). |
 | `nct.ts` | Non-chord tones in a melody (M8a, book ch. 10): harmony as text (`parseHarmony`: `I/h V7/q.`), `readMelody` (each note a chord tone of the chord sounding at its onset, or an NCT named by how it's reached and left and its accent: passing, neighbour, appoggiatura, escape, double neighbour, anticipation, pedal, suspension with its figure, retardation, incomplete neighbour), `describeReading` (why), `metricWeight`, `beatName`, the chords as a bass and as block chords above it (`harmonyBass`, `harmonySound`), part-writing faults between melody and bass (`outerVoiceFaults`), `prettyNumeral` (`V7` → `V⁷`). |
+| `timeline.ts` | The annotated playback engine's model (M8b): a piece as rows of labelled spans in beats (sections, phrases, cadences, chords), `beatAt` (elapsed seconds → the beat sounding), `spanAt`, `barOf`/`barsText`, `sequence` (spans end to end), `sliceTimeline`. Times in beats, so a timeline doesn't depend on tempo. |
+| `phrase.ts` | Phrases in combination (M8b, book ch. 13): `cadenceAt` (PAC, IAC, HC, PC, DC from the last two chords and the melody's last note) and `explainCadence`, `conclusiveness`, `phraseLetters` (a, a′, b by opening and cadence), `classifyPhrases` (the book's §13.8 table: parallel or contrasting period, repeated phrase, phrase group or chain, asymmetrical, double or repeated period) and `explainForm`. |
+| `popForm.ts` | Form in popular music (M8b, book ch. 12): sections as bars of Roman numerals, `isTwelveBarBlues` (with the quick change and a turnaround), `isClosed` and `explainOpenClosed`, `chordLetters`, `classifyPopForm` (simple or contrasting verse–chorus, AABA, ABAC, 12-bar blues) and `explainPopForm`. |
 | `motive.ts` | Melodic alteration (M8a, book ch. 11.2): transposition along the scale, inversion (tonal or real, about the first note), retrograde (rhythm too), augmentation, diminution, and the inexact ones (a changed interval or rhythm, ornamentation, extension); `exactReadings` (every exact alteration that turns one melody into another). |
 | `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed). Melodies come from `melody.ts`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
@@ -241,6 +244,10 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/counterpoint.ts` | Species counterpoint (M7c, ch. 30): write a counterpoint of the drill's species against a c.f. (a `counterpoint` answer, graded by the checker), or name the one rule a changed note breaks (read). C.f.s may move to another final (`maxKeyAccidentals`); model solutions are kept, four per exercise. |
 | `motives.ts` | The motives (M8a) read from `content/motives.ts` into keys and melodies; `keyOf` turns "C major" into a key. |
 | `generators/nct.ts` | Non-chord tones in a melody (M8a, ch. 10): name the marked note of a generated melody over chords (read; NCT or chord tone), name the one NCT by ear (hear: passing, neighbour, appoggiatura, anticipation, pedal, suspension), or write a given NCT into a gap (write: one note, graded by `readMelody`). |
+| `phrases.ts` | Pieces of phrases (M8b): `buildPiece` (openings and endings from `content/phrases.ts` in a key, optionally elided), `pieceProblems` (part-writing faults within a phrase, a cadence that doesn't read as meant, range, leaps), `pieceSound`, `pieceLines` (a phrase a system, letters, cadences, numerals), `pieceTimeline`. Shared by the phrase drill and `PhraseDiagram`. |
+| `popSketch.ts` | Pop-form sketches (M8b): `buildSketch` (sections from `content/popSections.ts` in a key, blues variants), `sketchSound` (comping pattern, root bass, melody; one section or all), `sketchTimeline` (sections, chords bar by bar), `sectionLine` (a lead-sheet staff), `SKETCHES` per form. Shared by the pop-form drill and `PopSketch`. |
+| `generators/phrase.ts` | Phrases in combination (M8b, ch. 13): name what two to four generated phrases make, by eye (a phrase a row, numerals under the bass) or by ear (a timeline of numbered phrases); or which cadence ends one phrase. |
+| `generators/popForm.ts` | Form in popular music (M8b, ch. 12): name a sketch's form from its numbered sections and chord chart, or by ear; simple or contrasting verse–chorus; whether a section is open or closed. |
 | `generators/motive.ts` | Melodic alteration (M8a, ch. 11): how a later version of a motive is altered, by eye or by ear; or write an exact alteration (a `melody` answer, at any octave). |
 | `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
@@ -363,6 +370,17 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   in). Lesson widgets `MelodyExample` (a melody over chords, its NCTs labelled and explained, or letters such as
   a and a′; `quiz` hides the analysis until asked) and `MotiveTransformer` (pick a motive and an alteration; both
   on one clef, played and explained).
+- *Built (M8b), the annotated playback engine:* `Timeline/usePlayback.ts` (`usePlayback` plays timed notes, or a
+  window of them, and keeps when time 0 is heard, from `playTimed`'s `onStart`; `usePlayhead` turns that into the
+  beat sounding, once an animation frame, with `engine/timeline.ts`) and `Timeline/FormTimeline` (rows of spans to
+  scale, the one sounding highlighted, a playhead, "Now playing" in a live region; a row of many short spans drawn
+  as a chord chart, a line per section and a cell per bar; spans of the first row can be buttons). A question's
+  `prompt.timeline` and `feedback.timeline` are drawn by `PromptView` and `FeedbackPanel`, following the sound
+  `useDrillSession` plays (it records `onStart` and whose sound it was). Staff lines wrap onto systems
+  (`barsPerSystem`, also on `Notation`), each with its clefs and key signature. Lesson widgets `PhraseDiagram`
+  (phrases a row on the staff, letters, cadences and numerals, the timeline below, click a phrase to hear it;
+  `elide`, `quiz`) and `PopSketch` (a song sketch's timeline and chord chart, a section's melody as a lead sheet,
+  open or closed, the form explained; click a section to hear it).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -426,6 +444,10 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - `fugueThemes.ts` (M7d) — original fugue subjects and invention themes as data (id, key, melody as text; a theme's
   landing note).
 - `motives.ts` (M8a) — original motives for the alteration drill and the transformer (id, key, melody as text).
+- `phrases.ts` (M8b) — original two-bar phrase openings and cadential endings in C major (melody and chords as text;
+  an ending's cadence).
+- `popSections.ts` (M8b) — original pop-song sections in C major, in sets (a song's verse, pre-chorus, chorus and
+  bridge; a tune's A, B and C; a blues): chords a bar, melody, comping pattern.
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
@@ -467,6 +489,13 @@ taps from `keydown` (Space, capture phase) and MidiService `noteOn`, both `perfo
 **MIDI export (M3b):** a component builds timed notes (`stepsToNotes` from what it plays, or `TakeRecorder` from
 what you played) → `MidiExport` → `writeMidiFile` → bytes → a download through a temporary link, or, when dragged,
 a `DownloadURL` (`audio/midi:name.mid:data:…`) that Chrome writes wherever it's dropped (a DAW, a folder).
+
+**Following playback on a timeline (M8b):** `PopSketch` → `usePlayback().play(notes, { from, to })` → `clip` (the
+window, moved to 0) → `AudioService.playTimed` → the scheduler books the notes on the audio clock → `onStart(ms)`
+(when time 0 is heard, `performance.now()` clock) → `origin = ms − from` → `usePlayhead`: each animation frame,
+`beatAt(timeline, (now − origin)/1000)` until the window ends → `FormTimeline` highlights `spanAt` in each row, moves
+the playhead and says "Now playing: …"; `PhraseDiagram` also marks the sounding phrase's notes on the staff. Drills
+do the same with `useDrillSession`'s `playing` (origin and whether the prompt's or the feedback's sound).
 
 ---
 
@@ -539,5 +568,6 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Species counterpoint (ch. 30.1–30.6) (M7c) | built |
 | Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | built |
 | Analysis & form part 1: non-chord tones in a melody, motives and phrases (ch. 10–11) (M8a) | built |
-| Analysis & form parts 2–4 (ch. 12–15, 24–25) (M8b–M8d) | planned |
+| Analysis & form part 2: phrases in combination, pop forms, the annotated playback engine (ch. 12–13) (M8b) | built |
+| Analysis & form parts 3–4 (ch. 14–15, 24–25) (M8c–M8d) | planned |
 | Jazz & post-tonal (M9) | planned |

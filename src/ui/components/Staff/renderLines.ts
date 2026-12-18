@@ -20,17 +20,28 @@ import {
   StaveConnector,
   StaveNote,
   StaveTie,
+  Stem,
   Voice,
   type Note,
 } from 'vexflow/bravura';
 import { displayedAccidentals } from '../../../engine/notation';
 import { samePitch, type Pitch } from '../../../engine/pitch';
-import { barWidths, lineBeats, linesHead, linesHeight, nameWidth } from './lines';
+import {
+  barWidths,
+  lineBeats,
+  linesHead,
+  linesHeight,
+  nameWidth,
+  SYSTEM_GAP,
+  systems,
+} from './lines';
 import type { LineNote, StaffLayout, StaffLine, StaffModel } from './types';
 import { ACCIDENTAL_CODES, type Colours, keySpec, vexKey } from './vexCommon';
 
 const TOP = 40;
 const GAP = 100;
+/** How far a label over the notes stays above the stave's top line. */
+const LABEL_CLEARANCE = 6;
 const LEFT = 10;
 /** A key on the middle line of each clef, where rests sit. */
 const MIDDLE_LINE = { treble: 'b/4', bass: 'd/3', alto: 'c/4', tenor: 'a/3' } as const;
@@ -54,7 +65,9 @@ export function renderLines(
   colours: Colours,
 ): StaffLayout {
   container.replaceChildren();
-  const height = linesHeight(lines.length);
+  const natural = barWidths(lines);
+  const rows = systems(natural.length, model.barsPerSystem);
+  const height = linesHeight(lines.length, rows.length);
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(model.width, height);
   // VexFlow sizes the container to the drawing; a part staff can be wider than its box, which scrolls instead.
@@ -65,20 +78,35 @@ export function renderLines(
   context.setFont('Academico', 12);
   if (lines.length === 0) return { staves: [], columnX: [], height };
 
-  // Bar widths: what the busiest part needs, stretched to fill the staff; the first bar also has the clef.
-  const natural = barWidths(lines);
+  // Bar widths: what the busiest part needs, stretched to fill each system; a system's first bar also has the
+  // clef (M8b: parts wrap onto a new system every `barsPerSystem` bars).
   const head = linesHead(lines);
   const room = model.width - LEFT * 2 - 10 - head;
-  const total = natural.reduce((a, b) => a + b, 0);
-  const stretch = total > 0 ? Math.max(1, room / total) : 1;
-  const widths = natural.map((w, b) => w * stretch + (b === 0 ? head : 0));
-  const xs = widths.map((_, b) => LEFT + 10 + widths.slice(0, b).reduce((a, w) => a + w, 0));
+  const widths: number[] = [];
+  const xs: number[] = [];
+  const systemOf: number[] = [];
+  rows.forEach(([first, end], system) => {
+    const bars = natural.slice(first, end);
+    const total = bars.reduce((a, b) => a + b, 0);
+    const stretch = total > 0 ? Math.max(1, room / total) : 1;
+    let x = LEFT + 10;
+    bars.forEach((w, i) => {
+      const width = w * stretch + (i === 0 ? head : 0);
+      widths.push(width);
+      xs.push(x);
+      systemOf.push(system);
+      x += width;
+    });
+  });
+  const firstOfSystem = new Set(rows.map(([first]) => first));
+  const systemTop = (system: number) => TOP + system * (lines.length * GAP + SYSTEM_GAP);
 
   const spec = keySpec(model);
   const staves = lines.map((line, index) =>
     widths.map((w, b) => {
-      const stave = new Stave(xs[b] ?? 0, TOP + index * GAP, w);
-      if (b === 0) {
+      const system = systemOf[b] ?? 0;
+      const stave = new Stave(xs[b] ?? 0, systemTop(system) + index * GAP, w);
+      if (firstOfSystem.has(b)) {
         stave.addClef(line.clef);
         if (spec) stave.addKeySignature(spec);
       }
@@ -89,22 +117,28 @@ export function renderLines(
     }),
   );
   const firstBars = staves.map((row) => row[0] as Stave);
-  const [top, bottom] = [firstBars[0] as Stave, firstBars.at(-1) as Stave];
-  if (staves.length > 1) {
-    for (const type of ['bracket', 'singleLeft'] as const) {
-      new StaveConnector(top, bottom).setType(type).setContext(context).draw();
-    }
-  }
   // The first bar's notes start at the same x in all parts (their clefs may differ in width), after the parts'
-  // names.
+  // names; a later system's, after its clefs.
   const startX = Math.max(
     ...firstBars.map((s) => s.getNoteStartX()),
     LEFT + 16 + Math.max(0, ...lines.map((l) => nameWidth(l.name))) + 6,
   );
-  for (const s of firstBars) s.setNoteStartX(startX);
+  for (const [first] of rows) {
+    const column = staves.map((row) => row[first] as Stave);
+    const [top, bottom] = [column[0] as Stave, column.at(-1) as Stave];
+    if (column.length > 1) {
+      for (const type of ['bracket', 'singleLeft'] as const) {
+        new StaveConnector(top, bottom).setType(type).setContext(context).draw();
+      }
+    }
+    const x = first === 0 ? startX : Math.max(...column.map((s) => s.getNoteStartX()));
+    for (const s of column) s.setNoteStartX(x);
+  }
 
   const made = lines.map(() => [] as Note[]);
   const beams: Beam[] = [];
+  /** The bar's labels over notes, lifted clear of the stave once formatted. */
+  const above: { label: Annotation; note: StaveNote }[] = [];
   const slots: { slot: number; note: Note }[] = [];
   const split = lines.map(splitBars);
   widths.forEach((_, b) => {
@@ -161,6 +195,7 @@ export function renderLines(
             const label = new Annotation(text).setFont('Arial', 12).setVerticalJustification(where);
             label.setStyle({ fillStyle: colours.ink, strokeStyle: colours.ink });
             note.addModifier(label, 0);
+            if (where === Annotation.VerticalJustify.TOP) above.push({ label, note });
           }
         }
         made[part]?.push(note);
@@ -203,6 +238,22 @@ export function renderLines(
       voices.map((v) => v.voice),
       Math.max(10, first.getNoteEndX() - first.getNoteStartX() - 10),
     );
+    // A label over a note in the stave (a cadence over a whole note) would sit on the top line: lift it clear.
+    voices.forEach(({ voice }, i) => {
+      const stave = bars[i];
+      if (!stave) return;
+      for (const t of voice.getTickables()) t.setStave(stave);
+    });
+    for (const { label, note } of above.splice(0)) {
+      // Over a stem going up VexFlow already sets the label above the stem.
+      if (note.hasStem() && note.getStemDirection() === Stem.UP) continue;
+      const stave = note.checkStave();
+      const noteTop = Math.min(...note.getYs());
+      const needed = Math.ceil((noteTop - stave.getYForLine(0) + LABEL_CLEARANCE) / 10) - 1;
+      // The line the formatter gave it (VexFlow has no getter; it's a protected field).
+      const given = (label as unknown as { textLine: number }).textLine;
+      if (needed > given) label.setTextLine(needed);
+    }
     voices.forEach(({ voice }, i) => {
       voice.draw(context, bars[i]);
     });
@@ -237,7 +288,7 @@ export function renderLines(
       middleY: stave.getYForLine(2),
       lineSpacing: stave.getSpacingBetweenLines(),
       noteStartX: startX,
-      endX: (staves[index]?.at(-1) ?? stave).getNoteEndX(),
+      endX: (staves[index]?.[(rows[0]?.[1] ?? 1) - 1] ?? stave).getNoteEndX(),
     })),
     columnX,
     height,

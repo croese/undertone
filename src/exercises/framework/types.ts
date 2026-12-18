@@ -13,6 +13,7 @@ import type { Clef } from '../../engine/notation';
 import type { Pitch } from '../../engine/pitch';
 import type { Duration, RhythmEvent, TimeSignature } from '../../engine/rhythm';
 import type { VoiceName } from '../../engine/voiceLeading';
+import type { Timeline } from '../../engine/timeline';
 import type { Rng } from './rng';
 
 /** read = staff → answer; write = enter on the staff; hear = sound → answer; play = answer on a keyboard. */
@@ -51,6 +52,8 @@ export interface Notation {
   columns: NotatedColumn[];
   /** Parts on their own staves, each with its own rhythm (M7c, species counterpoint): `columns` is then empty. */
   lines?: CpStaffLine[];
+  /** With `lines`, a new system every this many bars (M8b: a phrase a row). */
+  barsPerSystem?: number;
   /** Rhythm (M5): time signature, a one-line rhythm-only staff, explicit beams (column indices). */
   rhythm?: {
     timeSignature?: TimeSignature;
@@ -83,6 +86,8 @@ export interface Prompt {
   context?: PlaySteps;
   /** Timed sound (rhythms): played instead of `audio`. */
   timed?: TimedSound;
+  /** Labelled spans over `timed` (M8b: sections, phrases), drawn as a timeline that follows playback. */
+  timeline?: Timeline;
 }
 
 export interface ChoiceOption {
@@ -230,6 +235,8 @@ export interface Feedback {
   context?: PlaySteps;
   /** Timed sound (rhythms): played instead of `audio`. */
   timed?: TimedSound;
+  /** Labelled spans over `timed` (M8b), the answer's analysis: drawn as a timeline that follows playback. */
+  timeline?: Timeline;
   /** Tapped rhythms: the taps on a timeline. */
   taps?: TapFeedback;
 }

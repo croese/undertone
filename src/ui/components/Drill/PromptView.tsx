@@ -7,6 +7,8 @@ import type { Prompt } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { FormTimeline } from '../Timeline/FormTimeline';
+import { usePlayhead } from '../Timeline/usePlayback';
 import { exportNotes } from './exportNotes';
 import { staffWidth } from './playRange';
 import styles from './Drill.module.css';
@@ -15,8 +17,11 @@ export function PromptView({
   prompt,
   title,
   onPlay,
+  playedAt = null,
 }: {
   prompt: Prompt;
+  /** When the prompt's timed sound started playing (performance ms): its timeline follows it (M8b). */
+  playedAt?: number | null;
   /** Names the MIDI export, e.g. the drill's title. Never the answer. */
   title: string;
   /** Play the prompt's sound: with its cadence unless `withContext` is false. */
@@ -26,6 +31,7 @@ export function PromptView({
   const hasSound = (prompt.audio ?? prompt.timed) !== undefined;
   /** A cadence and nothing else: the question is what comes next (e.g. find a degree). */
   const cadenceOnly = !prompt.timed && prompt.audio?.length === 0;
+  const beat = usePlayhead(prompt.timeline, playedAt);
   return (
     <div className={styles.prompt}>
       <h2 className={styles.promptText}>{prompt.text}</h2>
@@ -36,12 +42,14 @@ export function PromptView({
             keySignature={prompt.staff.keySignature}
             columns={prompt.staff.columns}
             lines={prompt.staff.lines}
+            {...(prompt.staff.barsPerSystem ? { barsPerSystem: prompt.staff.barsPerSystem } : {})}
             rhythm={prompt.staff.rhythm}
             width={staffWidth(prompt.staff, 320)}
             label="Question"
           />
         </div>
       )}
+      {prompt.timeline && <FormTimeline timeline={prompt.timeline} beat={beat} label="Question" />}
       {(hasSound || notes) && (
         <div className={styles.row}>
           {hasSound && (

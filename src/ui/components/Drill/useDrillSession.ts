@@ -37,6 +37,9 @@ export function promptSound(
   };
 }
 
+/** Which sound is playing: the question's or the feedback's. */
+export type PlaySource = 'prompt' | 'feedback';
+
 export function useDrillSession(plan: SessionPlan) {
   const { audio } = useServices();
   const [state, setState] = useState<SessionState>(() => startSession(plan));
@@ -50,16 +53,43 @@ export function useDrillSession(plan: SessionPlan) {
     audioStatus === 'synth-fallback' ||
     audioStatus === 'loading';
 
+  /**
+   * When the timed sound now playing started (performance ms), and whose it is: a timeline (M8b) follows it.
+   */
+  const [playing, setPlaying] = useState<{ origin: number; source: PlaySource } | null>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  /** The sound now playing, so a late `onStart` from one already stopped is ignored. */
+  const current = useRef<object | null>(null);
+  /** Stop the sound and forget when it started, so no timeline follows it any more. */
+  const stop = useCallback(() => {
+    stopRef.current?.();
+    stopRef.current = null;
+    current.current = null;
+    setPlaying(null);
+  }, []);
+
   /** Play a sound: timed (rhythms) if given, else the steps after the key's cadence. */
   const play = useCallback(
-    (steps: PlaySteps | undefined, context?: PlaySteps, timed?: TimedSound) => {
+    (
+      steps: PlaySteps | undefined,
+      context?: PlaySteps,
+      timed?: TimedSound,
+      source: PlaySource = 'prompt',
+    ) => {
+      setPlaying(null);
+      const token = {};
+      current.current = token;
       if (timed) {
-        audio.playTimed(timed.notes, timed.clicks ?? []);
+        stopRef.current = audio.playTimed(timed.notes, timed.clicks ?? [], {
+          onStart: (origin) => {
+            if (current.current === token) setPlaying({ origin, source });
+          },
+        });
         return;
       }
       if ((!steps || steps.length === 0) && (!context || context.length === 0)) return;
       const sound = promptSound(steps ?? [], context);
-      audio.playSteps(sound.steps, sound.lengths);
+      stopRef.current = audio.playSteps(sound.steps, sound.lengths);
     },
     [audio],
   );
@@ -84,9 +114,15 @@ export function useDrillSession(plan: SessionPlan) {
     setState((s) => answerQuestion(s, a, ms));
   }, []);
 
+  // Next: the old question's sound stops, and its start time with it, so the new question's timeline (read mode
+  // plays nothing by itself) doesn't follow the old sound (PR 21 review).
   const next = useCallback(() => {
+    stop();
     setState((s) => nextQuestion(s));
-  }, []);
+  }, [stop]);
 
-  return { state, answer, next, play };
+  // Leaving the drill stops its sound too.
+  useEffect(() => stop, [stop]);
+
+  return { state, answer, next, play, playing };
 }

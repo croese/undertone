@@ -1,6 +1,6 @@
 /// <reference types="node" />
 /**
- * The melodies in the ch. 10–11 lessons (M8a) parse, fill their chords exactly, and, where a `MelodyExample` is
+ * The melodies in the ch. 10–11 lessons (M8a) and the sentence in ch. 13 (M8b) parse, fill their chords exactly, and, where a `MelodyExample` is
  * marked `nct`, every note reads as a chord tone or a named non-chord tone: none is left unexplained. Melody and
  * bass keep the part-writing rules the drill keeps (`outerVoiceFaults`: no parallel 5ths or octaves at a chord
  * change, the leading tone rising to the tonic at V→I, no melodic 7th), and the accompaniment that plays with
@@ -24,7 +24,7 @@ import { durationTicks } from '../engine/rhythm';
 import { keyOf } from '../exercises/motives';
 
 const lessonDir = join(process.cwd(), 'src/content/lessons');
-const examples = ['ch10', 'ch11'].flatMap((chapter) =>
+const examples = ['ch10', 'ch11', 'ch13'].flatMap((chapter) =>
   readdirSync(join(lessonDir, chapter))
     .filter((f) => f.endsWith('.mdx'))
     .flatMap((f) =>

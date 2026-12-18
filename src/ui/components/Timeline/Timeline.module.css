@@ -1,0 +1,124 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+}
+
+.row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.rowName {
+  flex: 0 0 8rem;
+  align-self: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.track {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 2.25rem;
+}
+
+.spans {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.now {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  font-weight: 700;
+}
+
+.marked {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -3px;
+}
+
+.spanButton {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spanButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.playhead {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+.nowText {
+  min-height: 1.5em;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 40rem) {
+  .rowName {
+    flex-basis: 4.5rem;
+  }
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.chartLine {
+  display: grid;
+  grid-template-columns: 8rem repeat(4, minmax(3.25rem, 5rem));
+  align-items: stretch;
+  gap: 2px;
+}
+
+@media (max-width: 40rem) {
+  .chartLine {
+    grid-template-columns: 4.5rem repeat(4, minmax(3.25rem, 1fr));
+  }
+}
+
+.bar {
+  padding: var(--space-1) 0;
+  border-left: 2px solid var(--color-border);
+  font-size: var(--text-sm);
+  text-align: center;
+  white-space: nowrap;
+}

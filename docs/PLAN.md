@@ -518,6 +518,11 @@ updated guides (§10b), and a pull request (§10a).
 - M8a built: chapters 10–11 (16 lessons): non-chord tones in a melody (`engine/nct.ts`, `MelodyExample` with
   labels above the melody and numerals under the bass) and motives (`engine/motive.ts`, `MotiveTransformer`), and
   the drills `nct.melody` (read, hear, write) and `motive.alterations` (read, hear, write). *Done.*
+- M8b built: chapters 12–13 (12 lessons): the annotated playback engine (`engine/timeline.ts`, `usePlayback`,
+  `FormTimeline`: rows of labelled spans and a chord chart following the audio clock), phrases and periods
+  (`engine/phrase.ts`, `PhraseDiagram`), pop forms (`engine/popForm.ts`, `PopSketch` with chords, bass and melody),
+  and the drills `phrase.forms` and `form.pop` (read, hear). Placement: one question per lesson in ch. 13, one in
+  all for ch. 12 (156 questions). *Done.*
 
 ### M9 — Jazz & post-tonal (Ch. 31–35)
 - Jazz chord symbols, voicings, chord-scale table; set-theory calculator; 12-tone matrix; minimalism players.

@@ -1,0 +1,37 @@
+{
+  "id": "phrase.forms",
+  "title": "Phrases in combination",
+  "description": "Two to four phrases: a period, parallel or contrasting? A repeated phrase, a phrase group or chain, a double or repeated period? Or which cadence ends a phrase. By eye or by ear.",
+  "chapter": 13,
+  "section": "13.3",
+  "order": 1,
+  "generator": "phraseForm",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Which cadence ends the phrase: PAC, IAC or HC",
+      "params": { "kinds": ["cadence"], "cadences": ["pac", "iac", "hc"] }
+    },
+    {
+      "label": "Parallel and contrasting periods, and the repeated phrase",
+      "params": { "forms": ["parallelPeriod", "contrastingPeriod", "repeatedPhrase"] }
+    },
+    {
+      "label": "Adding phrase groups and phrase chains",
+      "params": {
+        "forms": [
+          "parallelPeriod",
+          "contrastingPeriod",
+          "repeatedPhrase",
+          "phraseGroup",
+          "phraseChain"
+        ]
+      }
+    },
+    {
+      "label": "Every form and every cadence, in keys up to three sharps or flats",
+      "params": { "kinds": ["form", "cadence"], "maxKeyAccidentals": 3 }
+    }
+  ]
+}

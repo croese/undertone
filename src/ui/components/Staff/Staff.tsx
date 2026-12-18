@@ -11,7 +11,7 @@ import { useTheme } from '../../useTheme';
 import { describeStaff } from './describeStaff';
 import { loadStaffRenderer } from './loadStaffRenderer';
 import type { Colours } from './renderStaff';
-import { linesHeight, minLinesWidth } from './lines';
+import { linesHeight, minLinesWidth, systemCount } from './lines';
 import type { StaffClef, StaffColumn, StaffLayout, StaffLine, StaffRhythm } from './types';
 import styles from './Staff.module.css';
 
@@ -26,6 +26,8 @@ export interface StaffProps {
    * are then ignored. A staff too long for its container scrolls sideways.
    */
   lines?: StaffLine[];
+  /** With `lines`, a new system every this many bars (M8b); by default one system that scrolls. */
+  barsPerSystem?: number;
   /** Fixed width in px; by default the staff fills its container. */
   width?: number;
   /** Context put before the generated description, e.g. "Your answer" → "Your answer. Treble staff: …". */
@@ -55,6 +57,7 @@ export function Staff({
   keySignature,
   columns,
   lines,
+  barsPerSystem,
   rhythm,
   width,
   label,
@@ -63,7 +66,8 @@ export function Staff({
   const box = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState(0);
   const fit = width ?? measured;
-  const effectiveWidth = lines && fit > 0 ? Math.max(fit, minLinesWidth(lines)) : fit;
+  const effectiveWidth =
+    lines && fit > 0 ? Math.max(fit, minLinesWidth(lines, barsPerSystem)) : fit;
   const [error, setError] = useState(false);
   const theme = useTheme();
   const onLayoutRef = useRef(onLayout);
@@ -101,6 +105,7 @@ export function Staff({
             rhythm,
             width: effectiveWidth,
             ...(lines ? { lines } : {}),
+            ...(barsPerSystem ? { barsPerSystem } : {}),
           },
           readColours(el),
         );
@@ -113,7 +118,7 @@ export function Staff({
     return () => {
       cancelled = true;
     };
-  }, [clef, keySignature, columns, lines, rhythm, effectiveWidth, theme]);
+  }, [clef, keySignature, columns, lines, barsPerSystem, rhythm, effectiveWidth, theme]);
 
   const notes = describeStaff({ clef, keySignature, columns, rhythm, ...(lines ? { lines } : {}) });
   // A label that is a sentence (a lesson caption) already ends in a full stop.
@@ -126,7 +131,7 @@ export function Staff({
         aria-hidden="true"
         style={{
           minHeight: lines
-            ? linesHeight(lines.length)
+            ? linesHeight(lines.length, systemCount(lines, barsPerSystem))
             : rhythm?.rhythmOnly
               ? MIN_HEIGHT.rhythm
               : clef === 'grand'

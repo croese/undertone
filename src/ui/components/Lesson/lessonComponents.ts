@@ -25,7 +25,9 @@ import { MotiveTransformer } from './MotiveTransformer';
 import { NeapolitanExplorer } from './NeapolitanExplorer';
 import { NoteExplorer } from './NoteExplorer';
 import { PartWriting } from './PartWriting';
+import { PhraseDiagram } from './PhraseDiagram';
 import { PivotFinder } from './PivotFinder';
+import { PopSketch } from './PopSketch';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
 import { TonicizationVisualizer } from './TonicizationVisualizer';
@@ -54,7 +56,9 @@ export const LESSON_COMPONENTS: MDXComponents = {
   NeapolitanExplorer,
   NoteExplorer,
   PartWriting,
+  PhraseDiagram,
   PivotFinder,
+  PopSketch,
   RhythmExample,
   ScaleBuilder,
   TonicizationVisualizer,
