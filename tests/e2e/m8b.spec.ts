@@ -35,7 +35,7 @@ test('lesson: a pop sketch plays a section from the timeline', async ({ page }) 
   await page.goto('/course/aaba-form');
   await page.addStyleTag({ content: HIDE_DOCK });
   const sketch = page.locator('figure').filter({ hasText: 'An original 32-bar AABA tune' });
-  await expect(sketch.getByRole('table', { name: 'Chords' }).getByRole('row')).toHaveCount(4);
+  await expect(sketch.getByRole('table', { name: 'Chords' }).getByRole('row')).toHaveCount(8);
   await sketch.getByRole('button', { name: /Play B \(bridge\)/ }).click();
   await expect(sketch.getByText(/B \(bridge\): It ends on V, not I, so it’s open/)).toBeVisible();
   await expect(sketch.getByText(/Now playing: B \(bridge\)/)).toBeVisible();

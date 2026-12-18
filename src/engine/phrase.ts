@@ -33,6 +33,14 @@ export const CADENCE_NAMES: Record<Cadence, string> = {
   dc: 'deceptive cadence',
 };
 
+/** A cadence's name or abbreviation with its article, as it's said: "an imperfect authentic cadence", "an IAC". */
+export function aCadence(c: Cadence, abbr = false): string {
+  const word = abbr ? CADENCE_ABBR[c] : CADENCE_NAMES[c];
+  // Abbreviations are said letter by letter: "an IAC", "an HC" (aitch).
+  const an = abbr ? c === 'iac' || c === 'hc' : /^[aeiou]/.test(word);
+  return `${an ? 'an' : 'a'} ${word}`;
+}
+
 /**
  * How conclusive a cadence is (book §13.3): the ones that end on the tonic are conclusive, and a PAC most of
  * all; a half or deceptive cadence isn't. A plagal cadence is ranked with the IAC (the book: rarer, and a
@@ -216,9 +224,9 @@ export function explainForm(phrases: readonly PhraseInfo[]): string {
     case 'asymmetricalPeriod':
       return `${head} The last phrase ends more conclusively than the other two (${last}), so it’s a period of three phrases, with antecedents and consequents unequal in number: an asymmetrical period.`;
     case 'doublePeriod':
-      return `${head} Four phrases in two pairs, the second beginning as the first did. The second pair ends with a ${last}, more conclusive than any cadence before it, so it answers the first pair’s ${CADENCE_ABBR[c2 as Cadence]}: an antecedent group and a consequent group, a double period.`;
+      return `${head} Four phrases in two pairs, the second beginning as the first did. The second pair ends with ${aCadence(cs.at(-1) as Cadence, true)}, more conclusive than any cadence before it, so it answers the first pair’s ${CADENCE_ABBR[c2 as Cadence]}: an antecedent group and a consequent group, a double period.`;
     case 'repeatedPeriod':
-      return `${head} The second phrase already ends with a ${CADENCE_ABBR[c2 as Cadence]}, as the fourth does, so the first pair is a whole period, and the second pair repeats it: a repeated period, not a double period.`;
+      return `${head} The second phrase already ends with ${aCadence(c2 as Cadence, true)}, as the fourth does, so the first pair is a whole period, and the second pair repeats it: a repeated period, not a double period.`;
     case null:
       return `${head} The last cadence is no more conclusive than the first, so it isn’t a period; it doesn’t end on a half cadence, so it isn’t a phrase group or chain either.`;
   }

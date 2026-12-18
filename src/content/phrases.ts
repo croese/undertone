@@ -51,7 +51,8 @@ export const PHRASE_ENDINGS: readonly PhraseEndingData[] = [
   { id: 'pac-six-four', cadence: 'pac', melody: 'E5/h D5/h C5/w', harmony: 'I6/4/h V/h I/w' },
   { id: 'iac-third', cadence: 'iac', melody: 'C5/q A4/q B4/q D5/q E5/w', harmony: 'IV/h V/h I/w' },
   { id: 'iac-fifth', cadence: 'iac', melody: 'F5/q D5/q D5/q G5/q G5/w', harmony: 'ii/h V/h I/w' },
-  { id: 'iac-inverted', cadence: 'iac', melody: 'F5/q C5/q D5/h C5/w', harmony: 'IV/h V6/h I/w' },
+  // vi, not IV, before V⁶: IV's F leaps to B, an augmented 4th, in the bass (PR 21 review).
+  { id: 'iac-inverted', cadence: 'iac', melody: 'E5/q C5/q D5/h C5/w', harmony: 'vi/h V6/h I/w' },
   { id: 'hc-plain', cadence: 'hc', melody: 'E5/q C5/q A4/q C5/q B4/w', harmony: 'I/h IV/h V/w' },
   { id: 'hc-climb', cadence: 'hc', melody: 'A4/q C5/q D5/q F5/q D5/w', harmony: 'IV/h ii6/h V/w' },
   { id: 'hc-third', cadence: 'hc', melody: 'C5/q E5/q D5/q A4/q B4/w', harmony: 'vi/h ii/h V/w' },

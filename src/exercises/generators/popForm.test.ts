@@ -40,6 +40,8 @@ describe('pop sketches', () => {
   );
 
   it.each(POP_FORMS.map((f) => [f]))('%s sketches are that form', (form) => {
+    // More than one tune for each form, so a form isn't learnt as one tune (PR 21).
+    expect(SKETCHES[form].length).toBeGreaterThanOrEqual(2);
     for (const text of SKETCHES[form]) {
       for (const sig of [-3, 0, 2, 4]) {
         const sketch = buildSketch(text, keyFromSignature(sig, 'major'));
@@ -112,7 +114,24 @@ describe('pop forms: the drill', () => {
     const p = popFormGenerator.parse({ kinds: ['openClosed'] });
     const q = popFormGenerator.generate(createRng(3), p, 'read');
     const r = popFormGenerator.check(q, popFormGenerator.solve(q));
-    expect(r.feedback.message).toMatch(/It ends on .*(open|closed)/);
+    expect(r.feedback.message).toMatch(/It (ends|closes) on .*(open|closed)/);
     expect(q.prompt.timeline?.rows[0]?.spans).toHaveLength(1);
+  });
+
+  it('never gives the answer away in an open-or-closed prompt, read or hear (PR 21)', () => {
+    const p = popFormGenerator.parse({ kinds: ['openClosed'], forms: [...POP_FORMS] });
+    for (const mode of ['read', 'hear'] as const) {
+      for (let seed = 1; seed <= 60; seed++) {
+        const q = popFormGenerator.generate(createRng(seed), p, mode);
+        const spans = q.prompt.timeline?.rows.flatMap((r) => r.spans) ?? [];
+        expect(spans.length).toBeGreaterThan(0);
+        for (const s of spans)
+          expect(`${s.label} ${s.detail ?? ''}`).not.toMatch(/\b(open|closed)\b/i);
+        expect(q.prompt.text.replace('open or closed', '')).not.toMatch(/\b(open|closed)\b/i);
+        // The feedback still says it.
+        const r = popFormGenerator.check(q, popFormGenerator.solve(q));
+        expect(r.feedback.timeline?.rows[0]?.spans[0]?.detail).toMatch(/(open|closed)$/);
+      }
+    }
   });
 });

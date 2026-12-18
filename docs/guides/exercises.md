@@ -296,10 +296,13 @@ the engine's own answer is one of the drill's choices and the piece has no fault
 - [`phrase.ts`](../../src/exercises/generators/phrase.ts) (`phraseForm`) names the form (read: written out
   four bars a line, `Notation.barsPerSystem`, with phrase numbers and numerals; hear: played) or the cadence that
   ends a phrase (no numerals). Confusions are `phraseForm` and `phraseCadence`; `focus` asks only the confused two.
+  A double period is only asked when its first pair isn't a period already (`weakFirstPair`). `pieceProblems`
+  also rejects an augmented leap in the bass.
 - [`popSketch.ts`](../../src/exercises/popSketch.ts) builds a short sketch of a form from `content/popSections.ts`
   in any key: chords, a bass and a melody for each section, at 120 bpm, a comping pattern per section. `SKETCHES`
   lists the sketches of each form; `sketchSound(sketch, only)` plays some sections; `sketchTimeline` gives the
-  sections, chords and letters.
+  sections, chords and letters. Prompts pass `openClosed: false`: a section's span never says open or closed
+  before the answer (the feedback's does).
 - [`popForm.ts`](../../src/exercises/generators/popForm.ts) (`popForm`) asks for the form, simple or contrasting
   verse–chorus, or whether a section is open or closed. Read mode shows a chord chart (no staff); simple
   verse–chorus is only asked by ear: with the sections numbered, it looks like one section four times.

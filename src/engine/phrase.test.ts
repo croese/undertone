@@ -3,6 +3,7 @@ import { key } from './key';
 import { parseMelody } from './melody';
 import { parseHarmony } from './nct';
 import {
+  aCadence,
   cadenceAt,
   classifyPhrases,
   conclusiveness,
@@ -122,6 +123,20 @@ describe('phrases in combination (book §13.8)', () => {
     expect(text).toMatch(/double period/);
     expect(explainForm([p('x', 'hc'), p('x', 'pac')])).toMatch(/begin alike.*parallel period/);
     expect(explainForm([p('x', 'pac'), p('y', 'iac')])).toMatch(/no more conclusive/);
+  });
+});
+
+describe('cadence names with their article', () => {
+  it('says "an" where the word or letter starts with a vowel sound', () => {
+    expect(aCadence('iac')).toBe('an imperfect authentic cadence');
+    expect(aCadence('pac')).toBe('a perfect authentic cadence');
+    expect(aCadence('hc')).toBe('a half cadence');
+    expect(aCadence('iac', true)).toBe('an IAC');
+    expect(aCadence('hc', true)).toBe('an HC');
+    expect(aCadence('pac', true)).toBe('a PAC');
+    expect(explainForm([p('x', 'hc'), p('y', 'iac'), p('x', 'hc'), p('y', 'iac')])).not.toMatch(
+      /\ba [IAEOU]/,
+    );
   });
 });
 

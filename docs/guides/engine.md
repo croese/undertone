@@ -327,11 +327,14 @@ opening id (phrases with the same opening are "a" and "a′", `phraseLetters`) a
 
 ### Pop forms ([`popForm.ts`](../../src/engine/popForm.ts), M8b)
 Book ch. 12. A `PopSection` is a kind (verse, chorus, bridge, …), a name and its bars, one chord numeral each, or
-two joined by `-` (`"ii-V"`). `isClosed` says whether a section ends on the tonic; `explainOpenClosed` says why.
+two joined by `-` (`"ii-V"`). `isClosed` says whether a section ends on the tonic, or is a blues chorus with a turnaround (it closes on I in
+bar 11; the V in bar 12 is a link back, not an ending); `explainOpenClosed` says why.
 `chordLetters` letters sections by their chords (the same bars, the same letter), and `classifyPopForm` names the
 form: **AABA** (32-bar song form), **ABAC**, the **twelve-bar blues** (`isTwelveBarBlues`: I I I I IV IV I I V IV
 I I, a quick change to IV in bar 2 and a turnaround V in bar 12 allowed), and verse–chorus, **simple** when verse
-and chorus share their chords, **contrasting** when not. `explainPopForm` gives the reasons.
+and chorus share their chords, **contrasting** when not. `explainPopForm` gives the reasons, naming a blues's
+quick change (`hasQuickChange`) and turnaround (`hasTurnaround`) and which choruses have them. `aCadence` in
+`phrase.ts` gives a cadence's name with its article ("an imperfect authentic cadence", "an HC").
 
 ### Invention expositions and fugal answers ([`fugue.ts`](../../src/engine/fugue.ts), M7d)
 Melodies come from `melody.ts`.

@@ -31,6 +31,20 @@ export interface Timeline {
   length: number;
   beatsPerBar: number;
   secondsPerBeat: number;
+  /**
+   * How many of the first rows say what's playing (default 1): overlapping phrases have a row each, and while
+   * they overlap both are named.
+   */
+  nowRows?: number;
+}
+
+/** What's sounding at `beat` in the rows that say so (`nowRows`), in words. */
+export function nowPlaying(t: Timeline, beat: number | null): string[] {
+  if (beat === null) return [];
+  return t.rows.slice(0, t.nowRows ?? 1).flatMap((row) => {
+    const span = row.spans[spanAt(row, beat)];
+    return span ? [span.detail ?? span.label] : [];
+  });
 }
 
 /** The beat sounding `seconds` after the start; null before the start or after the end. */

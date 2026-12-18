@@ -234,6 +234,8 @@ export interface SketchTimelineOptions {
   chords?: boolean;
   /** Only these sections (by index), from 0. */
   only?: readonly number[];
+  /** Say whether each named section is open or closed. Never in a prompt: it's an answer (PR 21 review). */
+  openClosed?: boolean;
 }
 
 /** Sections (and chords, bar by bar) on a timeline. */
@@ -252,7 +254,7 @@ export function sketchTimeline(sketch: Sketch, opts: SketchTimelineOptions = {})
       detail:
         opts.names === false
           ? `Section ${label}, ${barsText({ beatsPerBar }, span)}`
-          : `${s.name}, ${barsText({ beatsPerBar }, span)}, ${how}`,
+          : `${s.name}, ${barsText({ beatsPerBar }, span)}${opts.openClosed === false ? '' : `, ${how}`}`,
     };
   });
   const rows = [{ name: 'Sections', spans: sectionSpans }];
@@ -278,9 +280,15 @@ export const SKETCHES: Record<PopForm, readonly string[]> = {
     'night-drive-verse night-drive-prechorus night-drive-chorus night-drive-verse night-drive-prechorus night-drive-chorus',
     'night-drive-verse night-drive-chorus night-drive-verse night-drive-chorus night-drive-bridge night-drive-chorus',
   ],
-  verseChorusSimple: ['same-four-verse same-four-chorus same-four-verse same-four-chorus'],
-  aaba: ['evening-a evening-a evening-b evening-a'],
-  abac: ['open-road-a open-road-b open-road-a open-road-c'],
+  verseChorusSimple: [
+    'same-four-verse same-four-chorus same-four-verse same-four-chorus',
+    'porch-light-verse porch-light-chorus porch-light-verse porch-light-chorus',
+  ],
+  aaba: ['evening-a evening-a evening-b evening-a', 'harbor-a harbor-a harbor-b harbor-a'],
+  abac: [
+    'open-road-a open-road-b open-road-a open-road-c',
+    'skyline-a skyline-b skyline-a skyline-c',
+  ],
   twelveBarBlues: [
     'low-down-blues low-down-blues',
     'low-down-blues+quick low-down-blues+quick',

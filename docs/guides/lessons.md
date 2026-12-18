@@ -94,7 +94,9 @@ builds it from the curriculum, so new lessons join automatically: per lesson a r
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
 write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d), 10–11 (M8a) and 13 (M8b) get one question per lesson (`ONE_QUESTION`), and chapter 12 one question in all (`ONE_PER_CHAPTER`: its other lessons pass with the first), to stay within 165 questions (156 since M8b), and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
-lesson passes with every answer right; the test stops after the first chapter where fewer than half pass.
+lesson passes with every answer right; the test stops after the first chapter where fewer than half pass, except a
+`ONE_PER_CHAPTER` chapter: one question is too little to stop on, so a wrong answer there fails its lessons and
+the test goes on.
 `placementProgress` replays the list of right/wrong answers, so the page keeps nothing else. At the end,
 `placementStore.record` marks the passed lessons *placed out* (counted as done; *done* still wins once its try-it
 is finished) and `progressStore.recordPlacement` gives each tested drill tier an SRS item due in about three weeks

@@ -29,6 +29,7 @@ import {
   prettyNumeral,
 } from '../engine/nct';
 import {
+  aCadence,
   CADENCE_ABBR,
   CADENCE_NAMES,
   cadenceAt,
@@ -37,7 +38,8 @@ import {
   phraseLetters,
   type PhraseInfo,
 } from '../engine/phrase';
-import { pitchToMidi } from '../engine/pitch';
+import { intervalBetween, ordinal } from '../engine/interval';
+import { formatPitch, pitchToMidi } from '../engine/pitch';
 import { WHOLE } from '../engine/rhythm';
 import type { TimedNote } from '../engine/rhythmPlayback';
 import { sequence, type Timeline, type TimelineRow } from '../engine/timeline';
@@ -165,8 +167,8 @@ export const pieceInfos = (piece: PhrasePiece) => piece.phrases.map((p) => p.inf
 
 /**
  * What's wrong with the piece, if anything: part-writing faults between melody and bass within a phrase, a phrase whose cadence
- * doesn't read as its ending's, a melody leap over an octave or out of a singable range, a bass below C2 or
- * leaping over an octave.
+ * doesn't read as its ending's, a melody leap over an octave or out of a singable range, a bass below C2,
+ * leaping over an octave, or leaping by an augmented interval (F–B, a tritone: PR 21 review).
  */
 export function pieceProblems(piece: PhrasePiece): string[] {
   const problems: string[] = [];
@@ -193,6 +195,16 @@ export function pieceProblems(piece: PhrasePiece): string[] {
   if (bass.some((m) => m < 36)) problems.push('The bass goes below C2.');
   bass.slice(1).forEach((m, i) => {
     if (Math.abs(m - (bass[i] ?? m)) > 12) problems.push('The bass leaps more than an octave.');
+  });
+  const bassPitches = piece.bass.flatMap((n) => (n.pitch ? [n.pitch] : []));
+  bassPitches.slice(1).forEach((b, i) => {
+    const a = bassPitches[i];
+    if (!a) return;
+    const { number, quality } = intervalBetween(a, b);
+    if (quality === 'A' || quality === 'AA')
+      problems.push(
+        `The bass leaps by an augmented ${ordinal(number)}, ${formatPitch(a)}–${formatPitch(b)}.`,
+      );
   });
   return problems;
 }
@@ -293,7 +305,7 @@ export function pieceTimeline(
     end: p.start + p.beats,
     label: reveal ? (letters[i] as string) : `Phrase ${String(i + 1)}`,
     detail: reveal
-      ? `Phrase ${String(i + 1)}, ${letters[i] ?? ''}, ending with a ${CADENCE_NAMES[p.info.cadence]}`
+      ? `Phrase ${String(i + 1)}, ${letters[i] ?? ''}, ending with ${aCadence(p.info.cadence)}`
       : `Phrase ${String(i + 1)}`,
   });
   // Elided phrases overlap by a bar, so each gets its own row.
@@ -331,5 +343,11 @@ export function pieceTimeline(
       });
     }
   }
-  return { rows, length, beatsPerBar: 4, secondsPerBeat: quarterSeconds };
+  return {
+    rows,
+    length,
+    beatsPerBar: 4,
+    secondsPerBeat: quarterSeconds,
+    ...(isElided(piece) ? { nowRows: piece.phrases.length } : {}),
+  };
 }

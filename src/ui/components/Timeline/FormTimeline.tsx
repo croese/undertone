@@ -5,7 +5,13 @@
  * scale, so it's drawn as a chart instead: a line per span of the first row, a cell per bar. The span sounding in
  * the first row is also said in words, in a polite live region, so the highlight isn't the only signal.
  */
-import { barOf, spanAt, type Timeline, type TimelineRow } from '../../../engine/timeline';
+import {
+  barOf,
+  nowPlaying,
+  spanAt,
+  type Timeline,
+  type TimelineRow,
+} from '../../../engine/timeline';
 import styles from './Timeline.module.css';
 
 export interface FormTimelineProps {
@@ -21,6 +27,9 @@ export interface FormTimelineProps {
 
 /** More spans than this in a row, and it's drawn as a chart. */
 const CHART_FROM = 16;
+
+/** Bars in a line of the chart: phrases go in fours, so a 12-bar blues is three lines, not ten and two. */
+const CHART_BARS = 4;
 
 function Track({
   row,
@@ -88,7 +97,10 @@ function Track({
   );
 }
 
-/** A row of chords as a chart: a line for each span of `by`, a cell for each bar, the chords in it. */
+/**
+ * A row of chords as a chart: lines of four bars for each span of `by` (named on its first line), a cell for each
+ * bar, the chords in it.
+ */
 function Chart({
   row,
   by,
@@ -107,12 +119,27 @@ function Chart({
         const first = barOf(timeline, line.start);
         const last = barOf(timeline, line.end - 1e-9);
         const bars = Array.from({ length: last - first + 1 }, (_, i) => first + i);
-        return (
-          <div key={`${String(line.start)}-${line.label}`} className={styles.chartLine} role="row">
-            <span className={styles.rowName} role="rowheader">
-              {line.label}
+        const lines = Array.from({ length: Math.ceil(bars.length / CHART_BARS) }, (_, i) =>
+          bars.slice(i * CHART_BARS, (i + 1) * CHART_BARS),
+        );
+        return lines.map((group, g) => (
+          <div
+            key={`${String(line.start)}-${line.label}-${String(g)}`}
+            className={styles.chartLine}
+            role="row"
+          >
+            <span
+              className={styles.rowName}
+              role="rowheader"
+              {...(g > 0
+                ? {
+                    'aria-label': `${line.label}, bars ${String(group[0])}–${String(group.at(-1))}`,
+                  }
+                : {})}
+            >
+              {g === 0 ? line.label : ''}
             </span>
-            {bars.map((bar) => {
+            {group.map((bar) => {
               const inBar = row.spans.filter((s) => barOf(timeline, s.start) === bar);
               const isNow = bar === nowBar;
               return (
@@ -128,7 +155,7 @@ function Chart({
               );
             })}
           </div>
-        );
+        ));
       })}
     </div>
   );
@@ -136,8 +163,7 @@ function Chart({
 
 export function FormTimeline({ timeline, beat, onSelect, marked = [], label }: FormTimelineProps) {
   const [first] = timeline.rows;
-  const now = beat !== null && first ? spanAt(first, beat) : -1;
-  const nowSpan = now >= 0 ? first?.spans[now] : undefined;
+  const now = nowPlaying(timeline, beat);
   return (
     <figure className={styles.timeline} aria-label={label ?? 'Timeline'}>
       {timeline.rows.map((row, r) =>
@@ -156,7 +182,7 @@ export function FormTimeline({ timeline, beat, onSelect, marked = [], label }: F
         ),
       )}
       <figcaption className={styles.nowText} aria-live="polite">
-        {nowSpan ? `Now playing: ${nowSpan.detail ?? nowSpan.label}` : ''}
+        {now.length > 0 ? `Now playing: ${now.join('; ')}` : ''}
       </figcaption>
     </figure>
   );

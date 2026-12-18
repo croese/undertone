@@ -16,11 +16,13 @@ import {
   CADENCES,
   type Cadence,
   classifyPhrases,
+  conclusiveness,
   explainCadence,
   explainForm,
   PHRASE_FORM_NAMES,
   PHRASE_FORMS,
   type PhraseForm,
+  type PhraseInfo,
 } from '../../engine/phrase';
 import { PHRASE_ENDINGS } from '../../content/phrases';
 import {
@@ -118,6 +120,16 @@ function randomSpecs(rng: Rng, size: number, cadences: readonly Cadence[]): Phra
   }));
 }
 
+/**
+ * A clear double period: its first pair isn't a period already (phrase 2 no more conclusive than phrase 1), so
+ * only the second pair answers it. HC IAC HC PAC fits §13.8's rule too, but heard as a period, then another, it
+ * would be hard to call (PR 21 review).
+ */
+export const weakFirstPair = (infos: readonly PhraseInfo[]) => {
+  const [p1, p2] = infos;
+  return !!p1 && !!p2 && conclusiveness(p2.cadence) <= conclusiveness(p1.cadence);
+};
+
 function generate(rng: Rng, params: PhraseParams): Question<PhraseData> {
   const kind = pick(rng, params.kinds);
   for (let attempt = 0; attempt < 2000; attempt++) {
@@ -132,7 +144,9 @@ function generate(rng: Rng, params: PhraseParams): Question<PhraseData> {
     } else {
       const form = pick(rng, params.forms);
       specs = randomSpecs(rng, pick(rng, SIZES[form]), FORM_CADENCES);
-      if (classifyPhrases(buildPiece(specs, k).phrases.map((p) => p.info)) !== form) continue;
+      const infos = buildPiece(specs, k).phrases.map((p) => p.info);
+      if (classifyPhrases(infos) !== form) continue;
+      if (form === 'doublePeriod' && !weakFirstPair(infos)) continue;
     }
     if (pieceProblems(buildPiece(specs, k)).length > 0) continue;
     return question({ kind, signature, phrases: formatSpecs(specs) }, 'read', params);

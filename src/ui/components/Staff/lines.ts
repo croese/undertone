@@ -76,8 +76,11 @@ export function minLinesWidth(lines: readonly StaffLine[], barsPerSystem?: numbe
   );
 }
 
-/** Extra room between systems. */
-export const SYSTEM_GAP = 30;
+/**
+ * Extra room between systems: numerals under a low bass note and a phrase label over the next system's first
+ * note both reach into it (PR 21 review).
+ */
+export const SYSTEM_GAP = 60;
 
 /** The staff's height for `count` parts, on `systemCount` systems. */
 export function linesHeight(count: number, systemCount = 1): number {

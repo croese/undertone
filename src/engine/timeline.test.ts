@@ -3,6 +3,7 @@ import {
   barOf,
   barsText,
   beatAt,
+  nowPlaying,
   sequence,
   sliceTimeline,
   spanAt,
@@ -27,6 +28,22 @@ const t: Timeline = {
 };
 
 describe('timeline', () => {
+  it('says what plays now from the first row, or from each overlapping row (nowRows)', () => {
+    expect(nowPlaying(t, 40)).toEqual(['A']);
+    expect(nowPlaying(t, null)).toEqual([]);
+    const overlap: Timeline = {
+      ...t,
+      nowRows: 2,
+      rows: [
+        { name: 'Phrase 1', spans: [{ start: 0, end: 16, label: 'a', detail: 'Phrase 1' }] },
+        { name: 'Phrase 2', spans: [{ start: 12, end: 28, label: 'b', detail: 'Phrase 2' }] },
+        { name: 'Cadences', spans: [{ start: 12, end: 16, label: 'HC' }] },
+      ],
+    };
+    expect(nowPlaying(overlap, 13)).toEqual(['Phrase 1', 'Phrase 2']);
+    expect(nowPlaying(overlap, 20)).toEqual(['Phrase 2']);
+  });
+
   it('lays spans end to end, with gaps for null labels', () => {
     expect(
       sequence([

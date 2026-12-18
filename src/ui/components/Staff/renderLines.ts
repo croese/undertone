@@ -20,6 +20,7 @@ import {
   StaveConnector,
   StaveNote,
   StaveTie,
+  Stem,
   Voice,
   type Note,
 } from 'vexflow/bravura';
@@ -39,6 +40,8 @@ import { ACCIDENTAL_CODES, type Colours, keySpec, vexKey } from './vexCommon';
 
 const TOP = 40;
 const GAP = 100;
+/** How far a label over the notes stays above the stave's top line. */
+const LABEL_CLEARANCE = 6;
 const LEFT = 10;
 /** A key on the middle line of each clef, where rests sit. */
 const MIDDLE_LINE = { treble: 'b/4', bass: 'd/3', alto: 'c/4', tenor: 'a/3' } as const;
@@ -134,6 +137,8 @@ export function renderLines(
 
   const made = lines.map(() => [] as Note[]);
   const beams: Beam[] = [];
+  /** The bar's labels over notes, lifted clear of the stave once formatted. */
+  const above: { label: Annotation; note: StaveNote }[] = [];
   const slots: { slot: number; note: Note }[] = [];
   const split = lines.map(splitBars);
   widths.forEach((_, b) => {
@@ -190,6 +195,7 @@ export function renderLines(
             const label = new Annotation(text).setFont('Arial', 12).setVerticalJustification(where);
             label.setStyle({ fillStyle: colours.ink, strokeStyle: colours.ink });
             note.addModifier(label, 0);
+            if (where === Annotation.VerticalJustify.TOP) above.push({ label, note });
           }
         }
         made[part]?.push(note);
@@ -232,6 +238,22 @@ export function renderLines(
       voices.map((v) => v.voice),
       Math.max(10, first.getNoteEndX() - first.getNoteStartX() - 10),
     );
+    // A label over a note in the stave (a cadence over a whole note) would sit on the top line: lift it clear.
+    voices.forEach(({ voice }, i) => {
+      const stave = bars[i];
+      if (!stave) return;
+      for (const t of voice.getTickables()) t.setStave(stave);
+    });
+    for (const { label, note } of above.splice(0)) {
+      // Over a stem going up VexFlow already sets the label above the stem.
+      if (note.hasStem() && note.getStemDirection() === Stem.UP) continue;
+      const stave = note.checkStave();
+      const noteTop = Math.min(...note.getYs());
+      const needed = Math.ceil((noteTop - stave.getYForLine(0) + LABEL_CLEARANCE) / 10) - 1;
+      // The line the formatter gave it (VexFlow has no getter; it's a protected field).
+      const given = (label as unknown as { textLine: number }).textLine;
+      if (needed > given) label.setTextLine(needed);
+    }
     voices.forEach(({ voice }, i) => {
       voice.draw(context, bars[i]);
     });

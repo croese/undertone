@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { keyFromSignature } from '../../engine/key';
 import { cadenceAt, classifyPhrases, PHRASE_FORMS } from '../../engine/phrase';
 import { createRng } from '../framework/rng';
-import { buildPiece, parseSpecs, pieceProblems } from '../phrases';
-import { phraseGenerator } from './phrase';
+import {
+  buildPiece,
+  ENDING_IDS,
+  OPENING_IDS,
+  parseSpecs,
+  pieceProblems,
+  pieceTimeline,
+} from '../phrases';
+import { nowPlaying } from '../../engine/timeline';
+import { phraseGenerator, weakFirstPair } from './phrase';
 
 const all = phraseGenerator.parse({ kinds: ['form', 'cadence'], maxKeyAccidentals: 3 });
 
@@ -30,6 +38,63 @@ describe('phrases in combination: the drill', () => {
       }
     },
   );
+
+  it('never asks for a double period whose first pair is already a period (PR 21)', () => {
+    const p = phraseGenerator.parse({ forms: ['doublePeriod', 'repeatedPeriod'] });
+    let doubles = 0;
+    for (let seed = 1; seed <= 120; seed++) {
+      const q = phraseGenerator.generate(createRng(seed), p, seed % 2 ? 'read' : 'hear');
+      const piece = buildPiece(
+        parseSpecs(q.data.phrases),
+        keyFromSignature(q.data.signature, 'major'),
+      );
+      const infos = piece.phrases.map((x) => x.info);
+      if (classifyPhrases(infos) !== 'doublePeriod') continue;
+      doubles++;
+      expect(weakFirstPair(infos)).toBe(true);
+    }
+    expect(doubles).toBeGreaterThan(10);
+  });
+
+  it('names both phrases while elided ones overlap, with the right article (PR 21)', () => {
+    const k = keyFromSignature(0, 'major');
+    const piece = buildPiece(parseSpecs('step-down/iac-third rising-arpeggio/pac-passing'), k, {
+      elide: true,
+    });
+    const timeline = pieceTimeline(piece, true);
+    const second = piece.phrases[1];
+    if (!second) throw new Error('no second phrase');
+    const now = nowPlaying(timeline, second.start + 1);
+    expect(now).toHaveLength(2);
+    expect(now[0]).toMatch(/Phrase 1.*an imperfect authentic cadence/);
+    expect(now[1]).toMatch(/Phrase 2/);
+  });
+
+  it('every opening and ending makes a phrase with no fault, in every key it may use (PR 21)', () => {
+    for (let sig = -3; sig <= 3; sig++) {
+      const k = keyFromSignature(sig, 'major');
+      for (const opening of OPENING_IDS)
+        for (const ending of ENDING_IDS)
+          expect(
+            pieceProblems(buildPiece([{ opening, ending }], k)),
+            `${opening}/${ending}, ${String(sig)}`,
+          ).toEqual([]);
+    }
+  });
+
+  it('finds an augmented leap in the bass', () => {
+    const piece = buildPiece(parseSpecs('step-down/hc-plain'), keyFromSignature(0, 'major'));
+    const bass = piece.bass.map((n, i) =>
+      i === 0
+        ? { ...n, pitch: { letter: 'F' as const, accidental: 0, octave: 2 } }
+        : i === 1
+          ? { ...n, pitch: { letter: 'B' as const, accidental: 0, octave: 2 } }
+          : n,
+    );
+    expect(pieceProblems({ ...piece, bass })).toContain(
+      'The bass leaps by an augmented 4th, F2–B2.',
+    );
+  });
 
   it('asks for every form it may, across seeds and keys', () => {
     const seen = new Set<string>();

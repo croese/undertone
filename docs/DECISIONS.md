@@ -4,6 +4,35 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M8b review fixes (PR 21)
+
+- **Prompts don't say open or closed.** The section's span in a question's timeline gave the answer in "Now
+  playing", its tooltip and its label; now only the feedback and lessons say it (`openClosed: false`), and a test
+  checks every open-or-closed prompt, read and hear.
+- **Chapter 12's one placement question never ends the test.** A wrong answer fails the chapter's lessons, and the
+  test goes on to the next chapter. One question is too little to decide the student should stop there.
+- **Next stops the sound.** `useDrillSession` stops what's playing and clears `playing`, and ignores a late
+  `onStart`, so a new question's timeline (read mode plays nothing by itself) doesn't follow the old sound.
+- **A blues chorus with a turnaround is closed**, as the open-and-closed lesson says (after OMT): it closes on I in
+  bar 11, and V in bar 12 links back to the top. `explainPopForm` names the quick change and the turnaround, and the
+  choruses that have them.
+- **The chord chart goes four bars a line**, so a 12-bar chorus is three lines of four (I I I I / IV IV I I / V IV I
+  I), not ten bars and two.
+- **Wrapped staves have room for their labels.** The gap between systems is 60px (was 30), and a label over a
+  stemless or stem-down note is lifted clear of the stave's top line.
+- **Elided phrases are both named while they overlap** (a timeline's `nowRows`), and cadence names take the right
+  article (`aCadence`: "an imperfect authentic cadence", "an IAC").
+- **No double period whose first pair is already a period.** HC IAC HC PAC fits §13.8's rule (phrase 4 above
+  all the others) but sounds like a period and then another; the drill asks only for double periods where
+  phrase 2 is no more conclusive than phrase 1 (`weakFirstPair`). The classifier keeps the book's rule.
+- **No augmented leaps in the bass.** `iac-inverted` went IV–V⁶, F2 up to B2, an augmented 4th; it's now vi–V⁶
+  (A–B), with the melody's first note E instead of F to fit vi. `pieceProblems` rejects augmented leaps in the bass,
+  and a test builds every opening with every ending in seven keys.
+- **More sketches:** a second original tune for AABA (`harbor`), ABAC (`skyline`) and simple verse–chorus
+  (`porch-light`), so no form is a single tune.
+
+---
+
 ## 2026-12-18 · M8b decisions (phrases in combination, form in popular music: ch. 13 and 12)
 
 Asked and decided by the user (§10b):
@@ -48,7 +77,10 @@ Made while building (agent):
   section bands, and a lead sheet (melody with symbols); the timeline is a table screen readers can read, the
   current bar marked (`aria-current`).
 - **The blues allows a quick change and a turnaround, not V in bar 10.** Both are in Wikipedia's "Twelve-bar
-  blues"; a V in bar 10 isn't listed there, so `isTwelveBarBlues` doesn't accept it.
+  blues". Wikipedia does mention V in bar 10: a footnote describes V–V–I in bars 9–11 as the older form, the
+  standard one being V–IV–I. The drill keeps to the book's progression (§12.4, V–IV–I) and its two common
+  variants, so `isTwelveBarBlues` doesn't accept V in bar 10. (Corrected in the PR 21 review: this said
+  Wikipedia doesn't list it.)
 - **Ch. 12 gets one placement question in all.** Its five lessons share one drill (`ONE_PER_CHAPTER`: the first
   lesson asks, the others pass with it); ch. 13 one per lesson. The test is 156 questions (budget about 165).
 - **Terms.** Sentences use OMT's *presentation* and *continuation* (the book only names the sentence); verse–chorus

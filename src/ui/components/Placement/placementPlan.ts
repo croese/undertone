@@ -76,7 +76,8 @@ const ONE_QUESTION = new Set([
 
 /**
  * Chapters with one question in all (M8 decisions): chapter 12, pop forms, mostly listening. Its first lesson
- * asks it; the others have none and are placed with the first.
+ * asks it; the others have none and are placed with the first. One question is too little to judge where to
+ * stop, so a wrong answer fails the chapter's lessons but the test goes on (PR 21 review).
  */
 const ONE_PER_CHAPTER = new Set([12]);
 
@@ -155,7 +156,8 @@ export function placementProgress(
         placed.push(lesson.id);
       }
     }
-    if (passed * 2 < lessons.length) return { kind: 'done', placed, stoppedAt: chapter };
+    if (passed * 2 < lessons.length && !ONE_PER_CHAPTER.has(chapter))
+      return { kind: 'done', placed, stoppedAt: chapter };
   }
   return { kind: 'done', placed, stoppedAt: null };
 }

@@ -46,6 +46,14 @@ describe('pop forms', () => {
     expect(explainOpenClosed(s('a', A), C)).toMatch(/ends on I.*closed/);
   });
 
+  it('calls a blues chorus with a turnaround closed: V in bar 12 is a link, not an ending (PR 21)', () => {
+    const turn = s('blues', 'I I I I IV IV I I V IV I V');
+    expect(isClosed(turn, C)).toBe(true);
+    expect(explainOpenClosed(turn, C)).toMatch(/turnaround.*closed/);
+    // The same V ending outside a blues is open.
+    expect(isClosed(s('a', 'I I I I IV IV I I V IV I V I V'), C)).toBe(false);
+  });
+
   it('letters sections by their chords', () => {
     expect(chordLetters([s('a', A), s('a', A), s('b', B), s('a', A)])).toEqual([
       'A',
@@ -72,6 +80,15 @@ describe('pop forms', () => {
   it('explains the form from the chords', () => {
     expect(explainPopForm([s('a', A), s('a', A), s('b', B), s('a', A)])).toMatch(/A A B A.*AABA/);
     expect(explainPopForm([s('blues', BLUES)])).toMatch(/12 bars/);
+    expect(explainPopForm([s('blues', BLUES)])).not.toMatch(/quick change|turnaround/);
+    const variants = s('blues', 'I IV I I IV IV I I V IV I V');
+    expect(explainPopForm([variants])).toMatch(
+      /quick change \(IV in bar 2\)\..*turnaround \(V in bar 12/,
+    );
+    expect(explainPopForm([variants, s('blues', BLUES)])).toMatch(
+      /quick change \(IV in bar 2\) in chorus 1\..*turnaround.* in chorus 1\./,
+    );
+    expect(explainPopForm([variants, variants])).toMatch(/in every chorus/);
     const same = 'I V vi IV I V vi IV';
     expect(explainPopForm([s('verse', same), s('chorus', same)])).toMatch(/same chords.*simple/);
   });

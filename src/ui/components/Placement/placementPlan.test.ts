@@ -89,15 +89,21 @@ describe('placementPlan', () => {
 });
 
 describe('placementProgress', () => {
-  it('places all of chapter 12 with its one question, or none of it (M8b)', () => {
+  it('places all of chapter 12 with its one question, or none of it, and goes on either way (M8b)', () => {
     const pop = plan.find((c) => c.chapter === 12);
     const ids = pop?.lessons.map((l) => l.lesson.id) ?? [];
     const right = answerAll(plan, () => true);
     for (const id of ids) expect(right.placed).toContain(id);
     // Wrong on chapter 12's question only.
     const wrong = answerAll(plan, (id) => id !== ids[0]);
-    expect(wrong.stoppedAt).toBe(12);
+    expect(wrong.stoppedAt).toBeNull();
     for (const id of ids) expect(wrong.placed).not.toContain(id);
+    // The chapters after it are still asked and placed.
+    const later = plan
+      .filter((c) => c.chapter > 12)
+      .flatMap((c) => c.lessons.map((l) => l.lesson.id));
+    expect(later.length).toBeGreaterThan(0);
+    for (const id of later) expect(wrong.placed).toContain(id);
   });
 
   it('goes through everything when every answer is right', () => {

@@ -127,7 +127,7 @@ function question(data: PopFormData, mode: Mode, params: PopFormParams): Questio
             ? `Listen to this section (the ${s?.name ?? ''}). Is it open or closed?`
             : `In ${key}, is this section (the ${s?.name ?? ''}) open or closed?`,
         timed: { notes: sketchSound(sketch, [i]) },
-        timeline: sketchTimeline(sketch, { only: [i], chords: mode === 'read' }),
+        timeline: sketchTimeline(sketch, { only: [i], chords: mode === 'read', openClosed: false }),
       },
       input: { kind: 'choice', options: OPEN_CLOSED },
     };
@@ -141,7 +141,7 @@ function question(data: PopFormData, mode: Mode, params: PopFormParams): Questio
             ? 'A verse–chorus song. Is it a simple or a contrasting verse–chorus form?'
             : `A verse–chorus song in ${key}. Is it a simple or a contrasting verse–chorus form?`,
         timed: { notes: sketchSound(sketch) },
-        timeline: sketchTimeline(sketch, { chords: mode === 'read' }),
+        timeline: sketchTimeline(sketch, { chords: mode === 'read', openClosed: false }),
       },
       input: {
         kind: 'choice',
@@ -166,7 +166,11 @@ function question(data: PopFormData, mode: Mode, params: PopFormParams): Questio
           ? 'Listen to the whole song. Which form is it?'
           : `A song in ${key}, its sections numbered, with their chords. Which form is it?`,
       timed: { notes: sketchSound(sketch) },
-      timeline: sketchTimeline(sketch, { names: false, chords: mode === 'read' }),
+      timeline: sketchTimeline(sketch, {
+        names: false,
+        chords: mode === 'read',
+        openClosed: false,
+      }),
     },
     input: { kind: 'choice', options },
   };

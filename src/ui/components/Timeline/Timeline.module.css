@@ -103,14 +103,19 @@
 }
 
 .chartLine {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 8rem repeat(4, minmax(3.25rem, 5rem));
   align-items: stretch;
   gap: 2px;
 }
 
+@media (max-width: 40rem) {
+  .chartLine {
+    grid-template-columns: 4.5rem repeat(4, minmax(3.25rem, 1fr));
+  }
+}
+
 .bar {
-  flex: 0 0 3.25rem;
   padding: var(--space-1) 0;
   border-left: 2px solid var(--color-border);
   font-size: var(--text-sm);

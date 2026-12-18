@@ -101,14 +101,32 @@ export function isTwelveBarBlues(bars: readonly string[]): boolean {
 export const lastChord = (s: Pick<PopSection, 'bars'>) =>
   barChords(s.bars.at(-1) ?? '').at(-1) ?? '';
 
-/** Closed: the section ends on the tonic. Open: on anything else, usually V (book §12.5). */
-export function isClosed(s: Pick<PopSection, 'bars'>, k: KeyContext): boolean {
+/** A 12-bar blues with IV in bar 2. */
+export const hasQuickChange = (bars: readonly string[]) =>
+  isTwelveBarBlues(bars) && plain(bars[1] ?? '') === 'IV';
+
+/** A 12-bar blues with V in bar 12, leading back to the top. */
+export const hasTurnaround = (bars: readonly string[]) =>
+  isTwelveBarBlues(bars) && plain(bars[11] ?? '') === 'V';
+
+const endsOnTonic = (s: Pick<PopSection, 'bars'>, k: KeyContext) => {
   const chord = parseRoman(plain(lastChord(s)), k);
   return !!chord && samePitchName(chord.root, k.tonic);
+};
+
+/**
+ * Closed: the section ends on the tonic. Open: on anything else, usually V (book §12.5). A blues chorus with a
+ * turnaround is closed too: its harmony closes on I in bar 11, and the V in bar 12 is a link back to the top, not
+ * an ending (Open Music Theory, as the lesson on open and closed sections says).
+ */
+export function isClosed(s: Pick<PopSection, 'bars'>, k: KeyContext): boolean {
+  return endsOnTonic(s, k) || hasTurnaround(s.bars);
 }
 
 export function explainOpenClosed(s: PopSection, k: KeyContext): string {
   const last = lastChord(s);
+  if (!endsOnTonic(s, k) && hasTurnaround(s.bars))
+    return `It closes on I in bar 11; the ${last} in bar 12 is a turnaround, a link back to the top rather than an ending, so it’s closed.`;
   return isClosed(s, k)
     ? `It ends on ${last}, the tonic, so it’s closed: it could end the song.`
     : `It ends on ${last}, not I, so it’s open: it leans on into the next section.`;
@@ -155,8 +173,23 @@ export function explainPopForm(sections: readonly PopSection[]): string {
       ? `${String(sections.length)} section${sections.length === 1 ? '' : 's'} of ${String(lengths[0])} bars`
       : `${String(sections.length)} sections`;
   switch (form) {
-    case 'twelveBarBlues':
-      return `${size}, each 12 bars: I for four bars, IV for two, I for two, then V, IV and I. That’s the 12-bar blues, each time through called a chorus.`;
+    case 'twelveBarBlues': {
+      const which = (has: (bars: readonly string[]) => boolean) => {
+        const at = sections.flatMap((s, i) => (has(s.bars) ? [i + 1] : []));
+        if (at.length === 0) return null;
+        if (sections.length === 1) return '';
+        return at.length === sections.length
+          ? ' in every chorus'
+          : ` in chorus ${at.map(String).join(' and ')}`;
+      };
+      const quick = which(hasQuickChange);
+      const turn = which(hasTurnaround);
+      const variants = [
+        quick === null ? '' : ` A quick change (IV in bar 2)${quick}.`,
+        turn === null ? '' : ` A turnaround (V in bar 12, leading back to the top)${turn}.`,
+      ].join('');
+      return `${size}, each 12 bars: I for four bars, IV for two, I for two, then V, IV and I. That’s the 12-bar blues, each time through called a chorus.${variants}`;
+    }
     case 'aaba':
       return `${size}. By their chords they go ${letters}: one section comes back three times, closed, around a contrasting one that ends open (the bridge, or middle eight): AABA, the 32-bar song form.`;
     case 'abac':

@@ -59,7 +59,7 @@ describe('FormTimeline', () => {
     expect(onSelect).toHaveBeenCalledWith(0);
   });
 
-  it('draws a row of many short spans as a chart, a line per section', () => {
+  it('draws a row of many short spans as a chart, each 12-bar section in lines of four bars', () => {
     const chords = {
       name: 'Chords',
       spans: Array.from({ length: 24 }, (_, i) => ({
@@ -84,7 +84,17 @@ describe('FormTimeline', () => {
     };
     render(<FormTimeline timeline={long} beat={50} />);
     const chart = screen.getByRole('table', { name: 'Chords' });
-    expect(within(chart).getAllByRole('row')).toHaveLength(2);
+    const rows = within(chart).getAllByRole('row');
+    expect(rows).toHaveLength(6);
+    for (const row of rows) expect(within(row).getAllByRole('cell')).toHaveLength(4);
+    expect(
+      within(chart)
+        .getAllByRole('rowheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Chorus 1', '', '', 'Chorus 2', '', '']);
+    expect(
+      within(chart).getByRole('rowheader', { name: 'Chorus 1, bars 5–8' }),
+    ).toBeInTheDocument();
     expect(within(chart).getByLabelText('Bar 13: I')).toHaveAttribute('aria-current', 'true');
   });
 });
