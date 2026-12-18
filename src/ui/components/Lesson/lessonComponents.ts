@@ -13,6 +13,7 @@ import { DeeperDive } from './DeeperDive';
 import { DiatonicChords } from './DiatonicChords';
 import { Example } from './Example';
 import { FigureConverter } from './FigureConverter';
+import { FormPiece } from './FormPiece';
 import { FugueAnswer } from './FugueAnswer';
 import { HarmonicFlowchart } from './HarmonicFlowchart';
 import { IntervalExplorer } from './IntervalExplorer';
@@ -33,6 +34,7 @@ import { ContrastExample } from './ContrastExample';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
 import { TonicizationVisualizer } from './TonicizationVisualizer';
+import { WorkTimeline } from './WorkTimeline';
 import { Metronome } from '../Rhythm/Metronome';
 
 export const LESSON_COMPONENTS: MDXComponents = {
@@ -45,6 +47,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   DiatonicChords,
   Example,
   FigureConverter,
+  FormPiece,
   FugueAnswer,
   HarmonicFlowchart,
   IntervalExplorer,
@@ -66,4 +69,5 @@ export const LESSON_COMPONENTS: MDXComponents = {
   RhythmExample,
   ScaleBuilder,
   TonicizationVisualizer,
+  WorkTimeline,
 };

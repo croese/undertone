@@ -528,6 +528,11 @@ updated guides (§10b), and a pull request (§10a).
   with Tone.js synth drums, contrast between sections (`exercises/contrast.ts`, `ContrastExample`), and the drills
   `texture.accompaniment` (read, hear) and `contrast.sections` (hear). Stems on part staves go by where the notes
   sit. Placement: one question in all for ch. 14 and for ch. 15 (158 questions). *Done.*
+- M8d built: chapters 24–25 (12 lessons): binary, ternary, sonata and rondo forms (`engine/form.ts`), original
+  pieces in each form built from the phrase library in any key (`exercises/forms.ts`, `FormPiece` with a timeline
+  and the score), named public-domain works as timelines of bars and keys linked to IMSLP (`WorkTimeline`), and
+  the drills `form.binary` and `form.large` (read, hear). Placement: one question in all for ch. 24 and for ch. 25
+  (160 questions). *Done: M8 complete (0.9.0).*
 
 ### M9 — Jazz & post-tonal (Ch. 31–35)
 - Jazz chord symbols, voicings, chord-scale table; set-theory calculator; 12-tone matrix; minimalism players.

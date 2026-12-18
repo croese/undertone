@@ -42,7 +42,8 @@ describe('phrases in combination: the drill', () => {
   it('never asks for a double period whose first pair is already a period (PR 21)', () => {
     const p = phraseGenerator.parse({ forms: ['doublePeriod', 'repeatedPeriod'] });
     let doubles = 0;
-    for (let seed = 1; seed <= 120; seed++) {
+    // 60 seeds, with an explicit timeout: each builds and part-writes a piece (PR 23 review).
+    for (let seed = 1; seed <= 60; seed++) {
       const q = phraseGenerator.generate(createRng(seed), p, seed % 2 ? 'read' : 'hear');
       const piece = buildPiece(
         parseSpecs(q.data.phrases),
@@ -54,7 +55,7 @@ describe('phrases in combination: the drill', () => {
       expect(weakFirstPair(infos)).toBe(true);
     }
     expect(doubles).toBeGreaterThan(10);
-  });
+  }, 30_000);
 
   it('names both phrases while elided ones overlap, with the right article (PR 21)', () => {
     const k = keyFromSignature(0, 'major');

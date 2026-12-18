@@ -170,3 +170,9 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A named work's sections and bars (M8d, WorkTimeline): themes indented under their section. */
+.inner th {
+  padding-left: var(--space-4);
+  font-weight: 400;
+}

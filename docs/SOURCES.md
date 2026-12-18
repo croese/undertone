@@ -53,6 +53,13 @@ by script, so lessons don't link them individually.
   bass "Alberti bass", and the riff "Riff" (CC BY-SA, credited in the lessons). Contrast examples reuse the M8b
   original tunes. Songs are named and linked, never transcribed.
 
+- **Forms for ch. 24–25** (`src/content/forms.ts`, `src/exercises/forms.ts` and the lesson examples, M8d): the
+  binary, ternary, sonata and rondo pieces are written for Undertone from the M8b phrase library; the drills build
+  more in random keys. Named works (Mozart K. 310 and K. 183, Park Op. 7, Beethoven Op. 13, Rachmaninoff Op. 3
+  No. 2, all public domain) appear only as timelines of sections, bar numbers and keys, never transcribed. Their
+  bar numbers come from *Open Music Theory* 2e, 3.6, 3.8 and 3.9 (CC BY-SA 4.0), credited on each timeline, and,
+  for the Rachmaninoff, from the book's own figures (§24.7); each links its score on IMSLP.
+
 ## Attribution format (adapted passages)
 Footnote on the lesson:
 > Adapted from *[Title]* by [Author(s)], [URL], licensed [License]. Changes: [rewritten / condensed / examples changed].

@@ -42,6 +42,11 @@ const TOPICS: Record<string, string> = {
   openClosed: 'Open and closed sections',
   texture: 'Accompaniment patterns',
   contrast: 'Contrast between sections',
+  smallForm: 'Binary and ternary forms',
+  formContinuity: 'Sectional and continuous forms',
+  binaryPrinciple: 'The binary principle',
+  largeForm: 'Sonata and rondo forms',
+  largeFormKey: 'Keys of themes and episodes',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

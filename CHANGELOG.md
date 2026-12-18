@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.9.0] - Milestone 8: analysis and form
+
 ### Added
 
 - Analysis and form, part 1 (milestone 8a): non-chord tones in a melody. Melodies over chords with each
@@ -42,6 +44,19 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   element that changed (harmony, rhythm, timbre, texture, articulation, dynamics or register).
 - The placement test covers chapters 14–15 (158 questions).
 - MIDI export puts drums on channel 10 and a synth lead on channel 2.
+- Analysis and form, part 4 (milestone 8d): binary, ternary, sonata and rondo forms. Original pieces in each form
+  play with a timeline of sections, phrases, keys and cadences, repeats included; click a section to hear it. The
+  score shows repeat signs, phrase letters, cadences and numerals, each new key named where it starts.
+- Lessons for chapter 24 (7 lessons): binary and ternary form, sectional and continuous, balanced, rounded and
+  simple binary, the binary principle, ternary and compound ternary (a minuet and trio's plan), and telling rounded
+  binary from ternary.
+- Lessons for chapter 25 (5 lessons): sonata form (with the sonatina and the monothematic sonata), the four
+  structural functions, rondo form (five-part, seven-part and sonata rondo), rondo character, and the forms of a
+  multimovement piece. Named works (Mozart, Maria Hester Park, Beethoven, Rachmaninoff) are shown as timelines of
+  sections, bars and keys, with links to the scores on IMSLP.
+- Drills: binary and ternary forms (the type, sectional or continuous, the binary principle); sonata and rondo
+  forms (name the form from its plan or by ear, or the key of a theme or episode).
+- The placement test covers chapters 24–25 (160 questions).
 
 ### Changed
 
@@ -50,6 +65,21 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 - Labels can be written above and below notes on a staff, and are read out in the staff's description.
 - A long score wraps onto several lines, each with its clef and key signature.
+
+### Fixed (review of milestone 8d)
+
+- A binary or ternary question no longer gives the form away by its shape: the piece is written out as played,
+  eight numbered phrases, with no sections, repeat signs or "again". So is a lesson's quiz piece.
+- Developments work over the earlier themes, in other keys; a retransition doesn't begin like the refrain.
+- The compound ternary example is no longer called a minuet (minuets are in 3/4; the example is in 4/4), and the
+  lesson says so.
+- Simple binary's last phrase starts with a new idea; leaps are checked where a repeat goes back to its start.
+- Mozart K. 310: the recapitulation's transition, secondary theme (from bar 104) and closing (from bar 129) are
+  shown apart.
+- Slow tests got explicit timeouts.
+- Chapter 24's quizzes about a piece's halves number its sections again, so "Listen to section 1" points at
+  something; the first piece in "Binary and ternary forms" shows its sections, keys and cadences, as its text
+  describes.
 
 ### Fixed (review of milestone 8c)
 

@@ -1293,6 +1293,133 @@ export const LESSONS: readonly Lesson[] = [
     reading: 'enharmonicModulation',
     tryIt: tryIt('modulation.enharmonic', 'read', 1),
   },
+  // Chapter 24
+  {
+    id: 'binary-and-ternary',
+    chapter: 24,
+    title: 'Binary and ternary form',
+    summary: 'A piece in two parts or three: sections, reprises and repeat signs.',
+    sections: [section('24.1', 'Binary and Ternary Form', 'BinaryAndTernaryIntroduction')],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'read', 1),
+  },
+  {
+    id: 'sectional-and-continuous',
+    chapter: 24,
+    title: 'Sectional or continuous',
+    summary: 'Could the first section end the piece? Then the form is sectional.',
+    sections: [section('24.2', 'Sectional versus Continuous', 'SectionalVersusContinuous')],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'read'),
+  },
+  {
+    id: 'balanced-binary',
+    chapter: 24,
+    title: 'Balanced binary',
+    summary: 'The first half’s ending, in a new key, comes back in the tonic to end the second.',
+    sections: [section('24.3', 'Balanced Binary', 'BalancedBinary')],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'read', 2),
+  },
+  {
+    id: 'rounded-binary',
+    chapter: 24,
+    title: 'Rounded binary',
+    summary: 'Something new to begin the second half, then the opening comes back.',
+    sections: [section('24.4', 'Rounded Binary', 'RoundedBinary')],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'hear', 1),
+  },
+  {
+    id: 'simple-binary',
+    chapter: 24,
+    title: 'Simple binary and the binary principle',
+    summary:
+      'Two halves and no return; and the plan nearly every binary form follows: away, then home.',
+    sections: [
+      section('24.5', 'Simple Binary', 'SimpleBinary'),
+      section('24.6', 'Binary Principle', 'BinaryPrinciple'),
+    ],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'read', 2),
+  },
+  {
+    id: 'ternary-form',
+    chapter: 24,
+    title: 'Ternary form',
+    summary: 'A B A: a middle section that could stand alone, then the first again, whole.',
+    sections: [section('24.7', 'Ternary Form', 'TernaryForm')],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'hear', 2),
+  },
+  {
+    id: 'rounded-binary-or-ternary',
+    chapter: 24,
+    title: 'Rounded binary or ternary?',
+    summary:
+      'How long the middle is, whether it could stand alone, and when the piece was written.',
+    sections: [
+      section(
+        '24.8',
+        'Distinguishing between Rounded Binary and Ternary',
+        'DistinguishingBetweenRoundedBinaryAndTernary',
+      ),
+    ],
+    reading: 'binaryTernary',
+    tryIt: tryIt('form.binary', 'read', 3),
+  },
+  // Chapter 25
+  {
+    id: 'sonata-form',
+    chapter: 25,
+    title: 'Sonata form',
+    summary:
+      'Exposition, development, recapitulation: the second theme away from home, then in the tonic.',
+    sections: [section('25.1', 'Sonata Form', 'SonataIntroduction')],
+    reading: 'sonataRondo',
+    tryIt: tryIt('form.large', 'read'),
+  },
+  {
+    id: 'structural-functions',
+    chapter: 25,
+    title: 'The four structural functions',
+    summary: 'What a passage does: present a theme, move between, develop, or end.',
+    sections: [
+      section('25.2', 'The Four Structural Functions in Music', 'FourStructuralFunctions'),
+    ],
+    reading: 'sonataRondo',
+    tryIt: tryIt('form.large', 'hear'),
+  },
+  {
+    id: 'rondo-form',
+    chapter: 25,
+    title: 'Rondo form',
+    summary:
+      'A refrain that keeps returning, in the tonic, between episodes; and the sonata rondo.',
+    sections: [section('25.3', 'Rondo Form', 'RondoForm')],
+    reading: 'sonataRondo',
+    tryIt: tryIt('form.large', 'read', 1),
+  },
+  {
+    id: 'rondo-character',
+    chapter: 25,
+    title: 'Rondo character',
+    summary: 'Quick, light and tuneful: how a rondo usually sounds.',
+    sections: [section('25.4', 'Rondo Character', 'RondoCharacter')],
+    reading: 'sonataRondo',
+    tryIt: tryIt('form.large', 'hear', 1),
+  },
+  {
+    id: 'multimovement-forms',
+    chapter: 25,
+    title: 'Forms in a multimovement piece',
+    summary: 'Which forms a Classical sonata, symphony or quartet usually puts in which movement.',
+    sections: [
+      section('25.5', 'Standard Forms in a Multimovement Classical Piece', 'SonataAndRondoForms-6'),
+    ],
+    reading: 'sonataRondo',
+    tryIt: tryIt('form.large', 'read', 2),
+  },
   // Chapter 26
   {
     id: 'voice-leading',

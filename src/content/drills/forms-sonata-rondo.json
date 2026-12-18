@@ -1,0 +1,29 @@
+{
+  "id": "form.large",
+  "title": "Sonata and rondo forms",
+  "description": "Original miniatures: sonata, sonatina, five-part rondo, seven-part rondo or sonata rondo? Which key is an episode or second theme in? Read the plan or listen.",
+  "chapter": 25,
+  "section": "25.1",
+  "order": 1,
+  "generator": "largeForm",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Sonata or rondo",
+      "params": { "forms": ["sonata", "fivePartRondo"] }
+    },
+    {
+      "label": "Adding the sonatina and the seven-part rondo",
+      "params": { "forms": ["sonata", "sonatina", "fivePartRondo", "sevenPartRondo"] }
+    },
+    {
+      "label": "Every form, and the key of a theme or episode",
+      "params": { "kinds": ["form", "key"] }
+    },
+    {
+      "label": "All of it, in keys up to three sharps or flats",
+      "params": { "kinds": ["form", "key"], "maxKeyAccidentals": 3 }
+    }
+  ]
+}
