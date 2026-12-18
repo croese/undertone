@@ -24,7 +24,13 @@ import {
   Voice,
   type Note,
 } from 'vexflow/bravura';
-import { displayedAccidentals } from '../../../engine/notation';
+import {
+  type Clef,
+  displayedAccidentals,
+  sortForStaff,
+  staffPosition,
+  stemDirection,
+} from '../../../engine/notation';
 import { samePitch, type Pitch } from '../../../engine/pitch';
 import {
   barWidths,
@@ -45,6 +51,10 @@ const LABEL_CLEARANCE = 6;
 const LEFT = 10;
 /** A key on the middle line of each clef, where rests sit. */
 const MIDDLE_LINE = { treble: 'b/4', bass: 'd/3', alto: 'c/4', tenor: 'a/3' } as const;
+
+/** VexFlow's stem direction for one voice's notes on a staff (`stemDirection`). */
+const stemFor = (pitches: readonly Pitch[], clef: Clef) =>
+  stemDirection(pitches.map((p) => staffPosition(p, clef))) === 'up' ? Stem.UP : Stem.DOWN;
 
 /** A line's notes split into bars of four beats, each with its index in the line. */
 function splitBars(line: StaffLine): { note: LineNote; index: number }[][] {
@@ -163,23 +173,26 @@ export function renderLines(
           if ((n.rest || n.cursor) && n.mark)
             note.setStyle({ fillStyle: colours.marks[n.mark], strokeStyle: colours.marks[n.mark] });
         } else {
+          // Each part is one voice on its own staff: stems go by where the note sits (a beamed group's are set
+          // together below).
+          const chord = sortForStaff([n.pitch, ...(n.also ?? [])]);
           const staveNote = new StaveNote({
-            keys: [vexKey(n.pitch)],
+            keys: chord.map(vexKey),
             duration: n.duration,
             dots: n.dots ?? 0,
             clef: line.clef,
+            stemDirection: stemFor(chord, line.clef),
           });
           staveNote.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
-          const previous: Pitch | null = before?.pitch ?? null;
-          // A note tied over from the one before doesn't repeat its accidental.
-          const tiedOver = before?.tie && previous && samePitch(previous, n.pitch);
-          const [symbol] = displayedAccidentals(
-            [n.pitch],
-            model.keySignature,
-            previous ? [previous] : [],
-          );
-          if (symbol && !tiedOver)
-            staveNote.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), 0);
+          const previous: Pitch[] = before?.pitch ? [before.pitch, ...(before.also ?? [])] : [];
+          const symbols = displayedAccidentals(chord, model.keySignature, previous);
+          chord.forEach((pitch, k) => {
+            const symbol = symbols[k];
+            // A note tied over from the one before doesn't repeat its accidental.
+            const tiedOver = before?.tie && previous.some((q) => samePitch(q, pitch));
+            if (symbol && !tiedOver)
+              staveNote.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), k);
+          });
           const colour = n.mark ? colours.marks[n.mark] : colours.ink;
           staveNote.setStyle({ fillStyle: colour, strokeStyle: colour });
           note = staveNote;
@@ -205,10 +218,17 @@ export function renderLines(
       // Eighths and sixteenths are beamed by the beat (before formatting: beams change stems and spacing).
       let beat = 0;
       let group: StaveNote[] = [];
+      let groupPitches: Pitch[] = [];
       let groupBeat = -1;
       const flush = () => {
-        if (group.length > 1) beams.push(new Beam(group));
+        if (group.length > 1) {
+          // One direction for the whole group, from the note farthest from the middle line.
+          const direction = stemFor(groupPitches, line.clef);
+          for (const note of group) note.setStemDirection(direction);
+          beams.push(new Beam(group));
+        }
         group = [];
+        groupPitches = [];
       };
       bar.forEach(({ note: n }, i) => {
         const note = notes[i];
@@ -217,6 +237,7 @@ export function renderLines(
         if (!beamable || Math.floor(beat) !== groupBeat) flush();
         if (beamable) {
           group.push(note);
+          if (n.pitch) groupPitches.push(n.pitch, ...(n.also ?? []));
           groupBeat = Math.floor(beat);
         }
         beat += lineBeats(n);

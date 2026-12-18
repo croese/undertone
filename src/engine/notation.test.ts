@@ -1,5 +1,6 @@
 import { key } from './key';
 import {
+  stemDirection,
   type Clef,
   clefRange,
   keySignatureLayout,
@@ -73,6 +74,26 @@ describe('staff positions', () => {
   it('gives each clef a comfortable range (two ledger lines either side)', () => {
     expect(clefRange('treble').map(formatPitch)).toEqual(['A3', 'C6']);
     expect(clefRange('bass').map(formatPitch)).toEqual(['C2', 'E4']);
+  });
+});
+
+describe('stem direction', () => {
+  const pos = (names: string, clef: Clef = 'treble') =>
+    names.split(' ').map((n) => staffPosition(parsePitch(n), clef));
+  it('goes down on or above the middle line, up below it', () => {
+    expect(stemDirection(pos('B4'))).toBe('down');
+    expect(stemDirection(pos('C5'))).toBe('down');
+    expect(stemDirection(pos('A4'))).toBe('up');
+    expect(stemDirection(pos('D3', 'bass'))).toBe('down');
+    expect(stemDirection(pos('C3', 'bass'))).toBe('up');
+  });
+  it('lets the note farthest from the middle line decide a beamed group', () => {
+    // E4 is 4 below the middle line; C5 1 above: up.
+    expect(stemDirection(pos('E4 C5'))).toBe('up');
+    // G5 is 5 above; A4 1 below: down.
+    expect(stemDirection(pos('A4 G5 A4 A4'))).toBe('down');
+    // As far above as below: down.
+    expect(stemDirection(pos('G4 D5'))).toBe('down');
   });
 });
 

@@ -28,6 +28,8 @@ import { PartWriting } from './PartWriting';
 import { PhraseDiagram } from './PhraseDiagram';
 import { PivotFinder } from './PivotFinder';
 import { PopSketch } from './PopSketch';
+import { PatternPlayer } from './PatternPlayer';
+import { ContrastExample } from './ContrastExample';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
 import { TonicizationVisualizer } from './TonicizationVisualizer';
@@ -59,6 +61,8 @@ export const LESSON_COMPONENTS: MDXComponents = {
   PhraseDiagram,
   PivotFinder,
   PopSketch,
+  PatternPlayer,
+  ContrastExample,
   RhythmExample,
   ScaleBuilder,
   TonicizationVisualizer,

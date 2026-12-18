@@ -70,6 +70,15 @@ drift; MIDI out gets the same `onStart`. In drills, `useDrillSession` keeps the 
 already stopped is ignored, so a new question's timeline never follows the old one. A timeline's `nowRows` names
 more than one row in "Now playing" (elided phrases, both while they overlap).
 
+**Drums and the lead** (M8c). A timed note may say its `voice`: `drums` notes are General MIDI drum numbers,
+played by a kit built from Tone.js synths ([`drums.ts`](../../src/io/audio/drums.ts): a membrane synth kick, white
+noise snare, pink noise side stick, metal synth hi-hat, a short sine clave); `lead` notes go to a sawtooth
+PolySynth (the contrast drill's timbre change). Both are built with Tone, so they work before the samples load.
+The lead always plays here, whatever the route: it isn't sent to MIDI out.
+A timed note may also carry a `velocity` (the contrast drill's dynamics). On the MIDI-out route, drums go on
+channel 10 (`noteOn(midi, velocity, channel)`; the sink sends `channel ?? the chosen one`), with a fixed 100 ms
+note-off.
+
 ## 3. Why it's built this way
 - Lazy import keeps ~340 KB of Tone.js out of the first load and lets tests inject a fake Tone. Preloading it
   when idle gets the best of both: a fast first render, and `Tone.start()` inside the gesture. Chrome allows

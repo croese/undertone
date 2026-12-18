@@ -8,6 +8,7 @@ import type { CheckResult } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { StepGrid } from '../StepGrid/StepGrid';
 import { FormTimeline } from '../Timeline/FormTimeline';
 import { usePlayhead } from '../Timeline/usePlayback';
 import { TapTimeline } from '../Tap/TapTimeline';
@@ -73,12 +74,15 @@ export function FeedbackPanel({
       </p>
       <p className={styles.message}>{feedback.message}</p>
       {feedback.taps && <TapTimeline taps={feedback.taps} />}
+      {feedback.grid && (
+        <StepGrid grid={feedback.grid} beat={beat} label="The pattern, step by step" />
+      )}
       {feedback.timeline && (
         <FormTimeline timeline={feedback.timeline} beat={beat} label="The analysis" />
       )}
       <div className={styles.feedbackStaves}>
         {answerStaff && (
-          <div>
+          <div className={feedback.answer.lines ? styles.wide : undefined}>
             <h3 className={styles.staffLabel}>Answer</h3>
             <Staff
               clef={feedback.answer.clef}
@@ -95,7 +99,7 @@ export function FeedbackPanel({
           </div>
         )}
         {feedback.given && !result.correct && (
-          <div>
+          <div className={feedback.given.lines ? styles.wide : undefined}>
             <h3 className={styles.staffLabel}>
               Yours ({feedback.given.rhythm ? 'problems' : 'wrong notes'} marked)
             </h3>

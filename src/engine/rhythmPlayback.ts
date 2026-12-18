@@ -18,7 +18,16 @@ export interface TimedNote {
   midis: number[];
   start: number;
   length: number;
+  /** 1–127; 90 if not given (M8c: dynamics). */
+  velocity?: number;
+  /**
+   * What plays it (M8c): the piano (the default), the drum kit (`midis` are General MIDI drum notes), or a lead
+   * synth, a different timbre from the piano.
+   */
+  voice?: SoundVoice;
 }
+
+export type SoundVoice = 'piano' | 'drums' | 'lead';
 
 /** A metronome click (AudioService.Click has the same shape). */
 export interface Click {

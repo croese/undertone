@@ -21,6 +21,8 @@ export interface MidiFileNote {
   duration: number;
   /** 1–127 (default 90). */
   velocity?: number;
+  /** 1–16, for this note only (M8c: drums on 10); otherwise the file's channel. */
+  channel?: number;
 }
 
 export interface MidiFileOptions {
@@ -74,8 +76,9 @@ export function writeMidiFile(
     const on = toTick(n.start);
     const off = Math.max(on + 1, toTick(n.start + n.duration));
     const velocity = clamp(Math.round(n.velocity ?? 90), 1, 127);
-    events.push({ tick: on, order: 2, bytes: [0x90 | channel, n.midi, velocity] });
-    events.push({ tick: off, order: 1, bytes: [0x80 | channel, n.midi, 0] });
+    const ch = n.channel === undefined ? channel : clamp(Math.round(n.channel), 1, 16) - 1;
+    events.push({ tick: on, order: 2, bytes: [0x90 | ch, n.midi, velocity] });
+    events.push({ tick: off, order: 1, bytes: [0x80 | ch, n.midi, 0] });
   }
   events.sort((a, b) => a.tick - b.tick || a.order - b.order);
 

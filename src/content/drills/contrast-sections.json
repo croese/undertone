@@ -1,0 +1,47 @@
+{
+  "id": "contrast.sections",
+  "title": "Contrast between sections",
+  "description": "Two sections of an original tune: what changes in the second? Harmony, rhythm, timbre, texture, articulation, dynamics or register.",
+  "chapter": 15,
+  "section": "15.1",
+  "order": 1,
+  "generator": "contrast",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Harmony, texture, dynamics and register",
+      "params": { "elements": ["harmony", "texture", "dynamics", "register"] }
+    },
+    {
+      "label": "Adding rhythm, timbre and articulation",
+      "params": {
+        "elements": [
+          "harmony",
+          "rhythm",
+          "timbre",
+          "texture",
+          "articulation",
+          "dynamics",
+          "register"
+        ]
+      }
+    },
+    {
+      "label": "Every element, from any starting point, in keys up to three sharps or flats",
+      "params": {
+        "elements": [
+          "harmony",
+          "rhythm",
+          "timbre",
+          "texture",
+          "articulation",
+          "dynamics",
+          "register"
+        ],
+        "varied": true,
+        "maxKeyAccidentals": 3
+      }
+    }
+  ]
+}

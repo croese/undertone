@@ -146,6 +146,16 @@
   margin-bottom: var(--space-3);
 }
 
+/*
+ * Line staves and timelines measure their box to lay out, so they can't shrink to fit their content: in the
+ * prompt's column (align-items: flex-start) and the feedback's row of staves they take the whole width.
+ */
+.wide {
+  align-self: stretch;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
 .staffLabel {
   font-size: var(--text-sm);
   margin: 0 0 var(--space-1);

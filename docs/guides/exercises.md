@@ -284,6 +284,28 @@ Targeted sessions are practice-only: `recordFocusSession` saves the session (ite
 mistakes, but no SRS item. They run from the Weak Spots page (`/drills/:id?mode=&tier=&focus=<key>`) or as Practice
 today's weak-spot blocks.
 
+**Accompaniments and contrast** (M8c).
+- [`textures.ts`](../../src/exercises/textures.ts) realizes a pattern over a progression
+  (`textureExample(id, progression, key, { bpm, muted })`): `chordSpans` turns "I V vi IV" into chords in the key,
+  `realize` gives each part its notes (a chord struck within an eighth before a change belongs to the next chord;
+  a note held over a change is cut and the new chord struck), `partsSound` the timed notes (drums with
+  `voice: 'drums'`), `partsLines` a staff per pitched part, `patternGrid` the grid, `chordTimeline` the chords.
+- [`texture.ts`](../../src/exercises/generators/texture.ts) (`texture`) asks which pattern it is: read shows the
+  staff (two bars a line), the grid and the chords' timeline; hear plays it over four numbered bars
+  (`barTimeline`), the same for every pattern, since the chorale's two chords a bar would give it away. The
+  feedback shows the chords. The `patterns` param lists
+  the choices (the tiers go from piano textures to grooves); the confusion topic is `texture`. The prompt is built
+  with `neutral` part names (`partName`): "Chords", "Bass", "Broken chord", and "Percussion" for a drum only one
+  pattern uses, so no label gives the answer away; the feedback uses the lessons' names ("Alberti bass",
+  "Clave"). A test checks every read prompt's labels.
+- [`contrast.ts`](../../src/exercises/contrast.ts) plays four bars of an M8b tune with `SectionSettings`, a value
+  for each element (harmony, rhythm, timbre, texture, articulation, dynamics, register). `contrastPlayback` plays
+  sections one after another with a beat's gap and a timeline; `reveal: false` names them "Section 1", "Section
+  2". [`generators/contrast.ts`](../../src/exercises/generators/contrast.ts) (`contrast`, hear only) changes one
+  element from random settings (`flip`) and asks which; the feedback says what changed and what stayed the same
+  (`describe(settings, key, elements)`, the other elements joined by semicolons: some values have commas).
+  `elements` lists the choices; the confusion topic is `contrast`.
+
 **Phrases and pop forms** (M8b). Both drills build a piece, then ask about it; `generate` keeps drawing until
 the engine's own answer is one of the drill's choices and the piece has no fault.
 - [`phrases.ts`](../../src/exercises/phrases.ts) builds a piece of four-bar phrases in a major key from

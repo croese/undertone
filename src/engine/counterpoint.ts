@@ -950,6 +950,8 @@ export interface CpStaffLine {
   name: string;
   notes: {
     pitch: Pitch | null;
+    /** More notes with `pitch`, a chord on one stem (M8c). */
+    also?: readonly Pitch[];
     duration: 'w' | 'h' | 'q' | '8' | '16';
     dots?: 1;
     rest?: boolean;

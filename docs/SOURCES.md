@@ -46,6 +46,13 @@ by script, so lessons don't link them individually.
   a chord pattern isn't anyone's melody. Songs (verse–chorus, AABA, ABAC examples) are named and linked, never
   transcribed or quoted.
 
+- **Accompaniments and contrast for ch. 14–15** (`src/engine/texture.ts`, `src/content/textureProgressions.ts`,
+  `src/exercises/contrast.ts` and the lesson examples, M8c): written for Undertone from the book's descriptions of
+  each pattern (where it strikes, not its examples' notes). Progressions are common ones (I–V–vi–IV, I–vi–IV–V…),
+  not songs. The son clave and tresillo follow Wikipedia's "Clave (rhythm)" and "Tresillo (rhythm)", the Alberti
+  bass "Alberti bass", and the riff "Riff" (CC BY-SA, credited in the lessons). Contrast examples reuse the M8b
+  original tunes. Songs are named and linked, never transcribed.
+
 ## Attribution format (adapted passages)
 Footnote on the lesson:
 > Adapted from *[Title]* by [Author(s)], [URL], licensed [License]. Changes: [rewritten / condensed / examples changed].

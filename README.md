@@ -31,6 +31,16 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 8, part 3)
+
+- **Accompaniments** (_Course_ → Chapter 14): each pattern is on a staff and on a step grid that lights up as it
+  plays. "Block-chord accompaniments" and "The son clave" end with the pattern player: switch patterns and
+  progressions, slow it down, mute the drums.
+- **Contrast** (_Course_ → Chapter 15): "The elements of music" plays the same tune twice with one thing changed;
+  the rondo and pop-song lessons compare whole sections. Click a section on the timeline to hear it.
+- **Accompaniment patterns** (_Drills_ → Chapter 14): name the pattern from the staff and grid, or by ear.
+- **Contrast between sections** (_Drills_ → Chapter 15): which element changes in the second section?
+
 ## What to try (milestone 8, part 2)
 
 - **Periods** (_Course_ → Chapter 13): press ▶ under a phrase diagram and watch the timeline follow the phrases

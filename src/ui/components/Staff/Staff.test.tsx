@@ -74,6 +74,44 @@ describe('Staff', () => {
     expect(renderedModels.get(canvas)).toMatchObject({ width: 500 });
     vi.unstubAllGlobals();
   });
+
+  it('with fitBars, puts fewer bars on a system when they would not fit (PR 22 review)', async () => {
+    const bar = Array.from({ length: 16 }, () => ({
+      pitch: parsePitch('C4'),
+      duration: '16' as const,
+    }));
+    const lines = [{ clef: 'treble' as const, name: 'Chords', notes: [...bar, ...bar] }];
+    const draw = (width: number, fitBars: boolean) => {
+      const onLayout = vi.fn();
+      const { unmount } = render(
+        <Staff
+          clef="treble"
+          columns={[]}
+          lines={lines}
+          barsPerSystem={2}
+          fitBars={fitBars}
+          width={width}
+          onLayout={onLayout}
+        />,
+      );
+      const canvas = screen.getByRole('img').querySelector('div') as HTMLElement;
+      return { onLayout, canvas, unmount };
+    };
+    // Two bars of sixteenths need over 800 px, one about 490: at 520 they go one a system, at the box's width.
+    const fitted = draw(520, true);
+    await waitFor(() => {
+      expect(fitted.onLayout).toHaveBeenCalled();
+    });
+    expect(renderedModels.get(fitted.canvas)).toMatchObject({ barsPerSystem: 1, width: 520 });
+    fitted.unmount();
+    // Without it, two bars a system, drawn wider than the box (it scrolls).
+    const wide = draw(400, false);
+    await waitFor(() => {
+      expect(wide.onLayout).toHaveBeenCalled();
+    });
+    expect(renderedModels.get(wide.canvas)).toMatchObject({ barsPerSystem: 2 });
+    expect((renderedModels.get(wide.canvas)?.width ?? 0) > 400).toBe(true);
+  });
 });
 
 describe('describeStaff', () => {

@@ -361,6 +361,43 @@ describe('AudioService: playback route (MIDI out)', () => {
     vi.useRealTimers();
   });
 
+  it('plays drums on the built-in kit and on MIDI channel 10, and the lead always built in (M8c)', async () => {
+    vi.useFakeTimers();
+    const fake = fakeTone();
+    const audio = makeService(fake);
+    await audio.unlock();
+    fake.finishLoading();
+    const calls: string[] = [];
+    audio.setPlaybackRoute({
+      builtIn: true,
+      sink: {
+        noteOn: (m, v, ch) => calls.push(`on:${String(m)}:${String(v)}:${String(ch ?? 'own')}`),
+        noteOff: (m, ch) => calls.push(`off:${String(m)}:${String(ch ?? 'own')}`),
+      },
+    });
+    audio.playTimed([
+      { midis: [36, 42], start: 0, length: 0.25, voice: 'drums', velocity: 100 },
+      { midis: [38], start: 0, length: 0.25, voice: 'drums' },
+    ]);
+    expect(fake.calls).toEqual(expect.arrayContaining(['drum:kick', 'drum:hat', 'drum:snare']));
+    vi.advanceTimersByTime(300);
+    expect(calls).toEqual(
+      expect.arrayContaining(['on:36:100:10', 'on:42:100:10', 'on:38:90:10', 'off:36:10']),
+    );
+    // MIDI out only: the lead still sounds built in, and never goes to the sink.
+    calls.length = 0;
+    audio.setPlaybackRoute({
+      builtIn: false,
+      sink: { noteOn: (m) => calls.push(`on:${String(m)}`), noteOff: () => undefined },
+    });
+    fake.calls.length = 0;
+    audio.playTimed([{ midis: [72], start: 0, length: 0.5, voice: 'lead' }]);
+    expect(fake.calls).toContain('synth:on:n72');
+    vi.advanceTimersByTime(600);
+    expect(calls).toEqual([]);
+    vi.useRealTimers();
+  });
+
   it('says when timed playback starts, on the performance clock (M5b)', async () => {
     vi.useFakeTimers();
     const fake = fakeTone();

@@ -7,6 +7,7 @@ import type { Prompt } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { StepGrid } from '../StepGrid/StepGrid';
 import { FormTimeline } from '../Timeline/FormTimeline';
 import { usePlayhead } from '../Timeline/usePlayback';
 import { exportNotes } from './exportNotes';
@@ -36,7 +37,7 @@ export function PromptView({
     <div className={styles.prompt}>
       <h2 className={styles.promptText}>{prompt.text}</h2>
       {prompt.staff && (
-        <div className={styles.staff}>
+        <div className={prompt.staff.lines ? `${styles.staff} ${styles.wide}` : styles.staff}>
           <Staff
             clef={prompt.staff.clef}
             keySignature={prompt.staff.keySignature}
@@ -49,7 +50,12 @@ export function PromptView({
           />
         </div>
       )}
-      {prompt.timeline && <FormTimeline timeline={prompt.timeline} beat={beat} label="Question" />}
+      {prompt.grid && <StepGrid grid={prompt.grid} beat={beat} label="The pattern, step by step" />}
+      {prompt.timeline && (
+        <div className={styles.wide}>
+          <FormTimeline timeline={prompt.timeline} beat={beat} label="Question" />
+        </div>
+      )}
       {(hasSound || notes) && (
         <div className={styles.row}>
           {hasSound && (

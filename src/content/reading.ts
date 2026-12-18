@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -53,6 +53,13 @@ const omtPop = (path: string, title: string): ReadingLink => ({
   source: 'omt',
   title,
   url: OMT_POP + path,
+});
+const OMT_ORCHESTRATION =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/10%3A_Orchestration/';
+const omtOrchestration = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_ORCHESTRATION + path,
 });
 const omtForm = (path: string, title: string): ReadingLink => ({
   source: 'omt',
@@ -441,6 +448,19 @@ export const READING = {
       'Phrases, Cadences, and Harmonic Function',
     ),
     mount('04%3A_Form/4.01%3A_Sentences_and_Periods', 'Sentences and Periods'),
+  ],
+  // Accompaniment textures and contrast (ch. 14–15, M8c).
+  texture: [
+    omtPop('7.01%3A_Rhythm_and_Meter_in_Pop_Music', 'Rhythm and Meter in Pop Music'),
+    omtPop('7.02%3A_Drumbeats', 'Drumbeats'),
+  ],
+  contrast: [
+    omtForm('3.05%3A_Formal_Sections_in_General', 'Formal Sections in General'),
+    omtOrchestration(
+      '10.01%3A_Core_Principles_of_Orchestration',
+      'Core Principles of Orchestration',
+    ),
+    omtOrchestration('10.02%3A_Subtle_Color_Changes', 'Subtle Color Changes'),
   ],
 } satisfies Record<string, ReadingLink[]>;
 

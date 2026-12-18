@@ -68,18 +68,19 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): Pl
  * two each would have passed the 60-question budget, and the harmony chapters 9 and 16–18 (M6a decisions:
  * one each, with the budget raised to 80), 19–21 (M6b decisions: the budget raised to 105), 22–23 (M6c) and
  * the voice-leading chapters 26–27 (M7 decisions: the budget raised to 120), 28–29 (M7b decisions: 135),
- * counterpoint, chapter 30 (M7c), and the melody chapters 10–11 (M8 decisions: about 165 by the end of M8).
+ * counterpoint, chapter 30 (M7c), the melody chapters 10–11 (M8 decisions: about 165 by the end of M8) and 14–15 (M8c).
  */
 const ONE_QUESTION = new Set([
-  4, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+  4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
 ]);
 
 /**
- * Chapters with one question in all (M8 decisions): chapter 12, pop forms, mostly listening. Its first lesson
+ * Chapters with one question in all (M8 decisions): chapter 12, pop forms, mostly listening, and (M8c) chapters 14,
+ * accompaniment patterns, and 15, contrast between sections, whose lessons all share one drill. Its first lesson
  * asks it; the others have none and are placed with the first. One question is too little to judge where to
  * stop, so a wrong answer fails the chapter's lessons but the test goes on (PR 21 review).
  */
-const ONE_PER_CHAPTER = new Set([12]);
+const ONE_PER_CHAPTER = new Set([12, 14, 15]);
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(

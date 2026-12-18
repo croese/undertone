@@ -4,6 +4,114 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M8c decisions (accompaniment textures and contrast between sections: ch. 14 and 15)
+
+Asked and decided by the user (§10b):
+- **Drums are Tone.js synths.** Kick, snare, side stick, hi-hat and clave are built from the Tone.js synths
+  already in the bundle (membrane, noise and metal synths). No new dependency and no sample files. On MIDI out
+  they go on channel 10, at their General MIDI drum notes (kick 36, side stick 37, snare 38, closed hi-hat 42,
+  claves 75). *Alt:* piano only (a clave on a high C doesn't sound like a clave); drum samples (realistic, but
+  assets and a license to check).
+- **The ch. 14 drill names the pattern, read and hear.** An original progression plays with one accompaniment;
+  name it (chorale texture, arpeggios, Alberti bass, the "1 (2) &" and "Barbara Ann" rhythms, repeated eighths or
+  quarters, afterbeats, polka and reggae offbeats, 3+3+2, the 3–2 son clave, the reggaeton beat, and the longer
+  groupings of 3s and 2s). Read mode shows it on a staff and a step grid. Tiers go from piano textures to the
+  grooves. *Alt:* also tapping the 3+3+2 and clave back; by ear only.
+- **The ch. 15 drill asks which element changed.** Two sections of an original tune play, the second with one of
+  the book's elements changed: harmony (major to minor), rhythm, timbre, texture, articulation, dynamics or
+  register. Melody changes are left to the lessons (a new tune changes everything at once). Dynamics need a
+  velocity on timed notes. *Alt:* analysis prompts only (no SRS); "same or changed" for each element in turn.
+- **Patterns are shown on a staff and a step grid.** Pitched parts on staves, every part (drums too) as a row of
+  sixteenth steps, highlighted as it plays (the M8b playback following). The pattern player lets you choose the
+  pattern, progression and tempo, and mute parts. *Alt:* grid only (Alberti bass and arpeggios lose their
+  shape); staff only.
+
+Asked by the user with the milestone:
+- **Stems go by where the notes sit** in `renderLines` (every part there is one voice on its own staff): a note on
+  or above the middle line has its stem down, below it up; a beamed group takes one direction from the note
+  farthest from the middle line, down when the farthest above and below are equally far (`stemDirection`, after
+  Gould, *Behind Bars*). Before, every stem went up.
+
+Made while building (agent):
+- **Patterns are data in sixteenth steps** (`engine/texture.ts`): a part is a role (chords, bass, a broken chord,
+  or a drum) and its onsets in a cycle of one or two bars of 4/4. The same data draws the staff, the grid and the
+  sound, so they can't disagree. A part's written length runs to its next onset unless it says otherwise, and a
+  separate `play` length lets a chord sound detached while it's still written as a quarter or an eighth note
+  (repeated quarters, the "Barbara Ann" rhythm, polka and reggae chords). Lengths are written as tied notes that
+  start where the usual notation allows (`stepValues`: a quarter on a beat, a half on beat 1 or 3).
+- **Each pattern has its own tempo** (a chorale at 76, an Alberti bass at 120, the "Barbara Ann" rhythm at 132,
+  reggae at 76…), as the styles are played; the pattern player's slider changes it.
+- **A chord struck up to an eighth before a change belongs to the next chord** (an anticipation: the "Barbara
+  Ann" rhythm's "and" of 4). Otherwise a note held over a change is cut there and the new chord struck.
+- **The chorale texture is realized, not stored:** a harmony that changes every half bar (each progression's
+  bar chords with another between, written out per progression: `TextureProgression.chorale`), a top voice chosen
+  beat by beat (a chord tone from G4 to G5, the nearest to the last that isn't the same note), the rest of the
+  chord close under it, and a bass on the root, then the third. It's a texture example, not a model of
+  part-writing; the voice-leading chapters do that. (Changed in the PR 22 review: it kept one chord a bar.)
+- **Progressions are common ones, not songs** (`content/textureProgressions.ts`: I–V–vi–IV, the 50s progression,
+  I–IV–V–I, vi–IV–I–V, I–ii–IV–V).
+- **A synth lead is always built in** (a sawtooth PolySynth, not the piano), for the contrast drill's timbre
+  change. It isn't sent to MIDI out: with "MIDI output only" a synth melody still sounds from the computer.
+  Drums are sent to MIDI out on channel 10, everything else on the chosen channel. In an exported .mid file the
+  lead is on channel 2 and the drums on channel 10.
+- **Contrast elements as the drill hears them:** texture is full (melody, chords and bass) or thin (no chords);
+  rhythm is the accompaniment in quarters or eighths; harmony is major or minor (the chords in minor, the melody's
+  3rd, 6th and 7th lowered except the 7th over V); dynamics soft, medium or loud (velocities 42, 74, 112);
+  articulation legato or staccato (notes held 35 %); register the middle or an octave up. The tunes are the first
+  four bars of the M8b originals with no sevenths or blues.
+- **Ch. 14 and 15 get one placement question each** (`ONE_PER_CHAPTER`), like ch. 12: their lessons share one
+  drill, and they're mostly listening. 158 questions.
+- **3+3+2 is named as the book names it** (and the tresillo, for the Cuban rhythm it comes from), and the son
+  clave is checked against Wikipedia's one-bar grid of sixteenths (0, 3, 6, 10, 12): ours is the same over two bars
+  (0, 6, 12, 20, 24), as the book writes it.
+- **A two-bar step grid is two blocks of rows**, one per bar, one under the other, so the second bar of the
+  clave is on screen without scrolling.
+- **Lesson widget props are tested** (`content/lessonTextures.test.ts`): every `PatternPlayer` names real patterns
+  and a progression; every `ContrastExample` names a contrast tune, real settings, a change in every section, and
+  as many changes as its caption counts.
+
+---
+
+## 2026-12-18 · M8c re-review fixes (PR 22)
+
+- **A heard accompaniment question shows numbered bars, not chords.** The chorale has two chords a bar and every
+  other pattern one, so the number of boxes gave it away. The hear prompt's timeline is "Bar 1" to "Bar 4"
+  (`barTimeline`), with no numerals in labels, details or "Now playing"; the read prompt (where the staff shows
+  the numerals anyway) and the feedback keep the chords. A test checks that for a progression and key the hear
+  prompt's text and timeline are the same for every pattern.
+- **The reggaeton hint matches the lesson:** kick and snare together play the habanera rhythm, 3+3+2 with an
+  extra stroke on the beat (they strike 0, 3, 4, 6).
+- **On a phone, a bar too wide is drawn smaller.** At 420 px one bar of the reggaeton beat (and of the 3s-and-2s
+  patterns, and the arpeggios) was wider than its box. With `fitBars`, Staff draws it at its own width and scales
+  the SVG to the box (to about 85 %). The e2e check of the ch. 14 staves also runs at 420 px. Scaling is only for
+  staves nobody clicks, since the layout stays in unscaled pixels.
+
+## 2026-12-18 · M8c review fixes (PR 22)
+
+- **Read prompts draw their staves and timelines again.** The prompt is a flex column that lines its items up at
+  the start, so a staff of parts (no fixed width: it measures its box) and a timeline shrank to nothing. They
+  now stretch across the prompt and the feedback (`.wide`). This was on main too: `nct.melody` and
+  `phrase.forms` showed no staff in read mode. E2E checks every read prompt with parts or a timeline.
+- **Prompt part names don't give the answer away.** A drill's prompt says "Chords", "Bass", "Broken chord", and
+  "Percussion" for a drum only one pattern uses (the clave, the side stick); the feedback and lessons keep
+  "Alberti bass", "Arpeggio", "Chorale", "Clave". A test checks that no label in any read prompt names its
+  pattern or appears for one pattern only.
+- **"Everything else stays" lists the other elements** from `ELEMENTS`, not by splitting a sentence that has
+  commas in it, and separates them with semicolons. Its exact text is tested for every element, both ways round.
+- **Rhythm is "accompaniment in quarter/eighth notes"**, not "chords in…": with a thin texture there are no
+  chords.
+- **The chorale example changes harmony every half bar**, its bass and melody moving (see "M8c decisions").
+- **The arpeggio reaches a twelfth**, not a tenth (root, fifth, octave, tenth, twelfth): hint, lesson and comments.
+- **The habanera rhythm is the reggaeton kick and snare together**, not the snare alone.
+- **The synth lead isn't sent to MIDI out** (the M8c entry said it was): with "MIDI output only" a synth melody
+  still sounds from the computer. Said in DECISIONS and the MIDI and audio guides. Changing that would add a
+  route for a second instrument; not needed for one drill.
+- **The pattern player's staff fits its box**: `Staff`'s `fitBars` puts fewer bars on a line when two don't fit
+  (the reggaeton beat was 10 px too wide). E2E checks every staff of every pattern in the ch. 14 lessons.
+- **"The elements of music" no longer mentions a "Show what changes" button** its examples don't have.
+
+---
+
 ## 2026-12-18 · M8b review fixes (PR 21)
 
 - **Prompts don't say open or closed.** The section's span in a question's timeline gave the answer in "Now

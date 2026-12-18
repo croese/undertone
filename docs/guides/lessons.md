@@ -83,6 +83,17 @@ cadences behind a button. One phrase gets the cadence explained, more the form. 
 click a section to hear it alone. [`lessonForms.test.ts`](../../src/content/lessonForms.test.ts) builds every one
 in the lessons and checks it has no faults and makes one of the book's forms (a sketch, the form it names).
 
+**Accompaniments and contrast (ch. 14–15, M8c).** `<PatternPlayer pattern="alberti" progression="plain"
+keyName="G major" caption="…" />` shows one pattern on the staff and the step grid, with its chords' timeline, and
+plays it; `quiz` hides the name and the notation until asked. With `patterns="quarters eighths oneTwoAnd"` it's
+the pattern player: buttons for those patterns and the progressions (`content/textureProgressions.ts`), a tempo
+slider and a mute button per part. Its staff takes two bars a line, or one when two don't fit, drawn smaller when even one doesn't (`fitBars`).
+`<ContrastExample tune="evening-a" keyName="F major" sections="A: ; B: minor,
+loud" />` plays sections of an M8b tune, each starting from the one before with the settings named (`soft`,
+`staccato`, `thin`, `high`, `synth`, `eighths`, `minor`…); the table marks what changed; `quiz` hides it.
+[`lessonTextures.test.ts`](../../src/content/lessonTextures.test.ts) builds every one in the lessons, and checks
+that each section changes something and that a caption counting the changes ("Two things change") is right.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its
@@ -92,7 +103,7 @@ mistakes count towards weak spots like any other.
 any progress, and linked from the course map. [`placementPlan.ts`](../../src/ui/components/Placement/placementPlan.ts)
 builds it from the curriculum, so new lessons join automatically: per lesson a read question, then a hear question
 (or a second read), from the try-it drill first, at the try-it's level; a lesson whose drills only write gets one
-write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d), 10–11 (M8a) and 13 (M8b) get one question per lesson (`ONE_QUESTION`), and chapter 12 one question in all (`ONE_PER_CHAPTER`: its other lessons pass with the first), to stay within 165 questions (156 since M8b), and
+write question. Chapters 4 (M5b), 9, 16–18 (M6a), 19–21 (M6b), 22–23 (M6c), 26–27 (M7a), 28–29 (M7b), 30 (M7c–M7d), 10–11 (M8a) and 13 (M8b) get one question per lesson (`ONE_QUESTION`), and chapters 12, 14 and 15 one question in all (`ONE_PER_CHAPTER`: its other lessons pass with the first), to stay within 165 questions (158 since M8c), and
 drills answered by tapping or writing a rhythm are never asked (`generator.placement === false`). Each question is a one-question `DrillRunner` session; "I don't know this" counts as wrong. A
 lesson passes with every answer right; the test stops after the first chapter where fewer than half pass, except a
 `ONE_PER_CHAPTER` chapter: one question is too little to stop on, so a wrong answer there fails its lessons and

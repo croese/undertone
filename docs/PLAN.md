@@ -523,6 +523,11 @@ updated guides (§10b), and a pull request (§10a).
   (`engine/phrase.ts`, `PhraseDiagram`), pop forms (`engine/popForm.ts`, `PopSketch` with chords, bass and melody),
   and the drills `phrase.forms` and `form.pop` (read, hear). Placement: one question per lesson in ch. 13, one in
   all for ch. 12 (156 questions). *Done.*
+- M8c built: chapters 14–15 (10 lessons): accompaniment patterns (`engine/texture.ts`, `exercises/textures.ts`) on
+  a staff and a step grid (`StepGrid`), the pattern player (`PatternPlayer`: patterns, progressions, tempo, mutes)
+  with Tone.js synth drums, contrast between sections (`exercises/contrast.ts`, `ContrastExample`), and the drills
+  `texture.accompaniment` (read, hear) and `contrast.sections` (hear). Stems on part staves go by where the notes
+  sit. Placement: one question in all for ch. 14 and for ch. 15 (158 questions). *Done.*
 
 ### M9 — Jazz & post-tonal (Ch. 31–35)
 - Jazz chord symbols, voicings, chord-scale table; set-theory calculator; 12-tone matrix; minimalism players.
