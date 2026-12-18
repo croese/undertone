@@ -1,4 +1,5 @@
-import { fugueAnswer, inventionExposition, melodyTicks } from '../engine/fugue';
+import { fugueAnswer, inventionExposition } from '../engine/fugue';
+import { melodyTicks } from '../engine/melody';
 import { intervalBetween } from '../engine/interval';
 import { degreeNote, degreeOfLetter } from '../engine/key';
 import { formatPitch, type Pitch, samePitchName } from '../engine/pitch';

@@ -36,7 +36,9 @@ function roomPerBar(line: StaffLine): number[] {
   let beat = 0;
   for (const n of line.notes) {
     const bar = Math.floor(beat / 4);
-    room[bar] = (room[bar] ?? 0) + PER_NOTE[n.duration] + (n.dots ? 6 : 0);
+    // A label (M8a) needs its own width: about 7px a character in the 12px font, plus a gap.
+    const label = Math.max(0, ...[n.above, n.below].map((t) => (t ? t.length * 7 + 8 : 0)));
+    room[bar] = (room[bar] ?? 0) + Math.max(PER_NOTE[n.duration] + (n.dots ? 6 : 0), label);
     beat += lineBeats(n);
   }
   return room;

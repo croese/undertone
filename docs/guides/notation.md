@@ -157,7 +157,7 @@ Backspace removes the selected note's NCT. The checker plays a passage with NCTs
 
 ### Parts on their own staves (counterpoint, M7c)
 `StaffModel.lines` draws parts with their own rhythms, top first, joined by a bracket: each line has a clef, a name
-(written above its staff) and notes with a value (`w`, `h`, `q`), a rest, a tie to the next note, a mark, and the
+(written above its staff, 26px over the top line, clear of the treble clef) and notes with a value (`w`, `h`, `q`), a rest, a tie to the next note, a mark, and the
 `slot` a click selects (`StaffLayout.columnX[slot]`). A note with no pitch keeps its place and draws nothing; with
 `cursor` it draws a cross on the middle line (where the next note goes). [`renderLines.ts`](../../src/ui/components/Staff/renderLines.ts)
 draws one VexFlow stave per bar per part, each bar as wide as its busiest part needs
@@ -167,7 +167,9 @@ least, and the renderer clears the width VexFlow sets on the box. Since M7d a no
 sixteenth (`8`, `16`), and dotted (`dots: 1`); eighths and sixteenths in the same beat share a beam, made before
 formatting. The first bar's notes start after the longest part name (`linesHead`), so a high note there doesn't
 run into it. A bar's voice is counted in sixteenths, so a part may stop part-way through a beat (an excerpt of 2½
-beats).
+beats). Since M8a a note may carry text `above` and `below` it (NCT labels over a melody, numerals under a bass),
+drawn as VexFlow annotations in the theme's ink; a bar widens to fit its labels, and the description reads them out
+in brackets (`D5 quarter [PT]`).
 [`CounterpointEntry`](../../src/ui/components/Counterpoint/CounterpointEntry.tsx) writes a counterpoint with the
 pure reducer [`cpModel.ts`](../../src/ui/components/Counterpoint/cpModel.ts): one pitch per slot; a letter or a
 played key writes the next note (the selected slot while it's empty, else the one after it), a click on the

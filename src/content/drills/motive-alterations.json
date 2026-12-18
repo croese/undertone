@@ -1,0 +1,27 @@
+{
+  "id": "motive.alterations",
+  "title": "Melodic alterations",
+  "description": "A motive and a later version of it: inverted, backwards, longer or shorter, ornamented or extended? Name it by eye or by ear, or write the alteration yourself.",
+  "chapter": 11,
+  "section": "11.2",
+  "order": 1,
+  "generator": "motiveAlteration",
+  "modes": ["read", "hear", "write"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Inversion, retrograde, augmentation and diminution",
+      "params": {
+        "alterations": ["transposed", "inversion", "retrograde", "augmentation", "diminution"]
+      }
+    },
+    {
+      "label": "Adding intervallic and rhythmic change, ornamentation and extension",
+      "params": {}
+    },
+    {
+      "label": "All of them, in keys up to two sharps or flats",
+      "params": { "maxKeyAccidentals": 2 }
+    }
+  ]
+}

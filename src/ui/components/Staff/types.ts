@@ -74,6 +74,10 @@ export interface LineNote {
   mark?: NoteMark;
   /** The note's index in `StaffLayout.columnX`: what a click on it selects. */
   slot?: number;
+  /** Text over the note (M8a), e.g. a non-chord tone's label, "PT". */
+  above?: string;
+  /** Text under the note (M8a), e.g. the chord's Roman numeral under a bass note. */
+  below?: string;
 }
 
 /**

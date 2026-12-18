@@ -10,6 +10,7 @@
  */
 import {
   Accidental,
+  Annotation,
   Beam,
   Dot,
   Formatter,
@@ -82,7 +83,8 @@ export function renderLines(
         if (spec) stave.addKeySignature(spec);
       }
       stave.setContext(context).draw();
-      if (b === 0) context.fillText(line.name, LEFT + 16, stave.getYForLine(0) - 16);
+      // The name sits clear of the treble clef's curl, which rises about two spaces above the stave.
+      if (b === 0) context.fillText(line.name, LEFT + 16, stave.getYForLine(0) - 26);
       return stave;
     }),
   );
@@ -149,6 +151,18 @@ export function renderLines(
           note = staveNote;
         }
         if (n.dots && note instanceof StaveNote) Dot.buildAndAttach([note], { all: true });
+        // Labels over and under a note (M8a): an NCT's name, a chord's Roman numeral.
+        if (note instanceof StaveNote) {
+          for (const [text, where] of [
+            [n.above, Annotation.VerticalJustify.TOP],
+            [n.below, Annotation.VerticalJustify.BOTTOM],
+          ] as const) {
+            if (!text) continue;
+            const label = new Annotation(text).setFont('Arial', 12).setVerticalJustification(where);
+            label.setStyle({ fillStyle: colours.ink, strokeStyle: colours.ink });
+            note.addModifier(label, 0);
+          }
+        }
         made[part]?.push(note);
         if (n.slot !== undefined) slots.push({ slot: n.slot, note });
         return note;

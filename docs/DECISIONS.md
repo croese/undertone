@@ -4,6 +4,151 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M8a follow-up: the bass's range and leaps (PR 20)
+
+- **The bass never goes below C2 and never leaps past an octave.** Dropping one bass note let the next pick the
+  octave nearest it, octave 1 included: 52 of 2,100 questions went below C2 (down to A1 and B♭1, as in D minor
+  i iv i V: D3 G2 D2 A1), against the rule below, and 4 leapt more than an octave (B3→F♯2). `harmonyBass` now
+  chooses each note's octave from those at C2 or above, preferring, in order: room for two accompaniment notes,
+  a leap of an octave or less from the last bass note, the nearest. The drill throws away the rare melody whose
+  bass still breaks one of these (`bassFits`). Over 2,100 questions: lowest bass C2, biggest leap a minor 7th, no
+  chord under two notes; the seeded test checks all three.
+
+---
+
+## 2026-12-17 · M8a follow-up: room for the accompaniment (PR 20)
+
+- **The bass goes down an octave when the chord has no room.** With the accompaniment kept between bass and
+  melody, about 10% of generated questions (200 of 2,000) had a chord with no accompaniment notes, where a bass in
+  octave 3 sat under a low melody (D major I IV V I, the melody down to C♯4–D4 over D3–A3). `harmonyBass`, given the
+  melody, now moves such a bass note down an octave, not below C2, until the chord has at least two notes; a
+  pedal point's held tonic drops the same way. The drill and the lessons both build the bass this way, so the bass
+  on the staff is the one that plays. Over 2,100 questions no chord has fewer than two notes (the seeded test
+  checks it); 303 have a bass note below E2, on ledger lines under the bass staff. *Alt:* move the melody up
+  instead (changes the question's range), or allow accompaniment notes below C3.
+
+---
+
+## 2026-12-17 · M8a second review fixes (PR 20)
+
+- **The accompaniment stays between the bass and the melody.** Each chord tone goes in the lowest place above
+  both the bass and C3 (close 3rds below C3 were muddy: the 7–6 example's last I sounded E2–G2), and below the
+  lowest melody note sounding during the chord (with the bass in octave 3 the chord reached B4–C5 and covered the
+  melody in 491 of 2,100 generated questions, and in the neighbour-tones lesson, E4 under F4). A tone with no room
+  is left out: over 2,100 generated questions, 2% of chords end up with no accompaniment notes and 5% with one,
+  where a low melody sits close over the bass; bass and melody still carry the chord there. The seeded generator
+  test and `lessonMelody.test.ts` check the bounds.
+- **An augmented 2nd is `odd`, not a leap.** F–G♯ is written as a step but sounds like a minor 3rd; when letters
+  and sound disagree either way, no NCT is reached or left by it (*alt:* call it a step, which would make G♯
+  between F and A a passing tone; the book's passing and neighbour tones move by step, and an augmented 2nd is
+  usually treated as a leap, so neither reading is safe). `describeReading` names it: "reached by an augmented 2nd
+  from F4". Write mode rejects G♯4 after F4.
+
+---
+
+## 2026-12-17 · M8a review fixes (PR 20)
+
+**Changed from a user decision, confirmed by the user:** the NCT drill's *hear* mode plays the melody over a short
+progression (four chords), not over a held chord as decided in "M8a decisions". Anticipations and suspensions
+are defined by a chord change, so over one held chord they can't happen. The types asked are the decided ones
+(passing, neighbour, appoggiatura, anticipation, pedal, suspension). *Alt:* a held chord for passing, neighbour,
+appoggiatura and pedal, and two chords only for anticipation and suspension. The user kept the short
+progression for all six.
+
+From the review:
+- **Generated melodies keep part-writing rules against the bass** (`outerVoiceFaults` in `engine/nct.ts`): no
+  parallel 5ths or octaves where the chord changes (similar motion only; contrary 5ths and octaves are allowed),
+  the leading tone at V→I rises to the tonic (directly or after a held note), no melodic 7ths. A seeded test checks
+  1,020 questions. The lesson melodies are checked the same way; three were fixed (non-chord-tones' plain melody is
+  now E–C–G–E, the skeleton of the next example; ch. 11's phrase has I–IV in bar 3, not a V⁷→IV retrogression).
+- **The accompaniment sits above the bass**: each chord's tones in the octave just above the bass note, so a
+  final i never sounds as i⁶₄. Under a suspension or an appoggiatura the chord leaves out the note it resolves to
+  (the bass keeps it, for a 9–8).
+- **Motion is judged by sound as well as letters.** A diminished 2nd (B♭–A♯) or 3rd (C♯–E♭) is `odd`, which
+  reaches or leaves no NCT, so writing A♯4 after B♭4 isn't taken as an incomplete neighbour.
+- **Suspensions in the drill are 4–3, 7–6 or 9–8 only.** The lesson keeps the book's note (§10.9) that inverted
+  chords give figures like 5–4 or 3–2, and adds its "sometimes 6–5".
+- **Lesson wording**: "on weak beats" for beats 2 and 4; the book's seven alterations count augmentation and
+  diminution as one (§11.2.3), and the table gives them a row each; lesson 11.3 has a second transformer for
+  fragment b.
+- **Part names are drawn higher** (26px above the top line, was 16), clear of the treble clef, on every
+  multi-part staff (fugues too).
+
+---
+
+## 2026-12-17 · M8a decisions (non-chord tones in a melody, motives: ch. 10–11)
+
+Asked and decided by the user (§10b):
+- **The NCT drill names, writes and hears.** Read: a melody over chords with one note marked; which non-chord tone
+  is it? Write: given the chords and the chord tones around a gap, write the named NCT ("a lower neighbour", "a 4–3
+  suspension"). Hear: a short figure over a held chord, with only the types that are clear by ear (passing,
+  neighbor, suspension, appoggiatura, anticipation, pedal). *Alt:* naming only; marking every NCT in a whole
+  melody (a much larger entry).
+- **The incomplete neighbor is the leftover shape.** The book (10.11) doesn't define it and OMT doesn't cover it.
+  NCTs are named by shape: an appoggiatura is reached by leap and left by step, accented; an escape tone is reached
+  by step and left by leap the other way. An unaccented note reached by leap and left by step, which neither fits,
+  is an incomplete neighbor. The lesson says some books use the term for appoggiaturas and escape tones too.
+  *Alt:* an umbrella term, accepted for any appoggiatura or escape tone; the lesson only.
+- **Drill melodies are generated; lesson melodies are original.** A drill builds a progression (the existing
+  engine), a chord-tone line over it, then puts in NCTs of the tier's kinds, so every answer is known by
+  construction and checked by the classifier. Lessons use original melodies, and name the book's examples with
+  links. *Alt:* a fixed set of hand-written melodies.
+- **The motive drill names and writes.** Read and hear: a motive and an altered version; which alteration
+  (inversion, retrograde, augmentation, diminution, intervallic or rhythmic change, ornamentation, extension, or
+  only transposed)? Write: the inversion, retrograde, augmentation or diminution of a motive. As in the book,
+  inversion is tonal (along the scale) unless called real; retrograde reverses the rhythm as well as the pitches.
+  The widget applies each alteration to a motive and plays both. *Alt:* naming only.
+
+Made while building (agent):
+- **`melody.ts` split out of `fugue.ts`.** Melodies with rhythm (parsing, staff lines, sound) are now used by
+  fugues, NCTs and motives; `fugue.ts` keeps only the fugue rules. `moveToKey` replaces the fugue drill's own
+  key move. No behaviour change.
+- **"Neighbour" in the UI, `neighbor` in code**, as in M7b.
+- **Accent compares a note with the next one.** A note is accented when it starts on a beat, and on a stronger
+  one than the note after it (beat 1 > 3 > 2, 4 > the "and"s). The book says accented NCTs fall on the beat;
+  comparing with the next onset handles eighths and held notes the same way, so a suspension on a downbeat is
+  accented and a passing eighth on an "and" isn't. An eighth on a beat before an eighth on its "and" counts as
+  accented; a note on an "and" never does (since the PR 20 review).
+- **Labels are OMT's abbreviations** (PT, NT, APP, ET, DN, ANT, PED, SUS with its figure, RET; IN for the
+  incomplete neighbour), above the melody; numerals with figures (V⁷, I⁶₄) under the bass.
+- **Write uses a subset.** Write leaves out double neighbours (two notes) and pedal points (in the bass). A tier
+  asking only for kinds a mode can't use falls back to the mode's own list.
+- **Progressions are a fixed short list** per mode (and two for pedal points) rather than the progression
+  generator: four chords of two beats leave room for one figure and keep the melodies singable.
+- **The write answer is graded by the analyser,** so any note of the right shape is right, not only the one the
+  generator placed.
+- **Both motive staves share one clef,** chosen for both together, so the shapes can be compared by eye.
+- **Lessons 11.4 and 11.5 (phrases, subphrases) use the motive drill** for their try-it; phrases get their own
+  drill with periods in M8b (ch. 13).
+- **Placement now has 148 questions** (budget ≤ 165).
+
+---
+
+## 2026-12-17 · M8 decisions (analysis and form, ch. 10–15 and 24–25)
+
+Asked and decided by the user (§10b):
+- **Four parts, one version.** M8a: ch. 10–11 (non-chord tones in a melody; motives and their transformations).
+  M8b: ch. 13 and 12 (phrases and periods; forms in popular music), which builds the annotated playback engine
+  (a timeline of labels over a score, followed during playback). M8c: ch. 14–15 (accompaniment textures, the
+  clave and pattern player; contrast between sections). M8d: ch. 24–25 (binary, ternary, sonata, rondo). One
+  version (0.9.0) and tag, after M8d. *Alt:* three parts (ch. 12–15 in one, about 23 lessons); the playback
+  engine first, with the form chapters.
+- **Form examples: originals, plus timelines of named works.** Phrases, periods, binary and ternary forms get
+  short original pieces, complete, playable and annotated. Sonata and rondo, too long to write out, get annotated
+  timelines of named public-domain works (bar numbers, themes, keys), linked to the score on IMSLP and to a
+  recording; themes may be quoted briefly. No new dependency. *Alt:* whole works from CC0/public-domain encodings
+  (OpenScore, Mutopia), needing a MusicXML parser and a licence check per file; originals only (miniature
+  sonatas and rondos).
+- **Pop music: original sketches, real songs named.** The pop-music chapters (12, 14, 15) use short originals in
+  each form or pattern (a verse–chorus song as sections and chords, a 12-bar blues, AABA, Alberti bass, son clave,
+  reggae offbeats) that play in the app. Real songs are named and described in words, with links, never
+  transcribed. *Alt:* real songs described only, with only ch. 14's patterns playable.
+- **Placement: mixed, budget about 165.** One question per lesson in ch. 10, 11 and 13, whose answers can be
+  checked from notation; one per chapter in ch. 12, 14, 15, 24 and 25, which are mostly listening and analysis.
+  *Alt:* one per lesson everywhere (about 185); one per chapter (about 140).
+
+---
+
 ## 2026-12-17 · M7d decisions (invention expositions, fugue analysis)
 
 Asked and decided by the user (§10b):

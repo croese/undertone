@@ -11,15 +11,14 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { useServices } from '../../../app/useServices';
+import { fugueAnswer, realAnswer } from '../../../engine/fugue';
 import {
-  fugueAnswer,
   melodyClef,
   melodySound,
   melodyStaffLine,
   melodyTicks,
   parseMelody,
-  realAnswer,
-} from '../../../engine/fugue';
+} from '../../../engine/melody';
 import type { CpMark } from '../../../engine/counterpoint';
 import { formatKey, key, type KeyContext } from '../../../engine/key';
 import { WHOLE } from '../../../engine/rhythm';

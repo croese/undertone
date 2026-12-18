@@ -1,4 +1,5 @@
-import { fugueAnswer, type MelodyNote, realAnswer } from '../../engine/fugue';
+import { fugueAnswer, realAnswer } from '../../engine/fugue';
+import { type MelodyNote } from '../../engine/melody';
 import { intervalBetween, transpose } from '../../engine/interval';
 import { degreeOfLetter, signatureCount } from '../../engine/key';
 import { type Pitch, pitchToMidi, samePitch } from '../../engine/pitch';

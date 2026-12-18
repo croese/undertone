@@ -8,12 +8,8 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { useServices } from '../../../app/useServices';
-import {
-  inventionExposition,
-  melodyClef,
-  melodySound,
-  melodyStaffLine,
-} from '../../../engine/fugue';
+import { inventionExposition } from '../../../engine/fugue';
+import { melodyClef, melodySound, melodyStaffLine } from '../../../engine/melody';
 import type { CpMark } from '../../../engine/counterpoint';
 import { degreeOfLetter, formatKey } from '../../../engine/key';
 import { formatPitch } from '../../../engine/pitch';

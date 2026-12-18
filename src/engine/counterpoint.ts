@@ -956,6 +956,11 @@ export interface CpStaffLine {
     tie?: boolean;
     mark?: CpMark;
     slot?: number;
+    /** A slot not written yet, shown as a cross where the next note goes (M8a: the gap to fill). */
+    cursor?: boolean;
+    /** Text over and under the note (M8a): an NCT's label, a chord's Roman numeral. */
+    above?: string;
+    below?: string;
   }[];
 }
 

@@ -510,6 +510,14 @@ updated guides (§10b), and a pull request (§10a).
 ### M8 — Analysis & form (Ch. 10–15, 24–25)
 - Annotated playback engine (timeline of labels synced to score/audio).
 - NCT labelling, motive transformations, phrase/period diagrams, form timelines, texture/clave pattern player.
+- M8 ships in four parts, one version (0.9.0) after M8d (DECISIONS "M8 decisions"). M8a: ch. 10–11 (NCTs in a
+  melody, motives). M8b: ch. 13 and 12 (phrases, periods, pop forms) and the annotated playback engine. M8c:
+  ch. 14–15 (textures, the clave and pattern player, contrast). M8d: ch. 24–25 (binary, ternary, sonata, rondo).
+  Form examples are originals, or timelines of named public-domain works; pop songs are named, never transcribed.
+  Placement: one question per lesson in ch. 10, 11, 13, one per chapter elsewhere (budget about 165).
+- M8a built: chapters 10–11 (16 lessons): non-chord tones in a melody (`engine/nct.ts`, `MelodyExample` with
+  labels above the melody and numerals under the bass) and motives (`engine/motive.ts`, `MotiveTransformer`), and
+  the drills `nct.melody` (read, hear, write) and `motive.alterations` (read, hear, write). *Done.*
 
 ### M9 — Jazz & post-tonal (Ch. 31–35)
 - Jazz chord symbols, voicings, chord-scale table; set-theory calculator; 12-tone matrix; minimalism players.

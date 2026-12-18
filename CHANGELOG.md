@@ -5,6 +5,25 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Added
+
+- Analysis and form, part 1 (milestone 8a): non-chord tones in a melody. Melodies over chords with each
+  non-chord tone labelled (PT, NT, APP, SUS 4–3…) and explained by how it's reached, how it's left and whether
+  it's accented; numerals with figures under the bass.
+- Lessons for chapter 10 (11 lessons): passing and neighbour tones, appoggiaturas, escape tones, double
+  neighbours, anticipations, pedal points, suspensions, retardations and incomplete neighbours. "Your turn"
+  examples hide the analysis until asked.
+- Lessons for chapter 11 (5 lessons): motives, melodic alteration (with Bach's Invention No. 1 motive and a
+  motive transformer that inverts, reverses, augments and diminishes any motive and plays both), fragments,
+  phrases and subphrases.
+- Drills: name the non-chord tone in a generated melody (by eye or by ear) or write one into a gap; name how a
+  motive is altered (by eye or by ear) or write its inversion, retrograde, augmentation or diminution.
+- The placement test covers chapters 10–11 (148 questions).
+
+### Changed
+
+- Labels can be written above and below notes on a staff, and are read out in the staff's description.
+
 ## [0.8.0] - Milestone 7: voice leading and counterpoint
 
 ### Added

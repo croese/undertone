@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -45,6 +45,13 @@ const OMT_HARMONY =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/04%3A_Diatonic_Harmony_Tonicization_and_Modulation/';
 const OMT_COUNTERPOINT =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/02%3A_Counterpoint_and_Galant_Schemas/';
+const OMT_FORM =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/03%3A_Form/';
+const omtForm = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_FORM + path,
+});
 const omtCp = (path: string, title: string): ReadingLink => ({
   source: 'omt',
   title,
@@ -376,6 +383,25 @@ export const READING = {
     omtCp('2.09%3A_High_Baroque_Fugal_Exposition', 'High Baroque Fugal Exposition'),
   ],
   fugueAnalysis: [omtCp('2.09%3A_High_Baroque_Fugal_Exposition', 'High Baroque Fugal Exposition')],
+  // Non-chord tones in a melody (ch. 10): OMT's embellishing tones, with Mount's nonharmonic tones.
+  nonChordTones: [P.omtEmbellishing, P.mountNonharmonic],
+  // Motives, alterations and fragments (ch. 11.1–11.3); phrases and subphrases (11.4–11.5).
+  motives: [
+    omtForm(
+      '3.01%3A_Foundational_Concepts_for_Phrase-Level_Forms',
+      'Foundational Concepts for Phrase-Level Forms',
+    ),
+  ],
+  phrases: [
+    omtForm(
+      '3.01%3A_Foundational_Concepts_for_Phrase-Level_Forms',
+      'Foundational Concepts for Phrase-Level Forms',
+    ),
+    omtForm(
+      '3.02%3A_The_Phrase_Archetypes_and_Unique_Forms',
+      'The Phrase, Archetypes, and Unique Forms',
+    ),
+  ],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

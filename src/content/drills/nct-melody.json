@@ -1,0 +1,47 @@
+{
+  "id": "nct.melody",
+  "title": "Non-chord tones in a melody",
+  "description": "A melody over chords: name the marked note, hear which non-chord tone it has, or write the one asked for in a gap.",
+  "chapter": 10,
+  "section": "10.1",
+  "order": 1,
+  "generator": "nctMelody",
+  "modes": ["read", "hear", "write"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Passing and neighbour tones",
+      "params": { "kinds": ["passing", "neighbor"], "keyModes": ["major"], "maxKeyAccidentals": 2 }
+    },
+    {
+      "label": "Adding appoggiaturas and escape tones",
+      "params": { "kinds": ["passing", "neighbor", "appoggiatura", "escape"] }
+    },
+    {
+      "label": "Adding double neighbours and anticipations",
+      "params": {
+        "kinds": ["passing", "neighbor", "appoggiatura", "escape", "doubleNeighbor", "anticipation"]
+      }
+    },
+    {
+      "label": "Adding pedal points, suspensions and retardations",
+      "params": {
+        "kinds": [
+          "passing",
+          "neighbor",
+          "appoggiatura",
+          "escape",
+          "doubleNeighbor",
+          "anticipation",
+          "pedal",
+          "suspension",
+          "retardation"
+        ]
+      }
+    },
+    {
+      "label": "All of them, with incomplete neighbours",
+      "params": {}
+    }
+  ]
+}

@@ -9,15 +9,14 @@
  * another key of its mode, as the counterpoint drills move their cantus firmi.
  */
 import { z } from 'zod';
+import { type FugueAnswer, fugueAnswer } from '../../engine/fugue';
 import {
-  type FugueAnswer,
-  fugueAnswer,
   melodyClef,
   type MelodyNote,
   melodySound,
   melodyStaffLine,
   melodyTicks,
-} from '../../engine/fugue';
+} from '../../engine/melody';
 import { parseInterval, transpose } from '../../engine/interval';
 import { degreeNote, degreeOfLetter, keyId, signatureCount } from '../../engine/key';
 import {

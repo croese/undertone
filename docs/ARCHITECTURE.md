@@ -109,7 +109,10 @@ Guide: [guides/engine.md](guides/engine.md).
 | `embellishment.ts` | Non-chord tones in four parts (M7b, book ch. 28): an `Embellishment` (a pitch on or after the beat) per voice, `classifyNct` (passing, neighbour, suspension… from the notes around it), `nctOptions` (what fits one note, with its pitch: the "pick and place" menu) and `choraleSound` (the lines as timed notes). |
 | `voiceLeading.ts` | The voice-leading checker (M7, book ch. 26–29; non-chord tones and chromatic tendency tones since M7b): `checkVoiceLeading(chords, key, rules)` lists every broken part-writing rule in a four-part progression (range, spacing, crossing, overlap, parallel and hidden 5ths and octaves, melody, chord members, doubling, the leading tone and 7th, six-four chords), each an error or a warning, with the chord, the voices and an explanation. `leadingToneOf`, `sixFourKind`. |
 | `counterpoint.ts` | Species counterpoint (M7c, book ch. 30.1–30.5): modes (a final and a name; the parent major's signature; the raised leading tone), each species' fixed rhythm (`cpRhythm`: slots to write, ties and the fourth species' rest), `checkCounterpoint(exercise, line)` (every broken rule of §30.2–30.5 on a complete or partial line, each an error or a warning, with the slots to mark), `solveCounterpoint` (a correct line by depth-first search with random restarts), `counterpointSound`, and the two parts as staff lines (`cpStaffLines`, `cpClefs`). |
-| `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): melodies with rhythm as text (`parseMelody`, `MelodyNote`), `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed), and a melody as a staff line (`melodyStaffLine`, `melodyClef`) and as timed notes (`melodySound`). |
+| `melody.ts` | A melody with rhythm (M7d; its own module since M8a): `MelodyNote`, `parseMelody`/`formatMelody` (`C4/q D4/8. r/16 E4/h~`), `melodyTicks`, `isStep`, `shiftSteps` (along a scale), `moveToKey` (the same melody in another key, its tonic in the nearest octave), and a melody as a staff line with labels above and below its notes (`melodyStaffLine`, `melodyClef`) and as timed notes (`melodySound`). |
+| `nct.ts` | Non-chord tones in a melody (M8a, book ch. 10): harmony as text (`parseHarmony`: `I/h V7/q.`), `readMelody` (each note a chord tone of the chord sounding at its onset, or an NCT named by how it's reached and left and its accent: passing, neighbour, appoggiatura, escape, double neighbour, anticipation, pedal, suspension with its figure, retardation, incomplete neighbour), `describeReading` (why), `metricWeight`, `beatName`, the chords as a bass and as block chords above it (`harmonyBass`, `harmonySound`), part-writing faults between melody and bass (`outerVoiceFaults`), `prettyNumeral` (`V7` → `V⁷`). |
+| `motive.ts` | Melodic alteration (M8a, book ch. 11.2): transposition along the scale, inversion (tonal or real, about the first note), retrograde (rhythm too), augmentation, diminution, and the inexact ones (a changed interval or rhythm, ornamentation, extension); `exactReadings` (every exact alteration that turns one melody into another). |
+| `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed). Melodies come from `melody.ts`. |
 | `spelling.ts` | MIDI → spelled pitches from context (PLAN §5 strategy 2): chord structure first, else the key's diatonic note, else the conventional chromatic spelling. |
 | `notation.ts` | Clefs (treble, bass, alto, tenor), staff positions ↔ pitches (using the key signature), ledger lines, which accidentals to print, the grand-staff split. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings. |
@@ -236,6 +239,9 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `cantusFirmi.ts` | The cantus firmi (M7c) read from `content/cantusFirmi.ts` into pitches and modes. |
 | `fugueThemes.ts` | The fugue subjects and invention themes (M7d) read from `content/fugueThemes.ts` into keys and melodies; `subjectIn` moves a subject to another key of its mode. |
 | `generators/counterpoint.ts` | Species counterpoint (M7c, ch. 30): write a counterpoint of the drill's species against a c.f. (a `counterpoint` answer, graded by the checker), or name the one rule a changed note breaks (read). C.f.s may move to another final (`maxKeyAccidentals`); model solutions are kept, four per exercise. |
+| `motives.ts` | The motives (M8a) read from `content/motives.ts` into keys and melodies; `keyOf` turns "C major" into a key. |
+| `generators/nct.ts` | Non-chord tones in a melody (M8a, ch. 10): name the marked note of a generated melody over chords (read; NCT or chord tone), name the one NCT by ear (hear: passing, neighbour, appoggiatura, anticipation, pedal, suspension), or write a given NCT into a gap (write: one note, graded by `readMelody`). |
+| `generators/motive.ts` | Melodic alteration (M8a, ch. 11): how a later version of a motive is altered, by eye or by ear; or write an exact alteration (a `melody` answer, at any octave). |
 | `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
 
@@ -352,6 +358,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   exposition in two parts with its plan and the adjustments, each switchable, marked and explained) and
   `FugueAnswer` (a subject, its answer with the changed notes marked, optionally the real answer it doesn't use;
   `quiz` hides the answer until asked).
+- *Built (M8a):* a staff-line note may carry a label above and below (`above`, `below`: NCT labels, numerals
+  under the bass), drawn as VexFlow annotations and read out by `describeStaff`, and a `cursor` (the gap to write
+  in). Lesson widgets `MelodyExample` (a melody over chords, its NCTs labelled and explained, or letters such as
+  a and a′; `quiz` hides the analysis until asked) and `MotiveTransformer` (pick a motive and an alteration; both
+  on one clef, played and explained).
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -414,6 +425,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - `cantusFirmi.ts` (M7c) — the cantus firmi as data (Fux's six and originals: id, source, final, mode, notes as text).
 - `fugueThemes.ts` (M7d) — original fugue subjects and invention themes as data (id, key, melody as text; a theme's
   landing note).
+- `motives.ts` (M8a) — original motives for the alteration drill and the transformer (id, key, melody as text).
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
@@ -526,5 +538,6 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Voice-leading checker part 2: non-chord tones, chromatic chords (ch. 28–29) (M7b) | built |
 | Species counterpoint (ch. 30.1–30.6) (M7c) | built |
 | Invention expositions and fugue analysis (ch. 30.7–30.8) (M7d) | built |
-| Analysis & form (M8) | planned |
+| Analysis & form part 1: non-chord tones in a melody, motives and phrases (ch. 10–11) (M8a) | built |
+| Analysis & form parts 2–4 (ch. 12–15, 24–25) (M8b–M8d) | planned |
 | Jazz & post-tonal (M9) | planned |
