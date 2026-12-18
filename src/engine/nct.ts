@@ -24,6 +24,7 @@
  * an "and" isn't; nor is a sixteenth on an "and". **Chromatic** means outside the key (minor's raised 6̂ and 7̂ count as in the key).
  */
 import type { ChordId } from './chord';
+import { intervalBetween } from './interval';
 import { isInKey, type KeyContext } from './key';
 import { parseRoman } from './roman';
 import { isStep, type MelodyNote } from './melody';
@@ -91,9 +92,9 @@ export interface HarmonySpan {
 }
 
 /**
- * How a melody moves from one note to the next. `odd`: the letters say one thing and the sound a smaller one (a
- * diminished 2nd, B♭–A♯, sounds like a repeated note; a diminished 3rd, C♯–E♭, like a step). No NCT is reached
- * or left that way.
+ * How a melody moves from one note to the next. `odd`: the letters and the sound disagree (a diminished 2nd,
+ * B♭–A♯, sounds like a repeated note; a diminished 3rd, C♯–E♭, like a step; an augmented 2nd, F–G♯, is written
+ * as a step but sounds like a leap of a minor 3rd). No NCT is reached or left that way.
  */
 export type Motion = 'same' | 'step' | 'leap' | 'odd';
 
@@ -165,7 +166,7 @@ export const isChordTone = (p: Pitch, chord: ChordId) =>
 
 /**
  * Same note, a step (diatonic, or a chromatic half step on the same letter), or a leap, judged by the letters
- * and by the sound: when the sound is smaller than the letters say (a diminished 2nd or 3rd), it's `odd`.
+ * and by the sound: when they disagree (a diminished 2nd or 3rd, an augmented 2nd), it's `odd`.
  */
 export function motion(a: Pitch, b: Pitch): Motion {
   if (samePitch(a, b)) return 'same';
@@ -175,7 +176,7 @@ export function motion(a: Pitch, b: Pitch): Motion {
   if (letters === 0) return semis === 1 ? 'step' : 'odd';
   const bySound = semis === 0 ? 0 : semis <= 2 ? 1 : 2;
   const byLetter = letters === 1 ? 1 : 2;
-  return bySound < byLetter ? 'odd' : 'leap';
+  return bySound === byLetter ? 'leap' : 'odd';
 }
 
 const direction = (a: Pitch, b: Pitch) => Math.sign(pitchToMidi(b) - pitchToMidi(a));
@@ -307,12 +308,20 @@ export function nctArticle(kind: NctKind): string {
   return /^[aeiou]/.test(name) ? `an ${name}` : `a ${name}`;
 }
 
-const MOTION_WORDS: Record<Motion, string> = {
+const MOTION_WORDS: Record<Exclude<Motion, 'odd'>, string> = {
   same: 'the same note',
   step: 'step',
   leap: 'leap',
-  odd: 'a diminished interval',
 };
+
+const ORDINALS = ['unison', '2nd', '3rd', '4th', '5th', '6th', '7th', '8ve'];
+
+/** An `odd` move named by its interval: "an augmented 2nd", "a diminished 3rd". */
+function oddWords(a: Pitch, b: Pitch): string {
+  const iv = intervalBetween(a, b);
+  const size = ORDINALS[iv.number - 1] ?? `${String(iv.number)}th`;
+  return iv.quality === 'A' ? `an augmented ${size}` : `a diminished ${size}`;
+}
 
 /** Why a note reads as it does, e.g. "D5 is reached by step from C5 and left by step the same way, to E5". */
 export function describeReading(
@@ -330,7 +339,7 @@ export function describeReading(
   const how = (m: Motion, other: Pitch, from: boolean) =>
     m === 'same'
       ? `${from ? 'held or repeated from' : 'held or repeated into'} ${formatPitch(other)}`
-      : `${from ? 'reached by' : 'left by'} ${MOTION_WORDS[m]} ${from ? 'from' : 'to'} ${formatPitch(other)}`;
+      : `${from ? 'reached by' : 'left by'} ${m === 'odd' ? oddWords(other, x) : MOTION_WORDS[m]} ${from ? 'from' : 'to'} ${formatPitch(other)}`;
   const shape = [p ? how(motion(p, x), p, true) : null, n ? how(motion(x, n), n, false) : null]
     .filter(Boolean)
     .join(' and ');
@@ -401,12 +410,28 @@ export function soundingAt(notes: readonly MelodyNote[], tick: number): Pitch | 
 
 const pitchClass = (p: Pitch) => ((pitchToMidi(p) % 12) + 12) % 12;
 
+/** The lowest an accompaniment note goes: C3. Close 3rds lower than that are muddy. */
+const ACCOMPANIMENT_FLOOR = 48;
+
+/** The lowest melody note sounding at any time in [start, end), or null when the melody rests throughout. */
+function lowestMelodyIn(melody: readonly MelodyNote[], start: number, end: number): number | null {
+  const at = onsets(melody);
+  const midis = melody.flatMap((n, i) => {
+    const from = at[i] ?? 0;
+    const to = from + durationTicks(n.duration);
+    return n.pitch && from < end && to > start ? [pitchToMidi(n.pitch)] : [];
+  });
+  return midis.length > 0 ? Math.min(...midis) : null;
+}
+
 /**
- * The chords as soft block chords for playback under the melody and bass: each chord's tones in the octave just
- * above the bass sounding at the chord's start (`harmonyBass` when no bass is given), so no accompaniment note
- * goes under the bass and a root-position chord never sounds inverted. With the melody and key, a chord under a
- * suspension or an appoggiatura leaves out the note the NCT resolves to (the bass still has it, for a 9–8), so
- * the clash isn't resolved early underneath. Times in seconds, a quarter lasting `quarterSeconds`.
+ * The chords as soft block chords for playback under the melody and bass. Each tone goes in the lowest place
+ * above both the bass sounding at the chord's start (`harmonyBass` when no bass is given) and C3, so no
+ * accompaniment note goes under the bass, a root-position chord never sounds inverted, and close 3rds stay out of
+ * the low register. Given the melody, every tone also stays below the lowest melody note sounding during the
+ * chord; a tone with no room there is left out (the bass and melody still have the chord). Given the key too, a
+ * chord under a suspension or an appoggiatura leaves out the note the NCT resolves to (the bass still has it, for
+ * a 9–8), so the clash isn't resolved early underneath. Times in seconds, a quarter lasting `quarterSeconds`.
  */
 export function harmonySound(
   spans: readonly HarmonySpan[],
@@ -414,9 +439,9 @@ export function harmonySound(
   context: { bass?: readonly MelodyNote[]; melody?: readonly MelodyNote[]; key?: KeyContext } = {},
 ): TimedNote[] {
   const bass = context.bass ?? harmonyBass(spans);
+  const melody = context.melody;
   const omit = new Map<HarmonySpan, Set<number>>();
-  if (context.melody && context.key) {
-    const melody = context.melody;
+  if (melody && context.key) {
     const at = onsets(melody);
     readMelody(melody, spans, context.key).forEach((r, i) => {
       const to = melody[i + 1]?.pitch;
@@ -430,7 +455,8 @@ export function harmonySound(
   }
   return spans.map((s) => {
     const low = soundingAt(bass, s.start);
-    const floor = low ? pitchToMidi(low) : 50;
+    const floor = Math.max(low ? pitchToMidi(low) : 50, ACCOMPANIMENT_FLOOR - 1);
+    const ceiling = (melody ? lowestMelodyIn(melody, s.start, s.end) : null) ?? Infinity;
     const left = omit.get(s);
     return {
       midis: s.chord.tones
@@ -439,7 +465,8 @@ export function harmonySound(
           let m = pitchToMidi({ ...t, octave: 0 });
           while (m <= floor) m += 12;
           return m;
-        }),
+        })
+        .filter((m) => m < ceiling),
       start: (s.start / QUARTER) * quarterSeconds,
       length: ((s.end - s.start) / QUARTER) * quarterSeconds,
     };

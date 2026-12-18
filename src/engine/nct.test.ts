@@ -163,7 +163,16 @@ describe('non-chord tones in a melody (book ch. 10)', () => {
     expect(m('C5', 'C♯5')).toBe('step');
     expect(m('C5', 'D5')).toBe('step');
     expect(m('C5', 'E5')).toBe('leap');
-    expect(m('A♭4', 'B4')).toBe('leap');
+    // An augmented 2nd is written as a step but sounds like a minor 3rd: odd too.
+    expect(m('F4', 'G♯4')).toBe('odd');
+    expect(m('A♭4', 'B4')).toBe('odd');
+    expect(m('F4', 'B4')).toBe('leap');
+    const notes = parseMelody('F4/q G♯4/q A4/h');
+    const rs = readMelody(notes, parseHarmony('i/w', a), a);
+    expect(rs[1]?.kind).toBe('unexplained');
+    expect(describeReading(notes, 1, rs[1] as NoteReading)).toMatch(
+      /reached by an augmented 2nd from F4 and left by step to A4/,
+    );
   });
 
   it('never calls a note on an "and" accented: a double neighbour’s sixteenths', () => {
@@ -173,6 +182,23 @@ describe('non-chord tones in a melody (book ch. 10)', () => {
     expect(rs[1]).toMatchObject({ kind: 'doubleNeighbor', accented: false });
     expect(rs[2]).toMatchObject({ kind: 'doubleNeighbor', accented: false });
     expect(describeReading(notes, 1, rs[1] as NoteReading)).toMatch(/unaccented/);
+  });
+
+  it('keeps the accompaniment between the bass (and C3) and the melody', () => {
+    const spans = parseHarmony('I/h IV/h V/h I/h', C);
+    // A low melody: the chord must stay under it, and never below C3 even over a low bass.
+    const melody = parseMelody('E4/q F4/q A4/q F4/q D4/q G4/q E4/h');
+    const bass = parseMelody('C2/h F2/h G2/h C2/h');
+    const sound = harmonySound(spans, 1, { bass, melody, key: C });
+    // The lowest melody note under each chord: E4, F4, D4, E4.
+    const lowest = [64, 65, 62, 64];
+    sound.forEach((chord, i) => {
+      expect(chord.midis.length).toBeGreaterThan(0);
+      for (const m of chord.midis) {
+        expect(m).toBeGreaterThanOrEqual(48);
+        expect(m).toBeLessThan(lowest[i] ?? 0);
+      }
+    });
   });
 
   it('voices the accompaniment above the bass, and leaves out a suspension’s resolution', () => {

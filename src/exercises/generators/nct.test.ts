@@ -1,16 +1,31 @@
 import {
+  harmonySound,
   NCT_KINDS,
   type NctKind,
   outerVoiceFaults,
   parseHarmony,
   prettyNumeral,
   readMelody,
+  soundingAt,
 } from '../../engine/nct';
+import { durationTicks } from '../../engine/rhythm';
 import { parseKeyId } from '../../engine/key';
-import { parseMelody } from '../../engine/melody';
-import { parsePitch } from '../../engine/pitch';
+import { type MelodyNote, parseMelody } from '../../engine/melody';
+import { parsePitch, pitchToMidi } from '../../engine/pitch';
 import { createRng } from '../framework/rng';
 import { HEARABLE, type NctData, nctGenerator } from './nct';
+
+/** The lowest melody note sounding during [start, end), as MIDI, or null. */
+function lowestMelodyIn(melody: MelodyNote[], start: number, end: number): number | null {
+  let at = 0;
+  let low: number | null = null;
+  for (const n of melody) {
+    const to = at + durationTicks(n.duration);
+    if (n.pitch && at < end && to > start) low = Math.min(low ?? 999, pitchToMidi(n.pitch));
+    at = to;
+  }
+  return low;
+}
 
 const params = (kinds: NctKind[], extra: Record<string, unknown> = {}) =>
   nctGenerator.parse({ kinds, chordTones: false, ...extra });
@@ -109,7 +124,7 @@ describe('non-chord tones in a melody: the drill', () => {
     );
   });
 
-  it('write: a note a diminished interval away is no NCT (B♭4–A♯4, B4–C♭5)', () => {
+  it('write: a note a diminished or augmented 2nd away is no NCT (B♭4–A♯4, B4–C♭5, F4–G♯4)', () => {
     const base = ask(['incompleteNeighbor'], 'write', 1);
     const cases: [NctData, string][] = [
       [
@@ -136,13 +151,25 @@ describe('non-chord tones in a melody: the drill', () => {
         },
         'C♭5',
       ],
+      [
+        {
+          key: 'A-minor',
+          harmony: 'iv/h i/h V/h i/h',
+          melody: 'D5/q F4/8 B4/8 A4/q C5/q B4/q G♯4/q A4/h',
+          bass: 'D3/h A2/h E3/h A2/h',
+          target: 2,
+          part: 'melody',
+          answer: 'incompleteNeighbor',
+        },
+        'G♯4',
+      ],
     ];
     for (const [data, wrong] of cases) {
       const q = { ...base, data };
       expect(nctGenerator.check(q, nctGenerator.solve(q)).correct).toBe(true);
       const r = nctGenerator.check(q, { kind: 'staff', columns: [[parsePitch(wrong)]] });
       expect(r.correct).toBe(false);
-      expect(r.feedback.message).toMatch(/That makes no NCT: .*a diminished interval/);
+      expect(r.feedback.message).toMatch(/That makes no NCT: .*an? (augmented|diminished) 2nd/);
     }
   });
 
@@ -160,6 +187,20 @@ describe('non-chord tones in a melody: the drill', () => {
           k,
         );
         expect(faults, `${q.data.key} ${q.data.harmony} | ${q.data.melody}`).toEqual([]);
+        // The accompaniment stays between the bass (and C3) and the melody.
+        const melody = parseMelody(q.data.melody);
+        const bass = parseMelody(q.data.bass);
+        harmonySound(spans, 1, { bass, melody, key: k }).forEach((chord, i) => {
+          const span = spans[i];
+          if (!span) throw new Error('no span');
+          const low = soundingAt(bass, span.start);
+          const top = lowestMelodyIn(melody, span.start, span.end);
+          for (const m of chord.midis) {
+            expect(m).toBeGreaterThanOrEqual(48);
+            if (low) expect(m).toBeGreaterThan(pitchToMidi(low));
+            if (top !== null) expect(m, `${q.data.melody} chord ${String(i)}`).toBeLessThan(top);
+          }
+        });
         count++;
       }
     expect(count).toBeGreaterThanOrEqual(1000);

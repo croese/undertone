@@ -268,8 +268,8 @@ A melody over chords (book ch. 10). The chords are text, a numeral and a length 
 I/q", key)`, numerals by `parseRoman`). `readMelody` reads every note against the chord sounding at its onset:
 in the chord, a chord tone; otherwise a non-chord tone named by its shape, from how it's reached and left (the
 same note, a step or a leap, and which way) and whether it's accented. `motion` judges by letters and by sound:
-a diminished 2nd or 3rd (B♭–A♯, C♯–E♭), whose sound is smaller than its letters, is `odd`, and no NCT is reached
-or left that way. The table is in the module's header.
+when they disagree, as in a diminished 2nd or 3rd (B♭–A♯, C♯–E♭) or an augmented 2nd (F–G♯), the move is `odd`,
+and no NCT is reached or left that way; `describeReading` names the interval. The table is in the module's header.
 Pairs come first: a step to one side, then the other side, then back between them is a double neighbour, and two
 NCTs filling a 4th between chord tones are two passing tones. An anticipation must be left by the same note, as a
 chord tone of a *different* next chord. A suspension's figure is the generic interval above the chord's bass, a
@@ -284,8 +284,9 @@ is "the leftover shape" (DECISIONS "M8a decisions"): reached by leap, left by st
 shape is an appoggiatura.
 
 `harmonyBass` writes each chord's bass note, the first near D3 and each next in the nearest octave; `harmonySound`
-plays the chords as block chords in the octave above the bass sounding at each chord's start, and, given the
-melody and key, leaves out the note a suspension or appoggiatura resolves to. `outerVoiceFaults(melody, bass,
+plays the chords as block chords, each tone in the lowest place above both the bass sounding at the chord's start
+and C3, and below the lowest melody note sounding during the chord (a tone with no room there is left out);
+given the key too, it leaves out the note a suspension or appoggiatura resolves to. `outerVoiceFaults(melody, bass,
 spans, key)` lists part-writing faults between melody and bass: parallel 5ths or octaves (similar motion) where
 the chord changes, a leading tone at V→I that doesn't rise to the tonic, melodic 7ths. The drill throws away
 melodies with any, and `lessonMelody.test.ts` holds the lessons to it. `prettyNumeral` sets figures as superscripts and subscripts for staff labels.

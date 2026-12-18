@@ -4,6 +4,23 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M8a second review fixes (PR 20)
+
+- **The accompaniment stays between the bass and the melody.** Each chord tone goes in the lowest place above
+  both the bass and C3 (close 3rds below C3 were muddy: the 7–6 example's last I sounded E2–G2), and below the
+  lowest melody note sounding during the chord (with the bass in octave 3 the chord reached B4–C5 and covered the
+  melody in 491 of 2,100 generated questions, and in the neighbour-tones lesson, E4 under F4). A tone with no room
+  is left out: over 2,100 generated questions, 2% of chords end up with no accompaniment notes and 5% with one,
+  where a low melody sits close over the bass; bass and melody still carry the chord there. The seeded generator
+  test and `lessonMelody.test.ts` check the bounds.
+- **An augmented 2nd is `odd`, not a leap.** F–G♯ is written as a step but sounds like a minor 3rd; when letters
+  and sound disagree either way, no NCT is reached or left by it (*alt:* call it a step, which would make G♯
+  between F and A a passing tone; the book's passing and neighbour tones move by step, and an augmented 2nd is
+  usually treated as a leap, so neither reading is safe). `describeReading` names it: "reached by an augmented 2nd
+  from F4". Write mode rejects G♯4 after F4.
+
+---
+
 ## 2026-12-17 · M8a review fixes (PR 20)
 
 **Changed from a user decision, confirmed by the user:** the NCT drill's *hear* mode plays the melody over a short
