@@ -6,11 +6,12 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ## 2026-12-17 · M8a review fixes (PR 20)
 
-**Changed from a user decision, to confirm:** the NCT drill's *hear* mode plays the melody over a short
+**Changed from a user decision, confirmed by the user:** the NCT drill's *hear* mode plays the melody over a short
 progression (four chords), not over a held chord as decided in "M8a decisions". Anticipations and suspensions
 are defined by a chord change, so over one held chord they can't happen. The types asked are the decided ones
 (passing, neighbour, appoggiatura, anticipation, pedal, suspension). *Alt:* a held chord for passing, neighbour,
-appoggiatura and pedal, and two chords only for anticipation and suspension.
+appoggiatura and pedal, and two chords only for anticipation and suspension. The user kept the short
+progression for all six.
 
 From the review:
 - **Generated melodies keep part-writing rules against the bass** (`outerVoiceFaults` in `engine/nct.ts`): no
