@@ -172,7 +172,8 @@ tied over the barline and resolved down). A candidate is kept only if `readMelod
 asked for and every other note as a chord tone, and the melody is singable (C4–A5, no augmented or diminished
 leaps, nothing over an octave), with no fault against the bass (`outerVoiceFaults`), and with suspensions only
 4–3, 7–6 or 9–8; up to 400 tries. The bass is `harmonyBass` given the melody (a pedal's held tonic drops an octave the same way), so every
-chord has room for at least two accompaniment notes. A seeded test checks 1,020 questions for faults, for the
+chord has room for at least two accompaniment notes; a bass below C2 or leaping past an octave is thrown away
+(`bassFits`). A seeded test checks 1,020 questions for faults, for the
 accompaniment staying between bass and melody, and for those two notes. Params: `kinds`, `keyModes`, `maxKeyAccidentals` (default 3),
 `chordTones` (read mode may mark a chord tone instead, a quarter of the time).
 - *read*: the melody and bass on two staves, numerals under the bass, one note marked; name it (or "Chord tone").

@@ -330,6 +330,22 @@ function placeFigure(
   return { melody: beats.flat(), target: index };
 }
 
+/**
+ * The bass stays at C2 or above, never leaps past an octave, and leaves room for at least two accompaniment notes
+ * under the melody in every chord. `harmonyBass` prefers such a line; a melody it can't fit is built again.
+ */
+function bassFits(
+  spans: readonly HarmonySpan[],
+  bass: readonly MelodyNote[],
+  melody: readonly MelodyNote[],
+  key: KeyContext,
+): boolean {
+  const midis = bass.flatMap((n) => (n.pitch ? [pitchToMidi(n.pitch)] : []));
+  if (midis.some((m) => m < 36)) return false;
+  if (midis.slice(1).some((m, i) => Math.abs(m - (midis[i] ?? m)) > 12)) return false;
+  return harmonySound(spans, 1, { bass, melody, key }).every((c) => c.midis.length >= 2);
+}
+
 /** No augmented or diminished melodic intervals, no leap past an octave, and within the range. */
 function singable(notes: readonly MelodyNote[]): boolean {
   const ps = notes.flatMap((n) => (n.pitch ? [n.pitch] : []));
@@ -408,7 +424,8 @@ function build(rng: Rng, params: NctParams, kind: NctKind): NctData | null {
   if (others.some((r) => r.kind !== 'chordTone')) return null;
   // Low enough that the chords fit between bass and melody.
   const bass = harmonyBass(spans, { melody, key });
-  if (outerVoiceFaults(melody, bass, spans, key).length > 0) return null;
+  if (outerVoiceFaults(melody, bass, spans, key).length > 0 || !bassFits(spans, bass, melody, key))
+    return null;
   return {
     key: keyId(key),
     harmony,

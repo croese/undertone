@@ -196,6 +196,13 @@ describe('non-chord tones in a melody: the drill', () => {
           const low = soundingAt(bass, span.start);
           const top = lowestMelodyIn(melody, span.start, span.end);
           expect(chord.midis.length, `${q.data.melody} | ${q.data.bass}`).toBeGreaterThanOrEqual(2);
+          if (low) expect(pitchToMidi(low), q.data.bass).toBeGreaterThanOrEqual(36);
+          const prevBass = i > 0 ? soundingAt(bass, spans[i - 1]?.start ?? 0) : null;
+          if (low && prevBass)
+            expect(
+              Math.abs(pitchToMidi(low) - pitchToMidi(prevBass)),
+              q.data.bass,
+            ).toBeLessThanOrEqual(12);
           for (const m of chord.midis) {
             expect(m).toBeGreaterThanOrEqual(48);
             if (low) expect(m).toBeGreaterThan(pitchToMidi(low));

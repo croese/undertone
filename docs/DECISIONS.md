@@ -4,6 +4,18 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M8a follow-up: the bass's range and leaps (PR 20)
+
+- **The bass never goes below C2 and never leaps past an octave.** Dropping one bass note let the next pick the
+  octave nearest it, octave 1 included: 52 of 2,100 questions went below C2 (down to A1 and B♭1, as in D minor
+  i iv i V: D3 G2 D2 A1), against the rule below, and 4 leapt more than an octave (B3→F♯2). `harmonyBass` now
+  chooses each note's octave from those at C2 or above, preferring, in order: room for two accompaniment notes,
+  a leap of an octave or less from the last bass note, the nearest. The drill throws away the rare melody whose
+  bass still breaks one of these (`bassFits`). Over 2,100 questions: lowest bass C2, biggest leap a minor 7th, no
+  chord under two notes; the seeded test checks all three.
+
+---
+
 ## 2026-12-17 · M8a follow-up: room for the accompaniment (PR 20)
 
 - **The bass goes down an octave when the chord has no room.** With the accompaniment kept between bass and

@@ -455,10 +455,10 @@ function voiceChord(
 const LOWEST_BASS = 36;
 
 /**
- * A bass line for the chords: each chord's bass note for as long as it lasts, the first near D3 and each next
- * one in the octave nearest the last. Given the melody (and key, for the notes `harmonySound` leaves out), a bass
- * note that leaves room for fewer than two accompaniment notes under the melody goes down an octave (not below
- * C2), so the chord fits between bass and melody.
+ * A bass line for the chords: each chord's bass note for as long as it lasts, in octave 1, 2 or 3 but never below
+ * C2, the first near D3 and each next one in the octave nearest the last. Given the melody (and key, for the notes
+ * `harmonySound` leaves out), the octave is chosen, in this order: one that leaves room for at least two
+ * accompaniment notes between bass and melody; one within an octave of the last bass note; the nearest.
  */
 export function harmonyBass(
   spans: readonly HarmonySpan[],
@@ -467,16 +467,21 @@ export function harmonyBass(
   const omit = resolutionsLeftOut(spans, context.melody, context.key);
   let last = 50; // D3
   return spans.map((s) => {
-    const options = [1, 2, 3].map((octave): Pitch => ({ ...s.chord.bass, octave }));
-    let pitch = options.reduce((best, p) =>
-      Math.abs(pitchToMidi(p) - last) < Math.abs(pitchToMidi(best) - last) ? p : best,
-    );
-    while (
-      context.melody &&
-      voiceChord(s, pitchToMidi(pitch), context.melody, omit.get(s)).length < 2 &&
-      pitchToMidi(pitch) - 12 >= LOWEST_BASS
-    )
-      pitch = { ...pitch, octave: pitch.octave - 1 };
+    const options = [1, 2, 3]
+      .map((octave): Pitch => ({ ...s.chord.bass, octave }))
+      .filter((p) => pitchToMidi(p) >= LOWEST_BASS);
+    // Lower is better: [no room for two notes, a leap past an octave, the distance].
+    const cost = (p: Pitch) => {
+      const m = pitchToMidi(p);
+      const cramped =
+        context.melody && voiceChord(s, m, context.melody, omit.get(s)).length < 2 ? 1 : 0;
+      return [cramped, Math.abs(m - last) > 12 ? 1 : 0, Math.abs(m - last)];
+    };
+    const better = (a: number[], b: number[]) => {
+      const i = a.findIndex((x, j) => x !== b[j]);
+      return i >= 0 && (a[i] ?? 0) < (b[i] ?? 0);
+    };
+    const pitch = options.reduce((best, p) => (better(cost(p), cost(best)) ? p : best));
     last = pitchToMidi(pitch);
     return { pitch, duration: spanDuration(s.end - s.start) };
   });
