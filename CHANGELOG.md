@@ -62,7 +62,9 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - The chorale example changes harmony every half bar, with a moving bass, as the lesson describes.
 - Corrected: the arpeggio pattern reaches a twelfth, not a tenth; the habanera rhythm is the reggaeton beat's kick
   and snare together.
-- The pattern player's staff fits its box, with fewer bars a line on a narrow screen.
+- The pattern player's staff fits its box, with fewer bars a line on a narrow screen, and drawn smaller on a
+  phone when even one bar is too wide.
+- A heard accompaniment question shows numbered bars instead of the chords, which gave the chorale away.
 
 ## [0.8.0] - Milestone 7: voice leading and counterpoint
 

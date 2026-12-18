@@ -397,6 +397,28 @@ export function chordTimeline(spans: readonly ChordSpan[], bpm: number): Timelin
   };
 }
 
+/**
+ * Numbered bars and nothing else, for a heard question (PR 22 re-review): the chords' timeline would give the
+ * chorale away (it has two chords a bar, every other pattern one).
+ */
+export function barTimeline(bars: number, bpm: number): Timeline {
+  return {
+    rows: [
+      {
+        name: 'Bars',
+        spans: Array.from({ length: bars }, (_, b) => ({
+          start: b * 4,
+          end: (b + 1) * 4,
+          label: `Bar ${String(b + 1)}`,
+        })),
+      },
+    ],
+    length: bars * 4,
+    beatsPerBar: 4,
+    secondsPerBeat: 60 / bpm,
+  };
+}
+
 /** Everything the pattern player and the drill need for one pattern over one progression in a key. */
 export interface TextureExample {
   pattern: Accompaniment;

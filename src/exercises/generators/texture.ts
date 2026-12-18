@@ -19,7 +19,7 @@ import {
   type Notation,
   type Question,
 } from '../framework/types';
-import { type TextureExample, textureExample } from '../textures';
+import { barTimeline, type TextureExample, textureExample } from '../textures';
 import { parseWith } from './shared';
 
 const textureParamsSchema = z.strictObject({
@@ -84,7 +84,8 @@ function generate(rng: Rng, params: TextureParams, mode: Mode): Question<Texture
         : {
             text: 'Listen to the accompaniment. Which pattern is it?',
             timed: { notes: ex.sound },
-            timeline: ex.timeline,
+            // Bars, not chords: the chorale's two chords a bar would give it away.
+            timeline: barTimeline(ex.timeline.length / ex.timeline.beatsPerBar, ex.bpm),
           },
     input: {
       kind: 'choice',

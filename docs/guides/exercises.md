@@ -291,7 +291,9 @@ today's weak-spot blocks.
   a note held over a change is cut and the new chord struck), `partsSound` the timed notes (drums with
   `voice: 'drums'`), `partsLines` a staff per pitched part, `patternGrid` the grid, `chordTimeline` the chords.
 - [`texture.ts`](../../src/exercises/generators/texture.ts) (`texture`) asks which pattern it is: read shows the
-  staff (two bars a line) and the grid, hear plays it with only the chords' timeline. The `patterns` param lists
+  staff (two bars a line), the grid and the chords' timeline; hear plays it over four numbered bars
+  (`barTimeline`), the same for every pattern, since the chorale's two chords a bar would give it away. The
+  feedback shows the chords. The `patterns` param lists
   the choices (the tiers go from piano textures to grooves); the confusion topic is `texture`. The prompt is built
   with `neutral` part names (`partName`): "Chords", "Bass", "Broken chord", and "Percussion" for a drum only one
   pattern uses, so no label gives the answer away; the feedback uses the lessons' names ("Alberti bass",

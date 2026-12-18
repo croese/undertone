@@ -296,7 +296,7 @@ export const ACCOMPANIMENTS: Record<AccompanimentId, Accompaniment> = {
       { role: 'chord', onsets: [0, 8] },
       { role: 'bass', onsets: [0, 3, 6, 8, 11, 14], length: 2 },
     ],
-    hint: 'A kick on every beat, the snare between the beats; together they make 3+3+2 twice a bar: the habanera rhythm.',
+    hint: 'A kick on every beat, the snare between the beats; together, twice a bar, they play the habanera rhythm: 3+3+2 with an extra stroke on the beat.',
   },
   threes4Twos2: {
     id: 'threes4Twos2',

@@ -87,7 +87,7 @@ in the lessons and checks it has no faults and makes one of the book's forms (a 
 keyName="G major" caption="…" />` shows one pattern on the staff and the step grid, with its chords' timeline, and
 plays it; `quiz` hides the name and the notation until asked. With `patterns="quarters eighths oneTwoAnd"` it's
 the pattern player: buttons for those patterns and the progressions (`content/textureProgressions.ts`), a tempo
-slider and a mute button per part. Its staff takes two bars a line, or one when two don't fit (`fitBars`).
+slider and a mute button per part. Its staff takes two bars a line, or one when two don't fit, drawn smaller when even one doesn't (`fitBars`).
 `<ContrastExample tune="evening-a" keyName="F major" sections="A: ; B: minor,
 loud" />` plays sections of an M8b tune, each starting from the one before with the settings named (`soft`,
 `staccato`, `thin`, `high`, `synth`, `eighths`, `minor`…); the table marks what changed; `quiz` hides it.

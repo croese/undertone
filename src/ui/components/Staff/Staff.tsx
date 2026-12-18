@@ -29,8 +29,9 @@ export interface StaffProps {
   /** With `lines`, a new system every this many bars (M8b); by default one system that scrolls. */
   barsPerSystem?: number;
   /**
-   * With `barsPerSystem`, fewer bars a system when that many don't fit the container (M8c, PR 22 review): the
-   * staff then never scrolls, unless a single bar is too wide.
+   * With `barsPerSystem`, fewer bars a system when that many don't fit the container (M8c, PR 22 review); if
+   * even one bar is too wide (sixteenths on a phone), the drawing is scaled down to the container's width. The
+   * staff then never scrolls. Only for staves you don't click: a scaled staff's layout is in unscaled pixels.
    */
   fitBars?: boolean;
   /** Fixed width in px; by default the staff fills its container. */
@@ -77,6 +78,8 @@ export function Staff({
     while (barsPerSystem > 1 && minLinesWidth(lines, barsPerSystem) > fit) barsPerSystem--;
   const effectiveWidth =
     lines && fit > 0 ? Math.max(fit, minLinesWidth(lines, barsPerSystem)) : fit;
+  // One bar a system still too wide: draw it at its width and show it scaled to the box.
+  const scale = fitBars && lines && fit > 0 && effectiveWidth > fit ? fit / effectiveWidth : 1;
   const [error, setError] = useState(false);
   const theme = useTheme();
   const onLayoutRef = useRef(onLayout);
@@ -118,6 +121,18 @@ export function Staff({
           },
           readColours(el),
         );
+        const svg = el.querySelector('svg');
+        if (svg && scale < 1) {
+          const height = Number(svg.getAttribute('height')) || svg.getBoundingClientRect().height;
+          svg.setAttribute('viewBox', `0 0 ${String(effectiveWidth)} ${String(height)}`);
+          for (const [name, size] of [
+            ['width', effectiveWidth * scale],
+            ['height', height * scale],
+          ] as const) {
+            svg.setAttribute(name, String(size));
+            svg.style[name] = `${String(size)}px`;
+          }
+        }
         onLayoutRef.current?.(layout);
       })
       .catch((e: unknown) => {
@@ -127,7 +142,7 @@ export function Staff({
     return () => {
       cancelled = true;
     };
-  }, [clef, keySignature, columns, lines, barsPerSystem, rhythm, effectiveWidth, theme]);
+  }, [clef, keySignature, columns, lines, barsPerSystem, rhythm, effectiveWidth, scale, theme]);
 
   const notes = describeStaff({ clef, keySignature, columns, rhythm, ...(lines ? { lines } : {}) });
   // A label that is a sentence (a lesson caption) already ends in a full stop.
@@ -140,7 +155,7 @@ export function Staff({
         aria-hidden="true"
         style={{
           minHeight: lines
-            ? linesHeight(lines.length, systemCount(lines, barsPerSystem))
+            ? linesHeight(lines.length, systemCount(lines, barsPerSystem)) * scale
             : rhythm?.rhythmOnly
               ? MIN_HEIGHT.rhythm
               : clef === 'grand'

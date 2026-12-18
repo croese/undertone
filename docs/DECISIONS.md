@@ -72,6 +72,20 @@ Made while building (agent):
 
 ---
 
+## 2026-12-18 · M8c re-review fixes (PR 22)
+
+- **A heard accompaniment question shows numbered bars, not chords.** The chorale has two chords a bar and every
+  other pattern one, so the number of boxes gave it away. The hear prompt's timeline is "Bar 1" to "Bar 4"
+  (`barTimeline`), with no numerals in labels, details or "Now playing"; the read prompt (where the staff shows
+  the numerals anyway) and the feedback keep the chords. A test checks that for a progression and key the hear
+  prompt's text and timeline are the same for every pattern.
+- **The reggaeton hint matches the lesson:** kick and snare together play the habanera rhythm, 3+3+2 with an
+  extra stroke on the beat (they strike 0, 3, 4, 6).
+- **On a phone, a bar too wide is drawn smaller.** At 420 px one bar of the reggaeton beat (and of the 3s-and-2s
+  patterns, and the arpeggios) was wider than its box. With `fitBars`, Staff draws it at its own width and scales
+  the SVG to the box (to about 85 %). The e2e check of the ch. 14 staves also runs at 420 px. Scaling is only for
+  staves nobody clicks, since the layout stays in unscaled pixels.
+
 ## 2026-12-18 · M8c review fixes (PR 22)
 
 - **Read prompts draw their staves and timelines again.** The prompt is a flex column that lines its items up at

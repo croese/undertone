@@ -68,7 +68,9 @@ test('drill: which element changed between two sections', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Sections' }).first()).toContainText('Section 1');
   await page.getByRole('button', { name: 'Dynamics', exact: true }).click();
   const feedback = page.getByRole('region', { name: 'Feedback' });
-  await expect(feedback).toContainText(/same in both|changes/i);
+  // Right or wrong (the question is random), the feedback names the change and what stayed.
+  await expect(feedback).toContainText(/in the first section, .* in the second\./);
+  await expect(feedback).toContainText('Everything else stays: ');
   await page.screenshot({ path: test.info().outputPath('contrast-hear.png'), fullPage: true });
 });
 
@@ -108,7 +110,10 @@ for (const { drill, staff, timeline } of drills)
     });
   });
 
-/** Every staff in the ch. 14 lessons fits its box: the pattern player wraps to fewer bars a line (PR 22 review). */
+/**
+ * Every staff in the ch. 14 lessons fits its box: the pattern player wraps to fewer bars a line, and on a phone
+ * scales a bar too wide to fit (PR 22 reviews).
+ */
 for (const lesson of [
   'texture',
   'chorale-texture',
@@ -118,29 +123,32 @@ for (const lesson of [
   'the-son-clave',
   'distinctive-bass-lines',
 ])
-  test(`lesson: ${lesson}: every staff fits its box`, async ({ page }) => {
-    await page.goto(`/course/${lesson}`);
-    await expect(page.locator('.vf-stave').first()).toBeVisible();
-    // Players open on their first pattern; try each.
-    for (const player of await page
-      .locator('figure')
-      .filter({ hasText: 'Try it: the pattern player' })
-      .all())
-      for (const choice of await player
-        .getByRole('group', { name: 'Pattern' })
-        .getByRole('button')
-        .all()) {
-        await choice.click();
-        await expect(player.locator('.vf-stave').first()).toBeVisible();
-      }
-    const overflowing = await page.evaluate(() =>
-      [...document.querySelectorAll('svg')]
-        .filter((svg) => svg.querySelector('.vf-stave'))
-        .map((svg) => {
-          const box = svg.parentElement?.closest('figure')?.getBoundingClientRect();
-          return { svg: svg.getBoundingClientRect().width, box: box?.width ?? 0 };
-        })
-        .filter(({ svg, box }) => svg > box + 0.5),
-    );
-    expect(overflowing).toEqual([]);
-  });
+  // Desktop, and a phone, where even one bar of sixteenths is too wide and the drawing is scaled down.
+  for (const width of [1280, 420])
+    test(`lesson: ${lesson}: every staff fits its box at ${String(width)} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/course/${lesson}`);
+      await expect(page.locator('.vf-stave').first()).toBeVisible();
+      // Players open on their first pattern; try each.
+      for (const player of await page
+        .locator('figure')
+        .filter({ hasText: 'Try it: the pattern player' })
+        .all())
+        for (const choice of await player
+          .getByRole('group', { name: 'Pattern' })
+          .getByRole('button')
+          .all()) {
+          await choice.click();
+          await expect(player.locator('.vf-stave').first()).toBeVisible();
+        }
+      const overflowing = await page.evaluate(() =>
+        [...document.querySelectorAll('svg')]
+          .filter((svg) => svg.querySelector('.vf-stave'))
+          .map((svg) => {
+            const box = svg.parentElement?.closest('figure')?.getBoundingClientRect();
+            return { svg: svg.getBoundingClientRect().width, box: box?.width ?? 0 };
+          })
+          .filter(({ svg, box }) => svg > box + 0.5),
+      );
+      expect(overflowing).toEqual([]);
+    });

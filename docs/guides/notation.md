@@ -181,7 +181,9 @@ below it; a chord by its note farthest from the middle; a beamed group all one w
 the middle in the whole group (set on each note before `new Beam`). A staff-line note may be a chord: `also` lists
 the other pitches (keys sorted low to high, an accidental per key); `describeStaff` reads "chord C4 E4 G4".
 `fitBars` (with `barsPerSystem`) puts fewer bars on a system when that many would be wider than the box
-(`minLinesWidth`), so the pattern player's staff never scrolls. In a drill, a staff of parts and a timeline
+(`minLinesWidth`); when even one bar is too wide (a bar of sixteenths on a phone), the staff is drawn at its own
+width and the SVG scaled down to the box (a `viewBox`), so the pattern player's staff never scrolls. Only for
+staves nobody clicks: the layout `onLayout` reports is in unscaled pixels. In a drill, a staff of parts and a timeline
 stretch across the prompt (`.wide` in `Drill.module.css`): they measure their box, so in the prompt's column,
 whose items line up at the start, they would otherwise shrink to nothing (PR 22 review).
 [`StepGrid`](../../src/ui/components/StepGrid/StepGrid.tsx) draws a pattern's rhythm next to the staff: a row a
