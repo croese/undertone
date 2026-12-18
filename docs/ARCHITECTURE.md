@@ -114,6 +114,7 @@ Guide: [guides/engine.md](guides/engine.md).
 | `timeline.ts` | The annotated playback engine's model (M8b): a piece as rows of labelled spans in beats (sections, phrases, cadences, chords), `beatAt` (elapsed seconds → the beat sounding), `spanAt`, `barOf`/`barsText`, `sequence` (spans end to end), `sliceTimeline`. Times in beats, so a timeline doesn't depend on tempo. |
 | `phrase.ts` | Phrases in combination (M8b, book ch. 13): `cadenceAt` (PAC, IAC, HC, PC, DC from the last two chords and the melody's last note) and `explainCadence`, `conclusiveness`, `phraseLetters` (a, a′, b by opening and cadence), `classifyPhrases` (the book's §13.8 table: parallel or contrasting period, repeated phrase, phrase group or chain, asymmetrical, double or repeated period) and `explainForm`. |
 | `popForm.ts` | Form in popular music (M8b, book ch. 12): sections as bars of Roman numerals, `isTwelveBarBlues` (with the quick change and a turnaround), `isClosed` and `explainOpenClosed`, `chordLetters`, `classifyPopForm` (simple or contrasting verse–chorus, AABA, ABAC, 12-bar blues) and `explainPopForm`. |
+| `form.ts` | Binary, ternary, sonata and rondo forms (M8d, book ch. 24–25), from what each phrase does (opening, ending, cadence, the key it cadences in): `classifySmallForm` (ternary, then rounded, balanced, simple binary), `continuity` (sectional or continuous), `followsBinaryPrinciple`, `isTwoReprise`, `smallFormName` ("two-reprise continuous rounded binary"); `classifyLargeForm` by letter scheme and keys (five- and seven-part rondo, sonata rondo, sonata, sonatina); an explanation for each. |
 | `texture.ts` | Accompaniment patterns (M8c, book ch. 14): each pattern as data in sixteenth steps over one or two bars (`ACCOMPANIMENTS`: chorale, arpeggios, Alberti bass, block-chord rhythms, afterbeats and offbeats, 3+3+2, the son clave, the reggaeton beat, longer groupings), a part's role (chords, bass, broken chord, or a drum with its General MIDI note), onsets, written and sounding length; `partLengths`, `stepValues` (a length as tied notes the usual notation allows), `StepGrid`. |
 | `motive.ts` | Melodic alteration (M8a, book ch. 11.2): transposition along the scale, inversion (tonal or real, about the first note), retrograde (rhythm too), augmentation, diminution, and the inexact ones (a changed interval or rhythm, ornamentation, extension); `exactReadings` (every exact alteration that turns one melody into another). |
 | `fugue.ts` | Invention expositions and fugal answers (M7d, book ch. 30.7–30.8): `fugueAnswer` (real, or tonal: 5̂ in the subject's head answered by 1̂, the rest a 5th up, with the changed notes), `realAnswer`, `inventionExposition` (the four-bar I–I–V–V–I plan from a one-bar theme, with the book's adjustments, each switchable and listed). Melodies come from `melody.ts`. |
@@ -250,10 +251,13 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `popSketch.ts` | Pop-form sketches (M8b): `buildSketch` (sections from `content/popSections.ts` in a key, blues variants), `sketchSound` (comping pattern, root bass, melody; one section or all), `sketchTimeline` (sections, chords bar by bar), `sectionLine` (a lead-sheet staff), `SKETCHES` per form. Shared by the pop-form drill and `PopSketch`. |
 | `textures.ts` | Accompaniments over a progression (M8c): `chordSpans`, `realize` (a pattern's parts as notes over the chords, voiced close or open, chorale tops, anticipations), `partsSound` (velocity, hold, register shift, voice), `partsLines` (a staff a part, numerals under the lowest), `patternGrid`, `chordTimeline`, `textureExample`. Shared by the texture drill and `PatternPlayer`. |
 | `contrast.ts` | Contrast between sections (M8c): the elements and their values (`ELEMENTS`, `SectionSettings`), `contrastTune` (four bars of an M8b original), `minorBars`/`minorMelody`, `sectionSound` (melody, chords, bass by the settings), `contrastPlayback` (sections in a row, with a timeline), `changedElements`, `parseSettings`/`parseSections` (lesson text). Shared by the contrast drill and `ContrastExample`. |
+| `forms.ts` | Pieces in binary, ternary, sonata and rondo forms (M8d), written as sections of phrases (`parseForm`: `A=Minuet:: step-down/hc-plain step-down/pac-passing@V \| B:: …`) and built from the M8b phrase library in a key (`buildForm`: each half phrase in its own key, minor keys by rule, octaves chosen so key changes don't leap, `halfShifts`); `formProblems` (part-writing, cadences, range, leaps); `formSound` (repeats played); `formLines` (the score: repeat signs, section and phrase labels, cadences, numerals with each new key named); `formTimeline` (sections numbered or named; phrases with their cadences; keys; large forms by `largeGroups`), `formPlan` (a large form's themes over its keys); `workTimeline` for named works. Shared by both form drills and `FormPiece`. |
 | `generators/texture.ts` | Accompaniment patterns (M8c, ch. 14): name the pattern from the staff and step grid (read) or by ear (hear). The prompt's part names are neutral ("Broken chord", "Percussion"); the feedback's name them. |
 | `generators/contrast.ts` | Contrast between sections (M8c, ch. 15): two sections of a tune play, the second with one element changed; name it (hear). The feedback says what changed and what stayed. |
 | `generators/phrase.ts` | Phrases in combination (M8b, ch. 13): name what two to four generated phrases make, by eye (a phrase a row, numerals under the bass) or by ear (a timeline of numbered phrases); or which cadence ends one phrase. |
 | `generators/popForm.ts` | Form in popular music (M8b, ch. 12): name a sketch's form from its numbered sections and chord chart, or by ear; simple or contrasting verse–chorus; whether a section is open or closed. |
+| `generators/smallForm.ts` | Binary and ternary forms (M8d, ch. 24): one property of a random original piece at a time: its type, sectional or continuous, the binary principle; read (the score, numbered) or hear (a numbered timeline). |
+| `generators/largeForm.ts` | Sonata and rondo forms (M8d, ch. 25): name the form of a random original miniature from its plan (read) or by ear (hear, its large sections numbered), or the key of a theme or episode heard after the first section. |
 | `generators/motive.ts` | Melodic alteration (M8a, ch. 11): how a later version of a motive is altered, by eye or by ear; or write an exact alteration (a `melody` answer, at any octave). |
 | `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
@@ -393,6 +397,11 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   widgets `PatternPlayer` (a pattern on the staff and grid with its chords' timeline; with `patterns`, the player:
   choose the pattern and progression, change the tempo, mute parts; `quiz`) and `ContrastExample` (sections of a
   tune on a timeline, click one to hear it, a table of the elements with each change marked; `quiz`).
+- *Built (M8d):* lesson widgets `FormPiece` (an original piece from `content/forms.ts`: its timeline, repeats played,
+  sections clickable; for a small form the score with the phrase sounding marked; the form explained; `quiz`
+  numbers the sections until "Show the form") and `WorkTimeline` (a named work's sections, themes and keys as a
+  timeline a beat a bar and as a table, with its source and IMSLP links; no sound). `Staff`'s `fitBars` keeps a
+  piece's score inside its box.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -462,6 +471,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   bridge; a tune's A, B and C; a blues): chords a bar, melody, comping pattern.
 - `textureProgressions.ts` (M8c) — common four-bar progressions for the accompaniment patterns (Roman numerals),
   each with the chorale texture's harmony, two chords a bar.
+- `forms.ts` (M8d) — original pieces in binary, ternary, sonata and rondo forms (as `exercises/forms.ts` text), and
+  named public-domain works as sections, bars and keys with the source of the bar numbers and an IMSLP link.
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
@@ -584,5 +595,5 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Analysis & form part 1: non-chord tones in a melody, motives and phrases (ch. 10–11) (M8a) | built |
 | Analysis & form part 2: phrases in combination, pop forms, the annotated playback engine (ch. 12–13) (M8b) | built |
 | Analysis & form part 3: accompaniment textures, the clave and pattern player, contrast between sections (ch. 14–15) (M8c) | built |
-| Analysis & form part 4 (ch. 24–25) (M8d) | planned |
+| Analysis & form part 4: binary, ternary, sonata and rondo forms (ch. 24–25) (M8d) | built |
 | Jazz & post-tonal (M9) | planned |

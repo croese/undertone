@@ -1,0 +1,29 @@
+{
+  "id": "form.binary",
+  "title": "Binary and ternary forms",
+  "description": "Original short pieces: simple, balanced or rounded binary, or ternary? Sectional or continuous? Does it follow the binary principle? Read the score or listen.",
+  "chapter": 24,
+  "section": "24.1",
+  "order": 1,
+  "generator": "smallForm",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Sectional or continuous",
+      "params": { "kinds": ["continuity"] }
+    },
+    {
+      "label": "Rounded binary or ternary",
+      "params": { "kinds": ["type"], "forms": ["roundedBinary", "ternary"] }
+    },
+    {
+      "label": "Adding simple and balanced binary, and the binary principle",
+      "params": { "kinds": ["type", "principle"] }
+    },
+    {
+      "label": "All of it, in keys up to three sharps or flats",
+      "params": { "kinds": ["type", "continuity", "principle"], "maxKeyAccidentals": 3 }
+    }
+  ]
+}

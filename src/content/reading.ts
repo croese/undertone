@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages on 2026-12-18). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -461,6 +461,17 @@ export const READING = {
       'Core Principles of Orchestration',
     ),
     omtOrchestration('10.02%3A_Subtle_Color_Changes', 'Subtle Color Changes'),
+  ],
+  // Binary, ternary, sonata and rondo forms (ch. 24–25, M8d).
+  binaryTernary: [
+    omtForm('3.05%3A_Formal_Sections_in_General', 'Formal Sections in General'),
+    omtForm('3.06%3A_Binary_Form', 'Binary Form'),
+    omtForm('3.07%3A_Ternary_Form', 'Ternary Form'),
+  ],
+  sonataRondo: [
+    omtForm('3.05%3A_Formal_Sections_in_General', 'Formal Sections in General'),
+    omtForm('3.08%3A_Sonata_Form', 'Sonata Form'),
+    omtForm('3.09%3A_Rondo', 'Rondo'),
   ],
 } satisfies Record<string, ReadingLink[]>;
 

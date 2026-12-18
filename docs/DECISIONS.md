@@ -4,6 +4,66 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M8d decisions (binary, ternary, sonata and rondo forms: ch. 24 and 25)
+
+Asked and decided by the user (§10b):
+- **Ch. 25 has playable miniatures.** The app builds an original sonata, sonatina, monothematic sonata, five- and
+  seven-part rondo and sonata rondo from the M8b phrase library, each playable with its timeline following. Named
+  works (Mozart K. 310 I, Park Op. 7 III, Beethoven Op. 13 III; for ch. 24 Mozart K. 183 III and Rachmaninoff Op. 3
+  No. 2) are timelines of sections, bars and keys with links to their source and to IMSLP: nothing transcribed,
+  no sound. *Alt:* named works only (nothing to hear, no drill by ear); transcribing public-domain excerpts
+  (outside the content rules).
+- **The ch. 24 drill asks one property at a time.** Of an original piece: its type (simple, balanced or rounded
+  binary, or ternary), sectional or continuous, or whether it follows the binary principle. Tiers add types and
+  properties. Read: a staff with sections and phrases numbered, repeat signs and numerals (each new key named where
+  it starts), no cadences; hear: a timeline of numbered sections. *Alt:* the full name at once ("two-reprise
+  continuous rounded binary"), as a multi-part answer.
+- **The ch. 25 drill names the large form**, from a plan of sections, themes and keys (read) or from a played
+  miniature with its large sections numbered (hear), and asks which key an episode or secondary theme is in (V,
+  IV or vi), after the first section. *Alt:* name each section's function; key questions only.
+
+Made while building (agent):
+- **One text format for every piece** (`exercises/forms.ts`): sections split by `|`, each a theme (A, B, C, Dev;
+  T, K, R for transition, closing, retransition), an optional name, `::` when repeated, then phrases as
+  `opening@key/ending@key` from `content/phrases.ts`. An ending in another key makes the phrase modulate; the
+  opening's chords are in its key, the ending's in its own. The lesson widget and both drills read it, so they
+  can't disagree, and the drills store it as the question's data.
+- **The engine judges by what phrases do** (`engine/form.ts`): each phrase's opening, ending, cadence and the key
+  it cadences in. Ternary: three sections, the third the first again, phrase for phrase, and a middle at least as
+  long and closed with an authentic cadence (the book's "proportion" and "nature" tests). Rounded binary: the second
+  half starts with something else, then brings back the opening, ending in the tonic. Balanced: the first half
+  ends authentic outside the tonic and the second ends with the same ending in the tonic. Rounded wins over
+  balanced when both hold. Sectional: the first section ends authentic in the tonic. Large forms go by their letter
+  scheme (A B A C A or A B A B A, A B A C A B A, A B A Dev A B A, A B Dev A B, A B A B); every refrain or primary
+  theme is in the tonic, and a sonata's or sonatina's B is first away from the tonic, then in it.
+- **Keys away from the tonic** are I, ii, iii, IV, V, vi of a major key (`keyAt`). In a minor key the material's
+  3rd is lowered, its 7th too unless it sounds over V, and its 6th unless it steps to a raised 7th (melodic minor:
+  no augmented 2nd); the chords become the minor key's (i, ii°, III, iv, V, VI).
+- **Each half phrase may move an octave** so that the melody never leaps more than an octave where keys change,
+  and stays from A3 to C6: the shifts are chosen together, fewest big leaps first, then fewest moved halves
+  (`halfShifts`). Each half starts from its own key's register, so the line can't drift.
+- **Every piece is checked** (`formProblems`): part-writing faults in each half in its own key, parallels across
+  the phrase, the cadence read back in its key, the melody's and bass's range, and no leap over an octave or by an
+  augmented interval. The example pieces pass in C, G, F, D, B♭, E♭ and A (tested); the drills retry until a
+  random piece passes and classifies as asked.
+- **A large form is counted by its large sections**: a transition, closing or retransition is counted with the
+  section before it (`largeGroups`). The hear prompt numbers those; the read plan labels them by theme letter, with
+  the keys under them. Timelines label keys the book's way, a major key's tonic in capitals and a minor key's in
+  lower case ("C", "a"), with the full name for screen readers; a phrase's cadence goes in its box ("a′ PAC").
+- **A large form plays a little faster** (a quarter = 0.36 s, against 0.42 s for a small form): the miniatures
+  run about a minute and a half.
+- **Named works' bar numbers come from Open Music Theory 2e** (3.6, 3.8, 3.9) and, for the Rachmaninoff, from the
+  book's figures; each was checked against the page, and the IMSLP links against IMSLP (2026-12-18). Where a source
+  gives no boundary (K. 310's recapitulated secondary theme, where the Pathétique's first episode begins), spans are
+  merged and a note says why. Bars a source leaves unassigned (Rachmaninoff 43–44) are left blank.
+- **The minuet and trio is a six-section piece** (two reprises of the minuet, two of the trio, the minuet again
+  without repeats). The engine's small forms take two or three sections, so its lesson explains it and the
+  widget gives no automatic name.
+- **Ch. 24 and 25 get one placement question each** (`ONE_PER_CHAPTER`): each chapter's lessons share one drill.
+  160 questions.
+
+---
+
 ## 2026-12-18 · M8c decisions (accompaniment textures and contrast between sections: ch. 14 and 15)
 
 Asked and decided by the user (§10b):

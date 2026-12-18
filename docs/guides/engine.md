@@ -336,6 +336,20 @@ and chorus share their chords, **contrasting** when not. `explainPopForm` gives 
 quick change (`hasQuickChange`) and turnaround (`hasTurnaround`) and which choruses have them. `aCadence` in
 `phrase.ts` gives a cadence's name with its article ("an imperfect authentic cadence", "an HC").
 
+### Binary, ternary, sonata and rondo forms ([`form.ts`](../../src/engine/form.ts), M8d)
+Book ch. 24–25. A piece is sections (`FormSectionInfo`: phrases, `repeated` for a reprise), each phrase only what
+the forms need (`FormPhraseInfo`): its opening and ending ids (alike or not), its cadence and the key it cadences
+in, a degree of the tonic (`KeyDegree`: I, ii, iii, IV, V, vi). `classifySmallForm` takes two or three sections:
+**ternary** when the third restates the first phrase for phrase and the middle is at least as long and closes with
+an authentic cadence; else **rounded** binary when the second half starts with a different opening, brings back the
+first one later and ends in I; else **balanced** when the first half ends authentic away from I and the second ends
+with the same ending in I; else **simple**. `continuity` is sectional when the first section ends authentic in I;
+`followsBinaryPrinciple` when it ends authentic elsewhere and the piece ends in I; `smallFormName` puts it together
+("two-reprise continuous rounded binary"). Large forms (`LargeSectionInfo`: a theme letter, or `Dev`, and its key)
+go by `letterScheme`: A B A C A and A B A B A are five-part rondos, A B A C A B A seven-part, A B A Dev A B A a
+sonata rondo, A B Dev A B a sonata and A B A B a sonatina; every A must be in I, and a sonata's or sonatina's B
+first away from I, then in it. Each has an `explain…` function for feedback.
+
 ### Accompaniment patterns ([`texture.ts`](../../src/engine/texture.ts), M8c)
 Book ch. 14. A pattern (`ACCOMPANIMENTS[id]`) is a cycle of 16 or 32 sixteenth steps in 4/4 and its parts. A part
 has a role, `chord`, `bass`, `broken` (one line through the chord, in the order `order` gives: Alberti 0 2 1 2) or

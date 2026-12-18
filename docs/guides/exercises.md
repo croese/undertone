@@ -284,6 +284,28 @@ Targeted sessions are practice-only: `recordFocusSession` saves the session (ite
 mistakes, but no SRS item. They run from the Weak Spots page (`/drills/:id?mode=&tier=&focus=<key>`) or as Practice
 today's weak-spot blocks.
 
+**Binary, ternary, sonata and rondo forms** (M8d).
+- [`forms.ts`](../../src/exercises/forms.ts) builds a piece from text (`buildForm(text, key)`): sections split by
+  `|`, each `Theme[=Name]` then `::` (repeated) or `:`, then phrases `opening[@K]/ending[@K]` from
+  `content/phrases.ts`; an ending takes its opening's key unless given (a modulating phrase). Themes are A, B, C and
+  Dev, and T, K, R (transition, closing, retransition), which `largeGroups` counts with the section before. Each
+  half is in its own key (`keyAt`: I, IV, V major; ii, iii, vi minor; minor keys lower 3̂, 7̂ unless over V, and 6̂
+  unless it steps to a raised 7̂), and `halfShifts` moves halves by octaves so a key change never leaps more than
+  an octave. `formProblems` checks part-writing (each half in its key), the cadences, ranges and leaps.
+  `formSound` plays repeats; `formLines` writes the score (repeat signs, sections, phrase letters or numbers,
+  cadences, numerals with a key named where it changes, "G: IV"); `formTimeline({ reveal, large })` numbers or
+  names the sections, with phrases (and their cadences) and keys (short: "C", "a"); `formPlan` is a large form's
+  themes over its keys. Names a section has (`A=Refrain`) appear only once revealed.
+- [`smallForm.ts`](../../src/exercises/generators/smallForm.ts) (`smallForm`) asks one property of a random piece:
+  `type` (the `forms` param), `continuity` or `principle` (binary pieces only, half the answers each way).
+  `randomSmallForm(rng, form, end)` writes two reprises of two phrases (or A B A), the first half ending in the
+  tonic, the dominant or on a half cadence; `generate` keeps one the engine classifies as asked with no problems.
+  Confusions: `smallForm`, `formContinuity`, `binaryPrinciple`.
+- [`largeForm.ts`](../../src/exercises/generators/largeForm.ts) (`largeForm`) names a random miniature's form
+  (read: `formPlan`; hear: large sections numbered) or, `key`, the key of a theme or episode away from the tonic
+  (heard after the first section; read: that section's score, no numerals); the `keys` param narrows the choices.
+  Confusions: `largeForm`, `largeFormKey`. A quarter lasts 0.36 s (`LARGE_QUARTER_SECONDS`).
+
 **Accompaniments and contrast** (M8c).
 - [`textures.ts`](../../src/exercises/textures.ts) realizes a pattern over a progression
   (`textureExample(id, progression, key, { bpm, muted })`): `chordSpans` turns "I V vi IV" into chords in the key,

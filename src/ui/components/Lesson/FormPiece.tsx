@@ -1,0 +1,160 @@
+/**
+ * Lesson widget, ch. 24–25 (M8d): an original piece in a binary, ternary, sonata or rondo form (`content/forms.ts`,
+ * built by `exercises/forms.ts` from the M8b phrase library). A timeline of its sections (repeats played), phrases,
+ * keys and cadences follows playback; click a section to hear just that one. A small form is also on a staff, as
+ * written, with repeat signs, phrase letters, cadences and numerals (each new key named where it starts), the
+ * phrase sounding now highlighted. Under it, why it's the form it is. `quiz` numbers the sections and hides the
+ * analysis until "Show the form".
+ *
+ * <FormPiece piece="rounded-binary" keyName="F major" />
+ * <FormPiece piece="sonata" quiz />
+ */
+import { useMemo, useState } from 'react';
+import { formPiece } from '../../../content/forms';
+import { explainLargeForm, explainSmallForm, smallFormName } from '../../../engine/form';
+import { formatKey } from '../../../engine/key';
+import { spanAt } from '../../../engine/timeline';
+import {
+  buildForm,
+  FORM_QUARTER_SECONDS,
+  formLines,
+  formSections,
+  formSound,
+  formTimeline,
+  LARGE_QUARTER_SECONDS,
+  largeSections,
+  playedSections,
+} from '../../../exercises/forms';
+import { keyOf } from '../../../exercises/motives';
+import { PHRASE_BARS } from '../../../exercises/phrases';
+import { Button } from '../Button';
+import { Staff } from '../Staff/Staff';
+import { FormTimeline } from '../Timeline/FormTimeline';
+import { usePlayback, usePlayhead } from '../Timeline/usePlayback';
+import styles from './Lesson.module.css';
+
+export interface FormPieceProps {
+  /** An id from `content/forms.ts`. */
+  piece: string;
+  keyName?: string;
+  /** Show the score (default: for a small form, not for a large one). */
+  staff?: boolean;
+  /** Number the sections and hide the analysis until asked. */
+  quiz?: boolean;
+  caption?: string;
+}
+
+/** The book's name for the piece's form, and why. */
+function explain(piece: ReturnType<typeof buildForm>, large: boolean): string {
+  if (large) return explainLargeForm(largeSections(piece));
+  const sections = formSections(piece);
+  // A compound form (more than three sections) is explained by its lesson.
+  if (sections.length > 3) return '';
+  const name = smallFormName(sections);
+  return `${explainSmallForm(sections)}${name ? ` In full: ${name}.` : ''}`;
+}
+
+export function FormPiece({
+  piece: id,
+  keyName = 'C major',
+  staff,
+  quiz = false,
+  caption,
+}: FormPieceProps) {
+  const data = formPiece(id);
+  if (!data) throw new Error(`No form piece "${id}"`);
+  const large = !!data.large;
+  const [shown, setShown] = useState(!quiz);
+  const k = useMemo(() => keyOf(keyName), [keyName]);
+  const piece = useMemo(() => buildForm(data.text, k), [data.text, k]);
+  const qs = large ? LARGE_QUARTER_SECONDS : FORM_QUARTER_SECONDS;
+  const timeline = useMemo(
+    () => formTimeline(piece, { reveal: shown, large, quarterSeconds: qs }),
+    [piece, shown, large, qs],
+  );
+  const sound = useMemo(() => formSound(piece, qs), [piece, qs]);
+  const { play, stop, origin, until } = usePlayback();
+  const beat = usePlayhead(timeline, origin, { until });
+  const playing = beat !== null;
+  const first = timeline.rows[0];
+  const showStaff = staff ?? !large;
+
+  // The phrase sounding now (in the piece as written: a repeat sounds its section's phrases again).
+  const now = useMemo(() => {
+    if (beat === null) return -1;
+    const o = playedSections(piece).find((x) => beat >= x.start && beat < x.start + x.s.beats);
+    if (!o) return -1;
+    const at = o.s.start + (beat - o.start);
+    return piece.phrases.findIndex((p) => at >= p.start && at < p.start + p.beats);
+  }, [beat, piece]);
+  const lines = useMemo(
+    () =>
+      showStaff
+        ? formLines(piece, {
+            sections: shown ? 'letters' : 'numbers',
+            phraseLabels: shown ? 'letters' : 'numbers',
+            cadences: shown,
+            numerals: true,
+            marked: now >= 0 ? [now] : [],
+          })
+        : [],
+    [piece, shown, now, showStaff],
+  );
+  const playSpan = (i: number) => {
+    const s = first?.spans[i];
+    if (s) play(sound, { from: s.start * qs, to: s.end * qs });
+  };
+  const why = useMemo(() => explain(piece, large), [piece, large]);
+  const label = `${caption ?? `A piece in ${formatKey(k)}`}${shown ? '' : ' (sections numbered)'}`;
+  return (
+    <figure className={styles.example}>
+      <FormTimeline
+        timeline={timeline}
+        beat={beat}
+        onSelect={playSpan}
+        marked={first && beat !== null ? [spanAt(first, beat)] : []}
+        label={label}
+      />
+      <p>
+        {playing ? (
+          <Button onClick={stop}>■ Stop</Button>
+        ) : (
+          <Button
+            onClick={() => {
+              play(sound);
+            }}
+          >
+            ▶ Play the piece
+          </Button>
+        )}
+        {!shown && (
+          <>
+            {' '}
+            <Button
+              onClick={() => {
+                setShown(true);
+              }}
+            >
+              Show the form
+            </Button>
+          </>
+        )}
+      </p>
+      {showStaff && (
+        <div className={styles.staffWrap}>
+          <Staff
+            clef="treble"
+            keySignature={k}
+            columns={[]}
+            lines={lines}
+            barsPerSystem={PHRASE_BARS}
+            fitBars
+            label={`The piece as written, a phrase a line${shown ? ', with its cadences' : ''}`}
+          />
+        </div>
+      )}
+      {shown && why && <p className={styles.caption}>{why}</p>}
+      {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+    </figure>
+  );
+}

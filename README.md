@@ -10,8 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–6 and the first two parts of 7 (with lessons for chapters 1–9, 16–23 and 26–29)
-> are in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -30,6 +29,18 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 8, part 4)
+
+- **Binary and ternary forms** (_Course_ → Chapter 24): each lesson plays an original piece, repeats included,
+  with the score under the timeline; click a section to hear it alone. "Ternary form" ends with a minuet and trio,
+  and "Rounded binary or ternary?" puts the two side by side.
+- **Sonata and rondo forms** (_Course_ → Chapter 25): miniature sonatas and rondos to play, and real works (Mozart,
+  Park, Beethoven) laid out bar by bar, with their scores a click away on IMSLP.
+- **Binary and ternary forms** (_Drills_ → Chapter 24): sectional or continuous? Rounded binary or ternary? By the
+  score or by ear.
+- **Sonata and rondo forms** (_Drills_ → Chapter 25): name the form from its plan, or by listening; in which key
+  is the episode?
 
 ## What to try (milestone 8, part 3)
 
