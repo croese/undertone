@@ -201,6 +201,21 @@ describe('non-chord tones in a melody (book ch. 10)', () => {
     });
   });
 
+  it('moves the bass down an octave when a low melody leaves the chord no room', () => {
+    const D = key('D', 'major');
+    const spans = parseHarmony('I/h IV/h V/h I/h', D);
+    const melody = parseMelody('F♯4/q E4/q D4/q F♯4/q E4/q C♯4/q D4/h');
+    const plain = harmonyBass(spans);
+    const fitted = harmonyBass(spans, { melody, key: D });
+    // Over the plain bass at least one chord has fewer than two notes; over the fitted one, none.
+    expect(
+      harmonySound(spans, 1, { bass: plain, melody, key: D }).some((c) => c.midis.length < 2),
+    ).toBe(true);
+    const sound = harmonySound(spans, 1, { bass: fitted, melody, key: D });
+    expect(sound.every((c) => c.midis.length >= 2)).toBe(true);
+    expect(fitted.every((n) => n.pitch && pitchToMidi(n.pitch) >= 36)).toBe(true);
+  });
+
   it('voices the accompaniment above the bass, and leaves out a suspension’s resolution', () => {
     const spans = parseHarmony('V/h i/h', a);
     const bass = parseMelody('E3/h A3/h');

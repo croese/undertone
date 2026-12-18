@@ -367,7 +367,13 @@ function build(rng: Rng, params: NctParams, kind: NctKind): NctData | null {
       .reduce((best, p) =>
         Math.abs(pitchToMidi(p) - 48) < Math.abs(pitchToMidi(best) - 48) ? p : best,
       );
-    const bass = spans.map((_, i) => note(tonic, { value: 'h', dots: 0 }, i < spans.length - 1));
+    const pedalOn = (p: Pitch) =>
+      spans.map((_, i) => note(p, { value: 'h', dots: 0 }, i < spans.length - 1));
+    // An octave lower when the chords have no room for two notes between it and the melody.
+    const roomy = (p: Pitch) =>
+      harmonySound(spans, 1, { bass: pedalOn(p), melody, key }).every((c) => c.midis.length >= 2);
+    const low = { ...tonic, octave: tonic.octave - 1 };
+    const bass = pedalOn(roomy(tonic) || pitchToMidi(low) < 36 ? tonic : low);
     const readings = readMelody(bass, spans, key);
     const pedals = readings.flatMap((r, i) => (r.kind === 'pedal' ? [i] : []));
     if (pedals.length === 0 || !singable(melody)) return null;
@@ -400,7 +406,8 @@ function build(rng: Rng, params: NctParams, kind: NctKind): NctData | null {
     (_, i) => i !== target && !(kind === 'doubleNeighbor' && i === target + 1),
   );
   if (others.some((r) => r.kind !== 'chordTone')) return null;
-  const bass = harmonyBass(spans);
+  // Low enough that the chords fit between bass and melody.
+  const bass = harmonyBass(spans, { melody, key });
   if (outerVoiceFaults(melody, bass, spans, key).length > 0) return null;
   return {
     key: keyId(key),

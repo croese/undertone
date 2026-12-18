@@ -69,8 +69,13 @@ export function MelodyExample({
   const melody = useMemo(() => parseMelody(melodyText), [melodyText]);
   const spans = useMemo(() => (harmony ? parseHarmony(harmony, k) : []), [harmony, k]);
   const bass = useMemo(
-    () => (bassText ? parseMelody(bassText) : spans.length > 0 ? harmonyBass(spans) : []),
-    [bassText, spans],
+    () =>
+      bassText
+        ? parseMelody(bassText)
+        : spans.length > 0
+          ? harmonyBass(spans, { melody, key: k })
+          : [],
+    [bassText, spans, melody, k],
   );
   const readings = useMemo(
     () => (nct && spans.length > 0 ? readMelody(melody, spans, k) : []),

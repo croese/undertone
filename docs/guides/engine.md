@@ -283,7 +283,9 @@ onset ("bar 2, the "and" of beat 1"). `describeReading` says why a note reads as
 is "the leftover shape" (DECISIONS "M8a decisions"): reached by leap, left by step, unaccented; accented, the same
 shape is an appoggiatura.
 
-`harmonyBass` writes each chord's bass note, the first near D3 and each next in the nearest octave; `harmonySound`
+`harmonyBass` writes each chord's bass note, the first near D3 and each next in the nearest octave; given the
+melody, a bass note that would leave room for fewer than two accompaniment notes goes down an octave (not below
+C2). `harmonySound`
 plays the chords as block chords, each tone in the lowest place above both the bass sounding at the chord's start
 and C3, and below the lowest melody note sounding during the chord (a tone with no room there is left out);
 given the key too, it leaves out the note a suspension or appoggiatura resolves to. `outerVoiceFaults(melody, bass,

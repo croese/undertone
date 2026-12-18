@@ -51,7 +51,7 @@ describe('lesson melodies', () => {
       const spans = parseHarmony(harmonyText, key);
       expect(spans.at(-1)?.end).toBe(melodyTicks(melody));
       const bassText = attr(tag, 'bass');
-      const bass = bassText ? parseMelody(bassText) : harmonyBass(spans);
+      const bass = bassText ? parseMelody(bassText) : harmonyBass(spans, { melody, key });
       expect(outerVoiceFaults(melody, bass, spans, key)).toEqual([]);
       const at = onsets(melody);
       harmonySound(spans, 1, { bass, melody, key }).forEach((chord, i) => {

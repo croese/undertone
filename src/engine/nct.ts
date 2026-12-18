@@ -381,22 +381,6 @@ function spanDuration(ticks: number): Duration {
   return d;
 }
 
-/**
- * A bass line for the chords: each chord's bass note for as long as it lasts, the first near D3 and each next
- * one in the octave nearest the last.
- */
-export function harmonyBass(spans: readonly HarmonySpan[]): MelodyNote[] {
-  let last = 50; // D3
-  return spans.map((s) => {
-    const options = [1, 2, 3].map((octave): Pitch => ({ ...s.chord.bass, octave }));
-    const pitch = options.reduce((best, p) =>
-      Math.abs(pitchToMidi(p) - last) < Math.abs(pitchToMidi(best) - last) ? p : best,
-    );
-    last = pitchToMidi(pitch);
-    return { pitch, duration: spanDuration(s.end - s.start) };
-  });
-}
-
 /** The note of `notes` sounding at `tick`, if any (a rest counts as none). */
 export function soundingAt(notes: readonly MelodyNote[], tick: number): Pitch | null {
   const at = onsets(notes);
@@ -424,49 +408,100 @@ function lowestMelodyIn(melody: readonly MelodyNote[], start: number, end: numbe
   return midis.length > 0 ? Math.min(...midis) : null;
 }
 
+/** For each chord with a suspension or appoggiatura, the pitch classes they resolve to. */
+function resolutionsLeftOut(
+  spans: readonly HarmonySpan[],
+  melody: readonly MelodyNote[] | undefined,
+  key: KeyContext | undefined,
+): Map<HarmonySpan, Set<number>> {
+  const omit = new Map<HarmonySpan, Set<number>>();
+  if (!melody || !key) return omit;
+  const at = onsets(melody);
+  readMelody(melody, spans, key).forEach((r, i) => {
+    const to = melody[i + 1]?.pitch;
+    const span = harmonyAt(spans, at[i] ?? 0);
+    if ((r.kind === 'suspension' || r.kind === 'appoggiatura') && to && span) {
+      const set = omit.get(span) ?? new Set<number>();
+      set.add(pitchClass(to));
+      omit.set(span, set);
+    }
+  });
+  return omit;
+}
+
 /**
- * The chords as soft block chords for playback under the melody and bass. Each tone goes in the lowest place
- * above both the bass sounding at the chord's start (`harmonyBass` when no bass is given) and C3, so no
- * accompaniment note goes under the bass, a root-position chord never sounds inverted, and close 3rds stay out of
- * the low register. Given the melody, every tone also stays below the lowest melody note sounding during the
- * chord; a tone with no room there is left out (the bass and melody still have the chord). Given the key too, a
- * chord under a suspension or an appoggiatura leaves out the note the NCT resolves to (the bass still has it, for
- * a 9–8), so the clash isn't resolved early underneath. Times in seconds, a quarter lasting `quarterSeconds`.
+ * One chord's accompaniment, as MIDI: each tone (but those `left` out) in the lowest place above both the bass
+ * and C3, and below the lowest melody note sounding during the chord; a tone with no room there is dropped.
+ */
+function voiceChord(
+  s: HarmonySpan,
+  bassMidi: number | null,
+  melody: readonly MelodyNote[] | undefined,
+  left: Set<number> | undefined,
+): number[] {
+  const floor = Math.max(bassMidi ?? 50, ACCOMPANIMENT_FLOOR - 1);
+  const ceiling = (melody ? lowestMelodyIn(melody, s.start, s.end) : null) ?? Infinity;
+  return s.chord.tones
+    .filter((t) => !left?.has(pitchClass({ ...t, octave: 4 })))
+    .map((t) => {
+      let m = pitchToMidi({ ...t, octave: 0 });
+      while (m <= floor) m += 12;
+      return m;
+    })
+    .filter((m) => m < ceiling);
+}
+
+/** The lowest a generated bass goes: C2. */
+const LOWEST_BASS = 36;
+
+/**
+ * A bass line for the chords: each chord's bass note for as long as it lasts, the first near D3 and each next
+ * one in the octave nearest the last. Given the melody (and key, for the notes `harmonySound` leaves out), a bass
+ * note that leaves room for fewer than two accompaniment notes under the melody goes down an octave (not below
+ * C2), so the chord fits between bass and melody.
+ */
+export function harmonyBass(
+  spans: readonly HarmonySpan[],
+  context: { melody?: readonly MelodyNote[]; key?: KeyContext } = {},
+): MelodyNote[] {
+  const omit = resolutionsLeftOut(spans, context.melody, context.key);
+  let last = 50; // D3
+  return spans.map((s) => {
+    const options = [1, 2, 3].map((octave): Pitch => ({ ...s.chord.bass, octave }));
+    let pitch = options.reduce((best, p) =>
+      Math.abs(pitchToMidi(p) - last) < Math.abs(pitchToMidi(best) - last) ? p : best,
+    );
+    while (
+      context.melody &&
+      voiceChord(s, pitchToMidi(pitch), context.melody, omit.get(s)).length < 2 &&
+      pitchToMidi(pitch) - 12 >= LOWEST_BASS
+    )
+      pitch = { ...pitch, octave: pitch.octave - 1 };
+    last = pitchToMidi(pitch);
+    return { pitch, duration: spanDuration(s.end - s.start) };
+  });
+}
+
+/**
+ * The chords as soft block chords for playback under the melody and bass (`voiceChord`): each tone above both
+ * the bass sounding at the chord's start (`harmonyBass` when no bass is given) and C3, so no accompaniment note
+ * goes under the bass, a root-position chord never sounds inverted, and close 3rds stay out of the low register.
+ * Given the melody, every tone also stays below the lowest melody note sounding during the chord (a tone with no
+ * room is left out; `harmonyBass` given the melody leaves room for two). Given the key too, a chord under a
+ * suspension or an appoggiatura leaves out the note the NCT resolves to (the bass still has it, for a 9–8), so
+ * the clash isn't resolved early underneath. Times in seconds, a quarter lasting `quarterSeconds`.
  */
 export function harmonySound(
   spans: readonly HarmonySpan[],
   quarterSeconds: number,
   context: { bass?: readonly MelodyNote[]; melody?: readonly MelodyNote[]; key?: KeyContext } = {},
 ): TimedNote[] {
-  const bass = context.bass ?? harmonyBass(spans);
-  const melody = context.melody;
-  const omit = new Map<HarmonySpan, Set<number>>();
-  if (melody && context.key) {
-    const at = onsets(melody);
-    readMelody(melody, spans, context.key).forEach((r, i) => {
-      const to = melody[i + 1]?.pitch;
-      const span = harmonyAt(spans, at[i] ?? 0);
-      if ((r.kind === 'suspension' || r.kind === 'appoggiatura') && to && span) {
-        const set = omit.get(span) ?? new Set<number>();
-        set.add(pitchClass(to));
-        omit.set(span, set);
-      }
-    });
-  }
+  const bass = context.bass ?? harmonyBass(spans, context);
+  const omit = resolutionsLeftOut(spans, context.melody, context.key);
   return spans.map((s) => {
     const low = soundingAt(bass, s.start);
-    const floor = Math.max(low ? pitchToMidi(low) : 50, ACCOMPANIMENT_FLOOR - 1);
-    const ceiling = (melody ? lowestMelodyIn(melody, s.start, s.end) : null) ?? Infinity;
-    const left = omit.get(s);
     return {
-      midis: s.chord.tones
-        .filter((t) => !left?.has(pitchClass({ ...t, octave: 4 })))
-        .map((t) => {
-          let m = pitchToMidi({ ...t, octave: 0 });
-          while (m <= floor) m += 12;
-          return m;
-        })
-        .filter((m) => m < ceiling),
+      midis: voiceChord(s, low ? pitchToMidi(low) : null, context.melody, omit.get(s)),
       start: (s.start / QUARTER) * quarterSeconds,
       length: ((s.end - s.start) / QUARTER) * quarterSeconds,
     };

@@ -187,7 +187,7 @@ describe('non-chord tones in a melody: the drill', () => {
           k,
         );
         expect(faults, `${q.data.key} ${q.data.harmony} | ${q.data.melody}`).toEqual([]);
-        // The accompaniment stays between the bass (and C3) and the melody.
+        // The accompaniment stays between the bass (and C3) and the melody, with room for at least two notes.
         const melody = parseMelody(q.data.melody);
         const bass = parseMelody(q.data.bass);
         harmonySound(spans, 1, { bass, melody, key: k }).forEach((chord, i) => {
@@ -195,6 +195,7 @@ describe('non-chord tones in a melody: the drill', () => {
           if (!span) throw new Error('no span');
           const low = soundingAt(bass, span.start);
           const top = lowestMelodyIn(melody, span.start, span.end);
+          expect(chord.midis.length, `${q.data.melody} | ${q.data.bass}`).toBeGreaterThanOrEqual(2);
           for (const m of chord.midis) {
             expect(m).toBeGreaterThanOrEqual(48);
             if (low) expect(m).toBeGreaterThan(pitchToMidi(low));

@@ -4,6 +4,19 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M8a follow-up: room for the accompaniment (PR 20)
+
+- **The bass goes down an octave when the chord has no room.** With the accompaniment kept between bass and
+  melody, about 10% of generated questions (200 of 2,000) had a chord with no accompaniment notes, where a bass in
+  octave 3 sat under a low melody (D major I IV V I, the melody down to C♯4–D4 over D3–A3). `harmonyBass`, given the
+  melody, now moves such a bass note down an octave, not below C2, until the chord has at least two notes; a
+  pedal point's held tonic drops the same way. The drill and the lessons both build the bass this way, so the bass
+  on the staff is the one that plays. Over 2,100 questions no chord has fewer than two notes (the seeded test
+  checks it); 303 have a bass note below E2, on ledger lines under the bass staff. *Alt:* move the melody up
+  instead (changes the question's range), or allow accompaniment notes below C3.
+
+---
+
 ## 2026-12-17 · M8a second review fixes (PR 20)
 
 - **The accompaniment stays between the bass and the melody.** Each chord tone goes in the lowest place above
