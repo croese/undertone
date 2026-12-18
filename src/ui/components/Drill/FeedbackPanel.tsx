@@ -82,7 +82,7 @@ export function FeedbackPanel({
       )}
       <div className={styles.feedbackStaves}>
         {answerStaff && (
-          <div>
+          <div className={feedback.answer.lines ? styles.wide : undefined}>
             <h3 className={styles.staffLabel}>Answer</h3>
             <Staff
               clef={feedback.answer.clef}
@@ -99,7 +99,7 @@ export function FeedbackPanel({
           </div>
         )}
         {feedback.given && !result.correct && (
-          <div>
+          <div className={feedback.given.lines ? styles.wide : undefined}>
             <h3 className={styles.staffLabel}>
               Yours ({feedback.given.rhythm ? 'problems' : 'wrong notes'} marked)
             </h3>

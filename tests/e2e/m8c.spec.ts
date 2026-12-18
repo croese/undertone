@@ -71,3 +71,76 @@ test('drill: which element changed between two sections', async ({ page }) => {
   await expect(feedback).toContainText(/same in both|changes/i);
   await page.screenshot({ path: test.info().outputPath('contrast-hear.png'), fullPage: true });
 });
+
+/**
+ * Read prompts draw their staves and timelines across the prompt (PR 22 review): in the prompt's flex column a
+ * staff of parts or a timeline used to shrink to 0 px, and drew nothing.
+ */
+const drills: { drill: string; staff: boolean; timeline: boolean }[] = [
+  { drill: 'texture.accompaniment?mode=read&tier=0', staff: true, timeline: true },
+  { drill: 'nct.melody?mode=read&tier=3', staff: true, timeline: false },
+  { drill: 'phrase.forms?mode=read&tier=1', staff: true, timeline: false },
+  { drill: 'contrast.sections?mode=hear&tier=0', staff: false, timeline: true },
+  { drill: 'form.pop?mode=read&tier=0', staff: false, timeline: true },
+];
+for (const { drill, staff, timeline } of drills)
+  test(`drill prompt: ${drill.split('?')[0] ?? ''} draws ${[staff && 'staves', timeline && 'a timeline'].filter(Boolean).join(' and ')} across the prompt`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.goto(`/drills/${drill}&questions=1`);
+    await page.addStyleTag({ content: HIDE_DOCK });
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
+    if (staff) {
+      const stave = page.locator('.vf-stave').first();
+      await expect(stave).toBeVisible();
+      const box = await page.getByRole('img', { name: /^Question/ }).boundingBox();
+      expect(box?.width ?? 0).toBeGreaterThan(500);
+    }
+    if (timeline) {
+      const box = await page.getByRole('figure', { name: 'Question' }).last().boundingBox();
+      expect(box?.width ?? 0).toBeGreaterThan(500);
+    }
+    await page.screenshot({
+      path: test.info().outputPath(`${drill.split('?')[0] ?? 'drill'}-prompt.png`),
+      fullPage: true,
+    });
+  });
+
+/** Every staff in the ch. 14 lessons fits its box: the pattern player wraps to fewer bars a line (PR 22 review). */
+for (const lesson of [
+  'texture',
+  'chorale-texture',
+  'arpeggiated-accompaniments',
+  'block-chord-accompaniments',
+  'afterbeats-and-offbeats',
+  'the-son-clave',
+  'distinctive-bass-lines',
+])
+  test(`lesson: ${lesson}: every staff fits its box`, async ({ page }) => {
+    await page.goto(`/course/${lesson}`);
+    await expect(page.locator('.vf-stave').first()).toBeVisible();
+    // Players open on their first pattern; try each.
+    for (const player of await page
+      .locator('figure')
+      .filter({ hasText: 'Try it: the pattern player' })
+      .all())
+      for (const choice of await player
+        .getByRole('group', { name: 'Pattern' })
+        .getByRole('button')
+        .all()) {
+        await choice.click();
+        await expect(player.locator('.vf-stave').first()).toBeVisible();
+      }
+    const overflowing = await page.evaluate(() =>
+      [...document.querySelectorAll('svg')]
+        .filter((svg) => svg.querySelector('.vf-stave'))
+        .map((svg) => {
+          const box = svg.parentElement?.closest('figure')?.getBoundingClientRect();
+          return { svg: svg.getBoundingClientRect().width, box: box?.width ?? 0 };
+        })
+        .filter(({ svg, box }) => svg > box + 0.5),
+    );
+    expect(overflowing).toEqual([]);
+  });

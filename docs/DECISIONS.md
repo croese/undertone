@@ -43,13 +43,17 @@ Made while building (agent):
   reggae at 76…), as the styles are played; the pattern player's slider changes it.
 - **A chord struck up to an eighth before a change belongs to the next chord** (an anticipation: the "Barbara
   Ann" rhythm's "and" of 4). Otherwise a note held over a change is cut there and the new chord struck.
-- **The chorale texture is realized, not stored:** a top voice chosen beat by beat (a chord tone from G4 to G5,
-  the nearest to the last that isn't the same note), the rest of the chord close under it, the root in the bass.
-  It's a texture example, not a model of part-writing; the voice-leading chapters do that.
+- **The chorale texture is realized, not stored:** a harmony that changes every half bar (each progression's
+  bar chords with another between, written out per progression: `TextureProgression.chorale`), a top voice chosen
+  beat by beat (a chord tone from G4 to G5, the nearest to the last that isn't the same note), the rest of the
+  chord close under it, and a bass on the root, then the third. It's a texture example, not a model of
+  part-writing; the voice-leading chapters do that. (Changed in the PR 22 review: it kept one chord a bar.)
 - **Progressions are common ones, not songs** (`content/textureProgressions.ts`: I–V–vi–IV, the 50s progression,
   I–IV–V–I, vi–IV–I–V, I–ii–IV–V).
 - **A synth lead is always built in** (a sawtooth PolySynth, not the piano), for the contrast drill's timbre
-  change; on MIDI out it goes on channel 2, the drums on channel 10, everything else on the chosen channel.
+  change. It isn't sent to MIDI out: with "MIDI output only" a synth melody still sounds from the computer.
+  Drums are sent to MIDI out on channel 10, everything else on the chosen channel. In an exported .mid file the
+  lead is on channel 2 and the drums on channel 10.
 - **Contrast elements as the drill hears them:** texture is full (melody, chords and bass) or thin (no chords);
   rhythm is the accompaniment in quarters or eighths; harmony is major or minor (the chords in minor, the melody's
   3rd, 6th and 7th lowered except the 7th over V); dynamics soft, medium or loud (velocities 42, 74, 112);
@@ -65,6 +69,32 @@ Made while building (agent):
 - **Lesson widget props are tested** (`content/lessonTextures.test.ts`): every `PatternPlayer` names real patterns
   and a progression; every `ContrastExample` names a contrast tune, real settings, a change in every section, and
   as many changes as its caption counts.
+
+---
+
+## 2026-12-18 · M8c review fixes (PR 22)
+
+- **Read prompts draw their staves and timelines again.** The prompt is a flex column that lines its items up at
+  the start, so a staff of parts (no fixed width: it measures its box) and a timeline shrank to nothing. They
+  now stretch across the prompt and the feedback (`.wide`). This was on main too: `nct.melody` and
+  `phrase.forms` showed no staff in read mode. E2E checks every read prompt with parts or a timeline.
+- **Prompt part names don't give the answer away.** A drill's prompt says "Chords", "Bass", "Broken chord", and
+  "Percussion" for a drum only one pattern uses (the clave, the side stick); the feedback and lessons keep
+  "Alberti bass", "Arpeggio", "Chorale", "Clave". A test checks that no label in any read prompt names its
+  pattern or appears for one pattern only.
+- **"Everything else stays" lists the other elements** from `ELEMENTS`, not by splitting a sentence that has
+  commas in it, and separates them with semicolons. Its exact text is tested for every element, both ways round.
+- **Rhythm is "accompaniment in quarter/eighth notes"**, not "chords in…": with a thin texture there are no
+  chords.
+- **The chorale example changes harmony every half bar**, its bass and melody moving (see "M8c decisions").
+- **The arpeggio reaches a twelfth**, not a tenth (root, fifth, octave, tenth, twelfth): hint, lesson and comments.
+- **The habanera rhythm is the reggaeton kick and snare together**, not the snare alone.
+- **The synth lead isn't sent to MIDI out** (the M8c entry said it was): with "MIDI output only" a synth melody
+  still sounds from the computer. Said in DECISIONS and the MIDI and audio guides. Changing that would add a
+  route for a second instrument; not needed for one drill.
+- **The pattern player's staff fits its box**: `Staff`'s `fitBars` puts fewer bars on a line when two don't fit
+  (the reggaeton beat was 10 px too wide). E2E checks every staff of every pattern in the ch. 14 lessons.
+- **"The elements of music" no longer mentions a "Show what changes" button** its examples don't have.
 
 ---
 

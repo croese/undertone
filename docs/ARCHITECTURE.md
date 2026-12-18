@@ -250,7 +250,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `popSketch.ts` | Pop-form sketches (M8b): `buildSketch` (sections from `content/popSections.ts` in a key, blues variants), `sketchSound` (comping pattern, root bass, melody; one section or all), `sketchTimeline` (sections, chords bar by bar), `sectionLine` (a lead-sheet staff), `SKETCHES` per form. Shared by the pop-form drill and `PopSketch`. |
 | `textures.ts` | Accompaniments over a progression (M8c): `chordSpans`, `realize` (a pattern's parts as notes over the chords, voiced close or open, chorale tops, anticipations), `partsSound` (velocity, hold, register shift, voice), `partsLines` (a staff a part, numerals under the lowest), `patternGrid`, `chordTimeline`, `textureExample`. Shared by the texture drill and `PatternPlayer`. |
 | `contrast.ts` | Contrast between sections (M8c): the elements and their values (`ELEMENTS`, `SectionSettings`), `contrastTune` (four bars of an M8b original), `minorBars`/`minorMelody`, `sectionSound` (melody, chords, bass by the settings), `contrastPlayback` (sections in a row, with a timeline), `changedElements`, `parseSettings`/`parseSections` (lesson text). Shared by the contrast drill and `ContrastExample`. |
-| `generators/texture.ts` | Accompaniment patterns (M8c, ch. 14): name the pattern from the staff and step grid (read) or by ear (hear). |
+| `generators/texture.ts` | Accompaniment patterns (M8c, ch. 14): name the pattern from the staff and step grid (read) or by ear (hear). The prompt's part names are neutral ("Broken chord", "Percussion"); the feedback's name them. |
 | `generators/contrast.ts` | Contrast between sections (M8c, ch. 15): two sections of a tune play, the second with one element changed; name it (hear). The feedback says what changed and what stayed. |
 | `generators/phrase.ts` | Phrases in combination (M8b, ch. 13): name what two to four generated phrases make, by eye (a phrase a row, numerals under the bass) or by ear (a timeline of numbered phrases); or which cadence ends one phrase. |
 | `generators/popForm.ts` | Form in popular music (M8b, ch. 12): name a sketch's form from its numbered sections and chord chart, or by ear; simple or contrasting verse–chorus; whether a section is open or closed. |
@@ -460,7 +460,8 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   an ending's cadence).
 - `popSections.ts` (M8b) — original pop-song sections in C major, in sets (a song's verse, pre-chorus, chorus and
   bridge; a tune's A, B and C; a blues): chords a bar, melody, comping pattern.
-- `textureProgressions.ts` (M8c) — common four-bar progressions for the accompaniment patterns (Roman numerals).
+- `textureProgressions.ts` (M8c) — common four-bar progressions for the accompaniment patterns (Roman numerals),
+  each with the chorale texture's harmony, two chords a bar.
 - `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---

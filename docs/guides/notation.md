@@ -180,6 +180,10 @@ Since M8c stems on a part staff go by where the notes sit (`stemDirection`): dow
 below it; a chord by its note farthest from the middle; a beamed group all one way, from the note farthest from
 the middle in the whole group (set on each note before `new Beam`). A staff-line note may be a chord: `also` lists
 the other pitches (keys sorted low to high, an accidental per key); `describeStaff` reads "chord C4 E4 G4".
+`fitBars` (with `barsPerSystem`) puts fewer bars on a system when that many would be wider than the box
+(`minLinesWidth`), so the pattern player's staff never scrolls. In a drill, a staff of parts and a timeline
+stretch across the prompt (`.wide` in `Drill.module.css`): they measure their box, so in the prompt's column,
+whose items line up at the start, they would otherwise shrink to nothing (PR 22 review).
 [`StepGrid`](../../src/ui/components/StepGrid/StepGrid.tsx) draws a pattern's rhythm next to the staff: a row a
 part, a cell a sixteenth, a block of rows a bar, the step sounding outlined.
 [`CounterpointEntry`](../../src/ui/components/Counterpoint/CounterpointEntry.tsx) writes a counterpoint with the

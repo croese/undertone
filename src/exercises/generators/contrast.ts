@@ -120,10 +120,11 @@ function check(q: Question<ContrastData>, answer: Answer): CheckResult {
   const b = second(d);
   const correct = answer.id === d.element;
   const change = `${ELEMENT_NAMES[d.element]}: ${valueWords(d.element, d.first, k)} in the first section, ${valueWords(d.element, b, k)} in the second.`;
-  const same = `Everything else stays: ${describe(d.first, k)
-    .split(', ')
-    .filter((_, i) => ELEMENTS[i] !== d.element)
-    .join(', ')}.`;
+  const same = `Everything else stays: ${describe(
+    d.first,
+    k,
+    ELEMENTS.filter((e) => e !== d.element),
+  )}.`;
   const given = answer.id as Element;
   const wrong =
     !correct && ELEMENTS.includes(given)

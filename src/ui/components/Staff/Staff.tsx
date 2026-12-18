@@ -28,6 +28,11 @@ export interface StaffProps {
   lines?: StaffLine[];
   /** With `lines`, a new system every this many bars (M8b); by default one system that scrolls. */
   barsPerSystem?: number;
+  /**
+   * With `barsPerSystem`, fewer bars a system when that many don't fit the container (M8c, PR 22 review): the
+   * staff then never scrolls, unless a single bar is too wide.
+   */
+  fitBars?: boolean;
   /** Fixed width in px; by default the staff fills its container. */
   width?: number;
   /** Context put before the generated description, e.g. "Your answer" → "Your answer. Treble staff: …". */
@@ -57,7 +62,8 @@ export function Staff({
   keySignature,
   columns,
   lines,
-  barsPerSystem,
+  barsPerSystem: maxBars,
+  fitBars = false,
   rhythm,
   width,
   label,
@@ -66,6 +72,9 @@ export function Staff({
   const box = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState(0);
   const fit = width ?? measured;
+  let barsPerSystem = maxBars;
+  if (fitBars && lines && barsPerSystem && fit > 0)
+    while (barsPerSystem > 1 && minLinesWidth(lines, barsPerSystem) > fit) barsPerSystem--;
   const effectiveWidth =
     lines && fit > 0 ? Math.max(fit, minLinesWidth(lines, barsPerSystem)) : fit;
   const [error, setError] = useState(false);

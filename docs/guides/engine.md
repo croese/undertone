@@ -344,7 +344,9 @@ a drum (`kick`, `snare`, `stick`, `hat`, `clave`, each with its General MIDI not
 it sounds, when a chord is written as a quarter but played detached. `stepValues(start, length)` writes a length as
 tied notes that start where the usual notation allows (a quarter on a beat, a half on beat 1 or 3, never across a
 bar line): the "1 (2) &" rhythm's second chord is an eighth tied to a half. The son clave is `[0, 6, 12, 20, 24]`
-over two bars (3–2). `StepGrid` is the grid the UI draws: a row a part, its onsets.
+over two bars (3–2). A bass `order` picks the root (0), fifth (1) or third (2) at each onset. The chorale texture
+plays over its own harmony, two chords a bar (`TextureProgression.chorale`). `StepGrid` is the grid the UI
+draws: a row a part, its onsets.
 
 ### Stem direction ([`notation.ts`](../../src/engine/notation.ts), M8c)
 `stemDirection(positions)`: the note farthest from the middle line decides, down when it's above (or on the line),

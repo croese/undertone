@@ -5,7 +5,7 @@
  *
  * Voicing: the bass is the chord's root from E2 up (a polka's "pah" alternates it with the fifth); block chords
  * are the triad in close position from C4 up; an Alberti bass breaks the triad in close position from C3; an
- * arpeggio spreads it over a tenth above a low root. In the chorale texture the top voice is a melody moving by
+ * arpeggio spreads it from a low root up to the twelfth above (root, fifth, octave, tenth, twelfth). In the chorale texture the top voice is a melody moving by
  * the nearest chord tone, the other two tones close under it.
  *
  * Steps are sixteenths. A note held over a chord change is cut there and the new chord struck, except a note
@@ -21,6 +21,7 @@ import { barChords } from '../engine/popForm';
 import type { SoundVoice, TimedNote } from '../engine/rhythmPlayback';
 import { parseRoman } from '../engine/roman';
 import {
+  ACCOMPANIMENT_IDS,
   ACCOMPANIMENTS,
   type Accompaniment,
   type AccompanimentId,
@@ -90,9 +91,22 @@ const PART_NAMES: Record<Exclude<PatternPart['role'], Drum>, string> = {
   broken: 'Broken chord',
 };
 
-/** A part's name on the grid and the staff. */
-export function partName(a: Accompaniment, role: PatternPart['role']): string {
-  if (isDrum(role)) return DRUM_NAMES[role];
+/** How many patterns have a part in this role (a drum used by one pattern names it). */
+const patternsWith = (role: PatternPart['role']) =>
+  ACCOMPANIMENT_IDS.filter((id) => ACCOMPANIMENTS[id].parts.some((p) => p.role === role)).length;
+
+/**
+ * A part's name on the grid and the staff. `neutral` (a drill's prompt) gives names no single pattern has, so the
+ * names can't give the answer away: chords and broken chords by their kind, a drum only one pattern uses
+ * (the clave, the side stick) "Percussion".
+ */
+export function partName(
+  a: Accompaniment,
+  role: PatternPart['role'],
+  { neutral = false }: { neutral?: boolean } = {},
+): string {
+  if (isDrum(role)) return neutral && patternsWith(role) < 2 ? 'Percussion' : DRUM_NAMES[role];
+  if (neutral) return PART_NAMES[role];
   if (role === 'broken') return a.voicing === 'close' ? 'Alberti bass' : 'Arpeggio';
   if (role === 'chord' && a.homorhythmic) return 'Chorale';
   return PART_NAMES[role];
@@ -158,8 +172,10 @@ function pitchesFor(
   const [root, third, fifth] = triad(span.chord) as [PitchName, PitchName, PitchName];
   switch (part.role) {
     case 'bass': {
+      // 0 the root, 1 the fifth above it, 2 the third (the chorale's bass, moving on the off-beats).
       const choice = part.order?.[index % part.order.length] ?? 0;
       const r = pitchAbove(root, 40);
+      if (choice === 2) return [pitchAbove(third, pitchToMidi(r))];
       return [choice === 1 ? pitchAbove(fifth, pitchToMidi(r)) : r];
     }
     case 'chord': {
@@ -193,6 +209,7 @@ export function realize(
   a: Accompaniment,
   spans: readonly ChordSpan[],
   muted: readonly PatternPart['role'][] = [],
+  { neutral = false }: { neutral?: boolean } = {},
 ): RealizedPart[] {
   const total = spans.at(-1)?.end ?? 0;
   return a.parts
@@ -238,7 +255,7 @@ export function realize(
       });
       return {
         role: part.role,
-        name: partName(a, part.role),
+        name: partName(a, part.role, { neutral }),
         notes,
         ...(part.play ? { play: part.play } : {}),
       };
@@ -350,12 +367,13 @@ export function partsLines(
 export function patternGrid(
   a: Accompaniment,
   muted: readonly PatternPart['role'][] = [],
+  { neutral = false }: { neutral?: boolean } = {},
 ): StepGrid {
   return {
     steps: a.steps,
     rows: a.parts
       .filter((p) => !muted.includes(p.role))
-      .map((p) => ({ name: partName(a, p.role), onsets: p.onsets })),
+      .map((p) => ({ name: partName(a, p.role, { neutral }), onsets: p.onsets })),
   };
 }
 
@@ -396,12 +414,22 @@ export function textureExample(
   id: AccompanimentId,
   progression: string,
   k: KeyContext,
-  { bpm, muted = [] }: { bpm?: number; muted?: readonly PatternPart['role'][] } = {},
+  {
+    bpm,
+    muted = [],
+    neutral = false,
+  }: {
+    bpm?: number;
+    muted?: readonly PatternPart['role'][];
+    /** Part names that don't give the pattern away, for a drill's prompt (`partName`). */
+    neutral?: boolean;
+  } = {},
 ): TextureExample {
   const pattern = ACCOMPANIMENTS[id];
-  const spans = chordSpans(textureProgression(progression).bars, k);
+  const p = textureProgression(progression);
+  const spans = chordSpans(pattern.homorhythmic ? p.chorale : p.bars, k);
   const tempo = bpm ?? pattern.bpm;
-  const parts = realize(pattern, spans, muted);
+  const parts = realize(pattern, spans, muted, { neutral });
   return {
     pattern,
     key: k,
@@ -410,7 +438,7 @@ export function textureExample(
     parts,
     sound: partsSound(parts, tempo),
     lines: partsLines(parts, spans),
-    grid: patternGrid(pattern, muted),
+    grid: patternGrid(pattern, muted, { neutral }),
     timeline: chordTimeline(spans, tempo),
   };
 }

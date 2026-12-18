@@ -51,6 +51,19 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Labels can be written above and below notes on a staff, and are read out in the staff's description.
 - A long score wraps onto several lines, each with its clef and key signature.
 
+### Fixed (review of milestone 8c)
+
+- Read questions with parts on their own staves (non-chord tones, phrases, accompaniments) drew no staff, and
+  timelines in questions were squeezed to nothing. Both now fill the question's width.
+- An accompaniment question no longer names its pattern in the part names ("Alberti bass", "Clave"); the answer
+  does.
+- The contrast feedback lists what stayed the same correctly, and says "accompaniment", not "chords", for the
+  rhythm (with a thin texture there are no chords).
+- The chorale example changes harmony every half bar, with a moving bass, as the lesson describes.
+- Corrected: the arpeggio pattern reaches a twelfth, not a tenth; the habanera rhythm is the reggaeton beat's kick
+  and snare together.
+- The pattern player's staff fits its box, with fewer bars a line on a narrow screen.
+
 ## [0.8.0] - Milestone 7: voice leading and counterpoint
 
 ### Added

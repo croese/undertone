@@ -9,8 +9,8 @@
  *
  * Onsets come from the book's descriptions: "1 (2) &" is beat 1 and the "and" of 2 (§14.4.1); the "Barbara Ann"
  * rhythm counts "1 2 3 (4) & (1) & (2) & 3" over two bars (§14.4.2); 3+3+2 groups sixteenths or eighths
- * (§14.6.1); the 3–2 son clave is 3+3+2 in eighths, then beats 2 and 3 (§14.6); the reggaeton beat's snare is
- * 3+3+2 against a kick on every beat (§14.6.1.1). Tempos are typical of each style; the drills use them.
+ * (§14.6.1); the 3–2 son clave is 3+3+2 in eighths, then beats 2 and 3 (§14.6); the reggaeton beat is a kick on
+ * every beat and a snare between, the two together the habanera rhythm (§14.6.1.1). Tempos are typical of each style; the drills use them.
  */
 
 /** General MIDI drum notes (channel 10). */
@@ -50,7 +50,7 @@ export interface PatternPart {
   onsets: readonly number[];
   /**
    * `broken`: which tone of the voicing sounds at each onset, cycling (Alberti: low, high, middle, high = 0 2 1
-   * 2). `bass`: 0 the root, 1 the fifth (a polka's oom-pah).
+   * 2). `bass`: 0 the root, 1 the fifth (a polka's oom-pah), 2 the third (the chorale's bass on the off-beats).
    */
   order?: readonly number[];
   /** Each note's written length in steps; otherwise until the part's next onset. */
@@ -64,7 +64,7 @@ export interface PatternPart {
 
 /**
  * How a broken part voices the chord: `close`, root, third and fifth above C3 (Alberti bass); `open`, the root low
- * and the chord spread over a tenth above it (arpeggios).
+ * and the chord spread up to a twelfth above it (arpeggios: root, fifth, octave, tenth, twelfth).
  */
 export type BrokenVoicing = 'close' | 'open';
 
@@ -104,7 +104,8 @@ export interface Accompaniment {
   parts: readonly PatternPart[];
   voicing?: BrokenVoicing;
   /**
-   * The chorale texture: a chord for every melody note, so the chord part has the melody's rhythm and the top
+   * The chorale texture: a chord for every melody note, over a harmony that changes every half bar
+   * (`TextureProgression.chorale`), so the chord part has the melody's rhythm and the top
    * voice is the melody (§14.2).
    */
   homorhythmic?: boolean;
@@ -126,7 +127,7 @@ export const ACCOMPANIMENTS: Record<AccompanimentId, Accompaniment> = {
     homorhythmic: true,
     parts: [
       { role: 'chord', onsets: every(4, 16) },
-      { role: 'bass', onsets: every(4, 16) },
+      { role: 'bass', onsets: every(4, 16), order: [0, 2] },
     ],
     hint: 'A chord for every melody note: all the parts move together, in the same rhythm (homorhythm).',
   },
@@ -139,7 +140,7 @@ export const ACCOMPANIMENTS: Record<AccompanimentId, Accompaniment> = {
     bpm: 72,
     voicing: 'open',
     parts: [{ role: 'broken', onsets: every(2, 16), order: [0, 1, 2, 3, 4, 3, 2, 1] }],
-    hint: 'The chord broken into one line, rising and falling from the bass note through a tenth.',
+    hint: 'The chord broken into one line, rising and falling from the bass note to a twelfth above it (an octave and a fifth).',
   },
   alberti: {
     id: 'alberti',
@@ -295,7 +296,7 @@ export const ACCOMPANIMENTS: Record<AccompanimentId, Accompaniment> = {
       { role: 'chord', onsets: [0, 8] },
       { role: 'bass', onsets: [0, 3, 6, 8, 11, 14], length: 2 },
     ],
-    hint: 'A kick on every beat, the snare against it in 3+3+2 (the habanera rhythm).',
+    hint: 'A kick on every beat, the snare between the beats; together they make 3+3+2 twice a bar: the habanera rhythm.',
   },
   threes4Twos2: {
     id: 'threes4Twos2',

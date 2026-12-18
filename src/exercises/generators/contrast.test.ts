@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedElements, ELEMENTS, flip } from '../contrast';
+import { changedElements, type Element, ELEMENTS, flip, type SectionSettings } from '../contrast';
 import { createRng } from '../framework/rng';
 import { contrastGenerator } from './contrast';
 
@@ -41,4 +41,59 @@ describe('contrast between sections: the drill', () => {
       ['dynamics', 'register'].sort(),
     );
   });
+
+  // The words for each value, as the feedback says them (C major).
+  const WORDS: Record<string, string> = {
+    major: 'C major',
+    minor: 'c minor',
+    quarters: 'accompaniment in quarter notes',
+    eighths: 'accompaniment in eighth notes',
+    piano: 'melody on the piano',
+    synth: 'melody on a synth',
+    full: 'melody, chords and bass',
+    thin: 'melody and bass only',
+    legato: 'legato (smooth, connected)',
+    staccato: 'staccato (short, detached)',
+    soft: 'soft',
+    loud: 'loud',
+    middle: 'middle register',
+    high: 'an octave higher',
+  };
+  const NAMES: Record<Element, string> = {
+    harmony: 'Harmony',
+    rhythm: 'Rhythm',
+    timbre: 'Timbre',
+    texture: 'Texture',
+    articulation: 'Articulation',
+    dynamics: 'Dynamics',
+    register: 'Register',
+  };
+  const BASE: SectionSettings = {
+    harmony: 'major',
+    rhythm: 'quarters',
+    timbre: 'piano',
+    texture: 'full',
+    articulation: 'legato',
+    dynamics: 'soft',
+    register: 'middle',
+  };
+  const cases = ELEMENTS.flatMap<[Element, SectionSettings]>((e) => [
+    [e, BASE],
+    [e, flip(BASE, e)],
+  ]);
+
+  it.each(cases.map(([e, first]) => [e, first[e], first]))(
+    'says exactly what changed and what stayed: %s from %s',
+    (element, _, first) => {
+      const q = contrastGenerator.generate(createRng(1), all, 'hear');
+      q.data = { ...q.data, signature: 0, first, element };
+      const after = flip(first, element);
+      const others = ELEMENTS.filter((x) => x !== element).map((x) => WORDS[first[x]]);
+      const r = contrastGenerator.check(q, { kind: 'choice', id: element });
+      expect(r.feedback.message).toBe(
+        `Yes. ${NAMES[element]}: ${WORDS[first[element]] ?? ''} in the first section, ` +
+          `${WORDS[after[element]] ?? ''} in the second. Everything else stays: ${others.join('; ')}.`,
+      );
+    },
+  );
 });

@@ -74,6 +74,7 @@ more than one row in "Now playing" (elided phrases, both while they overlap).
 played by a kit built from Tone.js synths ([`drums.ts`](../../src/io/audio/drums.ts): a membrane synth kick, white
 noise snare, pink noise side stick, metal synth hi-hat, a short sine clave); `lead` notes go to a sawtooth
 PolySynth (the contrast drill's timbre change). Both are built with Tone, so they work before the samples load.
+The lead always plays here, whatever the route: it isn't sent to MIDI out.
 A timed note may also carry a `velocity` (the contrast drill's dynamics). On the MIDI-out route, drums go on
 channel 10 (`noteOn(midi, velocity, channel)`; the sink sends `channel ?? the chosen one`), with a fixed 100 ms
 note-off.

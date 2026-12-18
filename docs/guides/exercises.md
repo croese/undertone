@@ -292,12 +292,16 @@ today's weak-spot blocks.
   `voice: 'drums'`), `partsLines` a staff per pitched part, `patternGrid` the grid, `chordTimeline` the chords.
 - [`texture.ts`](../../src/exercises/generators/texture.ts) (`texture`) asks which pattern it is: read shows the
   staff (two bars a line) and the grid, hear plays it with only the chords' timeline. The `patterns` param lists
-  the choices (the tiers go from piano textures to grooves); the confusion topic is `texture`.
+  the choices (the tiers go from piano textures to grooves); the confusion topic is `texture`. The prompt is built
+  with `neutral` part names (`partName`): "Chords", "Bass", "Broken chord", and "Percussion" for a drum only one
+  pattern uses, so no label gives the answer away; the feedback uses the lessons' names ("Alberti bass",
+  "Clave"). A test checks every read prompt's labels.
 - [`contrast.ts`](../../src/exercises/contrast.ts) plays four bars of an M8b tune with `SectionSettings`, a value
   for each element (harmony, rhythm, timbre, texture, articulation, dynamics, register). `contrastPlayback` plays
   sections one after another with a beat's gap and a timeline; `reveal: false` names them "Section 1", "Section
   2". [`generators/contrast.ts`](../../src/exercises/generators/contrast.ts) (`contrast`, hear only) changes one
-  element from random settings (`flip`) and asks which; the feedback says what changed and what stayed the same.
+  element from random settings (`flip`) and asks which; the feedback says what changed and what stayed the same
+  (`describe(settings, key, elements)`, the other elements joined by semicolons: some values have commas).
   `elements` lists the choices; the confusion topic is `contrast`.
 
 **Phrases and pop forms** (M8b). Both drills build a piece, then ask about it; `generate` keeps drawing until

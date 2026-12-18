@@ -100,8 +100,9 @@ decided in [`wiring.ts`](../../src/app/wiring.ts): the app's playback through Au
 ([audio guide](audio.md)), and your own playing only if "Also send what I play" is on. That's off by default:
 if the output is the keyboard you play (most send and receive on one port), its own sound plus the echo plays
 every note twice, and a synth that echoes MIDI back would loop.
-Since M8c, the app's drums go on channel 10 (General MIDI drums) whatever channel is chosen, and exported .mid
-files put drums on channel 10 and the synth lead on channel 2 (`MidiFileNote.channel`).
+Since M8c, the app's drums go on channel 10 (General MIDI drums) whatever channel is chosen. The synth lead (the
+contrast drill's timbre change) always plays on the computer, even with "MIDI output only": it isn't sent to MIDI
+out. Exported .mid files put drums on channel 10 and the synth lead on channel 2 (`MidiFileNote.channel`).
 For a DAW on the same computer, use a virtual port: the IAC Driver on macOS (Audio MIDI Setup → MIDI Studio), or
 loopMIDI on Windows.
 

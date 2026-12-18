@@ -175,6 +175,7 @@ export function PatternPlayer({
                 columns={[]}
                 lines={ex.lines}
                 barsPerSystem={2}
+                fitBars
                 label={`${a.name} over ${ex.spans.map((s) => s.numeral).join(' ')} in ${formatKey(k)}`}
               />
             </div>

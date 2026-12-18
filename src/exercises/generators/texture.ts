@@ -42,8 +42,9 @@ export interface TextureData {
   options: AccompanimentId[];
 }
 
-const exampleOf = (d: TextureData): TextureExample =>
-  textureExample(d.pattern, d.progression, keyFromSignature(d.signature, 'major'));
+/** `neutral` for the prompt: part names that don't name the pattern (the feedback names them). */
+const exampleOf = (d: TextureData, neutral = false): TextureExample =>
+  textureExample(d.pattern, d.progression, keyFromSignature(d.signature, 'major'), { neutral });
 
 const notation = (ex: TextureExample): Notation => ({
   clef: 'treble',
@@ -64,7 +65,7 @@ function generate(rng: Rng, params: TextureParams, mode: Mode): Question<Texture
     signature,
     options: [...params.patterns],
   };
-  const ex = exampleOf(data);
+  const ex = exampleOf(data, true);
   const key = formatKey(ex.key);
   return {
     id: `texture-${data.pattern}-${data.progression}-${String(signature)}-${mode}`,

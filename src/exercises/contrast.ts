@@ -67,8 +67,9 @@ export const DEFAULT_SETTINGS: SectionSettings = {
 const VALUE_WORDS: Record<string, string> = {
   major: 'major',
   minor: 'minor',
-  quarters: 'chords in quarter notes',
-  eighths: 'chords in eighth notes',
+  // The accompaniment, not the chords: with a thin texture there are none, and the bass still moves.
+  quarters: 'accompaniment in quarter notes',
+  eighths: 'accompaniment in eighth notes',
   piano: 'melody on the piano',
   synth: 'melody on a synth',
   full: 'melody, chords and bass',
@@ -255,9 +256,16 @@ export function contrastPlayback(
   };
 }
 
-/** A section's settings in words: "C major, chords in quarter notes, melody on the piano, …". */
-export function describe(s: SectionSettings, k: KeyContext): string {
-  return ELEMENTS.map((e) => valueWords(e, s, k)).join(', ');
+/**
+ * Some elements' settings in words, all of them by default: "C major; accompaniment in quarter notes; melody on
+ * the piano; …". Semicolons, since some values have commas ("melody, chords and bass").
+ */
+export function describe(
+  s: SectionSettings,
+  k: KeyContext,
+  elements: readonly Element[] = ELEMENTS,
+): string {
+  return elements.map((e) => valueWords(e, s, k)).join('; ');
 }
 
 /** Which elements differ between two sections. */

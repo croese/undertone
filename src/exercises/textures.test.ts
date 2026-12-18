@@ -2,12 +2,39 @@ import { describe, expect, it } from 'vitest';
 import { TEXTURE_PROGRESSIONS } from '../content/textureProgressions';
 import { C_MAJOR, keyFromSignature } from '../engine/key';
 import { pitchClass, pitchToMidi } from '../engine/pitch';
+
+const C4 = { letter: 'C', accidental: 0, octave: 4 } as const;
 import { ACCOMPANIMENT_IDS, ACCOMPANIMENTS } from '../engine/texture';
 import { chordSpans, realize, textureExample } from './textures';
 
 const STEPS = { w: 16, h: 8, q: 4, '8': 2, '16': 1 } as const;
 
 describe('accompaniment patterns over a progression', () => {
+  it.each(TEXTURE_PROGRESSIONS.map((p) => [p.id]))(
+    'chorale over %s: a new harmony every half bar, a moving bass, the top voice moving',
+    (id) => {
+      const ex = textureExample('chorale', id, C_MAJOR);
+      expect(ex.spans).toHaveLength(8);
+      ex.spans.forEach((s, i) => {
+        expect(s.end - s.start).toBe(8);
+        const next = ex.spans[(i + 1) % ex.spans.length];
+        expect(next?.numeral).not.toBe(s.numeral);
+        expect(['I', 'ii', 'IV', 'V', 'vi']).toContain(s.numeral);
+      });
+      // Each bar starts on the progression's own chord.
+      const bars = TEXTURE_PROGRESSIONS.find((p) => p.id === id)?.bars.split(' ');
+      expect(ex.spans.filter((_, i) => i % 2 === 0).map((s) => s.numeral)).toEqual(bars);
+      const bass = ex.parts.find((p) => p.role === 'bass')?.notes ?? [];
+      const top = ex.parts.find((p) => p.role === 'chord')?.notes ?? [];
+      const midi = (n: (typeof bass)[number] | undefined) => pitchToMidi(n?.pitches.at(-1) ?? C4);
+      // The melody moves on every note; the bass within every half bar (root, then third).
+      top.slice(1).forEach((n, i) => {
+        expect(midi(n)).not.toBe(midi(top[i]));
+      });
+      for (let i = 0; i < bass.length; i += 2) expect(midi(bass[i + 1])).not.toBe(midi(bass[i]));
+    },
+  );
+
   it('writes repeated quarter-note chords as quarters, and plays them a little detached', () => {
     const ex = textureExample('quarters', 'plain', C_MAJOR);
     const chords = ex.lines[0]?.notes.filter((n) => n.pitch) ?? [];
