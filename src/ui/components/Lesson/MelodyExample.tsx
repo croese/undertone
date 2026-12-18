@@ -122,7 +122,7 @@ export function MelodyExample({
   const play = () => {
     stop.current?.();
     stop.current = audio.playTimed([
-      ...harmonySound(spans, QUARTER),
+      ...harmonySound(spans, QUARTER, { bass, melody, key: k }),
       ...melodySound(bass, QUARTER),
       ...melodySound(melody, QUARTER),
     ]);

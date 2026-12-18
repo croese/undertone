@@ -170,7 +170,8 @@ are generated: a skeleton of quarter-note chord tones over a short progression (
 held tonic for pedal points), with one figure placed in it by a template for the kind (a suspension is prepared,
 tied over the barline and resolved down). A candidate is kept only if `readMelody` reads the target as the kind
 asked for and every other note as a chord tone, and the melody is singable (C4–A5, no augmented or diminished
-leaps, nothing over an octave); up to 400 tries. Params: `kinds`, `keyModes`, `maxKeyAccidentals` (default 3),
+leaps, nothing over an octave), with no fault against the bass (`outerVoiceFaults`), and with suspensions only
+4–3, 7–6 or 9–8; up to 400 tries. A seeded test checks 1,020 questions for faults. Params: `kinds`, `keyModes`, `maxKeyAccidentals` (default 3),
 `chordTones` (read mode may mark a chord tone instead, a quarter of the time).
 - *read*: the melody and bass on two staves, numerals under the bass, one note marked; name it (or "Chord tone").
 - *hear*: the melody over the chords, played; name its one NCT. Only passing, neighbour, appoggiatura,

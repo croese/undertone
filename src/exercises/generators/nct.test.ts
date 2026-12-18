@@ -1,4 +1,11 @@
-import { NCT_KINDS, type NctKind, parseHarmony, prettyNumeral, readMelody } from '../../engine/nct';
+import {
+  NCT_KINDS,
+  type NctKind,
+  outerVoiceFaults,
+  parseHarmony,
+  prettyNumeral,
+  readMelody,
+} from '../../engine/nct';
 import { parseKeyId } from '../../engine/key';
 import { parseMelody } from '../../engine/melody';
 import { parsePitch } from '../../engine/pitch';
@@ -31,6 +38,8 @@ describe('non-chord tones in a melody: the drill', () => {
         const nctCount = readings.filter((r) => r.kind !== 'chordTone').length;
         expect(nctCount).toBe(kind === 'doubleNeighbor' ? 2 : kind === 'pedal' ? 0 : 1);
         expect(nctGenerator.check(q, nctGenerator.solve(q)).correct).toBe(true);
+        const r = readingOf(q.data);
+        if (r?.kind === 'suspension') expect(['4–3', '7–6', '9–8']).toContain(r.figure);
       }
     },
   );
@@ -98,6 +107,62 @@ describe('non-chord tones in a melody: the drill', () => {
     expect(nctGenerator.check(q, { kind: 'staff', columns: [] }).feedback.message).toMatch(
       /Nothing was written/,
     );
+  });
+
+  it('write: a note a diminished interval away is no NCT (B♭4–A♯4, B4–C♭5)', () => {
+    const base = ask(['incompleteNeighbor'], 'write', 1);
+    const cases: [NctData, string][] = [
+      [
+        {
+          key: 'F-major',
+          harmony: 'IV/h I/h V7/h I/h',
+          melody: 'D5/q B♭4/8 G4/8 A4/q C5/q C5/q B♭4/q A4/h',
+          bass: 'B♭2/h F2/h C3/h F2/h',
+          target: 2,
+          part: 'melody',
+          answer: 'incompleteNeighbor',
+        },
+        'A♯4',
+      ],
+      [
+        {
+          key: 'C-major',
+          harmony: 'I/h IV/h V/h I/h',
+          melody: 'G4/q B4/8 D5/8 C5/q A4/q B4/q D5/q C5/h',
+          bass: 'C3/h F2/h G2/h C3/h',
+          target: 2,
+          part: 'melody',
+          answer: 'incompleteNeighbor',
+        },
+        'C♭5',
+      ],
+    ];
+    for (const [data, wrong] of cases) {
+      const q = { ...base, data };
+      expect(nctGenerator.check(q, nctGenerator.solve(q)).correct).toBe(true);
+      const r = nctGenerator.check(q, { kind: 'staff', columns: [[parsePitch(wrong)]] });
+      expect(r.correct).toBe(false);
+      expect(r.feedback.message).toMatch(/That makes no NCT: .*a diminished interval/);
+    }
+  });
+
+  it('builds no parallel 5ths or octaves with the bass, no unresolved leading tone and no melodic 7th', () => {
+    let count = 0;
+    for (const mode of ['read', 'hear', 'write'] as const)
+      for (let seed = 1; seed <= 340; seed++) {
+        const q = nctGenerator.generate(createRng(seed), params([...NCT_KINDS]), mode);
+        const k = parseKeyId(q.data.key);
+        const spans = parseHarmony(q.data.harmony, k);
+        const faults = outerVoiceFaults(
+          parseMelody(q.data.melody),
+          parseMelody(q.data.bass),
+          spans,
+          k,
+        );
+        expect(faults, `${q.data.key} ${q.data.harmony} | ${q.data.melody}`).toEqual([]);
+        count++;
+      }
+    expect(count).toBeGreaterThanOrEqual(1000);
   });
 
   it('write: a suspension is the held note', () => {

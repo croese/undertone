@@ -267,21 +267,28 @@ the audio clock, ties held.
 A melody over chords (book ch. 10). The chords are text, a numeral and a length each (`parseHarmony("I/h V7/q.
 I/q", key)`, numerals by `parseRoman`). `readMelody` reads every note against the chord sounding at its onset:
 in the chord, a chord tone; otherwise a non-chord tone named by its shape, from how it's reached and left (the
-same note, a step or a leap, and which way) and whether it's accented. The table is in the module's header.
+same note, a step or a leap, and which way) and whether it's accented. `motion` judges by letters and by sound:
+a diminished 2nd or 3rd (B♭–A♯, C♯–E♭), whose sound is smaller than its letters, is `odd`, and no NCT is reached
+or left that way. The table is in the module's header.
 Pairs come first: a step to one side, then the other side, then back between them is a double neighbour, and two
 NCTs filling a 4th between chord tones are two passing tones. An anticipation must be left by the same note, as a
 chord tone of a *different* next chord. A suspension's figure is the generic interval above the chord's bass, a
 2nd written as 9 (9–8, 7–6, 4–3). A note with no type's shape is `unexplained`.
 
 **Accent** (DECISIONS "M8a, made while building"): a note is accented when its onset has more metric weight
-than the next note's (`metricWeight`: beat 1 > beat 3 > beats 2 and 4 > the "and"s > the rest). The book defines
+than the next note's (`metricWeight`: beat 1 > beat 3 > beats 2 and 4 > the "and"s > the rest), and only if it
+starts on a beat: a note on an "and" is never accented. The book defines
 accent by beat; comparing with the next note covers eighths and held notes the same way. `beatName` words an
 onset ("bar 2, the "and" of beat 1"). `describeReading` says why a note reads as it does. The incomplete neighbour
 is "the leftover shape" (DECISIONS "M8a decisions"): reached by leap, left by step, unaccented; accented, the same
 shape is an appoggiatura.
 
-`harmonyBass` writes each chord's bass note, the first near D3 and each next in the nearest octave; `harmonySound` plays them as block
-chords from E3 up. `prettyNumeral` sets figures as superscripts and subscripts for staff labels.
+`harmonyBass` writes each chord's bass note, the first near D3 and each next in the nearest octave; `harmonySound`
+plays the chords as block chords in the octave above the bass sounding at each chord's start, and, given the
+melody and key, leaves out the note a suspension or appoggiatura resolves to. `outerVoiceFaults(melody, bass,
+spans, key)` lists part-writing faults between melody and bass: parallel 5ths or octaves (similar motion) where
+the chord changes, a leading tone at V→I that doesn't rise to the tonic, melodic 7ths. The drill throws away
+melodies with any, and `lessonMelody.test.ts` holds the lessons to it. `prettyNumeral` sets figures as superscripts and subscripts for staff labels.
 
 ### Melodic alteration ([`motive.ts`](../../src/engine/motive.ts), M8a)
 The book's alterations of a motive (§11.2), each a function of the notes and key: `transposeSteps` (along the

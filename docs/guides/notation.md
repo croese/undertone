@@ -157,7 +157,7 @@ Backspace removes the selected note's NCT. The checker plays a passage with NCTs
 
 ### Parts on their own staves (counterpoint, M7c)
 `StaffModel.lines` draws parts with their own rhythms, top first, joined by a bracket: each line has a clef, a name
-(written above its staff) and notes with a value (`w`, `h`, `q`), a rest, a tie to the next note, a mark, and the
+(written above its staff, 26px over the top line, clear of the treble clef) and notes with a value (`w`, `h`, `q`), a rest, a tie to the next note, a mark, and the
 `slot` a click selects (`StaffLayout.columnX[slot]`). A note with no pitch keeps its place and draws nothing; with
 `cursor` it draws a cross on the middle line (where the next note goes). [`renderLines.ts`](../../src/ui/components/Staff/renderLines.ts)
 draws one VexFlow stave per bar per part, each bar as wide as its busiest part needs

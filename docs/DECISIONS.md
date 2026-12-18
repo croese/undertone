@@ -4,6 +4,35 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-17 · M8a review fixes (PR 20)
+
+**Changed from a user decision, to confirm:** the NCT drill's *hear* mode plays the melody over a short
+progression (four chords), not over a held chord as decided in "M8a decisions". Anticipations and suspensions
+are defined by a chord change, so over one held chord they can't happen. The types asked are the decided ones
+(passing, neighbour, appoggiatura, anticipation, pedal, suspension). *Alt:* a held chord for passing, neighbour,
+appoggiatura and pedal, and two chords only for anticipation and suspension.
+
+From the review:
+- **Generated melodies keep part-writing rules against the bass** (`outerVoiceFaults` in `engine/nct.ts`): no
+  parallel 5ths or octaves where the chord changes (similar motion only; contrary 5ths and octaves are allowed),
+  the leading tone at V→I rises to the tonic (directly or after a held note), no melodic 7ths. A seeded test checks
+  1,020 questions. The lesson melodies are checked the same way; three were fixed (non-chord-tones' plain melody is
+  now E–C–G–E, the skeleton of the next example; ch. 11's phrase has I–IV in bar 3, not a V⁷→IV retrogression).
+- **The accompaniment sits above the bass**: each chord's tones in the octave just above the bass note, so a
+  final i never sounds as i⁶₄. Under a suspension or an appoggiatura the chord leaves out the note it resolves to
+  (the bass keeps it, for a 9–8).
+- **Motion is judged by sound as well as letters.** A diminished 2nd (B♭–A♯) or 3rd (C♯–E♭) is `odd`, which
+  reaches or leaves no NCT, so writing A♯4 after B♭4 isn't taken as an incomplete neighbour.
+- **Suspensions in the drill are 4–3, 7–6 or 9–8 only.** The lesson keeps the book's note (§10.9) that inverted
+  chords give figures like 5–4 or 3–2, and adds its "sometimes 6–5".
+- **Lesson wording**: "on weak beats" for beats 2 and 4; the book's seven alterations count augmentation and
+  diminution as one (§11.2.3), and the table gives them a row each; lesson 11.3 has a second transformer for
+  fragment b.
+- **Part names are drawn higher** (26px above the top line, was 16), clear of the treble clef, on every
+  multi-part staff (fugues too).
+
+---
+
 ## 2026-12-17 · M8a decisions (non-chord tones in a melody, motives: ch. 10–11)
 
 Asked and decided by the user (§10b):
@@ -32,16 +61,15 @@ Made while building (agent):
   fugues, NCTs and motives; `fugue.ts` keeps only the fugue rules. `moveToKey` replaces the fugue drill's own
   key move. No behaviour change.
 - **"Neighbour" in the UI, `neighbor` in code**, as in M7b.
-- **Accent compares a note with the next one.** A note is accented when it starts on a stronger beat than the
-  note after it (beat 1 > 3 > 2, 4 > the "and"s). The book says accented NCTs fall on the beat; comparing with the
-  next onset handles eighths and held notes the same way, so a suspension on a downbeat is accented and a passing
-  eighth on an "and" isn't. An eighth on a beat before an eighth on its "and" counts as accented.
+- **Accent compares a note with the next one.** A note is accented when it starts on a beat, and on a stronger
+  one than the note after it (beat 1 > 3 > 2, 4 > the "and"s). The book says accented NCTs fall on the beat;
+  comparing with the next onset handles eighths and held notes the same way, so a suspension on a downbeat is
+  accented and a passing eighth on an "and" isn't. An eighth on a beat before an eighth on its "and" counts as
+  accented; a note on an "and" never does (since the PR 20 review).
 - **Labels are OMT's abbreviations** (PT, NT, APP, ET, DN, ANT, PED, SUS with its figure, RET; IN for the
   incomplete neighbour), above the melody; numerals with figures (V⁷, I⁶₄) under the bass.
-- **Hear and write use subsets.** Hear: passing, neighbour, appoggiatura, anticipation, pedal and suspension, as
-  decided, but over a short progression, not a held chord (anticipations and suspensions need a chord change).
-  Write leaves out double neighbours (two notes) and pedal points (in the bass). A tier asking only for kinds a
-  mode can't use falls back to the mode's own list.
+- **Write uses a subset.** Write leaves out double neighbours (two notes) and pedal points (in the bass). A tier
+  asking only for kinds a mode can't use falls back to the mode's own list.
 - **Progressions are a fixed short list** per mode (and two for pedal points) rather than the progression
   generator: four chords of two beats leave room for one figure and keep the melodies singable.
 - **The write answer is graded by the analyser,** so any note of the right shape is right, not only the one the

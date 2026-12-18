@@ -19,9 +19,9 @@
  * scale between chord tones a 4th apart). The incomplete neighbor is the book's "utility" tone, undefined
  * there (§10.11); here it's the shape no other type fits: reached by leap, left by step, unaccented.
  *
- * A note is **accented** when it starts on a stronger beat than the note it moves to (beat 1 over beat 3 over
- * beats 2 and 4 over the "and"s), so a suspension on a downbeat is accented and a passing eighth on an "and"
- * isn't. **Chromatic** means outside the key (minor's raised 6̂ and 7̂ count as in the key).
+ * A note is **accented** when it starts on a beat, and on a stronger one than the note it moves to (beat 1 over
+ * beat 3 over beats 2 and 4 over the "and"s), so a suspension on a downbeat is accented and a passing eighth on
+ * an "and" isn't; nor is a sixteenth on an "and". **Chromatic** means outside the key (minor's raised 6̂ and 7̂ count as in the key).
  */
 import type { ChordId } from './chord';
 import { isInKey, type KeyContext } from './key';
@@ -90,7 +90,12 @@ export interface HarmonySpan {
   label: string;
 }
 
-export type Motion = 'same' | 'step' | 'leap';
+/**
+ * How a melody moves from one note to the next. `odd`: the letters say one thing and the sound a smaller one (a
+ * diminished 2nd, B♭–A♯, sounds like a repeated note; a diminished 3rd, C♯–E♭, like a step). No NCT is reached
+ * or left that way.
+ */
+export type Motion = 'same' | 'step' | 'leap' | 'odd';
 
 export type NoteReading =
   | { kind: 'rest' }
@@ -158,12 +163,19 @@ export function harmonyAt(spans: readonly HarmonySpan[], tick: number): HarmonyS
 export const isChordTone = (p: Pitch, chord: ChordId) =>
   chord.tones.some((t) => samePitchName(t, p));
 
-/** Same note, a step (diatonic, or a chromatic half step on the same letter), or a leap. */
+/**
+ * Same note, a step (diatonic, or a chromatic half step on the same letter), or a leap, judged by the letters
+ * and by the sound: when the sound is smaller than the letters say (a diminished 2nd or 3rd), it's `odd`.
+ */
 export function motion(a: Pitch, b: Pitch): Motion {
   if (samePitch(a, b)) return 'same';
   if (isStep(a, b)) return 'step';
-  if (a.letter === b.letter && Math.abs(pitchToMidi(a) - pitchToMidi(b)) === 1) return 'step';
-  return 'leap';
+  const semis = Math.abs(pitchToMidi(a) - pitchToMidi(b));
+  const letters = Math.abs(staffStep(b) - staffStep(a));
+  if (letters === 0) return semis === 1 ? 'step' : 'odd';
+  const bySound = semis === 0 ? 0 : semis <= 2 ? 1 : 2;
+  const byLetter = letters === 1 ? 1 : 2;
+  return bySound < byLetter ? 'odd' : 'leap';
 }
 
 const direction = (a: Pitch, b: Pitch) => Math.sign(pitchToMidi(b) - pitchToMidi(a));
@@ -199,11 +211,12 @@ export function readMelody(
       ? { kind: 'chordTone' }
       : { kind: 'unexplained', reached: null, left: null };
   });
+  // Accented: on a beat, and stronger than where the next note starts. A note on an "and" or between is never
+  // accented, even before a sixteenth (the first note of a double neighbour).
   const accentedAt = (i: number) => {
+    const here = metricWeight(at[i] ?? 0);
     const next = at[i + 1];
-    return next === undefined
-      ? metricWeight(at[i] ?? 0) >= 2
-      : metricWeight(at[i] ?? 0) > metricWeight(next);
+    return here >= 2 && (next === undefined || here > metricWeight(next));
   };
   const chromatic = (p: Pitch) => !isInKey(p, key);
 
@@ -298,6 +311,7 @@ const MOTION_WORDS: Record<Motion, string> = {
   same: 'the same note',
   step: 'step',
   leap: 'leap',
+  odd: 'a diminished interval',
 };
 
 /** Why a note reads as it does, e.g. "D5 is reached by step from C5 and left by step the same way, to E5". */
@@ -374,19 +388,123 @@ export function harmonyBass(spans: readonly HarmonySpan[]): MelodyNote[] {
   });
 }
 
+/** The note of `notes` sounding at `tick`, if any (a rest counts as none). */
+export function soundingAt(notes: readonly MelodyNote[], tick: number): Pitch | null {
+  const at = onsets(notes);
+  for (let i = notes.length - 1; i >= 0; i--)
+    if ((at[i] ?? 0) <= tick)
+      return tick < (at[i] ?? 0) + durationTicks((notes[i] as MelodyNote).duration)
+        ? (notes[i]?.pitch ?? null)
+        : null;
+  return null;
+}
+
+const pitchClass = (p: Pitch) => ((pitchToMidi(p) % 12) + 12) % 12;
+
 /**
- * The chords as soft block chords between the bass and the melody (their tones from E3 up, below E4), for
- * playback under the melody and bass. Times in seconds, a quarter lasting `quarterSeconds`.
+ * The chords as soft block chords for playback under the melody and bass: each chord's tones in the octave just
+ * above the bass sounding at the chord's start (`harmonyBass` when no bass is given), so no accompaniment note
+ * goes under the bass and a root-position chord never sounds inverted. With the melody and key, a chord under a
+ * suspension or an appoggiatura leaves out the note the NCT resolves to (the bass still has it, for a 9–8), so
+ * the clash isn't resolved early underneath. Times in seconds, a quarter lasting `quarterSeconds`.
  */
-export function harmonySound(spans: readonly HarmonySpan[], quarterSeconds: number): TimedNote[] {
-  return spans.map((s) => ({
-    midis: s.chord.tones.map((t) => {
-      const base = pitchToMidi({ ...t, octave: 3 });
-      return base < 52 ? base + 12 : base;
-    }),
-    start: (s.start / QUARTER) * quarterSeconds,
-    length: ((s.end - s.start) / QUARTER) * quarterSeconds,
-  }));
+export function harmonySound(
+  spans: readonly HarmonySpan[],
+  quarterSeconds: number,
+  context: { bass?: readonly MelodyNote[]; melody?: readonly MelodyNote[]; key?: KeyContext } = {},
+): TimedNote[] {
+  const bass = context.bass ?? harmonyBass(spans);
+  const omit = new Map<HarmonySpan, Set<number>>();
+  if (context.melody && context.key) {
+    const melody = context.melody;
+    const at = onsets(melody);
+    readMelody(melody, spans, context.key).forEach((r, i) => {
+      const to = melody[i + 1]?.pitch;
+      const span = harmonyAt(spans, at[i] ?? 0);
+      if ((r.kind === 'suspension' || r.kind === 'appoggiatura') && to && span) {
+        const set = omit.get(span) ?? new Set<number>();
+        set.add(pitchClass(to));
+        omit.set(span, set);
+      }
+    });
+  }
+  return spans.map((s) => {
+    const low = soundingAt(bass, s.start);
+    const floor = low ? pitchToMidi(low) : 50;
+    const left = omit.get(s);
+    return {
+      midis: s.chord.tones
+        .filter((t) => !left?.has(pitchClass({ ...t, octave: 4 })))
+        .map((t) => {
+          let m = pitchToMidi({ ...t, octave: 0 });
+          while (m <= floor) m += 12;
+          return m;
+        }),
+      start: (s.start / QUARTER) * quarterSeconds,
+      length: ((s.end - s.start) / QUARTER) * quarterSeconds,
+    };
+  });
+}
+
+const TONIC_LABEL = /^[Ii](?![IiVv])/;
+const DOMINANT_LABEL = /^V(?![Ii])/;
+
+/**
+ * Part-writing faults between the melody and the bass, for generated and lesson melodies (book §26.2–26.3):
+ * parallel 5ths or octaves where the chord changes (the melody's last note in one chord and its first in the
+ * next, against the bass at those moments), a leading tone in the melody at V→I that doesn't go up to the
+ * tonic, and melodic 7ths. Each fault as a sentence; none: [].
+ */
+export function outerVoiceFaults(
+  melody: readonly MelodyNote[],
+  bass: readonly MelodyNote[],
+  spans: readonly HarmonySpan[],
+  key: KeyContext,
+): string[] {
+  const faults: string[] = [];
+  const at = onsets(melody);
+  const sounding = melody.map((n, i) => ({ pitch: n.pitch, at: at[i] ?? 0 }));
+  const lastIn = (s: HarmonySpan) =>
+    [...sounding].reverse().find((n) => n.pitch && n.at < s.end && n.at >= s.start);
+  for (let i = 1; i < spans.length; i++) {
+    const a = spans[i - 1] as HarmonySpan;
+    const b = spans[i] as HarmonySpan;
+    const m1 = lastIn(a);
+    const m2 = soundingAt(melody, b.start);
+    const b1 = m1 ? soundingAt(bass, m1.at) : null;
+    const b2 = soundingAt(bass, b.start);
+    if (m1?.pitch && m2 && b1 && b2) {
+      const i1 = (((pitchToMidi(m1.pitch) - pitchToMidi(b1)) % 12) + 12) % 12;
+      const i2 = (((pitchToMidi(m2) - pitchToMidi(b2)) % 12) + 12) % 12;
+      // Parallel: both move the same way (5ths or octaves by contrary motion are left alone).
+      const up = Math.sign(pitchToMidi(m2) - pitchToMidi(m1.pitch));
+      const parallel = up !== 0 && up === Math.sign(pitchToMidi(b2) - pitchToMidi(b1));
+      if (parallel && i1 === i2 && (i1 === 0 || i1 === 7))
+        faults.push(
+          `Parallel ${i1 === 7 ? '5ths' : 'octaves'} from ${a.label} to ${b.label}: ${formatPitch(m1.pitch)}/${formatPitch(b1)} to ${formatPitch(m2)}/${formatPitch(b2)}.`,
+        );
+    }
+    if (DOMINANT_LABEL.test(a.label) && TONIC_LABEL.test(b.label) && m1?.pitch) {
+      const tonic = pitchClass({ ...key.tonic, octave: 4 });
+      if (pitchClass(m1.pitch) === (tonic + 11) % 12) {
+        const k = melody.findIndex((_, j) => (at[j] ?? 0) === m1.at);
+        const next = melody
+          .slice(k + 1)
+          .find((n) => n.pitch && !samePitch(n.pitch, m1.pitch as Pitch));
+        if (!next?.pitch || pitchToMidi(next.pitch) !== pitchToMidi(m1.pitch) + 1)
+          faults.push(
+            `The leading tone ${formatPitch(m1.pitch)} at ${a.label}–${b.label} doesn't go up to the tonic.`,
+          );
+      }
+    }
+  }
+  const ps = melody.flatMap((n) => (n.pitch ? [n.pitch] : []));
+  ps.slice(1).forEach((p, j) => {
+    const prev = ps[j] as Pitch;
+    if (Math.abs(staffStep(p) - staffStep(prev)) % 7 === 6)
+      faults.push(`A melodic 7th, ${formatPitch(prev)} to ${formatPitch(p)}.`);
+  });
+  return faults;
 }
 
 const SUPER: Record<string, string> = {

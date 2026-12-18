@@ -1,8 +1,13 @@
 import { key } from './key';
 import { parseMelody } from './melody';
+import { parsePitch, pitchToMidi } from './pitch';
 import {
   describeReading,
+  harmonyBass,
+  harmonySound,
   metricWeight,
+  motion,
+  outerVoiceFaults,
   type NoteReading,
   parseHarmony,
   prettyNumeral,
@@ -148,5 +153,51 @@ describe('non-chord tones in a melody (book ch. 10)', () => {
     expect(describeReading(sus, 1, rs[1] as NoteReading)).toMatch(
       /held or repeated from C5 and left by step to B4, accented, so it's a suspension \(4–3\)/,
     );
+  });
+
+  it('judges motion by letter and by sound: a diminished 2nd or 3rd is odd', () => {
+    const m = (x: string, y: string) => motion(parsePitch(x), parsePitch(y));
+    expect(m('B♭4', 'A♯4')).toBe('odd');
+    expect(m('B4', 'C♭5')).toBe('odd');
+    expect(m('C♯5', 'E♭5')).toBe('odd');
+    expect(m('C5', 'C♯5')).toBe('step');
+    expect(m('C5', 'D5')).toBe('step');
+    expect(m('C5', 'E5')).toBe('leap');
+    expect(m('A♭4', 'B4')).toBe('leap');
+  });
+
+  it('never calls a note on an "and" accented: a double neighbour’s sixteenths', () => {
+    const k = C;
+    const notes = parseMelody('E5/8 F5/16 D5/16 E5/q G5/h C5/w');
+    const rs = readMelody(notes, parseHarmony('I/w I/w', k), k);
+    expect(rs[1]).toMatchObject({ kind: 'doubleNeighbor', accented: false });
+    expect(rs[2]).toMatchObject({ kind: 'doubleNeighbor', accented: false });
+    expect(describeReading(notes, 1, rs[1] as NoteReading)).toMatch(/unaccented/);
+  });
+
+  it('voices the accompaniment above the bass, and leaves out a suspension’s resolution', () => {
+    const spans = parseHarmony('V/h i/h', a);
+    const bass = parseMelody('E3/h A3/h');
+    const sound = harmonySound(spans, 1, { bass });
+    for (const [i, chord] of sound.entries()) {
+      const low = pitchToMidi(bass[i]?.pitch ?? parsePitch('C0'));
+      expect(Math.min(...chord.midis)).toBeGreaterThan(low);
+    }
+    // A 4–3 over V in C: the 3rd (B) waits for the melody.
+    const sus = parseHarmony('I/h V/h', C);
+    const melody = parseMelody('E5/q C5/q~ C5/q B4/q');
+    const v = harmonySound(sus, 1, { melody, key: C })[1];
+    expect(v?.midis.some((m) => m % 12 === 11)).toBe(false);
+    expect(harmonySound(sus, 1)[1]?.midis.some((m) => m % 12 === 11)).toBe(true);
+  });
+
+  it('finds parallels with the bass, an unresolved leading tone and melodic 7ths', () => {
+    const spans = parseHarmony('I/h IV/h V/h I/h', C);
+    const bass = harmonyBass(spans);
+    const faults = (m: string) => outerVoiceFaults(parseMelody(m), bass, spans, C);
+    expect(faults('E5/h F5/h G5/h E5/h').join(' ')).toMatch(/Parallel octaves from IV to V/);
+    expect(faults('E5/h F5/h D5/h C5/h')).toEqual([]);
+    expect(faults('E5/h F5/h B4/h G4/h').join(' ')).toMatch(/leading tone B4/);
+    expect(faults('E5/h C5/q D5/q B4/q C5/q E5/q F4/q').join(' ')).toMatch(/melodic 7th/);
   });
 });

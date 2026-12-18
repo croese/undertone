@@ -7,7 +7,9 @@
  * Every melody is generated: a progression of four half-note chords (two bars), a line of chord tones in
  * quarters, then one figure of the asked type put in (a beat split into eighths, a suspension held over the
  * bar or half bar, a pedal held in the bass). The analyser then reads the result; a melody whose figure doesn't
- * read as asked, or that leaps awkwardly, is thrown away and built again.
+ * read as asked, that leaps awkwardly, or that breaks a part-writing rule against the bass (`outerVoiceFaults`:
+ * parallel 5ths or octaves at a chord change, a leading tone at V→I that doesn't rise to the tonic, a melodic
+ * 7th) is thrown away and built again.
  */
 import { z } from 'zod';
 import { intervalBetween } from '../../engine/interval';
@@ -34,6 +36,7 @@ import {
   type NoteReading,
   nctArticle,
   onsets,
+  outerVoiceFaults,
   parseHarmony,
   prettyNumeral,
   readMelody,
@@ -73,6 +76,9 @@ export const HEARABLE: readonly NctKind[] = [
 const WRITABLE: readonly NctKind[] = NCT_KINDS.filter(
   (k) => k !== 'doubleNeighbor' && k !== 'pedal',
 );
+
+/** The suspensions the drill builds (the 2–3 is in the bass, and 6–5 is rare). */
+const SUSPENSION_FIGURES = ['4–3', '7–6', '9–8'];
 
 const nctParamsSchema = z.strictObject({
   kinds: z
@@ -365,6 +371,7 @@ function build(rng: Rng, params: NctParams, kind: NctKind): NctData | null {
     const readings = readMelody(bass, spans, key);
     const pedals = readings.flatMap((r, i) => (r.kind === 'pedal' ? [i] : []));
     if (pedals.length === 0 || !singable(melody)) return null;
+    if (outerVoiceFaults(melody, bass, spans, key).length > 0) return null;
     if (readMelody(melody, spans, key).some((r) => r.kind !== 'chordTone')) return null;
     return {
       key: keyId(key),
@@ -384,16 +391,22 @@ function build(rng: Rng, params: NctParams, kind: NctKind): NctData | null {
   const { melody, target } = placed;
   if (!singable(melody)) return null;
   const readings = readMelody(melody, spans, key);
-  if (kindOf(readings[target]) !== kind) return null;
+  const reading = readings[target];
+  if (kindOf(reading) !== kind) return null;
+  // Only the usual figures (book §10.9): 4–3, 7–6, 9–8.
+  if (reading?.kind === 'suspension' && !SUSPENSION_FIGURES.includes(reading.figure ?? ''))
+    return null;
   const others = readings.filter(
     (_, i) => i !== target && !(kind === 'doubleNeighbor' && i === target + 1),
   );
   if (others.some((r) => r.kind !== 'chordTone')) return null;
+  const bass = harmonyBass(spans);
+  if (outerVoiceFaults(melody, bass, spans, key).length > 0) return null;
   return {
     key: keyId(key),
     harmony,
     melody: formatMelody(melody),
-    bass: formatMelody(harmonyBass(spans)),
+    bass: formatMelody(bass),
     target,
     part: 'melody',
     answer: kind,
@@ -444,10 +457,10 @@ function notation(key: KeyContext, lines: CpStaffLine[]): Notation {
 }
 
 function sound(d: NctData, melodyNotes: readonly MelodyNote[]): TimedSound {
-  const { spans, bass } = unpack(d);
+  const { key, spans, bass } = unpack(d);
   return {
     notes: [
-      ...harmonySound(spans, QUARTER_SECONDS),
+      ...harmonySound(spans, QUARTER_SECONDS, { bass, melody: melodyNotes, key }),
       ...melodySound(bass, QUARTER_SECONDS),
       ...melodySound(melodyNotes, QUARTER_SECONDS),
     ],

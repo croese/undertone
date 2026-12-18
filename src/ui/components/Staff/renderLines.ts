@@ -83,7 +83,8 @@ export function renderLines(
         if (spec) stave.addKeySignature(spec);
       }
       stave.setContext(context).draw();
-      if (b === 0) context.fillText(line.name, LEFT + 16, stave.getYForLine(0) - 16);
+      // The name sits clear of the treble clef's curl, which rises about two spaces above the stave.
+      if (b === 0) context.fillText(line.name, LEFT + 16, stave.getYForLine(0) - 26);
       return stave;
     }),
   );
