@@ -1,0 +1,36 @@
+{
+  "id": "form.pop",
+  "title": "Form in popular music",
+  "description": "Original song sketches: verse–chorus (simple or contrasting), AABA, ABAC or a 12-bar blues? Is a section open or closed? Read the chord chart or listen.",
+  "chapter": 12,
+  "section": "12.1",
+  "order": 1,
+  "generator": "popForm",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "AABA, ABAC and the 12-bar blues",
+      "params": { "forms": ["aaba", "abac", "twelveBarBlues"] }
+    },
+    {
+      "label": "Adding verse–chorus form, simple and contrasting",
+      "params": {
+        "kinds": ["form", "type"],
+        "forms": ["verseChorusSimple", "verseChorusContrasting", "aaba", "abac", "twelveBarBlues"]
+      }
+    },
+    {
+      "label": "Open and closed sections",
+      "params": { "kinds": ["openClosed"] }
+    },
+    {
+      "label": "All of it, in keys up to three sharps or flats",
+      "params": {
+        "kinds": ["form", "type", "openClosed"],
+        "forms": ["verseChorusSimple", "verseChorusContrasting", "aaba", "abac", "twelveBarBlues"],
+        "maxKeyAccidentals": 3
+      }
+    }
+  ]
+}

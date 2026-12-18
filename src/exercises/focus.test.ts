@@ -10,7 +10,7 @@ import { createRng } from './framework/rng';
 import type { Answer, Question } from './framework/types';
 
 /** Topics a generator logs that can't be narrowed to a pair of params (by design). */
-const NOT_NARROWED = new Set(['inversion', 'parallelsByEar']);
+const NOT_NARROWED = new Set(['inversion', 'parallelsByEar', 'openClosed']);
 
 /**
  * What a choice answer is "about", ignoring what a focus doesn't narrow: a Roman numeral's inversion,
@@ -62,6 +62,8 @@ describe('targeted drills: focus on a confusion', () => {
         'voiceLeading',
         'embellish',
         'counterpoint',
+        'phraseForm',
+        'popForm',
       ].sort(),
     );
   });

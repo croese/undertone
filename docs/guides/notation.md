@@ -170,6 +170,9 @@ run into it. A bar's voice is counted in sixteenths, so a part may stop part-way
 beats). Since M8a a note may carry text `above` and `below` it (NCT labels over a melody, numerals under a bass),
 drawn as VexFlow annotations in the theme's ink; a bar widens to fit its labels, and the description reads them out
 in brackets (`D5 quarter [PT]`).
+Since M8b `StaffModel.barsPerSystem` (`Staff`'s `barsPerSystem`) wraps a long score into systems of that many
+bars, each with its clef and key signature again, its own bracket, and the part names only on the first
+(`systems`, `linesHeight(count, systemCount)`); the phrase drill writes four bars a line, one phrase each.
 [`CounterpointEntry`](../../src/ui/components/Counterpoint/CounterpointEntry.tsx) writes a counterpoint with the
 pure reducer [`cpModel.ts`](../../src/ui/components/Counterpoint/cpModel.ts): one pitch per slot; a letter or a
 played key writes the next note (the selected slot while it's empty, else the one after it), a click on the

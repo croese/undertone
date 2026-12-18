@@ -39,6 +39,13 @@ by script, so lessons don't link them individually.
   Invention No. 1 in C major (BWV 772, public domain), the book's own example: a sixteenth rest, then C D E F D E
   C, and its tonal inversion. Other works (and every real song) are named and linked, not quoted.
 
+- **Phrases and pop sketches for ch. 12–13** (`src/content/phrases.ts`, `src/content/popSections.ts` and the
+  lesson examples, M8b): written for Undertone. Phrase openings and cadential endings, and short sections of
+  chords, bass and melody, are originals; the drills combine them in random keys. The 12-bar blues and its
+  variants (quick change, turnaround) follow Wikipedia's "Twelve-bar blues" (CC BY-SA, credited in the lesson);
+  a chord pattern isn't anyone's melody. Songs (verse–chorus, AABA, ABAC examples) are named and linked, never
+  transcribed or quoted.
+
 ## Attribution format (adapted passages)
 Footnote on the lesson:
 > Adapted from *[Title]* by [Author(s)], [URL], licensed [License]. Changes: [rewritten / condensed / examples changed].

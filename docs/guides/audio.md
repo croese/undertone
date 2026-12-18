@@ -60,6 +60,13 @@ output latency the browser knows about is included. Without it (or before audio 
 time plus `outputLatency`. Latency the browser can't see is left to tap calibration
 ([MIDI and input guide](midi-and-input.md)).
 
+**Following playback** (M8b). The phrase diagrams, pop sketches and form drills show where the music is.
+[`usePlayback`](../../src/ui/components/Timeline/usePlayback.ts) plays with `playTimed` and keeps `onStart`'s
+time; `play(notes, { from, to })` plays only a window (`clip`, notes held into it not struck again) and keeps the
+origin as if the whole piece had started `from` seconds earlier. `usePlayhead` then reads the beat with
+`beatAt` once an animation frame. Nothing is booked per span, so the picture follows the audio clock and can't
+drift; MIDI out gets the same `onStart`.
+
 ## 3. Why it's built this way
 - Lazy import keeps ~340 KB of Tone.js out of the first load and lets tests inject a fake Tone. Preloading it
   when idle gets the best of both: a fast first render, and `Tone.start()` inside the gesture. Chrome allows

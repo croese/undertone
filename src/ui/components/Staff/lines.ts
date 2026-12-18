@@ -53,12 +53,38 @@ export function barWidths(lines: readonly StaffLine[]): number[] {
   );
 }
 
-/** The narrowest width the parts can be drawn at without their notes crowding: wider staffs scroll. */
-export function minLinesWidth(lines: readonly StaffLine[]): number {
-  return MARGINS + linesHead(lines) + barWidths(lines).reduce((a, b) => a + b, 0);
+/** The bars of each system, as [first, end) bar indices: one system unless `barsPerSystem` is given (M8b). */
+export function systems(barCount: number, barsPerSystem?: number): [number, number][] {
+  const per = barsPerSystem && barsPerSystem > 0 ? barsPerSystem : Math.max(1, barCount);
+  const out: [number, number][] = [];
+  for (let b = 0; b < Math.max(1, barCount); b += per) out.push([b, Math.min(barCount, b + per)]);
+  return out;
 }
 
-/** The staff's height for `count` parts. */
-export function linesHeight(count: number): number {
-  return 40 + count * 100 + 40;
+/** The narrowest width the parts can be drawn at without their notes crowding: wider staffs scroll. */
+export function minLinesWidth(lines: readonly StaffLine[], barsPerSystem?: number): number {
+  const widths = barWidths(lines);
+  return (
+    MARGINS +
+    linesHead(lines) +
+    Math.max(
+      0,
+      ...systems(widths.length, barsPerSystem).map(([a, b]) =>
+        widths.slice(a, b).reduce((x, y) => x + y, 0),
+      ),
+    )
+  );
+}
+
+/** Extra room between systems. */
+export const SYSTEM_GAP = 30;
+
+/** The staff's height for `count` parts, on `systemCount` systems. */
+export function linesHeight(count: number, systemCount = 1): number {
+  return 40 + systemCount * count * 100 + (systemCount - 1) * SYSTEM_GAP + 40;
+}
+
+/** How many systems the parts take. */
+export function systemCount(lines: readonly StaffLine[], barsPerSystem?: number): number {
+  return systems(barWidths(lines).length, barsPerSystem).length;
 }

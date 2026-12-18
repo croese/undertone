@@ -23,6 +23,8 @@ import { figuredBassGenerator } from './generators/figuredBass';
 import { fugueGenerator } from './generators/fugue';
 import { motiveGenerator } from './generators/motive';
 import { nctGenerator } from './generators/nct';
+import { phraseGenerator } from './generators/phrase';
+import { popFormGenerator } from './generators/popForm';
 import { functionGenerator } from './generators/harmonicFunction';
 import { progressionGenerator } from './generators/progression';
 import { romanGenerator } from './generators/roman';
@@ -64,5 +66,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     fugueGenerator,
     nctGenerator,
     motiveGenerator,
+    phraseGenerator,
+    popFormGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

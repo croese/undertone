@@ -8,6 +8,8 @@ import type { CheckResult } from '../../../exercises/framework/types';
 import { Button } from '../Button';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import { FormTimeline } from '../Timeline/FormTimeline';
+import { usePlayhead } from '../Timeline/usePlayback';
 import { TapTimeline } from '../Tap/TapTimeline';
 import { exportNotes } from './exportNotes';
 import { formatSeconds } from './formatDue';
@@ -21,6 +23,7 @@ export function FeedbackPanel({
   last,
   onPlay,
   onNext,
+  playedAt = null,
 }: {
   result: CheckResult;
   /** Names the MIDI export, e.g. the drill's title. */
@@ -31,6 +34,8 @@ export function FeedbackPanel({
   last: boolean;
   onPlay: () => void;
   onNext: () => void;
+  /** When the answer's timed sound started playing (performance ms): its timeline follows it (M8b). */
+  playedAt?: number | null;
 }) {
   const next = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -41,6 +46,13 @@ export function FeedbackPanel({
   }, []);
   const { feedback } = result;
   const notes = exportNotes(feedback.audio, feedback.context, feedback.answer, feedback.timed);
+  const beat = usePlayhead(feedback.timeline, playedAt);
+  // A timeline answer (M8b, forms) may have no notes to show: then there's no staff.
+  const answerStaff = !(
+    feedback.timeline &&
+    feedback.answer.columns.length === 0 &&
+    !feedback.answer.lines
+  );
   return (
     <section
       ref={panel}
@@ -61,19 +73,27 @@ export function FeedbackPanel({
       </p>
       <p className={styles.message}>{feedback.message}</p>
       {feedback.taps && <TapTimeline taps={feedback.taps} />}
+      {feedback.timeline && (
+        <FormTimeline timeline={feedback.timeline} beat={beat} label="The analysis" />
+      )}
       <div className={styles.feedbackStaves}>
-        <div>
-          <h3 className={styles.staffLabel}>Answer</h3>
-          <Staff
-            clef={feedback.answer.clef}
-            keySignature={feedback.answer.keySignature}
-            columns={feedback.answer.columns}
-            lines={feedback.answer.lines}
-            rhythm={feedback.answer.rhythm}
-            width={staffWidth(feedback.answer, 260)}
-            label="Correct answer"
-          />
-        </div>
+        {answerStaff && (
+          <div>
+            <h3 className={styles.staffLabel}>Answer</h3>
+            <Staff
+              clef={feedback.answer.clef}
+              keySignature={feedback.answer.keySignature}
+              columns={feedback.answer.columns}
+              lines={feedback.answer.lines}
+              rhythm={feedback.answer.rhythm}
+              width={staffWidth(feedback.answer, 260)}
+              label="Correct answer"
+              {...(feedback.answer.barsPerSystem
+                ? { barsPerSystem: feedback.answer.barsPerSystem }
+                : {})}
+            />
+          </div>
+        )}
         {feedback.given && !result.correct && (
           <div>
             <h3 className={styles.staffLabel}>

@@ -31,6 +31,17 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (milestone 8, part 2)
+
+- **Periods** (_Course_ → Chapter 13): press ▶ under a phrase diagram and watch the timeline follow the phrases
+  and cadences; click a phrase on the timeline to hear only it. "Elision" shows two phrases sharing a bar.
+- **Pop forms** (_Course_ → Chapter 12): each lesson plays an original sketch with chords, bass and melody; the
+  chord chart marks the bar sounding. Click a section to hear it alone. Try the 12-bar blues.
+- **Phrases in combination** (_Drills_ → Chapter 13): which cadence ends the phrase, then which form the phrases
+  make, by eye or by ear.
+- **Form in popular music** (_Drills_ → Chapter 12): AABA, ABAC or a blues? Simple or contrasting verse–chorus?
+  Is the section open or closed?
+
 ## What to try (milestone 8, part 1)
 
 - **Non-chord tones** (_Course_ → Chapter 10): each lesson shows a melody over chords with its non-chord tones

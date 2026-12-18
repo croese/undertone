@@ -31,7 +31,7 @@ export function DrillRunner({
   plan: SessionPlan;
   onFinish: (state: SessionState) => void;
 }) {
-  const { state, answer, next, play } = useDrillSession(plan);
+  const { state, answer, next, play, playing } = useDrillSession(plan);
   const finished = useRef(false);
   const onFinishRef = useRef(onFinish);
   useEffect(() => {
@@ -80,6 +80,7 @@ export function DrillRunner({
       <PromptView
         prompt={question.prompt}
         title={plan.drill.title}
+        playedAt={playing?.source === 'prompt' ? playing.origin : null}
         onPlay={(withContext) => {
           play(
             question.prompt.audio,
@@ -102,8 +103,14 @@ export function DrillRunner({
           title={plan.drill.title}
           slowTargetMs={lastRecord?.slow ? plan.drill.tiers[lastRecord.tier]?.targetMs : undefined}
           last={records.length >= plan.length}
+          playedAt={playing?.source === 'feedback' ? playing.origin : null}
           onPlay={() => {
-            play(lastResult.feedback.audio, lastResult.feedback.context, lastResult.feedback.timed);
+            play(
+              lastResult.feedback.audio,
+              lastResult.feedback.context,
+              lastResult.feedback.timed,
+              'feedback',
+            );
           }}
           onNext={next}
         />

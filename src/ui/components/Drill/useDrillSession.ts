@@ -37,6 +37,9 @@ export function promptSound(
   };
 }
 
+/** Which sound is playing: the question's or the feedback's. */
+export type PlaySource = 'prompt' | 'feedback';
+
 export function useDrillSession(plan: SessionPlan) {
   const { audio } = useServices();
   const [state, setState] = useState<SessionState>(() => startSession(plan));
@@ -50,11 +53,26 @@ export function useDrillSession(plan: SessionPlan) {
     audioStatus === 'synth-fallback' ||
     audioStatus === 'loading';
 
+  /**
+   * When the timed sound now playing started (performance ms), and whose it is: a timeline (M8b) follows it.
+   */
+  const [playing, setPlaying] = useState<{ origin: number; source: PlaySource } | null>(null);
+
   /** Play a sound: timed (rhythms) if given, else the steps after the key's cadence. */
   const play = useCallback(
-    (steps: PlaySteps | undefined, context?: PlaySteps, timed?: TimedSound) => {
+    (
+      steps: PlaySteps | undefined,
+      context?: PlaySteps,
+      timed?: TimedSound,
+      source: PlaySource = 'prompt',
+    ) => {
+      setPlaying(null);
       if (timed) {
-        audio.playTimed(timed.notes, timed.clicks ?? []);
+        audio.playTimed(timed.notes, timed.clicks ?? [], {
+          onStart: (origin) => {
+            setPlaying({ origin, source });
+          },
+        });
         return;
       }
       if ((!steps || steps.length === 0) && (!context || context.length === 0)) return;
@@ -88,5 +106,5 @@ export function useDrillSession(plan: SessionPlan) {
     setState((s) => nextQuestion(s));
   }, []);
 
-  return { state, answer, next, play };
+  return { state, answer, next, play, playing };
 }

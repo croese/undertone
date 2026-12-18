@@ -284,6 +284,26 @@ Targeted sessions are practice-only: `recordFocusSession` saves the session (ite
 mistakes, but no SRS item. They run from the Weak Spots page (`/drills/:id?mode=&tier=&focus=<key>`) or as Practice
 today's weak-spot blocks.
 
+**Phrases and pop forms** (M8b). Both drills build a piece, then ask about it; `generate` keeps drawing until
+the engine's own answer is one of the drill's choices and the piece has no fault.
+- [`phrases.ts`](../../src/exercises/phrases.ts) builds a piece of four-bar phrases in a major key from
+  `content/phrases.ts`: a two-bar opening and a two-bar cadential ending each, in C major, moved with `moveToKey`
+  (`buildPiece("step-down/hc-plain step-down/pac-passing", key)`). `elide` drops the last bar of each phrase but
+  the last, so its cadence is the next phrase's first bar. `pieceProblems` checks every phrase for outer-voice
+  faults (within the phrase: a cadence followed by a new opening isn't voice leading), that its cadence is the one
+  it claims, and the ranges. `pieceLines` draws melody and bass with numerals, phrase labels and cadences;
+  `pieceTimeline` the rows the playback follows (phrases, cadences, letters).
+- [`phrase.ts`](../../src/exercises/generators/phrase.ts) (`phraseForm`) names the form (read: written out
+  four bars a line, `Notation.barsPerSystem`, with phrase numbers and numerals; hear: played) or the cadence that
+  ends a phrase (no numerals). Confusions are `phraseForm` and `phraseCadence`; `focus` asks only the confused two.
+- [`popSketch.ts`](../../src/exercises/popSketch.ts) builds a short sketch of a form from `content/popSections.ts`
+  in any key: chords, a bass and a melody for each section, at 120 bpm, a comping pattern per section. `SKETCHES`
+  lists the sketches of each form; `sketchSound(sketch, only)` plays some sections; `sketchTimeline` gives the
+  sections, chords and letters.
+- [`popForm.ts`](../../src/exercises/generators/popForm.ts) (`popForm`) asks for the form, simple or contrasting
+  verse–chorus, or whether a section is open or closed. Read mode shows a chord chart (no staff); simple
+  verse–chorus is only asked by ear: with the sections numbered, it looks like one section four times.
+
 One play-mode answer, end to end: KeyStep → MidiService `chord` event → `PlayAnswer` collects 2 notes →
 `answerQuestion` → `intervalGenerator.check` → `FeedbackPanel` → … last question → `recordSession` → FSRS →
 `srsItems` row with the next due date → Home shows "Next review in 3 days".

@@ -36,6 +36,10 @@ const TOPICS: Record<string, string> = {
   fugueAnswer: 'Real and tonal answers',
   nct: 'Non-chord tones',
   motive: 'Melodic alterations',
+  phraseForm: 'Phrases in combination',
+  phraseCadence: 'Cadences in a melody',
+  popForm: 'Forms in popular music',
+  openClosed: 'Open and closed sections',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

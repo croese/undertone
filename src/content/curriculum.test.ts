@@ -58,7 +58,7 @@ describe('curriculum', () => {
     expect(first && neighbours(first.id).previous).toBeUndefined();
     expect(first && neighbours(first.id).next).toBe(LESSONS[1]);
     expect(neighbours('nope')).toEqual({});
-    expect(lessonsOfChapter(12)).toEqual([]);
+    expect(lessonsOfChapter(14)).toEqual([]);
     expect(lessonsOfChapter(10).map((l) => l.id)).toContain('suspensions');
   });
 });

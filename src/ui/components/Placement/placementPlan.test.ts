@@ -24,14 +24,19 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
     expect(plan.map((c) => c.chapter)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30,
     ]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
 
   it('asks one or two read/hear questions per lesson (write only where nothing else exists), from drills that have those modes', () => {
-    for (const { lessons } of plan) {
-      for (const { lesson, questions } of lessons) {
+    for (const { chapter, lessons } of plan) {
+      for (const [i, { lesson, questions }] of lessons.entries()) {
+        // Chapter 12 asks one question in all, on its first lesson.
+        if (chapter === 12 && i > 0) {
+          expect(questions).toHaveLength(0);
+          continue;
+        }
         expect(questions.length).toBeGreaterThanOrEqual(1);
         expect(questions.length).toBeLessThanOrEqual(2);
         // Read first; hear only for a lesson with no read drill (note values: rhythms by ear; the
@@ -68,9 +73,11 @@ describe('placementPlan', () => {
   });
 
   it('asks one question per lesson from chapter 9 on: melody, harmony, voice leading, counterpoint (M6a–M8a)', () => {
-    for (const chapter of plan.filter((c) => c.chapter >= 9)) {
+    for (const chapter of plan.filter((c) => c.chapter >= 9 && c.chapter !== 12)) {
       for (const { questions } of chapter.lessons) expect(questions).toHaveLength(1);
     }
+    const pop = plan.find((c) => c.chapter === 12);
+    expect(pop?.lessons.flatMap((l) => l.questions)).toHaveLength(1);
   });
 
   it('takes under twenty-five minutes, for someone who knows everything', () => {
@@ -82,6 +89,17 @@ describe('placementPlan', () => {
 });
 
 describe('placementProgress', () => {
+  it('places all of chapter 12 with its one question, or none of it (M8b)', () => {
+    const pop = plan.find((c) => c.chapter === 12);
+    const ids = pop?.lessons.map((l) => l.lesson.id) ?? [];
+    const right = answerAll(plan, () => true);
+    for (const id of ids) expect(right.placed).toContain(id);
+    // Wrong on chapter 12's question only.
+    const wrong = answerAll(plan, (id) => id !== ids[0]);
+    expect(wrong.stoppedAt).toBe(12);
+    for (const id of ids) expect(wrong.placed).not.toContain(id);
+  });
+
   it('goes through everything when every answer is right', () => {
     const result = answerAll(plan, () => true);
     expect(result).toEqual({
