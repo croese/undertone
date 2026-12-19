@@ -369,6 +369,18 @@ chord's own spellings.
 `readStack(notes)` compares neighbours by letter: all 4ths is quartal, even when one is augmented. `planeExactly`
 moves a shape by the melody's interval, `planeInKey` by its number of scale steps, and `readPlaning` tells which.
 
+### Pitch-class sets ([`setTheory.ts`](../../src/engine/setTheory.ts), M9c)
+
+Here notes *are* numbers, 0 to 11. Take B G D E♭. `orderings` lists the four ways to write them rising, each with its
+distances from the first note: [11, 2, 3, 7] has 3, 4, 8. `findNormalForm` sorts them by the last distance (the span),
+then the one before, and so on; [7, 11, 2, 3] also spans 8, but has 4, 7, 8. `findPrimeForm` does that for the set and
+its inversion, moves both to 0 (0 3 4 8 and 0 1 4 8) and keeps the smaller by the same comparison: (0148).
+
+`FORTE_TABLE` is the only data, because Forte's numbering can't be worked out. `SET_CLASSES` computes the rest, and the
+tests check it against all 4,095 possible sets. `operationsBetween` just tries all 24 operations. `readSet` reads typed sets, and adds a `note` when
+it had to choose a reading: "0 1 4 E" is 11, "C E G" the note E. `spellPcs` picks note
+names only so that a set is readable on a staff.
+
 ### Binary, ternary, sonata and rondo forms ([`form.ts`](../../src/engine/form.ts), M8d)
 Book ch. 24–25. A piece is sections (`FormSectionInfo`: phrases, `repeated` for a reprise), each phrase only what
 the forms need (`FormPhraseInfo`): its opening and ending ids (alike or not), its cadence and the key it cadences

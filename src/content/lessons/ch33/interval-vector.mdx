@@ -1,0 +1,53 @@
+## Interval classes
+
+Going up from C to G is 7 half steps, but from G up to C is 5. Without octaves, those are the same pair of notes, so set theory counts the
+**shorter** way round the clock. That number, from 1 to 6, is the **interval class**.
+
+| Interval class | Intervals |
+| --- | --- |
+| 1 | minor 2nd, major 7th |
+| 2 | major 2nd, minor 7th |
+| 3 | minor 3rd, major 6th |
+| 4 | major 3rd, minor 6th |
+| 5 | perfect 4th, perfect 5th |
+| 6 | tritone |
+
+## Counting them all
+
+The **interval vector** counts every pair of notes in a set, not just neighbours. It has six digits: how many of class 1, then class 2, and
+so on to class 6.
+
+Take [5, 7, 8, 0]. Start from the first note and pair it with each one after it. Then do the same from the second, and the third:
+
+- From 5: to 7 is **2**, to 8 is **3**, to 0 is **5**.
+- From 7: to 8 is **1**, to 0 is **5**.
+- From 8: to 0 is **4**.
+
+One each of 1, 2, 3 and 4, two of 5, no 6: the vector is **111120**.
+
+<PitchClassSets set="5 7 8 0" show="normal|vector" title="Try it: count the intervals" />
+
+To check, add up the digits. Three notes make 3 pairs, four make 6, five make 10 and six make 15.
+
+## What it tells you
+
+The vector is a rough picture of a set's sound. High first digits mean biting 2nds. A high fifth digit means open 4ths and 5ths. A zero
+means an interval you'll never hear in it.
+
+<Example notes="C4+C♯4+D4+E♭4 C4+F4+B♭4+E♭5" labels="321000|021030" caption="A cluster has no 4ths or 5ths. A stack of 4ths has no half steps." />
+
+Transposing or inverting a set doesn't change its vector, because every pair keeps its size.
+
+<DeeperDive title="notes in common">
+
+The vector also tells you what happens when you transpose. Move a set by *n* half steps, and the number of notes that stay the same is the
+digit for that interval class (for 6, twice the digit). The major scale's vector is 254361: move it by a 5th and 6 of its 7 notes stay. That's
+why keys a 5th apart are so close.
+
+</DeeperDive>
+
+### Common mistakes
+
+- **Counting only neighbours.** Every pair counts.
+- **Writing a 7.** There's no class above 6: take it from 12, so 7 becomes 5.
+- **Skipping the zeros.** The vector always has six digits.

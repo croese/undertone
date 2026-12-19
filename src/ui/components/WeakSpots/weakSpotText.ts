@@ -54,6 +54,10 @@ const TOPICS: Record<string, string> = {
   chordScale: 'Jazz scales',
   sonority: 'Planing and stacked chords',
   polychord: 'Polychords',
+  setForm: 'Normal and prime form',
+  setClass: 'Set classes',
+  zRelation: 'Z-related sets',
+  setOperation: 'Transposing and inverting sets',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

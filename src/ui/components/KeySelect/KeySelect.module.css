@@ -5,6 +5,9 @@
 }
 
 .field select {
+  /* As wide as its longest option unless told it may shrink. */
+  min-width: 0;
+  max-width: 100%;
   font: inherit;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);

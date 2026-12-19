@@ -304,6 +304,16 @@ today's weak-spot blocks.
 - [`sonority.ts`](../../src/exercises/generators/sonority.ts): `ask` is `technique`, `stack` or `polychord`. Random planing
   examples are drawn again until they show only their own technique (`fair`).
 
+**Set theory** (M9c). Answers are often a row of numbers: the `numbers` input, drawn by
+[`NumbersAnswer`](../../src/ui/components/Drill/NumbersAnswer.tsx). `format` says how the row is written (`[11, 2, 3]`,
+`(014)`, `101100`); give `length` only when the question already says how many there are.
+- [`pcSetForm.ts`](../../src/exercises/generators/pcSetForm.ts): `ask` is `integers`, `normal` or `prime`. It logs a
+  confusion only for a slip it recognizes (a wider order, the other inversion), not for every pair of rows.
+- [`setClass.ts`](../../src/exercises/generators/setClass.ts): `vector`, `class` or `z`. A Z question's options show prime
+  forms only, since a Forte number's Z would give it away.
+- [`setOperation.ts`](../../src/exercises/generators/setOperation.ts): `T`, `TI` or `find`. `find` uses only sets with no
+  symmetry, so one operation is right; in play mode it's left out.
+
 **Binary, ternary, sonata and rondo forms** (M8d).
 - [`forms.ts`](../../src/exercises/forms.ts) builds a piece from text (`buildForm(text, key)`): sections split by
   `|`, each `Theme[=Name]` then `::` (repeated) or `:`, then phrases `opening[@K]/ending[@K]` from

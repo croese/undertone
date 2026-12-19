@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz and 20th-century pages on 2026-12-18). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -515,6 +515,20 @@ export const READING = {
     ),
   ],
   stackedChords: [omt20th('8.09%3A_Collections', 'Collections')],
+  // Set theory (ch. 33, M9c).
+  pcIntegers: [
+    omt20th('8.02%3A_Pitch_and_Pitch_Class', 'Pitch and Pitch Class'),
+    omt20th('8.03%3A_Intervals_in_Integer_Notation', 'Intervals in Integer Notation'),
+    omt20th('8.07%3A_Analyzing_with_Set_Theory_(or_not)', 'Analyzing with Set Theory (or not!)'),
+  ],
+  pcNormalForm: [
+    omt20th(
+      '8.04%3A_Pitch-Class_Sets_Normal_Order_and_Transformations',
+      'Pitch-Class Sets, Normal Order, and Transformations',
+    ),
+  ],
+  pcSetClass: [omt20th('8.05%3A_Set_Class_and_Prime_Form', 'Set Class and Prime Form')],
+  pcVector: [omt20th('8.06%3A_Interval-Class_Vectors', 'Interval-Class Vectors')],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;
