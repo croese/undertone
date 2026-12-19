@@ -4,6 +4,66 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M9a review fixes (PR 24)
+
+Asked by the user's review; choices marked (agent) were left open by it:
+- **With "Jazz chords" on, triads, sevenths and sus chords keep their ordinary name and numeral** in every
+  inversion: Cm/E♭ and C°/E♭ were read as 6th chords without their 5th, and B°7/F as E♯°7. Tested for every triad
+  and seventh quality, every inversion, all 12 roots, in four keys.
+- **First exception, the same everywhere: the first inversion of a complete m7 or ø7 is a 6th chord** (agent).
+  C–E–G–A is C6, E♭–G–B♭–C is E♭6, E♭–G♭–B♭–C is E♭m6, each with the inversion (Am7/C, Cm7/E♭, Cø7/E♭) and its
+  numeral first under "Could also be read as". It follows from C–E–G–A = C6, and from the lesson: the lowest note is
+  the root. *Alt:* the inversion everywhere but C6 (the same shape would get two names depending on its root).
+- **Second exception: a 7(♭5) is named from its root in the bass** (second review). C7(♭5) and G♭7(♭5) have the
+  same notes, and the ordinary namer keeps only the one that fits the key better, so A♭7(♭5) in C major came out as
+  D7(♭5)/A♭ with no alternative. Now the bass decides and the other is listed. The root takes the name the ordinary
+  reading gives its bass, or the plain name of a white key (E, not F♭). On its 3rd or 7th, and with the switch off,
+  nothing changes.
+- **A °7 named as an inversion also lists the °7 on its bass** (second review): D♯°7/C in C major offers C°7. B°7/F in
+  C minor stays the main name, since the key settles which °7 it is.
+- **A chord standing on its root comes before any inversion** of another. The namer also knows full 11th and 13th
+  chords (11, 13, Δ13, 13(♭9), 13(♯9)), 7(♯11), Δ7(♯11), 9(♯5), 7(♭13), 7(♭9,♭13) and 7(♯11,13); Δ11 and mΔ11 too
+  (agent), since DΔ11 and DmΔ11 are in the lesson on writing chords. Each is tested on all 12 roots.
+- **"-" right after the root is minor**, before 9, 11 and 13 too (C-9 = Cm9); after a number or in brackets it's a
+  flat (C7-9, C(-9)). C-5 stays a triad with a ♭5 (agent). Capitals read as well: CmMaj7, CMA7, CMI7.
+- **C+7 is spelled with G♯**, as the book's §31.1 prints it and the lesson says: the symbol names an augmented
+  triad. C7(♯5), an altered dominant, keeps A♭.
+- **No spread voicing has a 3rd right above a root below C3** (G2–B2–F3 is muddy): the chord takes its 7th lower
+  or goes up an octave, so these roots run from C3 to B3. *Alt (agent):* a cost, which would still let one through.
+- **A lesson widget's select shrinks to fit**: its longest option made the voicing lesson 25px too wide for a
+  phone with Linux's fonts. The phone test now also runs with wider letter spacing, so it fails on any system.
+
+## 2026-12-18 · M9 decisions, and M9a (jazz chords, symbols and voicings: ch. 31.1–31.7)
+
+Asked and decided by the user (§10b):
+- **M9 ships in four parts, one version.** M9a: ch. 31.1–31.7 (chord symbols, voicings). M9b: 31.8–31.11 and
+  ch. 32. M9c: ch. 33 (set theory). M9d: ch. 34–35. Version 0.10.0 and its tag come after M9d; until then entries
+  go under CHANGELOG "[Unreleased]".
+- **Jazz chords are a module of their own** (`engine/jazz.ts`): a list of members counted from the major scale of
+  the root, next to `chord.ts` and its fixed qualities. *Alt:* add ninths, thirteenths and alterations to
+  `chord.ts` as more qualities, which would reach Roman numerals, figured bass and every existing drill.
+- **The Live Namer names jazz chords only when asked**: a "Jazz chords" switch, off by default and remembered
+  (`settingsStore.jazzNamer`). *Alt:* always on (classical learners would see C6 for Am7/C); lesson only.
+- **Two drills, chords then voicings**: `jazz.chords` and `jazz.voicings`. *Alt:* one drill with more tiers.
+
+Made while building (agent):
+- **Symbols are written as in the book**: Δ for a major 7th, alterations in brackets, C9(13) for a 13th chord
+  without its 11th (C13 strictly has every note). The parser also reads maj, M, ma, –, -, ø, °, +, #, b and 69, and
+  shows its reading in the book's style. "alt" is refused with a reason: it names a choice of chords, not one.
+- **Two spellings, both right.** `tones` follow the rule (♯9 of C is D♯); `shown` is the readable one the book
+  prints (E♭, and a natural rather than C♭ or a double accidental). Write questions take either.
+- **The namer's jazz reading yields to the ordinary one** for triads, sevenths and sus chords (corrected in the
+  PR 24 review fixes above, with two exceptions: the first inversion of m7 and ø7, and 7(♭5)). With the root in the bass,
+  alternatives are only chords with the same notes, or, up to four notes, a voicing without its root.
+- **Voicings are chosen as a path** (`voiceJazz`): each chord has a few candidates and the one whose upper notes
+  move least over the whole progression wins, so the 3rd and 7th take turns as the book describes.
+- **Notes on the grand staff still split at middle C**, so a right-hand note can be on the bass staff; the widget
+  says so. *Alt:* split by hand, which needs ledger lines for low right-hand notes.
+- **One placement question for all of ch. 31** (`ONE_PER_CHAPTER`), as for ch. 12, 14, 15, 24 and 25: 161 in all,
+  within the budget of 165.
+- **The jazz ear questions ask for the type, not the root**, and the voicing drill has no targeted sessions yet:
+  its answers (spread or close) are too few to narrow.
+
 ## 2026-12-18 · M8d review fixes (PR 23)
 
 Asked by the user's review:

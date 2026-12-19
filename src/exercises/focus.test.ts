@@ -68,6 +68,7 @@ describe('targeted drills: focus on a confusion', () => {
         'contrast',
         'smallForm',
         'largeForm',
+        'jazzChord',
       ].sort(),
     );
   });

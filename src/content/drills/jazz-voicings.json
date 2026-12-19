@@ -1,0 +1,33 @@
+{
+  "id": "jazz.voicings",
+  "title": "Guide tones and jazz voicings",
+  "description": "Take the 3rds and 7ths through ii–V–I by step, on the staff or at the keyboard. Tell spread voicings from close ones.",
+  "chapter": 31,
+  "section": "31.7",
+  "order": 1,
+  "generator": "jazzVoicing",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "ii–V–I, and simple ninth chords",
+      "params": {}
+    },
+    {
+      "label": "Minor ii–V–i; sus and sixth chords",
+      "params": {
+        "progressions": ["ii-V-I", "ii-V-i"],
+        "types": ["9(13)", "m9", "Δ9", "13sus", "6/9", "m6/9"],
+        "maxKeyAccidentals": 3
+      }
+    },
+    {
+      "label": "Longer circles of fifths; altered dominants",
+      "params": {
+        "progressions": ["iii-vi-ii-V-I", "dominants", "ii-V-i"],
+        "types": ["9(13)", "7(♯9,♯5)", "7(♭9,♯5)", "13sus", "6/9", "m9(♭5)"],
+        "maxKeyAccidentals": 4
+      }
+    }
+  ]
+}

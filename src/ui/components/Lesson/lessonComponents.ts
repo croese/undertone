@@ -18,6 +18,9 @@ import { FugueAnswer } from './FugueAnswer';
 import { HarmonicFlowchart } from './HarmonicFlowchart';
 import { IntervalExplorer } from './IntervalExplorer';
 import { InventionExposition } from './InventionExposition';
+import { JazzChordExplorer } from './JazzChordExplorer';
+import { JazzChords } from './JazzChords';
+import { JazzVoicings } from './JazzVoicings';
 import { Keys } from './Keys';
 import { MelodyExample } from './MelodyExample';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
@@ -52,6 +55,9 @@ export const LESSON_COMPONENTS: MDXComponents = {
   HarmonicFlowchart,
   IntervalExplorer,
   InventionExposition,
+  JazzChordExplorer,
+  JazzChords,
+  JazzVoicings,
   Keys,
   KeySignatureExplorer,
   MelodyExample,

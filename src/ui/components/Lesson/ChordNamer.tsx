@@ -2,7 +2,7 @@
  * Lesson widget, ch. 6.4 (PLAN §8 ch. 6: live chord namer). Play any notes, spread out or doubled, on the
  * piano at the bottom of the page, a MIDI keyboard or the computer keys: they appear on the grand staff
  * and the namer reads them as a chord (root, quality, inversion, symbol), as in the Sandbox. The last
- * chord stays after you let go.
+ * chord stays after you let go. `jazz` (ch. 31, M9a) also names extended and altered chords.
  */
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -16,7 +16,7 @@ import { NamerReadout } from '../LiveNamer/NamerReadout';
 import { Staff } from '../Staff/Staff';
 import styles from './Lesson.module.css';
 
-export function ChordNamer() {
+export function ChordNamer({ jazz = false }: { jazz?: boolean }) {
   const { held, lastChord } = useInputStore(
     useShallow((s) => ({ held: s.held, lastChord: s.lastChord })),
   );
@@ -25,8 +25,9 @@ export function ChordNamer() {
     () => [...(held.length > 0 ? held : (lastChord ?? []))].sort((a, b) => a - b),
     [held, lastChord],
   );
-  const result = useMemo(() => nameNotes(midis, key), [midis, key]);
-  const pitches = spellNotes(midis, key);
+  const result = useMemo(() => nameNotes(midis, key, { jazz }), [midis, key, jazz]);
+  // A named jazz chord's own spelling (its ♯9, its ♭5); otherwise the key's.
+  const pitches = result.kind === 'jazz' ? result.pitches : spellNotes(midis, key);
 
   return (
     <section className={styles.widget} aria-label="Chord namer">

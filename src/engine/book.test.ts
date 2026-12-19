@@ -37,6 +37,7 @@ import {
   singleValue,
 } from './rhythm';
 import { realizeFigures } from './figuredBass';
+import { acceptsSpelling, memberName, parseJazzSymbol } from './jazz';
 import { chromaticMediants, closelyRelatedKeys, pivotChords } from './modulation';
 import { circleOfFifths, harmonicFunction, parseProgression } from './progression';
 import { parseRoman, romanNumeral, secondaryReadings } from './roman';
@@ -211,6 +212,17 @@ const checks: Record<string, (c: Case) => void> = {
     const sum = eventsTicks(parseRhythm(str(c, 'values')));
     expect(answer && durationTicks(answer.duration)).toBe(sum);
     expect(singleValue(sum)).toEqual(answer?.duration);
+  },
+  /** A jazz symbol and its notes as the book prints them (ch. 31); a perfect 5th may be left out. */
+  jazz(c) {
+    const chord = parseJazzSymbol(str(c, 'symbol'));
+    expect(chord.symbol).toBe(str(c, 'symbol'));
+    const used = strs(c, 'notes').map((n) =>
+      chord.members.findIndex((_m, i) => acceptsSpelling(chord, i, parsePitchName(n))),
+    );
+    expect(used).not.toContain(-1);
+    const left = chord.members.filter((_m, i) => !used.includes(i)).map(memberName);
+    expect(left.every((m) => m === '5')).toBe(true);
   },
 };
 

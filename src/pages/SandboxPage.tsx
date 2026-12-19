@@ -37,6 +37,7 @@ import { VoiceLeadingChecker } from '../ui/components/VoiceLeadingChecker/VoiceL
 import { CounterpointChecker } from '../ui/components/Counterpoint/CounterpointChecker';
 import { useInputStore } from '../state/inputStore';
 import { selectCurrentKey, useKeyStore } from '../state/keyStore';
+import { useSettingsStore } from '../state/settingsStore';
 import styles from './Page.module.css';
 
 /** One chord at a time: a narrow staff keeps it next to its name. */
@@ -70,6 +71,7 @@ function WrittenName({ pitches, keyContext }: { pitches: Pitch[]; keyContext: Ke
 function exportTitle(result: NamerResult): string {
   switch (result.kind) {
     case 'chord':
+    case 'jazz':
       return result.best.chord.symbol;
     case 'interval':
       return `${result.pitches.map(formatPitch).join('–')} (${result.name})`;
@@ -195,11 +197,17 @@ function LiveNamer({ keyContext }: { keyContext: KeyContext }) {
     () => [...new Set([...sounding, ...latched])].sort((a, b) => a - b),
     [sounding, latched],
   );
-  const result = useMemo(() => nameNotes(notes, keyContext), [notes, keyContext]);
+  const { jazz, setSettings } = useSettingsStore(
+    useShallow((s) => ({ jazz: s.jazzNamer, setSettings: s.set })),
+  );
+  const result = useMemo(() => nameNotes(notes, keyContext, { jazz }), [notes, keyContext, jazz]);
   // The last notes held stay exportable after you let go (you need a hand free to click).
   const [lastHeld, setLastHeld] = useState<number[]>([]);
   if (notes.length > 0 && notes !== lastHeld) setLastHeld(notes);
-  const lastResult = useMemo(() => nameNotes(lastHeld, keyContext), [lastHeld, keyContext]);
+  const lastResult = useMemo(
+    () => nameNotes(lastHeld, keyContext, { jazz }),
+    [lastHeld, keyContext, jazz],
+  );
   const columns = useMemo(
     () => [{ notes: result.kind === 'empty' ? [] : result.pitches.map((pitch) => ({ pitch })) }],
     [result],
@@ -213,6 +221,16 @@ function LiveNamer({ keyContext }: { keyContext: KeyContext }) {
       </p>
       <section className={styles.card} aria-labelledby="namer-heading">
         <h2 id="namer-heading">Now playing</h2>
+        <label>
+          <input
+            type="checkbox"
+            checked={jazz}
+            onChange={(e) => {
+              setSettings({ jazzNamer: e.target.checked });
+            }}
+          />{' '}
+          Jazz chords: 9ths, 11ths, 13ths, altered dominants and voicings without a root
+        </label>
         <div className={namerStyles.layout}>
           <Staff
             clef="grand"

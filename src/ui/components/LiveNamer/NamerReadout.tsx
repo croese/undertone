@@ -2,6 +2,7 @@
  * The text half of the Live Namer: what the held notes are called. Pure display of `nameNotes`'s result.
  */
 import { formatPitch, formatPitchName } from '../../../engine/pitch';
+import { describeMembers, type JazzReading } from '../../../engine/jazz';
 import type { ChordReading, NamerResult } from '../../../engine/namer';
 import { RomanNumeral } from '../RomanNumeral/RomanNumeral';
 import styles from './LiveNamer.module.css';
@@ -26,6 +27,18 @@ function Reading({ reading, keyName }: { reading: ChordReading; keyName: string 
       )}
     </>
   );
+}
+
+/** What a jazz reading leaves out, and an ordinary shorthand for it: ", root and 5th left out". */
+function jazzNotes({ chord, missing, rootInBass }: JazzReading): string {
+  const notes = [
+    ...(missing.length > 0 ? [`${missing.join(' and ')} left out`] : []),
+    ...(!rootInBass && !missing.includes('root') ? ['root not in the bass'] : []),
+    ...(chord.suffix.endsWith('9(13)')
+      ? [`often just written ${chord.symbol.replace('9(13)', '13')}`]
+      : []),
+  ];
+  return notes.length > 0 ? ` (${notes.join('; ')})` : '';
 }
 
 export function NamerReadout({ result, keyName }: { result: NamerResult; keyName: string }) {
@@ -58,6 +71,42 @@ export function NamerReadout({ result, keyName }: { result: NamerResult; keyName
             {result.simple ? ` (a compound ${result.simple})` : ''}:{' '}
             {result.pitches.map(formatPitch).join('–')}
           </p>
+        </div>
+      );
+    case 'jazz':
+      return (
+        <div className={styles.readout}>
+          <p className={styles.headline}>
+            <span className={styles.symbol} data-testid="chord-symbol">
+              {result.best.chord.symbol}
+            </span>
+          </p>
+          <p className={styles.detail}>
+            {describeMembers(result.best.chord)}
+            {jazzNotes(result.best)}.
+          </p>
+          {result.ordinary || result.alternatives.length > 0 ? (
+            <div className={styles.alternatives}>
+              <h3>Could also be read as</h3>
+              <ul>
+                {result.ordinary ? (
+                  <li>
+                    <Reading reading={result.ordinary} keyName={keyName} />
+                    <span className={styles.altDetail}>
+                      {' '}
+                      ({result.ordinary.qualityName}, {result.ordinary.inversionName})
+                    </span>
+                  </li>
+                ) : null}
+                {result.alternatives.map((a) => (
+                  <li key={a.chord.symbol}>
+                    <span className={styles.symbol}>{a.chord.symbol}</span>
+                    <span className={styles.altDetail}>{jazzNotes(a)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       );
     case 'notes':

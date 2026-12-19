@@ -47,6 +47,8 @@ const TOPICS: Record<string, string> = {
   binaryPrinciple: 'The binary principle',
   largeForm: 'Sonata and rondo forms',
   largeFormKey: 'Keys of themes and episodes',
+  jazzChord: 'Jazz chords',
+  jazzVoicing: 'Jazz voicings',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */
