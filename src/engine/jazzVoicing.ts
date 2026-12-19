@@ -2,6 +2,7 @@
  * Voicing jazz chords (book §31.7, M9a). The **guide tones**, a chord's 3rd and 7th, say what it is; around
  * a circle of fifths (ii–V–I) they move by step or stay. Two kinds of five-note voicing add to them:
  * - **spread**: root, 3rd and 7th lowest (the 3rd below the 7th or above it), the others a 4th or 5th apart on top;
+ *   never a 3rd straight above a root below C3, which sounds muddy (G2–B2–F3): the 7th lower, or an octave up;
  * - **close**: the root in the left hand, the other four packed together in the right, the 3rd or 7th lowest.
  * A sus chord's 4th stands in for the 3rd, and a 6th chord's 6th for the 7th.
  *
@@ -66,6 +67,8 @@ const above = (floor: number, p: PitchName) => floor + mod(pitchClass(p) - floor
 
 const BASS_LOW = 36; // C2
 const BASS_HIGH = 55; // G3
+/** Below this root (C3) a 3rd right above it is muddy. A spread voicing with the 3rd lower sits from C3 to B3. */
+const CLEAR_THIRD = 48;
 /** Where the lowest of the upper notes may go: room for a line to sink by step without jumping (see `CENTRE`). */
 const HAND_LOW = 48; // C3
 const HAND_HIGH = 69; // A4
@@ -87,13 +90,16 @@ export function jazzVoicings(chord: JazzChord, style: VoicingStyle): JazzVoicing
       omitted: chord.members.filter((_, i) => !used.has(i)).map(memberName),
     });
   };
-  for (let bass = above(BASS_LOW, chord.root); bass <= BASS_HIGH; bass += 12) {
+  const highest = style === 'spread' ? CLEAR_THIRD + 11 : BASS_HIGH;
+  for (let bass = above(BASS_LOW, chord.root); bass <= highest; bass += 12) {
     for (const low of ['3rd', '7th'] as const) {
       const [first, second] =
         low === '3rd' ? [guides.third, guides.seventh] : [guides.seventh, guides.third];
       if (style === 'spread') {
         const a = above(bass + 1, tone(first));
         const b = above(a + 1, tone(second));
+        const third = a - bass <= 4;
+        if (third ? bass < CLEAR_THIRD : bass > BASS_HIGH) continue;
         add(low, [
           { midi: bass, i: 0 },
           { midi: a, i: first },

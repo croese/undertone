@@ -2,7 +2,8 @@ import { chordQualityName, inversionName, parseChordSymbol } from './chord';
 import { formatKey, key } from './key';
 import { KeyTracker } from './keyTracker';
 import { nameNotes } from './namer';
-import { formatPitch } from './pitch';
+import { JAZZ_SUFFIXES, makeJazzChord, NAMER_SUFFIXES, stackJazzChord } from './jazz';
+import { formatPitch, mod, pitchToMidi } from './pitch';
 
 const C = key('C', 'major');
 
@@ -47,7 +48,79 @@ describe('nameNotes with jazz chords (M9a)', () => {
     };
     // C E B♭ D A: C9(13) without its 5th; B♭Δ9(♯11) would need a note left out too.
     expect(alternatives([48, 52, 58, 62, 69])).not.toContain('B♭Δ9(♯11)');
-    expect(alternatives([60, 64, 67, 69])).toContain('Am7');
+    // The ordinary reading stands for Am7, so it isn't listed twice.
+    expect(alternatives([60, 64, 67, 69])).not.toContain('Am7');
+  });
+
+  // Every triad and seventh chord: semitones above the root.
+  const ORDINARY: [string, number[]][] = [
+    ['major', [0, 4, 7]],
+    ['minor', [0, 3, 7]],
+    ['diminished', [0, 3, 6]],
+    ['augmented', [0, 4, 8]],
+    ['dominant 7th', [0, 4, 7, 10]],
+    ['major 7th', [0, 4, 7, 11]],
+    ['minor 7th', [0, 3, 7, 10]],
+    ['half-diminished 7th', [0, 3, 6, 10]],
+    ['diminished 7th', [0, 3, 6, 9]],
+    ['minor–major 7th', [0, 3, 7, 11]],
+    ['augmented 7th', [0, 4, 8, 10]],
+    ['augmented major 7th', [0, 4, 8, 11]],
+  ];
+  const keys = [C, key('C', 'minor'), key('E♭', 'major'), key('f♯', 'minor')];
+
+  it.each(ORDINARY)('names a %s chord the same in every inversion, on all 12 roots', (name, up) => {
+    const sixth = name === 'minor 7th' ? '6' : name === 'half-diminished 7th' ? 'm6' : null;
+    for (const k of keys)
+      for (let root = 48; root < 60; root++)
+        for (let inversion = 0; inversion < up.length; inversion++) {
+          const midis = up.map((n, i) => root + n + (i < inversion ? 12 : 0));
+          const plain = nameNotes(midis, k);
+          const r = nameNotes(midis, k, { jazz: true });
+          if (plain.kind !== 'chord') throw new Error('expected an ordinary chord');
+          if (sixth === null || inversion !== 1) {
+            expect(r).toEqual(plain);
+            continue;
+          }
+          // The one exception: C–E–G–A is C6, with Am7/C as the other reading.
+          if (r.kind !== 'jazz') throw new Error('expected a 6th chord');
+          expect(r.best.chord.suffix).toBe(sixth);
+          expect(r.best.rootInBass).toBe(true);
+          expect(r.ordinary).toEqual(plain.best);
+          expect(
+            r.alternatives.map((a) => mod(pitchToMidi({ ...a.chord.root, octave: 4 }), 12)),
+          ).not.toContain(root % 12);
+        }
+  });
+
+  it('keeps the names the review asked for', () => {
+    const inCMinor = (midis: number[]) => {
+      const r = nameNotes(midis, key('C', 'minor'), { jazz: true });
+      return r.kind === 'chord' || r.kind === 'jazz' ? r.best.chord.symbol : r.kind;
+    };
+    expect(inCMinor([51, 55, 60])).toBe('Cm/E♭');
+    expect(inCMinor([51, 54, 60])).toBe('C°/E♭');
+    expect(inCMinor([53, 56, 59, 62])).toBe('B°7/F');
+    expect(inCMinor([51, 55, 58, 60])).toBe('E♭6');
+    expect(inCMinor([51, 54, 58, 60])).toBe('E♭m6');
+  });
+
+  it('names a chord on its root, for every type beyond sevenths, on all 12 roots', () => {
+    // Chords with an ordinary name keep it; C6 and Cm6 are tested above with the inversions.
+    const plain = new Set(['7', 'Δ7', 'm7', 'm7(♭5)', 'mΔ7', 'dim', '°7', 'sus', '7sus', '7(♭5)']);
+    for (const s of ['7(♯5)', 'Δ7(♯5)']) plain.add(s);
+    for (const s of NAMER_SUFFIXES) {
+      if (plain.has(s)) continue;
+      const chord = makeJazzChord({ letter: 'C', accidental: 0 }, s);
+      for (let pc = 0; pc < 12; pc++) {
+        const midis = stackJazzChord(chord, 3).map((p) => pitchToMidi(p) + pc);
+        const r = jazz(midis);
+        if (r.kind !== 'jazz') throw new Error(`${s} on ${String(pc)}: ${r.kind}`);
+        expect(r.best.chord.suffix, `${s} on ${String(pc)}`).toBe(chord.suffix);
+        expect(r.best.rootInBass).toBe(true);
+      }
+    }
+    expect(NAMER_SUFFIXES.length).toBeGreaterThan(JAZZ_SUFFIXES.length);
   });
 
   it('leaves clusters, intervals and single notes alone', () => {

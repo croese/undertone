@@ -14,7 +14,7 @@ import {
 import { identifyJazz, type JazzReading } from './jazz';
 import { degreeNameOf, type KeyContext } from './key';
 import { type DegreeName } from './scale';
-import { type Pitch, pitchToMidi } from './pitch';
+import { type Pitch, pitchClass, pitchToMidi } from './pitch';
 import { romanNumeral, type RomanAnalysis } from './roman';
 import { spellNotes } from './spelling';
 
@@ -39,7 +39,14 @@ export type NamerResult =
     }
   | { kind: 'chord'; pitches: Pitch[]; best: ChordReading; alternatives: ChordReading[] }
   /** A jazz chord (M9a), only when asked for: extensions, alterations, rootless voicings. */
-  | { kind: 'jazz'; pitches: Pitch[]; best: JazzReading; alternatives: JazzReading[] }
+  | {
+      kind: 'jazz';
+      pitches: Pitch[];
+      best: JazzReading;
+      alternatives: JazzReading[];
+      /** A 6th chord's ordinary name, the first inversion of a seventh chord (C6 = Am7/C); null otherwise. */
+      ordinary: ChordReading | null;
+    }
   /** Three or more notes that don't form a known chord. */
   | { kind: 'notes'; pitches: Pitch[] };
 
@@ -59,9 +66,10 @@ function reading(chord: ChordId, key: KeyContext): ChordReading {
 const ROOTLESS_MAX = 4;
 
 /**
- * The jazz reading of held notes, when it says more than the ordinary one: nothing ordinary fits, or the
- * lowest note is a jazz chord's root (C–E–G–A is C6 in a jazz chart, though Am7/C otherwise). A triad or
- * seventh chord in an inversion keeps its ordinary name and Roman numeral.
+ * The jazz reading of held notes, when there's no ordinary one: a triad, seventh or sus chord keeps its name and
+ * Roman numeral in every inversion. The one exception, in every key and on every root: the first inversion of a
+ * complete m7 or ø7 chord is a 6th chord standing on its root, as in a jazz chart (C–E–G–A is C6, E♭–G♭–B♭–C is
+ * E♭m6), with the inversion (Am7/C, Cø7/E♭) as its first alternative.
  *
  * With the root in the bass the name is hardly in doubt, so the only alternatives worth showing are chords
  * with exactly the same notes (C6 = Am7) and, for up to four notes, the rootless left-hand voicing they may
@@ -72,23 +80,30 @@ function jazzNotes(
   key: KeyContext,
   ordinary?: ChordId,
 ): NamerResult | null {
+  if (ordinary && !isSixthOnItsRoot(ordinary)) return null;
   const [best, ...others] = identifyJazz(midis, key);
   if (!best) return null;
-  if (ordinary && (!best.rootInBass || ordinary.inversion === 0)) return null;
   return {
     kind: 'jazz',
     pitches: best.pitches,
     best,
     alternatives: others
+      // The ordinary reading says the same as a jazz chord on its root, and more.
+      .filter((o) => !ordinary || pitchClass(o.chord.root) !== pitchClass(ordinary.root))
       .filter(
         (o) =>
           !best.rootInBass ||
           o.missing.length === 0 ||
           (o.missing.includes('root') && best.pitches.length <= ROOTLESS_MAX),
       )
-      .slice(0, MAX_ALTERNATIVES),
+      .slice(0, MAX_ALTERNATIVES - (ordinary ? 1 : 0)),
+    ordinary: ordinary ? reading(ordinary, key) : null,
   };
 }
+
+/** A complete m7 or ø7 in first inversion: the same notes as a 6th or m6 chord on its bass. */
+const isSixthOnItsRoot = (c: ChordId) =>
+  (c.quality === 'min7' || c.quality === 'hdim7') && c.inversion === 1 && c.missing.length === 0;
 
 /** Name held notes. `jazz`: also as the chords of book ch. 31 (the Live Namer's "Jazz chords" switch). */
 export function nameNotes(

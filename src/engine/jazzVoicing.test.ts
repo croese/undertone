@@ -88,12 +88,37 @@ describe('voicings', () => {
             const midis = v.notes.map(pitchToMidi);
             expect([...midis].sort((a, b) => a - b)).toEqual(midis);
             expect(new Set(midis.map((m) => m % 12)).size).toBe(midis.length);
-            expect(Math.max(...midis)).toBeLessThanOrEqual(86);
+            // E6: a spread m7(11) on B3, which sits an octave up to keep its 3rd out of the mud.
+            expect(Math.max(...midis)).toBeLessThanOrEqual(88);
             if (style === 'close') expect((midis.at(-1) ?? 0) - (midis[1] ?? 0)).toBeLessThan(12);
           }
         }
       }
     }
+  });
+
+  it('never puts a 3rd straight above a low root in a spread voicing', () => {
+    for (const s of JAZZ_FAMILIES.flatMap((f) => [...f.suffixes]))
+      for (let pc = 0; pc < 12; pc++) {
+        const root = midiToPitchCandidates(60 + pc).find((p) => Math.abs(p.accidental) <= 1);
+        if (!root) throw new Error('no root');
+        for (const v of jazzVoicings(makeJazzChord(root, s), 'spread')) {
+          const [a = 0, b = 0] = v.notes.map(pitchToMidi);
+          expect(b - a <= 4 && a < 48, v.notes.map(formatPitch).join(' ')).toBe(false);
+        }
+      }
+    // G with its 3rd lower goes up an octave; with the 7th lower it may stay low.
+    expect(texts('G9(13)', 'spread')).not.toContain('G2 B2 F3 A3 E4');
+    expect(voice('G9(13)', 'spread', '3rd')?.[0]?.notes.slice(0, 3).map(formatPitch)).toEqual([
+      'G3',
+      'B3',
+      'F4',
+    ]);
+    expect(voice('G9(13)', 'spread', '7th')?.[0]?.notes.slice(0, 3).map(formatPitch)).toEqual([
+      'G2',
+      'F3',
+      'B3',
+    ]);
   });
 
   it('never moves a guide tone by more than a step around the circle of fifths, in any key', () => {

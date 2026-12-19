@@ -100,8 +100,16 @@ function respelled(root: PitchName, m: JazzMember): PitchName | null {
   return other ? toneOf(root, other) : null;
 }
 
-/** How the book prints a member (§31.3–31.5). */
-function shownTone(root: PitchName, m: JazzMember, all: readonly JazzMember[]): PitchName {
+/**
+ * How the book prints a member (§31.3–31.5). `augmented`: the symbol names an augmented triad (C+7), whose 5th
+ * keeps its own letter, G♯, as the book's does; C7(♯5), a dominant with its 5th altered, is written with A♭.
+ */
+function shownTone(
+  root: PitchName,
+  m: JazzMember,
+  all: readonly JazzMember[],
+  augmented: boolean,
+): PitchName {
   const dominant =
     all.some((x) => x.number === 3 && x.alter === 0) &&
     all.some((x) => x.number === 7 && x.alter === -1);
@@ -109,6 +117,7 @@ function shownTone(root: PitchName, m: JazzMember, all: readonly JazzMember[]): 
   const agree =
     dominant &&
     m.alter === 1 &&
+    !(augmented && m.number === 5) &&
     (m.number === 9 || m.number === 5 || (m.number === 11 && sharpNine));
   const rule = toneOf(root, m);
   const other = agree ? respelled(root, m) : null;
@@ -153,7 +162,7 @@ export function makeJazzChord(root: PitchName, suffixText: string): JazzChord {
     symbol: formatPitchName(root) + suffix,
     members,
     tones: members.map((m) => toneOf(root, m)),
-    shown: members.map((m) => shownTone(root, m, members)),
+    shown: members.map((m) => shownTone(root, m, members, suffix.startsWith('+'))),
   };
 }
 
@@ -168,15 +177,16 @@ function readSuffix(text: string): { members: JazzMember[]; suffix: string } {
     return m;
   };
 
-  // The triad. "min"/"maj" before "m"/"M"; "+9" and "-9" are alterations, so a sign must not be followed by 9–13.
+  // The triad. "min"/"maj" before "m"/"M". Right after the root "-" is minor (C-9 = Cm9), except C-5, a triad with
+  // a ♭5; after a number or in brackets it's a flat (C7-9, C(-9)). "+9" is an alteration.
   let triad: '' | 'm' | 'dim' | '+' | 'ø' = '';
   if (take(/^ø/)) triad = 'ø';
   else if (take(/^(?:dim|°|o(?=7|$|\())/)) triad = 'dim';
   else if (take(/^(?:aug|\+(?!9|11|13|5))/)) triad = '+';
-  else if (take(/^(?:min|mi|m(?!a)|-(?!9|11|13|5))/)) triad = 'm';
+  else if (take(/^(?:[Mm][Ii][Nn]|MIN|[Mm][Ii]|m(?!a)|-(?!5))/)) triad = 'm';
 
   // "Δ7", "maj9", "(maj7)", or a bare Δ for Δ7.
-  const major = take(/^\(?(?:maj|ma|M|Δ)(7|9|11|13)?\)?/);
+  const major = take(/^\(?(?:[Mm][Aa][Jj]|[Mm][Aa]|M|Δ)(7|9|11|13)?\)?/);
   const number = major
     ? (major[1] ?? (major[0].includes('Δ') ? '7' : ''))
     : (take(/^(?:6\/9|69|6|7|9|11|13)/)?.[0] ?? (triad === 'ø' ? '7' : ''));
@@ -197,7 +207,7 @@ function readSuffix(text: string): { members: JazzMember[]; suffix: string } {
       added = true;
       continue;
     }
-    const late = take(/^(?:Δ|maj|M)7/);
+    const late = take(/^(?:Δ|[Mm][Aa][Jj]|[Mm][Aa]|M)7/);
     if (late) {
       extras.push({ number: 7, alter: 0 });
       continue;
@@ -376,9 +386,25 @@ export interface JazzReading {
   rootInBass: boolean;
 }
 
-/** Chords the namer knows beyond the book's list: what's left when a voicing leaves its 9th out. */
-const NAMER_SUFFIXES = [
+/**
+ * Chords the namer knows beyond the book's list: every note of an 11th or 13th chord, other alterations, and
+ * what's left when a voicing leaves its 9th out.
+ */
+export const NAMER_SUFFIXES: readonly string[] = [
   ...JAZZ_SUFFIXES,
+  '11',
+  '13',
+  'Δ11',
+  'Δ13',
+  'mΔ11',
+  '7(♯11)',
+  'Δ7(♯11)',
+  '9(♯5)',
+  '7(♭13)',
+  '7(♭9,♭13)',
+  '13(♭9)',
+  '13(♯9)',
+  '7(♯11,13)',
   '7(13)',
   'm9(13)',
   'Δ9(13)',
@@ -432,7 +458,8 @@ export function identifyJazz(midis: readonly number[], key: KeyContext = C_MAJOR
       });
       const rootInBass = mod(bass, 12) === rootPc;
       const cost =
-        (rootless ? 6 : rootInBass ? 0 : 4) +
+        // A chord standing on its root comes before any inversion, however many notes it alters or leaves out.
+        (rootless ? 12 : rootInBass ? 0 : 10) +
         (missing.some((m) => m.number === 5) ? 1 : 0) +
         t.members.filter((m) => m.alter !== 0 && m.number !== 3 && m.number !== 7).length * 0.75 +
         (familyOf(t.suffix) === undefined ? 0.25 : 0) +

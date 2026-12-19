@@ -11,6 +11,7 @@ import {
 import {
   identifyJazz,
   JAZZ_SUFFIXES,
+  NAMER_SUFFIXES,
   makeJazzChord,
   memberName,
   parseJazzSymbol,
@@ -32,6 +33,9 @@ describe('spelling', () => {
     expect(shown('D♭7(♯9)')).toBe('D♭ F A♭ C♭ E');
     expect(shown('A♭7(♯9,♯5)')).toBe('A♭ C E G♭ B');
     expect(shown('CΔ7(♯5)')).toBe('C E G♯ B');
+    // An augmented triad's 5th, as in the book's C+7; an altered dominant's is A♭.
+    expect(shown('C+7')).toBe('C E G♯ B♭');
+    expect(shown('C7(♯5)')).toBe('C E A♭ B♭');
     expect(shown('C9(♯11)')).toBe('C E G B♭ D F♯');
   });
 });
@@ -64,6 +68,31 @@ describe('symbols', () => {
       ['Bb13', 'B♭13'],
       ['F#m11', 'F♯m11'],
       ['C7 (13)', 'C7(13)'],
+      // "-" right after the root is minor; after a number or in brackets it's a flat.
+      ['C-', 'Cm'],
+      ['C-6', 'Cm6'],
+      ['C-9', 'Cm9'],
+      ['C–9', 'Cm9'],
+      ['C-11', 'Cm11'],
+      ['C-13', 'Cm13'],
+      ['B♭-9', 'B♭m9'],
+      ['C-Δ9', 'CmΔ9'],
+      ['C-7-5', 'Cm7(♭5)'],
+      ['C7-9', 'C7(♭9)'],
+      ['C7(-9)', 'C7(♭9)'],
+      ['C(-9)', 'C(add♭9)'],
+      ['C-5', 'C(♭5)'],
+      ['CmMaj7', 'CmΔ7'],
+      ['Cm(Maj7)', 'CmΔ7'],
+      ['CmMA7', 'CmΔ7'],
+      ['CMI(MA7)', 'CmΔ7'],
+      ['CMaj7', 'CΔ7'],
+      ['CMA7', 'CΔ7'],
+      ['CMA9', 'CΔ9'],
+      ['CMAJ7', 'CΔ7'],
+      ['CMI7', 'Cm7'],
+      ['CMI9', 'Cm9'],
+      ['CMIN7', 'Cm7'],
     ] as const)
       expect(parseJazzSymbol(other).symbol, other).toBe(book);
   });
@@ -152,6 +181,18 @@ describe('identifyJazz', () => {
       const notes = stackJazzChord(makeJazzChord({ letter: 'C', accidental: 0 }, s), 3);
       expect(identifyJazz(notes.map(pitchToMidi))[0]?.chord.symbol, s).toBe(`C${s}`);
     }
+  });
+
+  it('prefers the chord standing on its root, for every type the namer knows, on all 12 roots', () => {
+    for (const s of NAMER_SUFFIXES)
+      for (let pc = 0; pc < 12; pc++) {
+        const root = { letter: 'C', accidental: 0 } as const;
+        const held = stackJazzChord(makeJazzChord(root, s), 3).map((p) => pitchToMidi(p) + pc);
+        const best = identifyJazz(held)[0];
+        expect(best?.rootInBass, `${s} on ${String(pc)}`).toBe(true);
+        expect(best?.missing).toEqual([]);
+        expect(best?.chord.suffix).toBe(makeJazzChord(root, s).suffix);
+      }
   });
 
   it('gives a rootless voicing its readings a tritone apart', () => {

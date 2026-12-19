@@ -85,10 +85,19 @@ export function NamerReadout({ result, keyName }: { result: NamerResult; keyName
             {describeMembers(result.best.chord)}
             {jazzNotes(result.best)}.
           </p>
-          {result.alternatives.length > 0 ? (
+          {result.ordinary || result.alternatives.length > 0 ? (
             <div className={styles.alternatives}>
               <h3>Could also be read as</h3>
               <ul>
+                {result.ordinary ? (
+                  <li>
+                    <Reading reading={result.ordinary} keyName={keyName} />
+                    <span className={styles.altDetail}>
+                      {' '}
+                      ({result.ordinary.qualityName}, {result.ordinary.inversionName})
+                    </span>
+                  </li>
+                ) : null}
                 {result.alternatives.map((a) => (
                   <li key={a.chord.symbol}>
                     <span className={styles.symbol}>{a.chord.symbol}</span>

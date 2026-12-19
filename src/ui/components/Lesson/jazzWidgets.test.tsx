@@ -3,7 +3,10 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { ServicesProvider } from '../../../app/ServicesProvider';
+import { key } from '../../../engine/key';
+import { nameNotes } from '../../../engine/namer';
 import { testServices } from '../../../test/renderApp';
+import { NamerReadout } from '../LiveNamer/NamerReadout';
 import { JazzChordExplorer } from './JazzChordExplorer';
 import { JazzChords } from './JazzChords';
 import { JazzVoicings } from './JazzVoicings';
@@ -58,5 +61,18 @@ describe('JazzChords', () => {
     withServices(<JazzChords symbols="C9|C7(♯9)" caption="Two chords" />);
     expect(screen.getByRole('button', { name: 'Play: Two chords' })).toBeInTheDocument();
     expect(screen.getByText(/Labels: C9, C7\(♯9\)/)).toBeInTheDocument();
+  });
+});
+
+describe('NamerReadout with jazz chords', () => {
+  it('shows a 6th chord with its inversion as the other reading', () => {
+    const k = key('C', 'major');
+    render(
+      <NamerReadout result={nameNotes([60, 64, 67, 69], k, { jazz: true })} keyName="C major" />,
+    );
+    expect(screen.getAllByTestId('chord-symbol')[0]).toHaveTextContent('C6');
+    const [first] = screen.getAllByRole('listitem');
+    expect(first).toHaveTextContent('Am7/C');
+    expect(first).toHaveTextContent('minor seventh, first inversion (3rd in the bass)');
   });
 });

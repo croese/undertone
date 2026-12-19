@@ -28,6 +28,14 @@ for (const id of LESSONS)
     await expect
       .poll(() => page.locator('main').evaluate((m) => m.scrollWidth - m.clientWidth))
       .toBeLessThanOrEqual(0);
+    // Other systems' fonts are wider (Linux CI overflowed where macOS didn't): still fits with wider text.
+    const wide = await page.addStyleTag({ content: '*{letter-spacing:.06em !important}' });
+    await expect
+      .poll(() => page.locator('main').evaluate((m) => m.scrollWidth - m.clientWidth))
+      .toBeLessThanOrEqual(0);
+    await wide.evaluate((e) => {
+      (e as Element).remove();
+    });
     await page.setViewportSize({ width: 1100, height: 900 });
     await page.evaluate(() => document.fonts.ready);
     await page.locator('main').screenshot({ path: test.info().outputPath(`${id}.png`) });

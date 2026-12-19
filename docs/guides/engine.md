@@ -347,12 +347,15 @@ Each chord has two spellings: `tones` by the rule (♯9 of C is D♯) and `shown
 `acceptsSpelling` takes either, so a write answer isn't marked wrong for the choice.
 
 `identifyJazz(midis, key)` tries every root and known type: all held notes must belong, and only the root and the
-plain 5th may be missing. Lower cost is better: root in the bass, nothing left out, few alterations.
-`nameNotes(midis, key, { jazz: true })` uses it when it says more than the ordinary reading.
+plain 5th may be missing. Lower cost is better: root in the bass (before anything else), nothing left out, few
+alterations. `nameNotes(midis, key, { jazz: true })` uses it when there's no ordinary reading; triads and sevenths keep
+theirs in every inversion, except that a complete m7 or ø7 in first inversion is a 6th chord (C6, with Am7/C as
+`ordinary`).
 
 `voiceJazz(chords, style, start)` gives each chord its candidate voicings (which guide tone is lower, which
 octave) and finds the path whose upper notes move least (`movement`), by dynamic programming: the best way to reach
-each candidate of a chord needs only the best ways to reach the chord before.
+each candidate of a chord needs only the best ways to reach the chord before. A spread voicing never has a 3rd right
+above a root below C3 (`CLEAR_THIRD`).
 
 ### Binary, ternary, sonata and rondo forms ([`form.ts`](../../src/engine/form.ts), M8d)
 Book ch. 24–25. A piece is sections (`FormSectionInfo`: phrases, `repeated` for a reprise), each phrase only what
