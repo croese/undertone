@@ -1,0 +1,53 @@
+## Music without a key
+
+From about 1908 Arnold Schoenberg, and soon his students Anton Webern and Alban Berg, wrote music with no key at all: **atonal** music.
+There is no tonic, no scale to belong to, and few triads. The style is often called **expressionism**.
+
+Roman numerals have nothing to say about it. What holds a piece together is usually a few small groups of notes that keep coming back,
+moved, turned upside down or spread out. **Set theory** is a way to find those groups. Allen Forte set it out in *The Structure of Atonal
+Music* (1973). This course follows John Rahn's slightly later version, as most textbooks do.
+
+Listen to the third of Webern's *Five Movements* for string quartet, op. 5. It lasts about 40 seconds.
+
+## Notes as numbers
+
+In a key, G♯ and A♭ mean different things. Without one they're the same note, so set theory gives both the same number, counting half steps
+up from C:
+
+| C | C♯/D♭ | D | D♯/E♭ | E | F |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 1 | 2 | 3 | 4 | 5 |
+
+| F♯/G♭ | G | G♯/A♭ | A | A♯/B♭ | B |
+| --- | --- | --- | --- | --- | --- |
+| 6 | 7 | 8 | 9 | 10 | 11 |
+
+This is **integer notation**. Octaves don't count either: every C is 0, high or low. A note with no octave is a **pitch class**, and a group
+of them is a **pitch-class set**.
+
+<PitchClassSets set="0 4 7" title="Try it: notes as numbers" />
+
+A C major triad is 0, 4, 7. Remember that one, and count from the nearest of its notes.
+
+## Round the clock
+
+After 11 comes 0 again, as on a clock. That's counting **mod 12**. From 11 o'clock to 2 o'clock is three hours; from B (11) up to D (2) is
+three half steps.
+
+Intervals are numbers too: just the half steps. A major 3rd and a diminished 4th are both 4.
+
+<Example notes="E4+G♯4 E4+A♭4" labels="4|4" caption="A major 3rd and a diminished 4th: in set theory, the same interval." />
+
+<DeeperDive title="what set theory leaves out">
+
+The theory came decades after the music, so it doesn't tell you what Webern was thinking. It also says nothing about rhythm, register,
+loudness or tone colour. And any notes at all make a set, so the first decision is yours: which notes belong together? Good reasons are
+that they sound at the same time, share a rhythm, or are set off by rests. Choosing the groups is called **segmentation**.
+
+</DeeperDive>
+
+### Common mistakes
+
+- **Starting from 1.** C is 0.
+- **Forgetting enharmonics at the edges.** B♯ is 0, C♭ is 11, E♯ is 5 and F♭ is 4.
+- **Subtracting the wrong way past 11.** From 11 up to 2 is 3, not 9: add 12 to the 2 first.

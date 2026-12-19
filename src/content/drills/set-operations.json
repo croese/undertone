@@ -1,0 +1,34 @@
+{
+  "id": "sets.operations",
+  "title": "Transposing and inverting sets",
+  "description": "Work out Tₙ and TₙI, or find n. Answer with numbers, or play the new set.",
+  "chapter": 33,
+  "section": "33.7",
+  "order": 1,
+  "generator": "setOperation",
+  "modes": ["read", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Transpose: Tₙ",
+      "params": {
+        "ask": ["T"],
+        "sizes": [3, 4]
+      }
+    },
+    {
+      "label": "Invert: TₙI",
+      "params": {
+        "ask": ["TI"],
+        "sizes": [3, 4]
+      }
+    },
+    {
+      "label": "Larger sets, and finding n",
+      "params": {
+        "ask": ["find", "find", "T", "TI"],
+        "sizes": [4, 5]
+      }
+    }
+  ]
+}

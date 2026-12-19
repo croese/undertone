@@ -1,0 +1,50 @@
+{
+  "id": "sets.forms",
+  "title": "Normal and prime form",
+  "description": "Turn notes into numbers, then into normal form and prime form.",
+  "chapter": 33,
+  "section": "33.2",
+  "order": 1,
+  "generator": "pcSetForm",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Notes to numbers",
+      "params": {
+        "ask": ["integers"],
+        "sizes": [4, 5]
+      }
+    },
+    {
+      "label": "Normal form, 3 notes",
+      "params": {
+        "ask": ["normal"],
+        "sizes": [3]
+      }
+    },
+    {
+      "label": "Normal form, 4 to 6 notes",
+      "params": {
+        "ask": ["normal"],
+        "sizes": [4, 5, 6],
+        "doubled": true
+      }
+    },
+    {
+      "label": "Prime form, 3 or 4 notes",
+      "params": {
+        "ask": ["prime"],
+        "sizes": [3, 4]
+      }
+    },
+    {
+      "label": "Prime form, 5 or 6 notes",
+      "params": {
+        "ask": ["prime"],
+        "sizes": [5, 6],
+        "doubled": true
+      }
+    }
+  ]
+}

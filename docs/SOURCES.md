@@ -70,6 +70,10 @@ by script, so lessons don't link them individually.
   The text, notated examples and drill chords are original; no work is transcribed. Wikipedia's articles on tritone
   substitution, bebop scales, parallel harmony, pandiatonicism, quartal harmony and polychords were read to check
   facts (the Petrushka chord, Slonimsky's coinage, Barry Harris's name for the scale); no text was adapted.
+- **Set theory for ch. 33** (`src/engine/setTheory.ts`, `src/content/lessons/ch33/`, M9c): the method (Rahn's), the
+  Forte numbers and the six forms that differ are facts from the book's §33.1–33.8; the numbers were checked against
+  Wikipedia's "List of set classes", and the method against *Open Music Theory* 2e, 8.2–8.7. The text, examples and
+  example sets are original. Webern's op. 5 no. 3 is named as a place to listen, not transcribed.
 
 ## Attribution format (adapted passages)
 Footnote on the lesson:

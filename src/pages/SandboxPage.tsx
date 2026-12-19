@@ -1,8 +1,9 @@
 /**
  * Sandbox, in tabs (`?tab=`): the Live Namer (PLAN §9 M1), the circle of fifths and the diatonic chord
  * ladder (M3; they move into lessons in M4), and the progression builder (M6a; `&text=` starts it with a
- * progression, as the pivot-chord finder sends one, M6c), and the voice-leading checker (M7: four parts
- * on a grand staff, checked as you write). All share the key (keyStore).
+ * progression, as the pivot-chord finder sends one, M6c), the voice-leading checker (M7: four parts
+ * on a grand staff, checked as you write), the counterpoint checker (M7c) and the pitch-class set calculator
+ * (M9c). All but the last share the key (keyStore).
  *
  * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
@@ -31,6 +32,7 @@ import { ProgressionBuilder } from '../ui/components/ProgressionBuilder/Progress
 import { Recorder } from '../ui/components/Recorder/Recorder';
 import namerStyles from '../ui/components/LiveNamer/LiveNamer.module.css';
 import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
+import { SetCalculator } from '../ui/components/SetTheory/SetCalculator';
 import { Staff } from '../ui/components/Staff/Staff';
 import { StaffEntry } from '../ui/components/StaffEntry/StaffEntry';
 import { VoiceLeadingChecker } from '../ui/components/VoiceLeadingChecker/VoiceLeadingChecker';
@@ -90,6 +92,7 @@ const TABS = [
   { id: 'progression', label: 'Progressions' },
   { id: 'voices', label: 'Four parts' },
   { id: 'counterpoint', label: 'Counterpoint' },
+  { id: 'sets', label: 'Pitch-class sets' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -122,9 +125,12 @@ export function SandboxPage() {
           </button>
         ))}
       </div>
-      <div className={styles.card}>
-        <KeySelect value={chosenKey} detected={detected} onChange={setChosenKey} />
-      </div>
+      {/* Sets have no key. */}
+      {tab !== 'sets' && (
+        <div className={styles.card}>
+          <KeySelect value={chosenKey} detected={detected} onChange={setChosenKey} />
+        </div>
+      )}
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === 'namer' && <LiveNamer keyContext={keyContext} />}
         {tab === 'circle' && (
@@ -180,6 +186,16 @@ export function SandboxPage() {
               none.
             </p>
             <CounterpointChecker choose />
+          </section>
+        )}
+        {tab === 'sets' && (
+          <section className={styles.card} aria-label="Set calculator">
+            <p className={styles.muted}>
+              Hold some notes, choose them on the clock, or type them. You get the set’s normal
+              form, prime form, interval vector and Forte number, and what transposing or inverting
+              it gives.
+            </p>
+            <SetCalculator live />
           </section>
         )}
       </div>

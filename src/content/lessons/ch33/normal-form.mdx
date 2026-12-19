@@ -1,0 +1,49 @@
+## One order for every set
+
+The same notes can appear in any order and any octave. To compare sets you need a standard way to write them. **Normal form** is the most
+compact one: the notes rising, packed into the smallest space.
+
+It's like root position for triads. C–E–G is the tidy version of any spacing of a C chord.
+
+## Finding it
+
+Take the notes F♯, C, A and B.
+
+1. **Write them as numbers, rising, once each:** 0, 6, 9, 11.
+2. **Try each note as the first.** Go round the clock from it, and count the half steps from the first to the last. That's the **span**.
+3. **The smallest span wins.**
+
+| Order | Span |
+| --- | --- |
+| 0, 6, 9, 11 | 11 |
+| 6, 9, 11, 0 | **6** |
+| 9, 11, 0, 6 | 9 |
+| 11, 0, 6, 9 | 10 |
+
+Normal form goes in square brackets, with commas: **[6, 9, 11, 0]**.
+
+<PitchClassSets set="0 6 9 11" show="normal" title="Try it: find the normal form" />
+
+On the clock there's a shortcut: find the **biggest gap** between neighbours, and start just after it.
+
+## When spans tie
+
+<PitchClassSets set="4 8 0 1" show="normal" title="A tie" />
+
+Two orders here span 8 half steps. Then compare the distance from the first note to the **one before the last**, and take the smaller. If
+that ties too, look one note further in, and so on.
+
+Some sets are so even that the orders tie all the way through. Then start on the **lowest number**: [2, 3, 8, 9], not [8, 9, 2, 3].
+
+<DeeperDive title="Rahn and Forte">
+
+Forte broke ties from the other end: the smaller distance from the first note to the **second**. Nearly every set comes out the same.
+Some books also call normal form "normal order".
+
+</DeeperDive>
+
+### Common mistakes
+
+- **Writing a note twice.** Doubled notes count once.
+- **Sorting the numbers and stopping there.** The lowest number doesn't have to come first.
+- **Jumping about.** The numbers must rise round the clock, past 11 to 0.

@@ -21,6 +21,7 @@ import { InventionExposition } from './InventionExposition';
 import { JazzChordExplorer } from './JazzChordExplorer';
 import { JazzChords } from './JazzChords';
 import { JazzVoicings } from './JazzVoicings';
+import { PitchClassSets, SetClassTable } from './PitchClassSets';
 import { PolychordBuilder } from './PolychordBuilder';
 import { StackBuilder } from './StackBuilder';
 import { Planing } from './Planing';
@@ -64,6 +65,8 @@ export const LESSON_COMPONENTS: MDXComponents = {
   JazzChordExplorer,
   JazzChords,
   JazzVoicings,
+  PitchClassSets,
+  SetClassTable,
   PolychordBuilder,
   StackBuilder,
   Planing,
