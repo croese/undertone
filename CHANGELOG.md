@@ -26,10 +26,19 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Drills: name a jazz progression or a tritone substitute; name, write or play a jazz scale, or find one that
   fits a chord; tell planing, stacked chords and polychords apart.
 - The placement test covers chapter 32 (162 questions).
+- Set theory (milestone 9c): a calculator with a pitch-class clock. Choose notes, type them or hold them on your
+  keyboard, and see the set's normal form, prime form, interval vector and Forte number, each with its working, and
+  what transposing (Tₙ) or inverting (TₙI) it gives. It's in the lessons and in a new Sandbox tab, "Pitch-class sets".
+- Lessons for chapter 33 (7 lessons): integer notation, normal form, prime form, interval vectors, Forte numbers with
+  a table of all 208 set classes, transposing and inverting sets.
+- Drills: put notes into normal or prime form; find interval vectors, set classes and Z-related sets; transpose or
+  invert a set, on paper or on the keyboard, and find n. Answers made of numbers can be typed.
+- The placement test covers chapter 33 (163 questions).
 
 ### Fixed
 
 - Scales in drills: with an accidental on every note, the last note ran off the end of the staff.
+- The Sandbox fits a phone: its tabs wrap instead of scrolling the page sideways, and so does the chord ladder.
 
 ## [0.9.0] - Milestone 8: analysis and form
 

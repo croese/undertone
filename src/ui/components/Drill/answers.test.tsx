@@ -13,6 +13,7 @@ import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
 import { MelodyAnswer } from './MelodyAnswer';
+import { NumbersAnswer } from './NumbersAnswer';
 import { SatbAnswer } from './SatbAnswer';
 import { SessionSummary } from './SessionSummary';
 import { StepsAnswer } from './StepsAnswer';
@@ -54,6 +55,60 @@ describe('ChoiceAnswer', () => {
     expect(onAnswer).toHaveBeenLastCalledWith('E');
     expect(screen.getByRole('button', { name: 'C' })).toHaveTextContent(/^C$/);
     detach();
+  });
+});
+
+describe('NumbersAnswer', () => {
+  it('takes numbers by button or key, without playing the computer-keyboard piano', () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <NumbersAnswer
+        spec={{ kind: 'numbers', format: 'prime' }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const played = vi.fn();
+    midi.subscribe(played);
+    const detach = attachQwertyPiano(window, midi, {
+      isEnabled: () => true,
+      getBase: () => 60,
+      setBase: () => undefined,
+    });
+    const type = (k: string, code: string) => fireEvent.keyDown(document.body, { key: k, code });
+    const row = screen.getByTestId('numbers-row');
+    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled();
+    type('Enter', 'Enter');
+    expect(onAnswer).not.toHaveBeenCalled();
+    type('0', 'Digit0');
+    fireEvent.click(screen.getByRole('button', { name: /^4/ }));
+    type('e', 'KeyE');
+    expect(row).toHaveTextContent('(04E_)');
+    type('Backspace', 'Backspace');
+    type('t', 'KeyT');
+    expect(row).toHaveTextContent('(04T_)');
+    expect(played).not.toHaveBeenCalled();
+    type('Enter', 'Enter');
+    expect(onAnswer).toHaveBeenCalledWith([0, 4, 10]);
+    detach();
+  });
+
+  it('stops at a vector’s six digits, and needs all of them', () => {
+    const onAnswer = vi.fn();
+    withServices(
+      <NumbersAnswer
+        spec={{ kind: 'numbers', format: 'vector', length: 6 }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const check = screen.getByRole('button', { name: 'Check' });
+    for (const k of '00111') fireEvent.keyDown(document.body, { key: k });
+    expect(screen.getByTestId('numbers-row')).toHaveTextContent('00111_');
+    expect(check).toBeDisabled();
+    for (const k of 'e09') fireEvent.keyDown(document.body, { key: k });
+    fireEvent.click(check);
+    expect(onAnswer).toHaveBeenCalledWith([0, 0, 1, 1, 1, 0]);
   });
 });
 

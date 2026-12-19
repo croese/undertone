@@ -117,6 +117,10 @@ worked examples are what the engine makes of them.
 `<StackBuilder stack="quartal" />` and `<PolychordBuilder upper="D" lower="C" />`. `lessonJazz.test.ts` checks the
 chord-scale table and ch. 32's examples against the engine.
 
+**Set theory (M9c).** `<PitchClassSets set="11 2 3 7" show="normal|prime" />` is the set calculator with the parts a
+lesson has reached (`normal`, `prime`, `vector`, `class`, `operation`; none shows the numbers); `op="T7I"` sets the
+operation it starts with. `<SetClassTable />` lists every set class. `lessonSets.test.ts` checks the numbers in the text.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its

@@ -1,0 +1,169 @@
+/* The pitch-class clock and the set calculator (M9c). */
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+
+.clock {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.face {
+  fill: none;
+  stroke: var(--color-border);
+}
+
+.set {
+  fill: var(--color-accent);
+  fill-opacity: 0.18;
+  stroke: var(--color-accent);
+  stroke-width: 1.2;
+}
+
+/* The second set is told apart by its dashes, not by colour alone. */
+.second {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+.hour {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.hour small {
+  font-size: 0.6rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.hour:hover {
+  border-color: var(--color-accent);
+}
+
+.hour:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.hour[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.hour[data-second='true'] {
+  outline: 2px dashed var(--color-text);
+  outline-offset: 1px;
+}
+
+.results {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.controls label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.controls input {
+  width: 11rem;
+  max-width: 100%;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.working {
+  margin-top: var(--space-3);
+}
+
+.working h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.chosen {
+  background: var(--color-accent-soft);
+  font-weight: 700;
+}
+
+/* The table of set classes can be 50 rows long. */
+.longTable {
+  max-height: 24rem;
+  overflow: auto;
+}

@@ -44,7 +44,7 @@ describe('Placement page', () => {
     const user = userEvent.setup();
     renderApp('/placement');
     await user.click(screen.getByRole('button', { name: 'Start the test' }));
-    expect(screen.getByText(/Chapter 1: Basic Concepts \(1 of 32\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Chapter 1: Basic Concepts \(1 of 33\)/)).toBeInTheDocument();
 
     // Answer the first question (any answer), then skip the rest of chapter 1.
     const answers = screen.queryByRole('group', { name: 'Answers' });

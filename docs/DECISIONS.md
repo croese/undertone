@@ -4,6 +4,52 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M9c review fixes (PR 26)
+
+Asked by the user's review; choices marked (agent) were left open by it:
+- **Staves get wider for crowded chords**: `LabelledStaff` adds room for noteheads a 2nd apart and for each accidental
+  after the first (agent). *Alt:* write the sets as rising notes, which would have left the fault for the next cluster.
+  Two examples ran off: (0137), and the cluster and 4ths in the interval-vector lesson. Browser tests measure every
+  notehead and accidental against its staff, in the ch. 33 lessons and drill feedback.
+- **The set drills' answers are always rising notes**, not clusters, for finding n and Z partners too (agent).
+- **A tie's explanation names the comparison that settled it**, for each order with the same span: "its next-to-last note
+  is 7 half steps above the first, against 6". Tested on every set of 3 to 6 notes that ties.
+- **Latched notes are in the set exactly while they're on.** So Submit, or turning the latch off, empties the set, as it
+  empties the keyboard (agent). Held notes still add up, and letting go doesn't shrink the set.
+- **Typed sets**: a prime form can be run together if it starts on 0 (`0148`); 10 and 11 alone stay numbers (agent). T is
+  10. E is 11 in a prime form or a row of numbers, and the note E among note names, when alone, or when the row has both
+  (agent); the calculator says which when it's unclear. A text that can't be read shows no results.
+- **Z questions pick the size first**, so 4, 5 and 6 notes come up equally. The only 4-note pair is then a third of them.
+  The lesson and the feedback give the six-note shortcut, the complement.
+- **Every Sandbox tab fits a phone**: the tabs wrap (agent; *alt:* a scrolling strip, which hides some), the key selector
+  may shrink, and the Chord ladder's rungs take two lines, a second overflow the new test found.
+
+## 2026-12-18 · M9c decisions (set theory, ch. 33)
+
+Asked and decided by the user (§10b):
+- **Three drills**: `sets.forms` (read), `sets.classes` (read) and `sets.operations` (read, play). *Alt:* two, or a
+  fourth for hearing set classes, which the book doesn't cover.
+- **A new answer kind, `numbers`**: twelve buttons or typing, so a form has to be worked out. Set classes, Z-relations
+  and finding n stay multiple choice. *Alt:* multiple choice only (answers can be found by elimination); notes on a
+  staff (no use for prime forms and vectors).
+- **The calculator is one component in the lessons and in a Sandbox tab**, where it takes held notes. The Live Namer
+  doesn't change. *Alt:* lessons only, or a set switch in the namer.
+
+Made while building (agent):
+- **Rahn's method, as the book uses.** Forte's six different prime forms are noted in the calculator and the table, and
+  the prime-form drill never asks for them. A test works out Forte's method too and finds exactly those six.
+- **Only the Forte numbers are a table** (`engine/setTheory.ts`); prime forms, vectors, Z-relations and complements are
+  computed, and the table is tested against every set there is. All 208 rows match both the book and Wikipedia's list.
+- **Misprints in the book left out of the fixtures**: the vectors of 5–13 and 6–2 in its tables (a footnote mark runs
+  into the digits), of 6–Z43 (233331 for 322332), and of the half-diminished 7th in §33.4's text (012011 for 012111).
+- **One flat engine module**, not the `postTonal/` folder sketched in PLAN §3, like `voiceLeading.ts` before it.
+- **Tₙ and TₙI answers count in any order**; normal and prime form have to be exact.
+- **Spelling on the staff**: letters aren't repeated where that can be avoided, and a natural never follows a sharp or
+  flat on its letter, where it would be unclear.
+- **In the Sandbox, a set grows while any note is held** and stays when the notes are let go.
+- **Placement: one question for ch. 33**, 163 in all. The first lesson asks it, but borrows the prime-form lesson's
+  question (`ASKS_FOR`): its own, notes as numbers, is too easy to pass a whole chapter on.
+
 ## 2026-12-18 · M9b review fixes (PR 25)
 
 Asked by the user's review; choices marked (agent) were left open by it:

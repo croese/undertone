@@ -547,6 +547,10 @@ updated guides (§10b), and a pull request (§10a).
   `ChordScaleExplorer`, `JazzScales`, `BebopBlocks`), planing, stacked chords and polychords (`engine/sonority.ts`,
   `Planing`, `StackBuilder`, `PolychordBuilder`), and the drills `jazz.progressions`, `jazz.scales` and
   `impressionism.sonorities`. Placement: one question in all for ch. 32 (162 questions). *Done.*
+- M9c built: chapter 33 (7 lessons): set theory (`engine/setTheory.ts`: normal and prime form, interval vectors, the
+  208 set classes, Tn/TnI), a calculator with a pitch-class clock (`SetCalculator`, in lessons and a Sandbox tab), a
+  table of set classes, the `numbers` answer kind, and the drills `sets.forms`, `sets.classes` and `sets.operations`.
+  Placement: one question in all for ch. 33 (163 questions). *Done.*
 
 ---
 

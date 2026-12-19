@@ -1,0 +1,41 @@
+{
+  "id": "sets.classes",
+  "title": "Interval vectors and set classes",
+  "description": "Count the intervals in a set, find its set class, and spot two sets with the same intervals.",
+  "chapter": 33,
+  "section": "33.4",
+  "order": 1,
+  "generator": "setClass",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Interval vectors, 3 notes",
+      "params": {
+        "ask": ["vector"],
+        "sizes": [3]
+      }
+    },
+    {
+      "label": "Interval vectors, 4 or 5 notes",
+      "params": {
+        "ask": ["vector"],
+        "sizes": [4, 5]
+      }
+    },
+    {
+      "label": "Set classes, 3 to 5 notes",
+      "params": {
+        "ask": ["class"],
+        "sizes": [3, 4, 5]
+      }
+    },
+    {
+      "label": "Z-related sets",
+      "params": {
+        "ask": ["z"],
+        "sizes": [4, 5, 6]
+      }
+    }
+  ]
+}

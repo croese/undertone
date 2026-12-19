@@ -115,6 +115,9 @@ export interface PlacedAccidental {
   accidental: number;
 }
 
+/** [11, 2, 3] · (014) · 101100 · 11, 2, 3. */
+export type NumbersFormat = 'set' | 'prime' | 'vector' | 'list';
+
 /** What kind of answer to collect. */
 export type AnswerSpec =
   | { kind: 'choice'; options: ChoiceOption[] }
@@ -144,6 +147,11 @@ export type AnswerSpec =
        */
       until?: Pitch;
     }
+  /**
+   * Enter a row of numbers in order (M9c, set theory): with buttons, or typed, T and E being 10 and 11. `format` is how
+   * the row is written. With `length` the row has exactly that many; without, working out how many is part of the answer.
+   */
+  | { kind: 'numbers'; format: NumbersFormat; length?: number }
   /** Write a key signature: place sharps or flats on the staff. */
   | { kind: 'keySignature'; clef: Clef; maxAccidentals: number }
   /**
@@ -200,6 +208,7 @@ export type Answer =
   | { kind: 'staff'; columns: Pitch[][] }
   | { kind: 'notes'; midis: number[] }
   | { kind: 'steps'; steps: number[][] }
+  | { kind: 'numbers'; values: number[] }
   | { kind: 'keySignature'; accidentals: PlacedAccidental[] }
   /** Tap times in seconds from the rhythm's start, with the calibrated latency already taken off. */
   | { kind: 'taps'; times: number[] }

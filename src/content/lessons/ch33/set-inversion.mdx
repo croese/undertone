@@ -1,0 +1,50 @@
+## Over, then up
+
+**TₙI** does two things, in this order: **invert** the set, then **transpose** it by *n*.
+
+Inverting turns the set over around C. What was 4 above C goes 4 below: 4 becomes 8. Each number becomes 12 minus itself, and 0 stays 0.
+
+Take T₅I of [1, 3, 4]:
+
+1. Invert: 11, 9, 8.
+2. Add 5: 4, 2, 1.
+3. In normal form: **[1, 2, 4]**.
+
+Both steps in one: **take each number from *n***. 5 − 1 = 4, 5 − 3 = 2, 5 − 4 = 1.
+
+<PitchClassSets set="1 3 4" show="normal|operation" op="T5I" title="Try it: invert a set" />
+
+On the clock the shape flips like a page.
+
+## Finding n
+
+If each number is taken from *n*, then a number and its partner **add up** to *n*. The first note of one set goes with the last of the other,
+so write the second set backwards and add:
+
+| | | | |
+| --- | --- | --- | --- |
+| First set | 2 | 3 | 7 |
+| Second set, backwards | 6 | 5 | 1 |
+| Sum | 8 | 8 | 8 |
+
+So [1, 5, 6] is T₈I of [2, 3, 7].
+
+When the gaps in two normal forms match, look for Tₙ: **subtract**. When one set's gaps are the other's backwards, look for TₙI: **add**.
+
+<Example notes="D4 E♭4 G4 C♯4 F4 F♯4" labels="2|3|7|1|5|6" steps="1|4||4|1" caption="Gaps of 1 and 4, then 4 and 1: an inversion, T₈I." />
+
+<DeeperDive title="do it twice and you're back">
+
+Any TₙI undoes itself: take a number from *n*, then take the result from *n*, and you have the number you started with. So the same *n* leads
+in both directions, which isn't true of Tₙ.
+
+Some books write Iₙ for TₙI. A symmetrical set, such as [0, 2, 4], turns into itself at some *n*: here at T₄I.
+
+</DeeperDive>
+
+### Common mistakes
+
+- **Transposing before inverting.** The order matters, and gives a different set.
+- **Inverting around the set's first note.** It's always around C, 0.
+- **Adding without turning the second set round.** First goes with last.
+- **Ties in normal form.** If the sums don't agree, try another order of the second set that ties for most compact.
