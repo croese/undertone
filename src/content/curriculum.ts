@@ -1716,7 +1716,7 @@ export const LESSONS: readonly Lesson[] = [
     tryIt: tryIt('fugue.answers', 'read'),
   },
 
-  // Chapter 31 (M9a: 31.1–31.7)
+  // Chapter 31 (M9a: 31.1–31.7; M9b: 31.8–31.11)
   {
     id: 'jazz-chord-basics',
     chapter: 31,
@@ -1779,6 +1779,86 @@ export const LESSONS: readonly Lesson[] = [
     sections: [section('31.7', 'Jazz Chord Voicings', 'JazzChordVoicings')],
     reading: 'jazzVoicings',
     tryIt: tryIt('jazz.voicings', 'write'),
+  },
+  {
+    id: 'jazz-progressions',
+    chapter: 31,
+    title: 'Standard chord progressions',
+    summary: 'ii–V–I, turnarounds, tritone substitutions and a jazz blues.',
+    sections: [section('31.8', 'Standard Chord Progressions in Jazz', 'StandardChordProgressions')],
+    reading: 'jazzProgressions',
+    tryIt: tryIt('jazz.progressions', 'read'),
+  },
+  {
+    id: 'jazz-scales',
+    chapter: 31,
+    title: 'Jazz scales',
+    summary: 'Modes of major and melodic minor, blues, bebop and symmetric scales.',
+    sections: [section('31.9', 'Jazz Scales', 'JazzScales')],
+    reading: 'jazzScales',
+    tryIt: tryIt('jazz.scales', 'read', 1),
+  },
+  {
+    id: 'chord-scale-relationships',
+    chapter: 31,
+    title: 'Which scale fits which chord',
+    summary: 'Write the chord as a scale, fill the gaps, and let the key settle the rest.',
+    sections: [
+      section(
+        '31.10',
+        'How to Determine Chord-Scale Relationships',
+        'HowToDetermineChord-ScaleRelationships',
+      ),
+    ],
+    reading: 'jazzScales',
+    tryIt: tryIt('jazz.scales', 'read', 3),
+  },
+  {
+    id: 'harmonizing-bebop-scale',
+    chapter: 31,
+    title: 'Harmonizing a bebop scale',
+    summary: 'Block chords from just two: a 6th chord and a diminished 7th.',
+    sections: [section('31.11', 'Harmonizing a Bebop Scale', 'harmonizing-bebop-scale')],
+    reading: 'jazzScales',
+    tryIt: tryIt('jazz.scales', 'hear', 2),
+  },
+
+  // Chapter 32 (M9b)
+  {
+    id: 'impressionism',
+    chapter: 32,
+    title: 'Impressionism',
+    summary: 'Modes, extended chords, and planing: one chord shape sliding in parallel.',
+    sections: [section('32.1', 'Impressionism', 'Impressionism')],
+    reading: 'impressionism',
+    tryIt: tryIt('impressionism.sonorities', 'read'),
+  },
+  {
+    id: 'pandiatonicism',
+    chapter: 32,
+    title: 'Pandiatonicism',
+    summary: 'Every note of the key, freely mixed, with no dominant to resolve.',
+    sections: [section('32.2', 'Pandiatonicism', 'Pandiatonicism')],
+    reading: 'impressionism',
+    tryIt: tryIt('impressionism.sonorities', 'hear'),
+  },
+  {
+    id: 'quartal-harmony',
+    chapter: 32,
+    title: 'Quartal, quintal and secundal harmony',
+    summary: 'Chords stacked in 4ths, 5ths or 2nds instead of 3rds.',
+    sections: [section('32.3', 'Quartal, Quintal, and Secundal Harmony', 'QuintalHarmony')],
+    reading: 'stackedChords',
+    tryIt: tryIt('impressionism.sonorities', 'read', 1),
+  },
+  {
+    id: 'polychords',
+    chapter: 32,
+    title: 'Polychords',
+    summary: 'Two chords at once, one written over the other.',
+    sections: [section('32.4', 'Polychords', 'polychords')],
+    reading: 'stackedChords',
+    tryIt: tryIt('impressionism.sonorities', 'read', 2),
   },
 ];
 

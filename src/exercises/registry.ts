@@ -31,6 +31,9 @@ import { smallFormGenerator } from './generators/smallForm';
 import { largeFormGenerator } from './generators/largeForm';
 import { jazzChordGenerator } from './generators/jazzChord';
 import { jazzVoicingGenerator } from './generators/jazzVoicing';
+import { jazzProgressionGenerator } from './generators/jazzProgression';
+import { chordScaleGenerator } from './generators/chordScale';
+import { sonorityGenerator } from './generators/sonority';
 import { functionGenerator } from './generators/harmonicFunction';
 import { progressionGenerator } from './generators/progression';
 import { romanGenerator } from './generators/roman';
@@ -80,5 +83,8 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     largeFormGenerator,
     jazzChordGenerator,
     jazzVoicingGenerator,
+    jazzProgressionGenerator,
+    chordScaleGenerator,
+    sonorityGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

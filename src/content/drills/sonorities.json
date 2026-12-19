@@ -1,0 +1,32 @@
+{
+  "id": "impressionism.sonorities",
+  "title": "Planing, stacked chords and polychords",
+  "description": "Tell planing from pandiatonic writing, stacks of 4ths from stacks of 5ths, 3rds or 2nds, and one polychord from another.",
+  "chapter": 32,
+  "section": "32.1",
+  "order": 1,
+  "generator": "sonority",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Planing, pandiatonic or functional",
+      "params": {
+        "ask": ["technique"]
+      }
+    },
+    {
+      "label": "Chords in 3rds, 4ths, 5ths and 2nds",
+      "params": {
+        "ask": ["stack"]
+      }
+    },
+    {
+      "label": "Polychords, and stacks",
+      "params": {
+        "ask": ["polychord", "polychord", "stack"],
+        "maxKeyAccidentals": 4
+      }
+    }
+  ]
+}

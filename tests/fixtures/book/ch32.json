@@ -1,0 +1,48 @@
+{
+  "chapter": 32,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, §32.3–32.5",
+  "url": "https://musictheory.pugetsound.edu/mt21c/QuintalHarmony.html",
+  "notes": "Read from the book's figures: the notes of Dm11 restacked in 3rds, 4ths, 5ths and 2nds (§32.5, exercise 3), and its polychords (§32.4).",
+  "cases": [
+    {
+      "ref": "32.5.3",
+      "kind": "stack",
+      "notes": ["D4", "F4", "A4", "C5", "E5", "G5"],
+      "stack": "tertian"
+    },
+    {
+      "ref": "32.5.3",
+      "kind": "stack",
+      "notes": ["E3", "A3", "D4", "G4", "C5", "F5"],
+      "stack": "quartal"
+    },
+    {
+      "ref": "32.5.3",
+      "kind": "stack",
+      "notes": ["F2", "C3", "G3", "D4", "A4", "E5"],
+      "stack": "quintal"
+    },
+    {
+      "ref": "32.5.3",
+      "kind": "stack",
+      "notes": ["C4", "D4", "E4", "F4", "G4", "A4"],
+      "stack": "secundal"
+    },
+    {
+      "ref": "32.4",
+      "kind": "polychord",
+      "upper": "A♭",
+      "lower": "A",
+      "upperNotes": ["A♭", "C", "E♭"],
+      "lowerNotes": ["A", "C♯", "E"]
+    },
+    {
+      "ref": "32.4.1",
+      "kind": "polychord",
+      "upper": "E♭7",
+      "lower": "F♭",
+      "upperNotes": ["E♭", "G", "B♭", "D♭"],
+      "lowerNotes": ["F♭", "A♭", "C♭"]
+    }
+  ]
+}

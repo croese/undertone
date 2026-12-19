@@ -8,7 +8,7 @@
  *   major scale) gets one write question. Drills answered by tapping or writing a rhythm
  *   (`generator.placement === false`) aren't asked.
  * - A lesson passes with every answer right. After a wrong answer its remaining question is skipped.
- * - In chapters 12, 14, 15, 24, 25 and 31 only the first lesson asks; the chapter's other lessons pass or fail with it.
+ * - In chapters 12, 14, 15, 24, 25, 31 and 32 only the first lesson asks; the chapter's other lessons pass or fail with it.
  * - The test stops after the first chapter where fewer than half the lessons pass.
  *
  * `placementPlan` builds the questions; `placementProgress` replays the answers so far into "what's next"
@@ -71,17 +71,17 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): Pl
  * counterpoint, chapter 30 (M7c), the melody chapters 10–11 (M8 decisions: about 165 by the end of M8), 14–15 (M8c) and 24–25 (M8d).
  */
 const ONE_QUESTION = new Set([
-  4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+  4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
 ]);
 
 /**
  * Chapters with one question in all (M8 decisions): chapter 12, pop forms, mostly listening, and (M8c) chapters 14,
  * accompaniment patterns, and 15, contrast between sections, and (M8d) 24 and 25, the binary–ternary and the
- * sonata–rondo forms, and (M9a) 31, jazz chords, whose lessons share one drill or two. Its first lesson
+ * sonata–rondo forms, and (M9) 31, jazz, and 32, impressionism, whose lessons share a few drills. Its first lesson
  * asks it; the others have none and are placed with the first. One question is too little to judge where to
  * stop, so a wrong answer fails the chapter's lessons but the test goes on (PR 21 review).
  */
-const ONE_PER_CHAPTER = new Set([12, 14, 15, 24, 25, 31]);
+const ONE_PER_CHAPTER = new Set([12, 14, 15, 24, 25, 31, 32]);
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(

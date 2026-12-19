@@ -542,6 +542,11 @@ updated guides (§10b), and a pull request (§10a).
   notes; `JazzChords`, `JazzChordExplorer`), guide tones and five-note voicings (`engine/jazzVoicing.ts`,
   `JazzVoicings`), a "Jazz chords" switch in the Live Namer, and the drills `jazz.chords` and `jazz.voicings`
   (read, write, hear, play). Placement: one question in all for ch. 31 (161 questions). *Done.*
+- M9b built: chapter 31.8–31.11 (4 lessons) and chapter 32 (4 lessons): jazz progressions with tritone substitutes
+  and a jazz blues (`exercises/jazzProgressions.ts`), chord-scales worked out from the chord (`engine/chordScale.ts`,
+  `ChordScaleExplorer`, `JazzScales`, `BebopBlocks`), planing, stacked chords and polychords (`engine/sonority.ts`,
+  `Planing`, `StackBuilder`, `PolychordBuilder`), and the drills `jazz.progressions`, `jazz.scales` and
+  `impressionism.sonorities`. Placement: one question in all for ch. 32 (162 questions). *Done.*
 
 ---
 

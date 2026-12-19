@@ -1,0 +1,88 @@
+{
+  "id": "jazz.scales",
+  "title": "Jazz scales and chord-scales",
+  "description": "The modes, the modes of melodic minor, and blues, bebop and symmetric scales; then choose or write a scale that fits a chord.",
+  "chapter": 31,
+  "section": "31.9",
+  "order": 1,
+  "generator": "chordScale",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "The modes",
+      "params": {
+        "types": ["ionian", "dorian", "phrygian", "lydian", "mixolydian", "aeolian", "locrian"],
+        "maxRootAccidental": 0
+      }
+    },
+    {
+      "label": "Modes of melodic minor",
+      "params": {
+        "types": [
+          "melodicMinor",
+          "phrygianDorian",
+          "lydianAugmented",
+          "lydianDominant",
+          "mixolydianFlat6",
+          "locrianSharp2",
+          "altered"
+        ]
+      }
+    },
+    {
+      "label": "Blues, bebop and symmetric scales",
+      "params": {
+        "types": [
+          "blues",
+          "bebopDominant",
+          "bebopMajor",
+          "wholeTone",
+          "octatonicHalfWhole",
+          "octatonicWholeHalf"
+        ]
+      }
+    },
+    {
+      "label": "Which scale fits the chord?",
+      "params": {
+        "types": [
+          "major",
+          "lydian",
+          "mixolydian",
+          "dorian",
+          "naturalMinor",
+          "locrian",
+          "melodicMinor",
+          "lydianDominant",
+          "lydianAugmented",
+          "locrianSharp2",
+          "altered",
+          "wholeTone",
+          "octatonicHalfWhole",
+          "octatonicWholeHalf"
+        ],
+        "chords": [
+          "Δ7",
+          "Δ7(♯11)",
+          "Δ7(♯5)",
+          "m7",
+          "m7(♭5)",
+          "m9(♭5)",
+          "°7",
+          "mΔ7",
+          "m6/9",
+          "7",
+          "9(♯11)",
+          "7(♯5)",
+          "7(♭5)",
+          "7(♭9)",
+          "7(♯9)",
+          "7(♯11,♯9)",
+          "7(♯9,♯5)"
+        ],
+        "clefs": ["treble", "bass"]
+      }
+    }
+  ]
+}

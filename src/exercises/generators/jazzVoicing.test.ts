@@ -5,13 +5,8 @@ import { parsePitch, pitchToMidi } from '../../engine/pitch';
 import { DRILLS } from '../drills';
 import { createRng } from '../framework/rng';
 import type { Question } from '../framework/types';
-import {
-  JAZZ_PROGRESSIONS,
-  type JazzProgression,
-  type JazzVoicingData,
-  jazzVoicingGenerator as gen,
-  progressionChords,
-} from './jazzVoicing';
+import { JAZZ_PROGRESSIONS, type JazzProgression, progressionChords } from '../jazzProgressions';
+import { type JazzVoicingData, jazzVoicingGenerator as gen } from './jazzVoicing';
 
 const params = gen.parse({});
 const columns = (text: string) => text.split(' | ').map((c) => c.split(' ').map(parsePitch));

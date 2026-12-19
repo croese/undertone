@@ -23,7 +23,13 @@ import {
   pitchClass,
   pitchToMidi,
 } from '../../engine/pitch';
-import { degreeNote, keyFromSignature, type KeyContext } from '../../engine/key';
+import { degreeNote, keyFromSignature } from '../../engine/key';
+import {
+  JAZZ_PROGRESSIONS,
+  type JazzProgression,
+  PROGRESSION_IDS,
+  progressionChords,
+} from '../jazzProgressions';
 import { pick, randomInt, type Rng } from '../framework/rng';
 import type {
   Answer,
@@ -35,72 +41,6 @@ import type {
   Question,
 } from '../framework/types';
 import { parseWith, spellLike } from './shared';
-
-/** Progressions around the circle of fifths: [degree, chord type]. Roots fall a 5th each time. */
-export const JAZZ_PROGRESSIONS = {
-  'ii-V-I': {
-    name: 'ii–V–I',
-    mode: 'major',
-    chords: [
-      [2, 'm7'],
-      [5, '7'],
-      [1, 'Δ7'],
-    ],
-  },
-  'ii-V-i': {
-    name: 'minor ii–V–i',
-    mode: 'minor',
-    chords: [
-      [2, 'm7(♭5)'],
-      [5, '7'],
-      [1, 'm6'],
-    ],
-  },
-  'iii-vi-ii-V-I': {
-    name: 'iii–vi–ii–V–I',
-    mode: 'major',
-    chords: [
-      [3, 'm7'],
-      [6, 'm7'],
-      [2, 'm7'],
-      [5, '7'],
-      [1, 'Δ7'],
-    ],
-  },
-  dominants: {
-    name: 'dominant sevenths around the circle of fifths',
-    mode: 'major',
-    chords: [
-      [3, '7'],
-      [6, '7'],
-      [2, '7'],
-      [5, '7'],
-    ],
-  },
-} as const;
-
-export type JazzProgression = keyof typeof JAZZ_PROGRESSIONS;
-const PROGRESSION_IDS = Object.keys(JAZZ_PROGRESSIONS) as [JazzProgression, ...JazzProgression[]];
-
-/** Each chord type with the 9th, 13th or alterations it usually carries: five notes to voice. */
-const RICH: Record<string, string> = {
-  m7: 'm9',
-  '7': '9(13)',
-  Δ7: 'Δ9',
-  'm7(♭5)': 'm9(♭5)',
-  m6: 'm6/9',
-};
-
-/** The progression's chords in a key; `rich`, with extensions (and an altered V in minor), for five-note voicings. */
-export function progressionChords(id: JazzProgression, k: KeyContext, rich = false): JazzChord[] {
-  const altered = rich && JAZZ_PROGRESSIONS[id].mode === 'minor';
-  return JAZZ_PROGRESSIONS[id].chords.map(([degree, suffix]) =>
-    makeJazzChord(
-      degreeNote(k, degree),
-      altered && suffix === '7' ? '7(♯9,♯5)' : rich ? (RICH[suffix] ?? suffix) : suffix,
-    ),
-  );
-}
 
 export const jazzVoicingParamsSchema = z.strictObject({
   /** Write and play: which progressions. */

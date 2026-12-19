@@ -112,6 +112,11 @@ a progression (`guide`, `spread`, `close`). `<ChordNamer jazz />` names jazz cho
 [`lessonJazz.test.ts`](../../src/content/lessonJazz.test.ts) checks that symbols are in the course's style and that the
 worked examples are what the engine makes of them.
 
+**Jazz scales and ch. 32 (M9b).** `<JazzScales types="blues|bebopMajor" tonic="C" />` (ids in `SCALE_TYPES`),
+`<ChordScaleExplorer start="GΔ7(♯11)" />`, `<BebopBlocks keySig="C-major" />`, `<Planing shape="triad|seventh|ninth" />`,
+`<StackBuilder stack="quartal" />` and `<PolychordBuilder upper="D" lower="C" />`. `lessonJazz.test.ts` checks the
+chord-scale table and ch. 32's examples against the engine.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its

@@ -47,9 +47,7 @@ describe('Course page', () => {
     expect(within(ch6).getByRole('link', { name: '6.5 Sus chords' })).toBeInTheDocument();
     expect(within(ch6).getByRole('link', { name: 'Triad qualities' })).toBeInTheDocument();
     const later = screen.getByRole('region', { name: 'Later chapters' });
-    expect(
-      within(later).getByText(/Chapter 32: Impressionism and Extended Tonality/),
-    ).toHaveTextContent('coming in M9');
+    expect(within(later).getByText(/Chapter 33: /)).toHaveTextContent('coming in M9');
 
     await user.click(within(ch1).getByRole('link', { name: '1.4 Accidentals' }));
     // The lesson page itself is tested in LessonPage.test.tsx.

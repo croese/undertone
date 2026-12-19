@@ -182,3 +182,20 @@
   padding-left: var(--space-4);
   font-weight: 400;
 }
+
+/* A polychord's symbol (M9b): one chord above a line, the other below. */
+.polychord {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.polychord > span {
+  padding: var(--space-1) var(--space-3);
+}
+
+.polychord > span + span {
+  border-top: 2px solid currentcolor;
+}

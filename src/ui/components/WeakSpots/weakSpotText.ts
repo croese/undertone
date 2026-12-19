@@ -49,6 +49,11 @@ const TOPICS: Record<string, string> = {
   largeFormKey: 'Keys of themes and episodes',
   jazzChord: 'Jazz chords',
   jazzVoicing: 'Jazz voicings',
+  jazzProgression: 'Jazz progressions',
+  tritoneSubstitute: 'Tritone substitutes',
+  chordScale: 'Jazz scales',
+  sonority: 'Planing and stacked chords',
+  polychord: 'Polychords',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

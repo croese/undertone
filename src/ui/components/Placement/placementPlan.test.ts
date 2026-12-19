@@ -22,13 +22,13 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
 }
 
 /** Chapters with one question in all: pop forms (M8b), accompaniments and contrast (M8c), forms (M8d), jazz chords (M9a). */
-const ONE_IN_ALL = [12, 14, 15, 24, 25, 31];
+const ONE_IN_ALL = [12, 14, 15, 24, 25, 31, 32];
 
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
     expect(plan.map((c) => c.chapter)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-      27, 28, 29, 30, 31,
+      27, 28, 29, 30, 31, 32,
     ]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });

@@ -26,5 +26,7 @@ export function playRange(answer: Answer): [number, number] | null {
 export function staffWidth(staff: Notation, plain: number): number | undefined {
   if (staff.lines) return undefined;
   const voiced = staff.columns.some((c) => c.notes.some((n) => n.voice !== undefined));
-  return staff.rhythm || voiced ? 420 : plain;
+  if (staff.rhythm || voiced) return 420;
+  // Room for an accidental on every note of a scale (M9b): its last note ran off the staff.
+  return staff.columns.length > 5 ? Math.max(plain, 64 + staff.columns.length * 44) : plain;
 }
