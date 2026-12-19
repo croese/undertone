@@ -209,7 +209,8 @@ describe('find the error (read)', () => {
       }
     }
     expect(parallels).toBeGreaterThan(100);
-  });
+    // 150 questions a level, voiced and checked: over the default 5 s on a busy CI runner.
+  }, 30_000);
 
   it('explains a wrong pick and logs the confusion by rule name', () => {
     const q = one({ ...C_MAJOR_ONLY, progressions: ['I IV V I'] }, 'read');

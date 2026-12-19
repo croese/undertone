@@ -4,10 +4,12 @@
  * hear the answer (and save it as MIDI). "Next" takes focus, so Enter moves on.
  */
 import { useEffect, useRef } from 'react';
-import type { CheckResult } from '../../../exercises/framework/types';
+import type { CheckResult, Notation } from '../../../exercises/framework/types';
 import { Button } from '../Button';
+import { LabelledStaff } from '../Lesson/LabelledStaff';
 import { MidiExport } from '../MidiExport/MidiExport';
 import { Staff } from '../Staff/Staff';
+import type { NoteMark } from '../Staff/types';
 import { StepGrid } from '../StepGrid/StepGrid';
 import { FormTimeline } from '../Timeline/FormTimeline';
 import { usePlayhead } from '../Timeline/usePlayback';
@@ -16,6 +18,41 @@ import { exportNotes } from './exportNotes';
 import { formatSeconds } from './formatDue';
 import { staffWidth } from './playRange';
 import styles from './Drill.module.css';
+
+/** The answer on a staff; with `labels` (M10), the chords' numerals under it. */
+function FeedbackStaff({ notation, label }: { notation: Notation; label: string }) {
+  if (notation.labels) {
+    const marks = notation.columns.flatMap((c, i) =>
+      c.notes.flatMap((n, v): [string, NoteMark][] =>
+        n.mark ? [[`${String(i)}:${String(v)}`, n.mark]] : [],
+      ),
+    );
+    return (
+      <LabelledStaff
+        clef={notation.clef}
+        keySignature={notation.keySignature}
+        columns={notation.columns.map((c) => c.notes.map((n) => n.pitch))}
+        under={notation.labels}
+        marks={new Map(marks)}
+        // Room for "ii°⁶ ✗" under each chord.
+        width={110 + notation.columns.length * 52}
+        label={label}
+      />
+    );
+  }
+  return (
+    <Staff
+      clef={notation.clef}
+      keySignature={notation.keySignature}
+      columns={notation.columns}
+      lines={notation.lines}
+      rhythm={notation.rhythm}
+      width={staffWidth(notation, 260)}
+      label={label}
+      {...(notation.barsPerSystem ? { barsPerSystem: notation.barsPerSystem } : {})}
+    />
+  );
+}
 
 export function FeedbackPanel({
   result,
@@ -84,34 +121,21 @@ export function FeedbackPanel({
         {answerStaff && (
           <div className={feedback.answer.lines ? styles.wide : undefined}>
             <h3 className={styles.staffLabel}>Answer</h3>
-            <Staff
-              clef={feedback.answer.clef}
-              keySignature={feedback.answer.keySignature}
-              columns={feedback.answer.columns}
-              lines={feedback.answer.lines}
-              rhythm={feedback.answer.rhythm}
-              width={staffWidth(feedback.answer, 260)}
-              label="Correct answer"
-              {...(feedback.answer.barsPerSystem
-                ? { barsPerSystem: feedback.answer.barsPerSystem }
-                : {})}
-            />
+            <FeedbackStaff notation={feedback.answer} label="Correct answer" />
           </div>
         )}
         {feedback.given && !result.correct && (
           <div className={feedback.given.lines ? styles.wide : undefined}>
             <h3 className={styles.staffLabel}>
-              Yours ({feedback.given.rhythm ? 'problems' : 'wrong notes'} marked)
+              Yours (
+              {feedback.given.labels
+                ? 'mistakes'
+                : feedback.given.rhythm
+                  ? 'problems'
+                  : 'wrong notes'}{' '}
+              marked)
             </h3>
-            <Staff
-              clef={feedback.given.clef}
-              keySignature={feedback.given.keySignature}
-              columns={feedback.given.columns}
-              lines={feedback.given.lines}
-              rhythm={feedback.given.rhythm}
-              width={staffWidth(feedback.given, 260)}
-              label="Your answer"
-            />
+            <FeedbackStaff notation={feedback.given} label="Your answer" />
           </div>
         )}
       </div>

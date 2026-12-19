@@ -9,6 +9,7 @@ import { testServices } from '../../../test/renderApp';
 import { key } from '../../../engine/key';
 import { parsePitch } from '../../../engine/pitch';
 import { formatRhythm, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
+import { BassNumeralsAnswer } from './BassNumeralsAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
@@ -55,6 +56,85 @@ describe('ChoiceAnswer', () => {
     expect(onAnswer).toHaveBeenLastCalledWith('E');
     expect(screen.getByRole('button', { name: 'C' })).toHaveTextContent(/^C$/);
     detach();
+  });
+});
+
+describe('BassNumeralsAnswer', () => {
+  const setup = () => {
+    const onAnswer = vi.fn();
+    const { midi } = withServices(
+      <BassNumeralsAnswer
+        spec={{
+          kind: 'bassNumerals',
+          keySignature: key('C', 'major'),
+          length: 4,
+          given: { bass: parsePitch('C3'), numeral: 'I' },
+          options: ['I', 'IV', 'V'].map((id) => ({ id, label: id })),
+        }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const type = (k: string) =>
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: k });
+    return { onAnswer, midi, type, staff: screen.getByRole('group', { name: 'Your bass line' }) };
+  };
+  const slot = (name: string) => screen.getByRole('button', { name });
+
+  it('takes notes and numerals in any order, from the keys alone', () => {
+    const { onAnswer, type, staff } = setup();
+    expect(slot('Chord 1: I (given)')).toBeDisabled();
+    staff.focus();
+    type('f');
+    type('2');
+    type('3');
+    type('g');
+    type('c');
+    type('1');
+    expect(slot('Chord 2: IV')).toBeInTheDocument();
+    expect(slot('Chord 4: I')).toBeInTheDocument();
+    type('Enter');
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith(
+      ['C3', 'F3', 'G3', 'C4'].map((p) => parsePitch(p)),
+      ['I', 'IV', 'V', 'I'],
+    );
+  });
+
+  it('a numeral goes to the chosen chord, then on to the next one without', () => {
+    const { onAnswer } = setup();
+    const choose = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name }));
+    };
+    choose('Chord 4: no numeral yet');
+    choose('I');
+    // Round to chord 2.
+    expect(slot('Chord 2: no numeral yet')).toHaveAttribute('aria-pressed', 'true');
+    choose('IV');
+    choose('V');
+    // All filled: it stays, so a second choice replaces the last.
+    choose('IV');
+    expect(slot('Chord 3: IV')).toHaveAttribute('aria-pressed', 'true');
+    choose('Chord 2: IV');
+    choose('V');
+    fireEvent.click(screen.getByRole('button', { name: /^Check/ }));
+    expect(onAnswer).toHaveBeenCalledWith([parsePitch('C3')], ['I', 'V', 'IV', 'I']);
+  });
+
+  it('takes the bass line from a MIDI keyboard, also after choosing a numeral with the mouse', () => {
+    const { onAnswer, midi, staff, type } = setup();
+    staff.focus();
+    tap(midi, 41);
+    const numeral = screen.getByRole('button', { name: 'IV' });
+    // The press doesn't take the focus from the staff.
+    expect(fireEvent.mouseDown(numeral)).toBe(false);
+    fireEvent.click(numeral);
+    tap(midi, 43);
+    type('Enter');
+    expect(onAnswer).toHaveBeenCalledWith(
+      ['C3', 'F2', 'G2'].map((p) => parsePitch(p)),
+      ['I', 'IV', null, null],
+    );
   });
 });
 

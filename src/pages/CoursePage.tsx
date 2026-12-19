@@ -73,7 +73,7 @@ function ChapterCard({ chapter, levels }: { chapter: Chapter; levels: Map<string
             return (
               <li key={l.id}>
                 <Link to={`/course/${l.id}`}>
-                  {l.sections.map((s) => s.number).join('–')} {l.title}
+                  {l.sections.map((s) => s.number).join('–') || 'Extra:'} {l.title}
                 </Link>{' '}
                 <span className={lesson.status} data-status={status}>
                   {LESSON_STATUS_LABEL[status]}

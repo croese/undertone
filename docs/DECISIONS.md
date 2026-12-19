@@ -4,6 +4,34 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M10 decisions (harmonic dictation, PLAN §7.8)
+
+Asked and decided by the user (§10b):
+- **Bass and numerals are answered together**: one screen, in any order, one Check (a new `bassNumerals` answer). *Alt:* in
+  turn, the bass corrected before the numerals (needs two-step questions); all four parts.
+- **Right only when everything is**: every bass note, in any octave, and every numeral. Each wrong chord is explained, with
+  which half was wrong, and logged as a weak spot. *Alt:* partial credit; the bass decides.
+- **Four levels, each adding a skill**: I, IV and V in major; ii and vi; first inversions and V⁷; minor keys. Four or five
+  chords, the first given. *Alt:* six, with the cadential six-four and chromatic chords; two.
+- **In chapter 9, with a short extra lesson** on a method (bass, chord, cadence), which isn't from the book. *Alt:* the drill
+  only; chapter 26.
+
+Made while building (agent):
+- **Progressions are generated from a table of usual successors** (`NEXT`), tested against the flowchart. *Alt:* lists in the
+  drill JSON, as `progression.hearing` has, which run out soon. Steps that are hard to hear or clumsy in the bass are left
+  out: V–V⁷ and vi–IV⁶ (the bass holds), tritone and augmented leaps, V⁷–I⁶.
+- **About two in three end on I**; the others stop on V or go to vi. The top voice may end on any note of the last chord, so it
+  doesn't give the cadence away.
+- **Spelling counts**, as in melodic dictation: G♯, not A♭, for the leading tone of A minor.
+- **An extra lesson has no book sections, and its drills have the chapter's number alone as their `section`** ("9"). They sort
+  after the chapter's other drills, and pages say "an extra, not in the book". *Alt:* borrow §9.8, which would be untrue.
+- **Not in the placement test** (still 165 questions): writing by ear is left out, as for the other dictations. The extra
+  lesson is therefore never "placed out".
+- **The targeted drill for a weak spot here is the same level**, not narrowed (like melodic dictation).
+- **No aural-skills textbook is linked**: *Foundations of Aural Skills* refused automated access, so neither its pages nor its
+  license could be checked. The lesson's method is in our own words; its reading is the pages lesson 9.4 already links.
+- **A slow test got more time**: "never gives the answer away" (`voiceLeading.test.ts`) passed its 5 s limit on GitHub's runner.
+
 ## 2026-12-19 · M9d second review (PR 28)
 
 Asked by the user's review:

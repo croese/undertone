@@ -9,6 +9,8 @@ import {
 } from './placementPlan';
 
 const plan = placementPlan(LESSONS, DRILLS);
+/** Without the extras, which the book doesn't have (M10). */
+const BOOK_LESSONS = LESSONS.filter((l) => l.sections.length > 0);
 
 /** Answer every question, right or wrong by lesson, until the test ends. */
 function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => boolean) {
@@ -30,7 +32,10 @@ describe('placementPlan', () => {
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
       27, 28, 29, 30, 31, 32, 33, 34, 35,
     ]);
-    expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
+    // Every lesson but the extras, which are dictation: the test leaves writing down by ear out (M10).
+    expect(plan.flatMap((c) => c.lessons).map((l) => l.lesson.id)).toEqual(
+      BOOK_LESSONS.map((l) => l.id),
+    );
   });
 
   it('asks for a prime form in chapter 33, not just notes as numbers', () => {
@@ -130,7 +135,7 @@ describe('placementProgress', () => {
     const result = answerAll(plan, () => true);
     expect(result).toEqual({
       kind: 'done',
-      placed: LESSONS.map((l) => l.id),
+      placed: BOOK_LESSONS.map((l) => l.id),
       stoppedAt: null,
     });
   });

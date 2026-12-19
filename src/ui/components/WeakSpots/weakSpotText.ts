@@ -21,6 +21,8 @@ const TOPICS: Record<string, string> = {
   function: 'Harmonic function',
   flowchart: 'Completing progressions',
   progression: 'Progressions by ear',
+  harmonicDictation: 'Harmonic dictation: numerals',
+  bassLine: 'Harmonic dictation: the bass line',
   figures: 'Figured bass',
   sixFour: 'Six-four chords',
   secondary: 'Secondary chords',

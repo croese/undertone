@@ -86,7 +86,7 @@ export interface Lesson {
   title: string;
   /** One line for the course map. */
   summary: string;
-  /** The book sections it covers (usually one). */
+  /** The book sections it covers (usually one). Empty for an extra lesson, which the book doesn't have (M10). */
   sections: BookSection[];
   reading: ReadingTopic;
   tryIt: TryIt;
@@ -504,6 +504,16 @@ export const LESSONS: readonly Lesson[] = [
     sections: [section('9.8', 'The i–VII–VI–VII Progression', 'i-VII-VI-VII')],
     reading: 'popProgressions',
     tryIt: tryIt('progression.hearing', 'hear', 3),
+  },
+  // An extra, not in the book (M10, PLAN §7.8).
+  {
+    id: 'harmonic-dictation',
+    chapter: 9,
+    title: 'Harmonic dictation',
+    summary: 'Writing down a progression by ear: the bass first, then the chord over each note.',
+    sections: [],
+    reading: 'harmonicFunction',
+    tryIt: tryIt('harmony.dictation', 'hear'),
   },
   // Chapter 10
   {
@@ -2025,7 +2035,17 @@ export function neighbours(id: string): { previous?: Lesson; next?: Lesson } {
   return { previous: LESSONS[i - 1], next: LESSONS[i + 1] };
 }
 
-/** The lesson a drill belongs to: the one whose sections include the drill's book section. */
+/**
+ * Does a drill with this section belong to the lesson? Its sections include it, or, for an extra lesson, the drill's
+ * section is just the chapter's number.
+ */
+export function lessonHasSection(lesson: Lesson, sectionNumber: string): boolean {
+  return lesson.sections.length === 0
+    ? sectionNumber === String(lesson.chapter)
+    : lesson.sections.some((s) => s.number === sectionNumber);
+}
+
+/** The lesson a drill belongs to, by the drill's section. */
 export function lessonOfSection(sectionNumber: string): Lesson | undefined {
-  return LESSONS.find((l) => l.sections.some((s) => s.number === sectionNumber));
+  return LESSONS.find((l) => lessonHasSection(l, sectionNumber));
 }

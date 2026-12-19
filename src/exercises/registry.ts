@@ -8,6 +8,7 @@ import { embellishGenerator } from './generators/embellish';
 import { chordGenerator } from './generators/chord';
 import { chromaticGenerator } from './generators/chromatic';
 import { counterpointGenerator } from './generators/counterpoint';
+import { harmonicDictationGenerator } from './generators/harmonicDictation';
 import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
 import { melodicDictationGenerator } from './generators/melodicDictation';
@@ -70,6 +71,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     melodicDictationGenerator,
     functionGenerator,
     progressionGenerator,
+    harmonicDictationGenerator,
     figuredBassGenerator,
     sixFourGenerator,
     secondaryGenerator,

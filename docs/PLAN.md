@@ -559,8 +559,9 @@ updated guides (§10b), and a pull request (§10a).
 ### M10 — Harmonic dictation
 - A drill for §7.8, the last ear-training item without one: hear a short progression in a key, then write its bass line
   and Roman numerals. It reuses the progression generator, four-part voicing, staff entry and numeral answers.
-- To ask first (§10b): how it's answered and graded (bass and numerals together or in turn), the levels, and where it
-  sits in the course. Version 0.11.0.
+- Decided (DECISIONS "M10 decisions"): bass and numerals on one screen, right only when everything is; four levels (I, IV,
+  V; ii and vi; first inversions and V⁷; minor keys); in chapter 9 with a short extra lesson. Version 0.11.0.
+  *Done: M10 complete (0.11.0): drill `harmony.dictation`, lesson `harmonic-dictation`.*
 
 ---
 

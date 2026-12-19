@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import type { SessionPlan, SessionState } from '../../../exercises/framework/session';
 import type { Answer, Question } from '../../../exercises/framework/types';
 import { useInputStore } from '../../../state/inputStore';
+import { BassNumeralsAnswer } from './BassNumeralsAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
@@ -233,6 +234,16 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(columns, ncts) => {
             onAnswer({ kind: 'satb', columns, ...(ncts ? { ncts } : {}) });
+          }}
+        />
+      );
+    case 'bassNumerals':
+      return (
+        <BassNumeralsAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(bass, numerals) => {
+            onAnswer({ kind: 'bassNumerals', bass, numerals });
           }}
         />
       );

@@ -10,7 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–9 are in place, with lessons for all 35 chapters. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–10 are in place, with lessons for all 35 chapters. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -29,6 +29,12 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 10)
+
+- **Harmonic dictation** (_Course_ → Chapter 9, the last lesson): a three-step method for writing down chords by ear.
+- **Harmonic dictation** (_Drills_ → Chapter 9): write or play the bass line, pick the numerals with the mouse or the number
+  keys, then Check.
 
 ## What to try (milestone 9, part 4)
 
