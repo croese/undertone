@@ -4,6 +4,31 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M9d decisions (serialism and minimalism, ch. 34–35)
+
+Asked and decided by the user (§10b):
+- **Two row drills**: `rows.forms` (name a form; read, hear) and `rows.write` (work one out; read, write, play). *Alt:*
+  naming only; a third that fills in a matrix.
+- **One small minimalism drill**, `minimalism.processes` (read, hear), a little beyond the plan's "listening and
+  exploration", so that ch. 35's lessons finish like the others and it has a placement question. *Alt:* players only, with
+  an optional try-it; borrowing another chapter's drill.
+- **The row tool is in the lessons and in a Sandbox tab, "Tone rows"**; the minimalism players stay in the lessons. *Alt:*
+  both in the Sandbox; lessons only.
+
+Made while building (agent):
+- **Forms are numbered as in the book and Open Music Theory**: 0 is always C, P and I go by their first note, R and RI by
+  their last. The first lesson says that others call the first row P₀ on any note.
+- **By ear, only the kind is asked**, at every level: without perfect pitch a number can't be heard. The melody keeps the
+  row's shape, turned over or reversed, so there is something to hear. The first level uses five notes.
+- **Famous rows are given as facts** (op. 25, and Webern's opp. 21 and 24), as numbers, with credit. The course's own row
+  and every minimalist pattern are original, since Glass's and Reich's are in copyright. *Alt:* quote them.
+- **Glass's *Two Pages* is dated 1968**, as in the composer's own list; the book has 1969.
+- **In the phase player the second part has another sound**, and while sliding it plays one extra step in the same time.
+  "Jump a step" does without the slide, as in *Clapping Music*.
+- **Placement: one question each for ch. 34 and 35**, 165 in all. Ch. 34 asks for a form with its number (`ASKS_FOR`), since
+  its first lesson's question uses only five notes.
+- **The course map has no "Later chapters" card** now that every chapter has lessons.
+
 ## 2026-12-19 · M9c review fixes (PR 26)
 
 Asked by the user's review; choices marked (agent) were left open by it:

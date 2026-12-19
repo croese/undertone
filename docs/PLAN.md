@@ -551,6 +551,10 @@ updated guides (§10b), and a pull request (§10a).
   208 set classes, Tn/TnI), a calculator with a pitch-class clock (`SetCalculator`, in lessons and a Sandbox tab), a
   table of set classes, the `numbers` answer kind, and the drills `sets.forms`, `sets.classes` and `sets.operations`.
   Placement: one question in all for ch. 33 (163 questions). *Done.*
+- M9d built: chapter 34 (6 lessons) and chapter 35 (2 lessons): tone rows (`engine/toneRow.ts`) with a tool for the 48
+  forms and the matrix (`ToneRowTool`, in lessons and a Sandbox tab), minimalist processes (`engine/process.ts`) with
+  players for additive process and phase shifting, and the drills `rows.forms`, `rows.write` and
+  `minimalism.processes`. Placement: one question in all for each chapter (165 questions). *Done: M9 complete (0.10.0).*
 
 ---
 

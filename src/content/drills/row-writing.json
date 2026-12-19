@@ -1,0 +1,31 @@
+{
+  "id": "rows.write",
+  "title": "Writing row forms",
+  "description": "Work out any form of a row: type the numbers, write it on the staff or play it in order.",
+  "chapter": 34,
+  "section": "34.3",
+  "order": 1,
+  "generator": "rowWrite",
+  "modes": ["read", "write", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Prime and retrograde",
+      "params": {
+        "kinds": ["P", "R"]
+      }
+    },
+    {
+      "label": "Inversion",
+      "params": {
+        "kinds": ["I"]
+      }
+    },
+    {
+      "label": "Any form",
+      "params": {
+        "kinds": ["P", "I", "R", "RI", "RI"]
+      }
+    }
+  ]
+}

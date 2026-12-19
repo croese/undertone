@@ -43,6 +43,8 @@ import { PatternPlayer } from './PatternPlayer';
 import { ContrastExample } from './ContrastExample';
 import { RhythmExample } from './RhythmExample';
 import { ScaleBuilder } from './ScaleBuilder';
+import { ToneRow } from './ToneRow';
+import { PhasePlayer, ProcessPlayer } from './ProcessPlayer';
 import { TonicizationVisualizer } from './TonicizationVisualizer';
 import { WorkTimeline } from './WorkTimeline';
 import { Metronome } from '../Rhythm/Metronome';
@@ -89,6 +91,9 @@ export const LESSON_COMPONENTS: MDXComponents = {
   ContrastExample,
   RhythmExample,
   ScaleBuilder,
+  ToneRow,
+  ProcessPlayer,
+  PhasePlayer,
   TonicizationVisualizer,
   WorkTimeline,
 };

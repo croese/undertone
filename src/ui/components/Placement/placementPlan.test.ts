@@ -21,14 +21,14 @@ function answerAll(p: readonly PlacementChapter[], right: (lessonId: string) => 
   throw new Error('placement never finished');
 }
 
-/** Chapters with one question in all: pop forms (M8b), accompaniments and contrast (M8c), forms (M8d), jazz chords (M9a), set theory (M9c). */
-const ONE_IN_ALL = [12, 14, 15, 24, 25, 31, 32, 33];
+/** Chapters with one question in all: pop forms (M8b), accompaniments and contrast (M8c), forms (M8d), jazz chords (M9a), set theory (M9c), serialism and minimalism (M9d). */
+const ONE_IN_ALL = [12, 14, 15, 24, 25, 31, 32, 33, 34, 35];
 
 describe('placementPlan', () => {
   it('covers every chapter with lessons, in course order', () => {
     expect(plan.map((c) => c.chapter)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
-      27, 28, 29, 30, 31, 32, 33,
+      27, 28, 29, 30, 31, 32, 33, 34, 35,
     ]);
     expect(plan.flatMap((c) => c.lessons).length).toBe(LESSONS.length);
   });
@@ -37,6 +37,13 @@ describe('placementPlan', () => {
     const [first] = plan.find((c) => c.chapter === 33)?.lessons ?? [];
     expect(first?.questions).toEqual([
       { lessonId: first?.lesson.id, drillId: 'sets.forms', tier: 3, mode: 'read' },
+    ]);
+  });
+
+  it('asks for a row form with its number in chapter 34', () => {
+    const [first] = plan.find((c) => c.chapter === 34)?.lessons ?? [];
+    expect(first?.questions).toEqual([
+      { lessonId: first?.lesson.id, drillId: 'rows.forms', tier: 2, mode: 'read' },
     ]);
   });
 

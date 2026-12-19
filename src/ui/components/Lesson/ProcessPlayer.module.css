@@ -1,0 +1,71 @@
+/* The process and phase players (M9d). */
+
+.stages {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 2px var(--space-1);
+  border-left: 3px solid transparent;
+}
+
+.stages .now {
+  border-left-color: var(--color-accent);
+}
+
+.number {
+  flex: 0 0 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.cells {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 34rem;
+}
+
+.cell,
+.step {
+  overflow: hidden;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.cell.on,
+.step.on {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+
+.phase {
+  width: 100%;
+  max-width: 34rem;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Over the lesson's own table padding, which would push a clap's dot out of its cell on a phone. */
+.phase .step {
+  padding: var(--space-1) 0;
+  text-align: center;
+}
+
+.phase th {
+  width: 2.5rem;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+  text-align: left;
+}

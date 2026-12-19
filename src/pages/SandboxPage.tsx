@@ -2,8 +2,8 @@
  * Sandbox, in tabs (`?tab=`): the Live Namer (PLAN §9 M1), the circle of fifths and the diatonic chord
  * ladder (M3; they move into lessons in M4), and the progression builder (M6a; `&text=` starts it with a
  * progression, as the pivot-chord finder sends one, M6c), the voice-leading checker (M7: four parts
- * on a grand staff, checked as you write), the counterpoint checker (M7c) and the pitch-class set calculator
- * (M9c). All but the last share the key (keyStore).
+ * on a grand staff, checked as you write), the counterpoint checker (M7c), the pitch-class set calculator (M9c)
+ * and the tone-row tool (M9d). All but the last two share the key (keyStore).
  *
  * Live Namer: hold notes (MIDI, on-screen piano, computer keys or latch) and
  * see them on a grand staff with their name: note and scale degree, interval, or chord symbol,
@@ -35,6 +35,7 @@ import { RomanNumeral } from '../ui/components/RomanNumeral/RomanNumeral';
 import { SetCalculator } from '../ui/components/SetTheory/SetCalculator';
 import { Staff } from '../ui/components/Staff/Staff';
 import { StaffEntry } from '../ui/components/StaffEntry/StaffEntry';
+import { ToneRowTool } from '../ui/components/ToneRow/ToneRowTool';
 import { VoiceLeadingChecker } from '../ui/components/VoiceLeadingChecker/VoiceLeadingChecker';
 import { CounterpointChecker } from '../ui/components/Counterpoint/CounterpointChecker';
 import { useInputStore } from '../state/inputStore';
@@ -85,6 +86,9 @@ function exportTitle(result: NamerResult): string {
   }
 }
 
+/** E F G D♭ G♭ E♭ A♭ D B C A B♭. */
+const SUITE_OP_25 = [4, 5, 7, 1, 6, 3, 8, 2, 11, 0, 9, 10];
+
 const TABS = [
   { id: 'namer', label: 'Live Namer' },
   { id: 'circle', label: 'Circle of fifths' },
@@ -93,6 +97,7 @@ const TABS = [
   { id: 'voices', label: 'Four parts' },
   { id: 'counterpoint', label: 'Counterpoint' },
   { id: 'sets', label: 'Pitch-class sets' },
+  { id: 'rows', label: 'Tone rows' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -125,8 +130,8 @@ export function SandboxPage() {
           </button>
         ))}
       </div>
-      {/* Sets have no key. */}
-      {tab !== 'sets' && (
+      {/* Sets and rows have no key. */}
+      {tab !== 'sets' && tab !== 'rows' && (
         <div className={styles.card}>
           <KeySelect value={chosenKey} detected={detected} onChange={setChosenKey} />
         </div>
@@ -196,6 +201,16 @@ export function SandboxPage() {
               it gives.
             </p>
             <SetCalculator live />
+          </section>
+        )}
+        {tab === 'rows' && (
+          <section className={styles.card} aria-label="Tone rows">
+            <p className={styles.muted}>
+              Type a twelve-tone row, play one in or draw one at random. Then see, hear and save any
+              of its 48 forms, or choose them from the matrix. It starts with the row of
+              Schoenberg’s Suite for Piano, op. 25.
+            </p>
+            <ToneRowTool start={SUITE_OP_25} />
           </section>
         )}
       </div>

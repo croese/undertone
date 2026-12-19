@@ -121,6 +121,12 @@ chord-scale table and ch. 32's examples against the engine.
 lesson has reached (`normal`, `prime`, `vector`, `class`, `operation`; none shows the numbers); `op="T7I"` sets the
 operation it starts with. `<SetClassTable />` lists every set class. `lessonSets.test.ts` checks the numbers in the text.
 
+**Serialism and minimalism (M9d).** `<ToneRow row="0 3 1 8 7 10 2 11 9 4 6 5" show="forms|matrix" form="RI5" />` is the row
+tool with the parts a lesson has reached (`forms`, `matrix`, `groups`; default `forms`). `<ProcessPlayer pattern="E4 G4 A4"
+kinds="additive|subtractive" />` plays a pattern's versions (also `lengthening`, `rotation`), and `<PhasePlayer
+pattern="x x r x" how="slide|jump" />` two players out of phase (choose one of the two; `r` is a rest, `x` a clap).
+`lessonRows.test.ts` checks the rows, forms and tables in the text.
+
 **Progress.** Opening a lesson calls `useLessonStore.markOpened` (persisted in the `settings` table, row
 `lessons`): *started*. Finishing the try-it calls `progressStore.recordLessonSession`, which saves the session
 with item id `lesson:<id>` and no SRS grade (like targeted weak-spot sessions), so the lesson is *done*. Its

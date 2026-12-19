@@ -56,6 +56,8 @@ import {
   setClassOf,
 } from './setTheory';
 
+import { rowForm, type RowKind, rowMatrix } from './toneRow';
+
 interface Case {
   ref: string;
   kind: string;
@@ -262,6 +264,24 @@ const checks: Record<string, (c: Case) => void> = {
     };
     for (const [field, value] of Object.entries(forms))
       if (field in c) expect(value, field).toBe(str(c, field));
+  },
+  /** A printed matrix: every line by its P label, every column by its I label (ch. 34). */
+  rowMatrix(c) {
+    const toPcs = (names: string[]) => names.map((n) => pitchClass(parsePitchName(n)));
+    const row = toPcs(strs(c, 'row'));
+    const lines = Object.entries(c.lines as Record<string, string[]>);
+    const named = (label: string) => {
+      const [, kind = '', n = ''] = /^(RI|[PIR])(\d+)$/.exec(label) ?? [];
+      return rowForm(row, { kind: kind as RowKind, n: Number(n) });
+    };
+    for (const [label, names] of lines) expect(toPcs(names), label).toEqual(named(label));
+    strs(c, 'columns').forEach((label, i) => {
+      expect(rowMatrix(row).map((l) => l[i])).toEqual(named(label));
+    });
+    const printed = lines
+      .map(([, names]) => toPcs(names))
+      .sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0));
+    expect([...rowMatrix(row)].sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))).toEqual(printed);
   },
   setOperation(c) {
     const from = c.from as number[];

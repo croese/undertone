@@ -1,0 +1,35 @@
+{
+  "id": "minimalism.processes",
+  "title": "Minimalist processes",
+  "description": "Hear or see a pattern change step by step: name the process, or how far it has shifted.",
+  "chapter": 35,
+  "section": "35.1",
+  "order": 1,
+  "generator": "process",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Name the process",
+      "params": {
+        "ask": "process",
+        "size": 5
+      }
+    },
+    {
+      "label": "How far has it shifted?",
+      "params": {
+        "ask": "shift",
+        "size": 6
+      }
+    },
+    {
+      "label": "Eight notes, some repeated",
+      "params": {
+        "ask": "shift",
+        "size": 8,
+        "repeats": true
+      }
+    }
+  ]
+}

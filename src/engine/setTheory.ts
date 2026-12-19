@@ -56,18 +56,18 @@ export interface ReadSet {
 }
 
 /**
- * Read a typed set: numbers, note names, or both ("11 2 3 7", "E♭, B, D"), or a prime form run together, which starts on
- * 0 ("0148", "(0123468T)"). T is 10. E is 11 in a prime form and in a row of numbers, but the note E once there are note
- * names, or when it's alone. Null when something in it can't be read; an empty text is an empty set.
+ * Read typed numbers or note names, or both, in the order typed ("11 2 3 7", "E♭, B, D"), or digits run together: a
+ * prime form, which starts on 0 ("0148", "(0123468T)"), or all twelve (a tone row). T is 10. E is 11 among digits and in
+ * a row of numbers, but the note E once there are note names, or when it's alone. Null when something can't be read.
  */
-export function readSet(text: string): ReadSet | null {
+export function readPcs(text: string): { pcs: number[]; compact?: true; note?: string } | null {
   const tokens = text.split(/[\s,;[\](){}]+/).filter(Boolean);
   const [only = ''] = tokens;
-  if (tokens.length === 1 && /^0[0-9TE]+$/i.test(only)) {
-    const digits = Array.from(only.toUpperCase(), (d) =>
+  if (tokens.length === 1 && /^(0[0-9TE]+|[0-9TE]{12})$/i.test(only)) {
+    const pcs = Array.from(only.toUpperCase(), (d) =>
       d === 'T' ? 10 : d === 'E' ? 11 : Number(d),
     );
-    return { pcs: toPcSet(digits), note: `Read as a prime form: ${digits.join(', ')}.` };
+    return { pcs, compact: true };
   }
   const isNumber = (t: string) => /^(\d+|T)$/i.test(t);
   const isE = (t: string) => /^E$/i.test(t);
@@ -95,7 +95,15 @@ export function readSet(text: string): ReadSet | null {
     : eIsNote
       ? 'E is read as the note E, 4. For 11, type 11.'
       : 'E is read as 11, as in a prime form. For the note E, type 4.';
-  return { pcs: toPcSet(pcs), ...(note ? { note } : {}) };
+  return { pcs, ...(note ? { note } : {}) };
+}
+
+/** A typed set (`readPcs`), its order and repeats dropped; an empty text is an empty set. */
+export function readSet(text: string): ReadSet | null {
+  const read = readPcs(text);
+  if (!read) return null;
+  const note = read.compact ? `Read as a prime form: ${read.pcs.join(', ')}.` : read.note;
+  return { pcs: toPcSet(read.pcs), ...(note ? { note } : {}) };
 }
 
 /** Just the pitch classes of a typed set (`readSet`). */
@@ -393,7 +401,8 @@ export function operateOnSet(pcs: readonly number[], op: SetOperation): PcSet {
   return normalForm(pcs.map((p) => operate(p, op)));
 }
 
-const subscript = (n: number) =>
+/** 11 → ₁₁. */
+export const subscript = (n: number) =>
   Array.from(String(n), (d) => String.fromCodePoint(0x2080 + Number(d))).join('');
 
 /** T₄, T₁₁I. */

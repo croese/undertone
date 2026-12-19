@@ -17,15 +17,18 @@ const NOT_NARROWED = new Set([
   'tritoneSubstitute',
   'polychord',
   'zRelation',
+  'rowNumber',
+  'phaseShift',
 ]);
 
 /**
  * What a choice answer is "about", ignoring what a focus doesn't narrow: a Roman numeral's inversion,
- * a chord symbol's root and bass (its quality counts), the subtonic vs leading tone (both 7̂).
+ * a chord symbol's root and bass (its quality counts), a row form's number, the subtonic vs leading tone (both 7̂).
  */
 function answerKey(q: Question, a: Answer): string {
   if (a.kind !== 'choice') return JSON.stringify(a);
   if (q.generator === 'roman') return a.id.split('/')[0] ?? a.id;
+  if (q.generator === 'rowForm') return a.id.replace(/\d+/, '');
   if (q.generator === 'scaleDegree') return a.id.replace('s', '');
   if (q.generator === 'secondary') return a.id.split('|').slice(0, 2).join('|');
   if (q.generator === 'chord') {
@@ -80,6 +83,8 @@ describe('targeted drills: focus on a confusion', () => {
         'chordScale',
         'sonority',
         'setClass',
+        'rowForm',
+        'process',
       ].sort(),
     );
   });

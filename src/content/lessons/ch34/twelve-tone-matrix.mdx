@@ -1,0 +1,45 @@
+## All 48 at once
+
+A **matrix** is a 12 × 12 square that holds every form of a row. You read it in four directions:
+
+- **P** from left to right
+- **R** from right to left
+- **I** from top to bottom
+- **RI** from bottom to top
+
+<ToneRow row="0 3 1 8 7 10 2 11 9 4 6 5" show="forms|matrix" form="I0" title="Try it: the matrix" />
+
+Choose labels on all four sides. P and R of the same number share a line, and so do I and RI.
+
+## Building one
+
+1. **Write the row across the top.**
+2. **Write its inversion down the left side,** from the same first note.
+3. **Fill in each line.** It's the row again, starting from the note at its left. Add the same number to the whole top line.
+
+Our row starts 0, 3, 1, 8, so the left side goes 0, 9, 11, 4:
+
+| | | | |
+| --- | --- | --- | --- |
+| **0** | **3** | **1** | **8** |
+| **9** | 0 | 10 | 5 |
+| **11** | 2 | 0 | 7 |
+| **4** | 7 | 5 | 0 |
+
+The second line is the top one plus 9. The third is the top one plus 11.
+
+Two quick checks: the row's first note runs all the way down the **diagonal**, and no number comes twice in a line or a column.
+
+<DeeperDive title="what a matrix is for">
+
+A matrix is a tool for finding and choosing forms, not an analysis. Knowing that a passage uses I₅ is like knowing that it's in F major: a
+start. Why that form, there? Often because it shares a few notes in a row with the form before it, or because its first half avoids the
+notes sounding in another part.
+
+</DeeperDive>
+
+### Common mistakes
+
+- **Putting the retrograde down the side.** It's the inversion.
+- **Expecting the lines to be in order.** P₁ isn't under P₀, unless the row's inversion happens to go there next.
+- **Giving R a new number.** Each line has one number, written at both ends.

@@ -58,6 +58,11 @@ const TOPICS: Record<string, string> = {
   setClass: 'Set classes',
   zRelation: 'Z-related sets',
   setOperation: 'Transposing and inverting sets',
+  rowForm: 'Row forms',
+  rowNumber: 'Numbering row forms',
+  rowWriting: 'Writing row forms',
+  process: 'Minimalist processes',
+  phaseShift: 'Phase shifts',
 };
 
 /** A heading for a logged topic: "interval" → "Intervals", "note:bass" → "Notes in the bass clef". */

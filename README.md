@@ -10,8 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) and the first three parts of milestone 9 (chapters 31–33: jazz, impressionism and set theory)
-> are in place. See [`docs/PLAN.md`](docs/PLAN.md)
+> 🚧 Work in progress: milestones 0–9 are in place, with lessons for all 35 chapters. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
 ## Run it
@@ -30,6 +29,14 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 9, part 4)
+
+- **Tone rows** (_Sandbox_): type a twelve-tone row, play one in or draw one at random. Choose any label on the matrix to
+  see and hear that form, and save it as MIDI.
+- **Serialism** (_Course_ → Chapter 34): six lessons, from the 48 forms to rows with a pattern inside.
+- **Minimalism** (_Course_ → Chapter 35): add notes to a pattern one at a time, then slide two players out of phase.
+- **Naming row forms**, **Writing row forms** and **Minimalist processes** (_Drills_).
 
 ## What to try (milestone 9, part 3)
 

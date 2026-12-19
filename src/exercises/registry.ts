@@ -37,6 +37,9 @@ import { sonorityGenerator } from './generators/sonority';
 import { pcSetFormGenerator } from './generators/pcSetForm';
 import { setClassGenerator } from './generators/setClass';
 import { setOperationGenerator } from './generators/setOperation';
+import { rowFormGenerator } from './generators/rowForm';
+import { rowWriteGenerator } from './generators/rowWrite';
+import { processGenerator } from './generators/process';
 import { functionGenerator } from './generators/harmonicFunction';
 import { progressionGenerator } from './generators/progression';
 import { romanGenerator } from './generators/roman';
@@ -92,5 +95,8 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     pcSetFormGenerator,
     setClassGenerator,
     setOperationGenerator,
+    rowFormGenerator,
+    rowWriteGenerator,
+    processGenerator,
   ].map((g) => [g.id, g as Generator]),
 );

@@ -381,6 +381,21 @@ tests check it against all 4,095 possible sets. `operationsBetween` just tries a
 it had to choose a reading: "0 1 4 E" is 11, "C E G" the note E. `spellPcs` picks note
 names only so that a set is readable on a staff.
 
+### Tone rows ([`toneRow.ts`](../../src/engine/toneRow.ts), M9d)
+
+A form is a kind and a number. Take the row 0 3 1 8 … 5 and RI₅. `rowForm` first makes I₅: each note is the row's first
+note minus this one, plus 5, so 5 2 4 9 … 0. Then it reverses that: 0 … 9 4 2 5, which *ends* on 5. `formsMatching` goes
+the other way by trying all 48, and returns two names for a row that mirrors itself. `rowMatrix` is the inversion down
+the side, with a P form from each of its notes. `findRowProperties` cuts the row into groups and compares their set
+classes from `setTheory.ts`.
+
+### Minimalist processes ([`process.ts`](../../src/engine/process.ts), M9d)
+
+A pattern is a list of steps. `processStages` makes its versions: [1], [1 2], [1 2 3] for adding. For phasing,
+`phaseSections` lays out the cycle: hold, slide, hold one step ahead, and so on. In a slide the second player fits one
+more step into the same time, so they arrive exactly one ahead. `secondPlayerAt` gives their place at any beat, for the
+display, and `phaseNotes` gives the sound; both come from the same sections.
+
 ### Binary, ternary, sonata and rondo forms ([`form.ts`](../../src/engine/form.ts), M8d)
 Book ch. 24–25. A piece is sections (`FormSectionInfo`: phrases, `repeated` for a reprise), each phrase only what
 the forms need (`FormPhraseInfo`): its opening and ending ids (alike or not), its cadence and the key it cadences

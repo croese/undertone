@@ -1,0 +1,34 @@
+{
+  "id": "rows.forms",
+  "title": "Naming row forms",
+  "description": "Prime, inversion, retrograde or retrograde inversion, by eye or by ear, then with its number.",
+  "chapter": 34,
+  "section": "34.2",
+  "order": 1,
+  "generator": "rowForm",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "P, I, R or RI: five notes",
+      "params": {
+        "ask": "kind",
+        "length": 5
+      }
+    },
+    {
+      "label": "P, I, R or RI: a whole row",
+      "params": {
+        "ask": "kind",
+        "length": 12
+      }
+    },
+    {
+      "label": "With its number (by ear: the kind)",
+      "params": {
+        "ask": "form",
+        "length": 12
+      }
+    }
+  ]
+}
