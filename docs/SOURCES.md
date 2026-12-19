@@ -74,6 +74,12 @@ by script, so lessons don't link them individually.
   Forte numbers and the six forms that differ are facts from the book's §33.1–33.8; the numbers were checked against
   Wikipedia's "List of set classes", and the method against *Open Music Theory* 2e, 8.2–8.7. The text, examples and
   example sets are original. Webern's op. 5 no. 3 is named as a place to listen, not transcribed.
+- **Serialism and minimalism for ch. 34–35** (`src/engine/toneRow.ts`, `src/engine/process.ts`, `src/content/lessons/ch34/`,
+  `ch35/`, M9d): the methods, numbering and works named are facts from the book's §34.1–35.2, checked against *Open Music
+  Theory* 2e, 9.01–9.05, and Wikipedia; no text was adapted. The course's row, the five-note series and every minimalist
+  pattern are original. The rows of Schoenberg's op. 25 and Webern's opp. 21 and 24 are given only as orders of pitch
+  classes, with their composers named, and no score is transcribed. Glass's and Reich's patterns are in copyright, so
+  their pieces are named and not quoted.
 
 ## Attribution format (adapted passages)
 Footnote on the lesson:

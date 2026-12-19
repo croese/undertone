@@ -20,6 +20,21 @@
   cursor: default;
 }
 
+/* The text shown and, unseen, the other one (EntryHelp), in one cell: as tall as the taller. */
+.hint {
+  display: grid;
+}
+
+.hint > *,
+.hint::after {
+  grid-area: 1 / 1;
+}
+
+.hint::after {
+  content: attr(data-other);
+  visibility: hidden;
+}
+
 .keys {
   display: block;
   margin-top: var(--space-1);

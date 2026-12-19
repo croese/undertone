@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.10.0] - Milestone 9: jazz and post-tonal music
+
 ### Added
 
 - Jazz, part 1 (milestone 9a): jazz chord symbols with ninths, elevenths, thirteenths, sus chords and altered
@@ -34,11 +36,23 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 - Drills: put notes into normal or prime form; find interval vectors, set classes and Z-related sets; transpose or
   invert a set, on paper or on the keyboard, and find n. Answers made of numbers can be typed.
 - The placement test covers chapter 33 (163 questions).
+- Serialism (milestone 9d): a tone-row tool. Type a twelve-tone row, play one in or draw one at random; see, hear and
+  save any of its 48 forms; choose forms from the matrix; find the set classes of its groups. It's in the lessons and
+  in a new Sandbox tab, "Tone rows".
+- Lessons for chapter 34 (6 lessons): the twelve-tone technique, telling row forms apart, writing them, the matrix, rows
+  in real music, and serialism beyond twelve tones.
+- Minimalism: lessons for chapter 35 (2 lessons), with players that add or take away notes, lengthen a pattern, or move
+  two players out of phase, sliding or by jumps.
+- Drills: name a row form, by eye or by ear; work one out by typing, writing or playing it; name a minimalist process or
+  how far a pattern has shifted.
+- The placement test covers chapters 34–35 (165 questions). Every chapter of the book now has lessons.
 
 ### Fixed
 
 - Scales in drills: with an accidental on every note, the last note ran off the end of the staff.
 - The Sandbox fits a phone: its tabs wrap instead of scrolling the page sideways, and so does the chord ladder.
+- Writing on a staff on a phone: the first press of Check did nothing, because the button moved as the help text and
+  the piano's hint got shorter. Long staves now scroll in their own box, following what you write, instead of widening the page.
 
 ## [0.9.0] - Milestone 8: analysis and form
 

@@ -1,0 +1,42 @@
+## Start from the row
+
+Going the other way, you have a row and want one of its forms. Work in numbers, with the row starting on 0 if you can.
+
+**Pₙ: add n** to every number. For P₅ of 0, 3, 1, 8 …: 5, 8, 6, 1 …
+
+**Iₙ: take every number from n.** For I₅: 5 − 0 = 5, 5 − 3 = 2, 5 − 1 = 4, 5 − 8 = −3, which is 9. So 5, 2, 4, 9 …
+
+**Rₙ: write Pₙ, then read it backwards.**
+
+**RIₙ: write Iₙ, then read it backwards.**
+
+As always, take off 12 when you pass 11, and add 12 when you go below 0.
+
+| Form | Notes |
+| --- | --- |
+| P₀ | 0, 3, 1, 8, 7, 10, 2, 11, 9, 4, 6, 5 |
+| P₅ | 5, 8, 6, 1, 0, 3, 7, 4, 2, 9, 11, 10 |
+| I₅ | 5, 2, 4, 9, 10, 7, 3, 6, 8, 1, 11, 0 |
+| R₅ | 10, 11, 9, 2, 4, 7, 3, 0, 1, 6, 8, 5 |
+| RI₅ | 0, 11, 1, 8, 6, 3, 7, 10, 9, 4, 2, 5 |
+
+## When the row doesn't start on 0
+
+Say the row starts on 4, as in Schoenberg's op. 25: 4, 5, 7, 1 …
+
+- **P₁₀** is 6 higher (4 + 6 = 10), so add 6: 10, 11, 1, 7 …
+- **I₁₀** must start on 10. 4 + 10 is 14, so take every number from 14: 10, 9, 7, 13 (which is 1) …
+
+The inversion rule is always the same: take each number from **the row's first note plus n**.
+
+<ToneRow row="4 5 7 1 6 3 8 2 11 0 9 10" form="I10" title="Try it: the row of Schoenberg's Suite, op. 25" />
+
+## Check yourself
+
+- All twelve numbers, each once. If one comes twice, there's a slip.
+- P and I start on n. R and RI end on it.
+
+### Common mistakes
+
+- **Inverting the letters, not the half steps.** A minor 3rd up becomes a minor 3rd down, never a major one.
+- **Reversing first and numbering after.** Make Pₙ or Iₙ with the right number, and reverse it last.

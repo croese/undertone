@@ -1,0 +1,80 @@
+{
+  "chapter": 34,
+  "source": "Robert Hutchinson, Music Theory for the 21st-Century Classroom, §34.4 and §34.7",
+  "url": "https://musictheory.pugetsound.edu/mt21c/SerialismExercises.html",
+  "notes": "Both matrices as printed, spellings included: each line by its P label (and R, read backwards), the columns by their I labels (RI, upwards). The other exercises' rows are only in figures.",
+  "cases": [
+    {
+      "ref": "34.4",
+      "kind": "rowMatrix",
+      "row": ["C", "D♭", "G♭", "G", "F", "D", "E", "E♭", "B♭", "A", "B", "G♯"],
+      "lines": {
+        "P0": ["C", "D♭", "G♭", "G", "F", "D", "E", "E♭", "B♭", "A", "B", "G♯"],
+        "P1": ["D♭", "D", "G", "A♭", "G♭", "E♭", "F", "E", "B", "B♭", "C", "A"],
+        "P2": ["D", "E♭", "A♭", "A", "G", "E", "F♯", "F", "C", "B", "D♭", "B♭"],
+        "P3": ["E♭", "E", "A", "B♭", "A♭", "F", "G", "G♭", "D♭", "C", "D", "B"],
+        "P4": ["E", "F", "B♭", "B", "A", "G♭", "A♭", "G", "D", "D♭", "E♭", "C"],
+        "P5": ["F", "G♭", "B", "C", "B♭", "G", "A", "A♭", "E♭", "D", "E", "C♯"],
+        "P6": ["G♭", "G", "C", "D♭", "B", "A♭", "B♭", "A", "E", "E♭", "F", "D"],
+        "P7": ["G", "A♭", "D♭", "D", "C", "A", "B", "B♭", "F", "E", "G♭", "E♭"],
+        "P8": ["A♭", "A", "D", "E♭", "D♭", "B♭", "C", "B", "F♯", "F", "G", "E"],
+        "P9": ["A", "B♭", "E♭", "E", "D", "B", "C♯", "C", "G", "G♭", "A♭", "F"],
+        "P10": ["B♭", "B", "E", "F", "E♭", "C", "D", "D♭", "A♭", "G", "A", "F♯"],
+        "P11": ["B", "C", "F", "G♭", "E", "D♭", "E♭", "D", "A", "A♭", "B♭", "G"]
+      },
+      "columns": ["I0", "I1", "I6", "I7", "I5", "I2", "I4", "I3", "I10", "I9", "I11", "I8"]
+    },
+    {
+      "ref": "34.7.3",
+      "kind": "rowMatrix",
+      "row": ["E♭", "G", "B", "C♯", "F", "C", "D", "B♭", "G♭", "E", "G♯", "A"],
+      "lines": {
+        "P3": ["E♭", "G", "B", "C♯", "F", "C", "D", "B♭", "G♭", "E", "G♯", "A"],
+        "P11": ["B", "D♯", "G", "A", "C♯", "G♯", "A♯", "F♯", "D", "C", "E", "F"],
+        "P7": ["G", "B", "D♯", "F", "A", "E", "F♯", "D", "B♭", "A♭", "C", "D♭"],
+        "P5": ["F", "A", "C♯", "E♭", "G", "D", "E", "C", "A♭", "G♭", "B♭", "B"],
+        "P1": ["D♭", "F", "A", "B", "E♭", "B♭", "C", "A♭", "E", "D", "G♭", "G"],
+        "P6": ["G♭", "B♭", "D", "E", "A♭", "E♭", "F", "D♭", "A", "G", "B", "C"],
+        "P4": ["E", "G♯", "C", "D", "G♭", "D♭", "E♭", "B", "G", "F", "A", "B♭"],
+        "P8": ["A♭", "C", "E", "G♭", "B♭", "F", "G", "E♭", "B", "A", "D♭", "D"],
+        "P0": ["C", "E", "A♭", "B♭", "D", "A", "B", "G", "E♭", "D♭", "F", "G♭"],
+        "P2": ["D", "F♯", "A♯", "C", "E", "B", "D♭", "A", "F", "E♭", "G", "A♭"],
+        "P10": ["B♭", "D", "G♭", "A♭", "C", "G", "A", "F", "D♭", "B", "D♯", "E"],
+        "P9": ["A", "C♯", "F", "G", "B", "F♯", "A♭", "E", "C", "B♭", "D", "E♭"]
+      },
+      "columns": ["I3", "I7", "I11", "I1", "I5", "I0", "I2", "I10", "I6", "I4", "I8", "I9"]
+    },
+    {
+      "ref": "34.7.5",
+      "kind": "pcSet",
+      "notes": ["E♭", "G", "B"],
+      "normal": "[3, 7, 11]",
+      "prime": "(048)",
+      "vector": "000300"
+    },
+    {
+      "ref": "34.7.5",
+      "kind": "pcSet",
+      "notes": ["C♯", "F", "C"],
+      "normal": "[0, 1, 5]",
+      "prime": "(015)",
+      "vector": "100110"
+    },
+    {
+      "ref": "34.7.5",
+      "kind": "pcSet",
+      "notes": ["D", "B♭", "F♯"],
+      "normal": "[2, 6, 10]",
+      "prime": "(048)",
+      "vector": "000300"
+    },
+    {
+      "ref": "34.7.5",
+      "kind": "pcSet",
+      "notes": ["E", "G♯", "A"],
+      "normal": "[4, 8, 9]",
+      "prime": "(015)",
+      "vector": "100110"
+    }
+  ]
+}

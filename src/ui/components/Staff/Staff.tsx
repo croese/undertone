@@ -36,6 +36,8 @@ export interface StaffProps {
   fitBars?: boolean;
   /** Fixed width in px; by default the staff fills its container. */
   width?: number;
+  /** Never narrower than this: a staff that fills its container then scrolls sideways (writing on a phone). */
+  minWidth?: number;
   /** Context put before the generated description, e.g. "Your answer" → "Your answer. Treble staff: …". */
   label?: string;
   onLayout?: (layout: StaffLayout) => void;
@@ -67,6 +69,7 @@ export function Staff({
   fitBars = false,
   rhythm,
   width,
+  minWidth = 0,
   label,
   onLayout,
 }: StaffProps) {
@@ -77,7 +80,7 @@ export function Staff({
   if (fitBars && lines && barsPerSystem && fit > 0)
     while (barsPerSystem > 1 && minLinesWidth(lines, barsPerSystem) > fit) barsPerSystem--;
   const effectiveWidth =
-    lines && fit > 0 ? Math.max(fit, minLinesWidth(lines, barsPerSystem)) : fit;
+    fit > 0 ? Math.max(fit, lines ? minLinesWidth(lines, barsPerSystem) : minWidth) : fit;
   // One bar a system still too wide: draw it at its width and show it scaled to the box.
   const scale = fitBars && lines && fit > 0 && effectiveWidth > fit ? fit / effectiveWidth : 1;
   const [error, setError] = useState(false);
@@ -108,6 +111,8 @@ export function Staff({
     loadStaffRenderer()
       .then(({ renderStaff }) => {
         if (cancelled) return;
+        // Drawing again empties the box, which would scroll it back to the start.
+        const { scrollLeft } = el;
         const layout = renderStaff(
           el,
           {
@@ -133,6 +138,7 @@ export function Staff({
             svg.style[name] = `${String(size)}px`;
           }
         }
+        el.scrollLeft = scrollLeft;
         onLayoutRef.current?.(layout);
       })
       .catch((e: unknown) => {

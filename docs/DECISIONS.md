@@ -4,6 +4,70 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M9d second review (PR 28)
+
+Asked by the user's review:
+- **The piano dock keeps its height whichever hint it shows** ("Computer keys paused…" or "Computer keys: A–;…"): both sit in
+  one grid cell, the other unseen and hidden from screen readers. In a narrow window they wrap differently, and at the end
+  of a page the shorter dock moved Check from under the pointer.
+- **The one-press test also runs as the reviewer found the fault**: dock on show, 390 and 600 px wide, 844 tall, scrolled to
+  the end, on a plain, a four-part and a counterpoint staff. The earlier test hid the dock.
+- **The header's width on phones goes to the roadmap** (PLAN §11).
+
+## 2026-12-19 · M9d review fixes (PR 28)
+
+Asked by the user's review; choices marked (agent) were left open by it:
+- **Forms that complete the row's first half are compared by their notes.** The row's own retrograde is left out under any
+  name, and each form is listed once with both names, "I₁₀ (also RI₄)" in Webern's op. 21 (agent: both names, since either
+  may be in an analysis).
+- **Two more slips are named when writing a form**: n minus each number, and n added to each number, which work only for a
+  row starting on 0. They're checked first, as by chance they can start on the form's number.
+- **Feedback by ear describes the shape only.** "It ends with the notes it began with" was false for a transposed
+  retrograde.
+- **Minimalist patterns: "low E" and "high E"** when a letter comes in two octaves (agent). *Alt:* octave numbers, which
+  the drill doesn't otherwise use. The other feedback about a pattern uses the same names.
+- **An unclear E is worded by whoever reads it**: the parser says which reading it chose, the set calculator and the row
+  tool say it in their own words.
+- **Wide staves scroll in their own box** (agent). *Alt:* shrink twelve notes to a phone's width (too small to tap), or wrap
+  them (a row reads as one line). When writing, the note just written and the free slot after it stay in view.
+  `renderStaff` had let VexFlow fix the box's width, so a single staff could neither scroll nor shrink.
+- **A touch on a staff that scrolls counts when it's a click**, so that swiping doesn't write a note (agent).
+- **The help under a staff keeps its height** (`EntryHelp`), in all three places you write notes: the four-part and
+  counterpoint staves had the same fault (agent). A browser test holds the button down and checks it hasn't moved.
+
+## 2026-12-19 · After M9: harmonic dictation next
+
+Decided by the user:
+- **M10 is harmonic dictation** (PLAN §7.8), which no milestone had taken. *Alt:* start on the roadmap.
+- **Phrases in 3/4 go to the roadmap** (PLAN §11): one example is affected, and its lesson says so.
+- **The planned `content/examples/` folder is dropped from the docs.** Examples live in the lessons and the other content
+  files.
+
+## 2026-12-19 · M9d decisions (serialism and minimalism, ch. 34–35)
+
+Asked and decided by the user (§10b):
+- **Two row drills**: `rows.forms` (name a form; read, hear) and `rows.write` (work one out; read, write, play). *Alt:*
+  naming only; a third that fills in a matrix.
+- **One small minimalism drill**, `minimalism.processes` (read, hear), a little beyond the plan's "listening and
+  exploration", so that ch. 35's lessons finish like the others and it has a placement question. *Alt:* players only, with
+  an optional try-it; borrowing another chapter's drill.
+- **The row tool is in the lessons and in a Sandbox tab, "Tone rows"**; the minimalism players stay in the lessons. *Alt:*
+  both in the Sandbox; lessons only.
+
+Made while building (agent):
+- **Forms are numbered as in the book and Open Music Theory**: 0 is always C, P and I go by their first note, R and RI by
+  their last. The first lesson says that others call the first row P₀ on any note.
+- **By ear, only the kind is asked**, at every level: without perfect pitch a number can't be heard. The melody keeps the
+  row's shape, turned over or reversed, so there is something to hear. The first level uses five notes.
+- **Famous rows are given as facts** (op. 25, and Webern's opp. 21 and 24), as numbers, with credit. The course's own row
+  and every minimalist pattern are original, since Glass's and Reich's are in copyright. *Alt:* quote them.
+- **Glass's *Two Pages* is dated 1968**, as in the composer's own list; the book has 1969.
+- **In the phase player the second part has another sound**, and while sliding it plays one extra step in the same time.
+  "Jump a step" does without the slide, as in *Clapping Music*.
+- **Placement: one question each for ch. 34 and 35**, 165 in all. Ch. 34 asks for a form with its number (`ASKS_FOR`), since
+  its first lesson's question uses only five notes.
+- **The course map has no "Later chapters" card** now that every chapter has lessons.
+
 ## 2026-12-19 · M9c review fixes (PR 26)
 
 Asked by the user's review; choices marked (agent) were left open by it:

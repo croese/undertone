@@ -91,17 +91,23 @@ export function KeyboardDock() {
             : ' '}
           {sustain ? ' · Pedal down' : ''}
         </span>
-        {qwertyEnabled && writingOnStaff ? (
-          <span className={styles.hint} data-testid="qwerty-paused">
-            Computer keys paused while you write on the staff (letters type note names).
+        {qwertyEnabled && (
+          // Both hints in one place, the other unseen, so that the dock keeps its height when a staff gets or loses the
+          // focus. At the end of a page a shorter dock moves what's above it, and a click on Check missed (PR 28 review).
+          <span className={styles.hints}>
+            <span
+              className={styles.hint}
+              aria-hidden={!writingOnStaff}
+              {...(writingOnStaff ? { 'data-testid': 'qwerty-paused' } : {})}
+            >
+              Computer keys paused while you write on the staff (letters type note names).
+            </span>
+            <span className={styles.hint} aria-hidden={writingOnStaff}>
+              Computer keys: <kbd>A</kbd>–<kbd>;</kbd> play from {midiToSharpName(qwertyBase)} ·{' '}
+              <kbd>Z</kbd>/<kbd>X</kbd> octave
+            </span>
           </span>
-        ) : null}
-        {qwertyEnabled && !writingOnStaff ? (
-          <span className={styles.hint}>
-            Computer keys: <kbd>A</kbd>–<kbd>;</kbd> play from {midiToSharpName(qwertyBase)} ·{' '}
-            <kbd>Z</kbd>/<kbd>X</kbd> octave
-          </span>
-        ) : null}
+        )}
       </div>
       <PianoKeyboard
         low={PIANO_LOWEST}

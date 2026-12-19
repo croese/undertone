@@ -314,6 +314,16 @@ today's weak-spot blocks.
 - [`setOperation.ts`](../../src/exercises/generators/setOperation.ts): `T`, `TI` or `find`. `find` uses only sets with no
   symmetry, so one operation is right; in play mode it's left out.
 
+**Serialism and minimalism** (M9d).
+- [`rowForm.ts`](../../src/exercises/generators/rowForm.ts): `ask` is `kind` or `form` (with its number), `length` the
+  notes in the series. By ear it always asks for the kind, with both lines shaped by `rowMelody`
+  ([`rows.ts`](../../src/exercises/rows.ts)).
+- [`rowWrite.ts`](../../src/exercises/generators/rowWrite.ts): `kinds` are the forms it may ask for; list one twice to
+  make it likelier. Order counts and octaves don't.
+- [`process.ts`](../../src/exercises/generators/process.ts): `ask` is `process` or `shift`, `size` the notes in the
+  pattern, `repeats` whether notes come back. Shift patterns look different from every starting point
+  (`rotationsDiffer`), so one answer is right.
+
 **Binary, ternary, sonata and rondo forms** (M8d).
 - [`forms.ts`](../../src/exercises/forms.ts) builds a piece from text (`buildForm(text, key)`): sections split by
   `|`, each `Theme[=Name]` then `::` (repeated) or `:`, then phrases `opening[@K]/ending[@K]` from

@@ -31,7 +31,9 @@
   margin: 0;
 }
 
+/* A staff drawn at a fixed width (twelve notes) scrolls inside its box when the box is narrower, as on a phone. */
 .staff {
+  max-width: 100%;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -144,6 +146,11 @@
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-bottom: var(--space-3);
+}
+
+.feedbackStaves > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /*

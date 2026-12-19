@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -67,6 +67,13 @@ const omt20th = (path: string, title: string): ReadingLink => ({
   source: 'omt',
   title,
   url: OMT_20TH + path,
+});
+const OMT_TWELVE_TONE =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/09%3A_Twelve-Tone_Music/';
+const omtTwelveTone = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_TWELVE_TONE + path,
 });
 const OMT_ORCHESTRATION =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/10%3A_Orchestration/';
@@ -529,6 +536,30 @@ export const READING = {
   ],
   pcSetClass: [omt20th('8.05%3A_Set_Class_and_Prime_Form', 'Set Class and Prime Form')],
   pcVector: [omt20th('8.06%3A_Interval-Class_Vectors', 'Interval-Class Vectors')],
+  // Serialism and minimalism (ch. 34–35, M9d).
+  toneRows: [
+    omtTwelveTone('9.01%3A_Basics_of_Twelve-Tone_Theory', 'Basics of Twelve-Tone Theory'),
+    omtTwelveTone('9.02%3A_Naming_Conventions_for_Rows', 'Naming Conventions for Rows'),
+  ],
+  toneRowMatrix: [
+    omtTwelveTone('9.02%3A_Naming_Conventions_for_Rows', 'Naming Conventions for Rows'),
+  ],
+  toneRowProperties: [
+    omtTwelveTone('9.03%3A_Row_Properties', 'Row Properties'),
+    omtTwelveTone(
+      '9.04%3A_Analysis_Examples__Webern_Op._21_and_24',
+      'Analysis Examples: Webern Op. 21 and 24',
+    ),
+  ],
+  serialism: [
+    omtTwelveTone('9.05%3A_History_and_Context_of_Serialism', 'History and Context of Serialism'),
+  ],
+  minimalism: [
+    omt20th(
+      '8.01%3A_Twentieth-Century_Rhythmic_Techniques',
+      'Twentieth-Century Rhythmic Techniques',
+    ),
+  ],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

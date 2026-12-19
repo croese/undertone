@@ -132,17 +132,19 @@ export function CoursePage() {
       {active.map((c) => (
         <ChapterCard key={c.number} chapter={c} levels={levels} />
       ))}
-      <section className={styles.card} aria-labelledby="later-h">
-        <h2 id="later-h">Later chapters</h2>
-        <ul className={styles.list}>
-          {later.map((c) => (
-            <li key={c.number}>
-              Chapter {c.number}: {c.title}{' '}
-              <span className={styles.muted}>(coming in {c.milestone})</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {later.length > 0 && (
+        <section className={styles.card} aria-labelledby="later-h">
+          <h2 id="later-h">Later chapters</h2>
+          <ul className={styles.list}>
+            {later.map((c) => (
+              <li key={c.number}>
+                Chapter {c.number}: {c.title}{' '}
+                <span className={styles.muted}>(coming in {c.milestone})</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

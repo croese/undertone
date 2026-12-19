@@ -287,7 +287,7 @@ Ear training is integrated into each topic (the **Hear** mode of a drill), not a
 6. **Melodic dictation** — 2–8 notes in a key; answer by playing it back **or notating it on the staff**
    (pitch and, at higher levels, rhythm: deferred from M5 to M6, see §9).
 7. **Rhythm** — hear a rhythm, tap it back on any key (uses latency calibration) **or write it in notation**.
-8. **Harmonic dictation** (later) — notate bass line + Roman numerals for a short progression.
+8. **Harmonic dictation** (M10, see §9) — notate bass line + Roman numerals for a short progression.
 
 Settings: instrument sound, tempo, fixed vs. random key, number of replays allowed,
 "reference pitch" button.
@@ -332,7 +332,7 @@ Every drill below gets Read and Write variants wherever the material can be nota
 
 **Musical examples:** do not include copyrighted recordings or transcriptions of copyrighted songs
 (the book references pop songs). Use public-domain repertoire (e.g. Bach chorales, Mozart, folk tunes)
-encoded as MusicXML/ABC/JSON, or original examples. Store example data in `src/content/examples/`.
+encoded as MusicXML/ABC/JSON, or original examples. Examples live in the lessons and the other files in `src/content/`.
 
 ### Content sources & licensing
 The Puget Sound book is the **backbone** (chapter order, topic list) but is terse in places, so lessons
@@ -551,6 +551,16 @@ updated guides (§10b), and a pull request (§10a).
   208 set classes, Tn/TnI), a calculator with a pitch-class clock (`SetCalculator`, in lessons and a Sandbox tab), a
   table of set classes, the `numbers` answer kind, and the drills `sets.forms`, `sets.classes` and `sets.operations`.
   Placement: one question in all for ch. 33 (163 questions). *Done.*
+- M9d built: chapter 34 (6 lessons) and chapter 35 (2 lessons): tone rows (`engine/toneRow.ts`) with a tool for the 48
+  forms and the matrix (`ToneRowTool`, in lessons and a Sandbox tab), minimalist processes (`engine/process.ts`) with
+  players for additive process and phase shifting, and the drills `rows.forms`, `rows.write` and
+  `minimalism.processes`. Placement: one question in all for each chapter (165 questions). *Done: M9 complete (0.10.0).*
+
+### M10 — Harmonic dictation
+- A drill for §7.8, the last ear-training item without one: hear a short progression in a key, then write its bass line
+  and Roman numerals. It reuses the progression generator, four-part voicing, staff entry and numeral answers.
+- To ask first (§10b): how it's answered and graded (bass and numerals together or in turn), the levels, and where it
+  sits in the course. Version 0.11.0.
 
 ---
 
@@ -700,9 +710,11 @@ the relevant guide if it didn't already make it clear.
 ## 11. Roadmap (post-v1)
 - Optional account sync (static hosting is done: Vercel, see §10a).
 - Packaged desktop app (Electron — Chromium supports Web MIDI; note Tauri's macOS/Linux webviews do not).
-- Visual design polish, theming, mobile layout.
+- Visual design polish, theming, mobile layout. First: on phones the header's navigation is about 760 px wide and makes
+  the whole page scroll sideways.
 - Analyze MIDI from KeyStep's sequencer/arpeggiator or from imported MIDI files.
 - **Solfège options:** display scale degrees as numbers (1̂, 2̂…), movable-do syllables (do, re, mi; la-based
   or do-based minor), fixed-do, or combinations — in lessons, ear-training answers and feedback.
 - More sounds (synth pads, EP) and user-selectable instruments.
 - Teacher/class features: shareable drill presets.
+- Phrases in 3/4: the phrase library (`content/phrases.ts`) is in 4/4 only, so the minuet-and-trio example is too.

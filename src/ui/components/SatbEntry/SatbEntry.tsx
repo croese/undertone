@@ -23,6 +23,7 @@ import type { KeyContext } from '../../../engine/key';
 import { formatPitch, formatPitchName, samePitch } from '../../../engine/pitch';
 import { useServices } from '../../../app/useServices';
 import { Button } from '../Button';
+import { EntryHelp } from '../StaffEntry/EntryHelp';
 import { Staff } from '../Staff/Staff';
 import type { NoteMark, StaffColumn, StaffLayout } from '../Staff/types';
 import { hitTest, keyToAction } from '../StaffEntry/entryInput';
@@ -251,8 +252,12 @@ export function SatbEntry({
           </>
         )}
       </div>
-      <p id={helpId} className={entryStyles.help}>
-        {focused ? status : 'Click here or press Tab to write the four parts.'}{' '}
+      <EntryHelp
+        id={helpId}
+        focused={focused}
+        status={status}
+        idle="Click here or press Tab to write the four parts."
+      >
         {notesLocked ? (
           <span className={entryStyles.keys}>
             <kbd>←</kbd>/<kbd>→</kbd> chord · <kbd>1</kbd>–<kbd>4</kbd> select S A T B ·{' '}
@@ -266,7 +271,7 @@ export function SatbEntry({
             <kbd>Space</kbd> next · <kbd>⌫</kbd> delete · <kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo
           </span>
         )}
-      </p>
+      </EntryHelp>
       {selected && !notesLocked && (
         <div className={entryStyles.spellings} role="group" aria-label="Move the selected note to">
           {VOICE_BUTTONS.map((b) => (
