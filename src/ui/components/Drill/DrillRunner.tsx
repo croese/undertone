@@ -12,6 +12,7 @@ import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
 import { MelodyAnswer } from './MelodyAnswer';
 import { MODE_INFO } from './modes';
+import { NumbersAnswer } from './NumbersAnswer';
 import { PlayAnswer } from './PlayAnswer';
 import { playRange } from './playRange';
 import { PromptView } from './PromptView';
@@ -172,6 +173,16 @@ function AnswerInput({
           disabled={disabled}
           onAnswer={(steps) => {
             onAnswer({ kind: 'steps', steps });
+          }}
+        />
+      );
+    case 'numbers':
+      return (
+        <NumbersAnswer
+          spec={input}
+          disabled={disabled}
+          onAnswer={(values) => {
+            onAnswer({ kind: 'numbers', values });
           }}
         />
       );

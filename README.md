@@ -10,7 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) and the first two parts of milestone 9 (chapters 31 and 32, jazz and impressionism)
+> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) and the first three parts of milestone 9 (chapters 31–33: jazz, impressionism and set theory)
 > are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
@@ -30,6 +30,14 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 9, part 3)
+
+- **Pitch-class sets** (_Sandbox_): hold a few notes, or click them on the clock, and read off the normal form, prime
+  form, interval vector and Forte number, with the working. Then transpose or invert the set and watch the shape turn.
+- **Set theory** (_Course_ → Chapter 33): seven lessons, from notes as numbers to TₙI, and a table of all 208 set classes.
+- **Normal and prime form**, **Interval vectors and set classes** and **Transposing and inverting sets** (_Drills_):
+  type the numbers, or play the last one on your keyboard.
 
 ## What to try (milestone 9, part 2)
 

@@ -5,6 +5,7 @@
 
 .controls {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
@@ -72,4 +73,15 @@
 
 .notes {
   font-variant-numeric: tabular-nums;
+}
+
+/* On a phone the five columns don't fit: the numeral, then the symbol and quality over the notes and function. */
+@media (max-width: 640px) {
+  .rung {
+    grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .numeral {
+    grid-row: span 2;
+  }
 }

@@ -16,6 +16,7 @@ const NOT_NARROWED = new Set([
   'openClosed',
   'tritoneSubstitute',
   'polychord',
+  'zRelation',
 ]);
 
 /**
@@ -78,6 +79,7 @@ describe('targeted drills: focus on a confusion', () => {
         'jazzProgression',
         'chordScale',
         'sonority',
+        'setClass',
       ].sort(),
     );
   });

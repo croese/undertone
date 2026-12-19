@@ -44,6 +44,17 @@ import { circleOfFifths, harmonicFunction, parseProgression } from './progressio
 import { parseRoman, romanNumeral, secondaryReadings } from './roman';
 import { scale, type ScaleType } from './scale';
 import { makePolychord, readStack } from './sonority';
+import {
+  formatOperation,
+  formatPrime,
+  formatSet,
+  formatVector,
+  intervalVector,
+  normalForm,
+  operateOnSet,
+  operationsBetween,
+  setClassOf,
+} from './setTheory';
 
 interface Case {
   ref: string;
@@ -238,6 +249,26 @@ const checks: Record<string, (c: Case) => void> = {
     expect(used).not.toContain(-1);
     const left = chord.members.filter((_m, i) => !used.includes(i)).map(memberName);
     expect(left.every((m) => m === '5')).toBe(true);
+  },
+  /** Notes as printed, and whichever of its forms and numbers the book gives (ch. 33). */
+  pcSet(c) {
+    const pcs = strs(c, 'notes').map((n) => pitchClass(parsePitchName(n)));
+    const found = setClassOf(pcs);
+    const forms = {
+      normal: formatSet(normalForm(pcs)),
+      prime: formatPrime(found?.prime ?? []),
+      forte: found?.forte,
+      vector: formatVector(intervalVector(pcs)),
+    };
+    for (const [field, value] of Object.entries(forms))
+      if (field in c) expect(value, field).toBe(str(c, field));
+  },
+  setOperation(c) {
+    const from = c.from as number[];
+    const to = c.to as number[];
+    const op = operationsBetween(from, to).find((o) => formatOperation(o) === str(c, 'op'));
+    expect(op, str(c, 'op')).toBeDefined();
+    if (op) expect(operateOnSet(from, op)).toEqual(to);
   },
 };
 

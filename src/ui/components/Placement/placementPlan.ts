@@ -8,7 +8,7 @@
  *   major scale) gets one write question. Drills answered by tapping or writing a rhythm
  *   (`generator.placement === false`) aren't asked.
  * - A lesson passes with every answer right. After a wrong answer its remaining question is skipped.
- * - In chapters 12, 14, 15, 24, 25, 31 and 32 only the first lesson asks; the chapter's other lessons pass or fail with it.
+ * - In chapters 12, 14, 15, 24, 25 and 31–33 only the first lesson asks; the chapter's other lessons pass or fail with it.
  * - The test stops after the first chapter where fewer than half the lessons pass.
  *
  * `placementPlan` builds the questions; `placementProgress` replays the answers so far into "what's next"
@@ -72,16 +72,29 @@ function questionsFor(lesson: Lesson, drills: readonly Drill[], max: number): Pl
  */
 const ONE_QUESTION = new Set([
   4, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
+  33,
 ]);
 
 /**
  * Chapters with one question in all (M8 decisions): chapter 12, pop forms, mostly listening, and (M8c) chapters 14,
  * accompaniment patterns, and 15, contrast between sections, and (M8d) 24 and 25, the binary–ternary and the
- * sonata–rondo forms, and (M9) 31, jazz, and 32, impressionism, whose lessons share a few drills. Its first lesson
- * asks it; the others have none and are placed with the first. One question is too little to judge where to
+ * sonata–rondo forms, and (M9) 31, jazz, 32, impressionism, and 33, set theory, whose lessons share a few drills. Its first lesson
+ * asks it (but see `ASKS_FOR`); the others have none and are placed with the first. One question is too little to judge where to
  * stop, so a wrong answer fails the chapter's lessons but the test goes on (PR 21 review).
  */
-const ONE_PER_CHAPTER = new Set([12, 14, 15, 24, 25, 31, 32]);
+const ONE_PER_CHAPTER = new Set([12, 14, 15, 24, 25, 31, 32, 33]);
+
+/**
+ * Where the first lesson's own question is too easy to speak for the chapter, the lesson whose question it asks: in
+ * ch. 33 (M9c) the first lesson only turns notes into numbers, while a prime form takes most of the chapter.
+ */
+const ASKS_FOR: Partial<Record<number, string>> = { 33: 'prime-form' };
+
+/** The lesson, with the try-it of the lesson it asks for. */
+function asking(lesson: Lesson, lessons: readonly Lesson[]): Lesson {
+  const other = lessons.find((l) => l.id === ASKS_FOR[lesson.chapter]);
+  return other ? { ...lesson, tryIt: other.tryIt } : lesson;
+}
 
 /** Chapters in course order, each with its lessons' questions. Lessons with no questions are left out. */
 export function placementPlan(
@@ -99,7 +112,7 @@ export function placementPlan(
           questions:
             ONE_PER_CHAPTER.has(chapter) && i > 0
               ? []
-              : questionsFor(lesson, drills, ONE_QUESTION.has(chapter) ? 1 : 2),
+              : questionsFor(asking(lesson, lessons), drills, ONE_QUESTION.has(chapter) ? 1 : 2),
         }))
         .filter((l) => l.questions.length > 0 || ONE_PER_CHAPTER.has(chapter)),
     }))

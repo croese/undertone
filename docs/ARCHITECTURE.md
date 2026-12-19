@@ -124,6 +124,7 @@ Guide: [guides/engine.md](guides/engine.md).
 | `jazzVoicing.ts` | Voicing jazz chords (M9a, book ch. 31.7): `guideTones`, `jazzVoicings` (guide tones alone, spread, close), `voiceJazz` (a progression's voicings whose upper notes move least). |
 | `chordScale.ts` | Chord-scales (M9b, book ch. 31.9–31.11): `chordGaps`, `fittingScales` (every scale the book's method allows), `usualScales` (the book's table), `scaleOverChord` (spelled around the chord, each note's member), `SCALE_INFO` (names), `sameNotes`, `harmonizeBebop` (block chords). |
 | `sonority.ts` | Ch. 32 (M9b): stacks of 3rds, 4ths, 5ths or 2nds (`buildStack`, `restack`, `readStack`), `makePolychord`, planing (`planeExactly`, `planeInKey`, `readPlaning`), `isPandiatonic`. |
+| `setTheory.ts` | Pitch-class sets (M9c, book ch. 33): `normalForm`, `primeForm` (and `find…` versions with the working), `intervalVector`, `SET_CLASSES` with Forte numbers, `zPartner`, `complement`, `operateOnSet` and `operationsBetween` (Tₙ, TₙI), `parseSet`, `spellPcs`, `risingPitches`. |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings; with `{ jazz: true }` (M9a) also jazz chords, when there's no ordinary reading, and 6th chords for the first inversion of m7 and ø7 (`ordinary` holds the inversion); a 7(♭5) goes by its root in the bass, and a °7 also lists the one on its bass (`byBass`). |
 | `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
 | `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
@@ -132,7 +133,7 @@ Guide: [guides/engine.md](guides/engine.md).
 
 Tests sit next to each module; `book.test.ts` runs the book fixtures in `tests/fixtures/book/`.
 
-*Planned:* postTonal (M9c–d).
+*Planned:* twelve-tone rows (M9d).
 
 ### IO (`src/io/`)
 - **MidiService** (`io/midi/MidiService.ts`) — Web MIDI access and status, device list/selection (a missing
@@ -268,6 +269,9 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | `generators/jazzProgression.ts` | Name a jazz progression (read, hear) or a tritone substitute (read) (M9b, ch. 31.8). |
 | `generators/chordScale.ts` | Name, write or play a jazz scale; with `chords`, a scale that fits a chord, any that fits accepted (M9b, ch. 31.9–31.10). |
 | `generators/sonority.ts` | Planing, pandiatonic or functional; the interval a chord is stacked in; polychords (M9b, ch. 32). |
+| `generators/pcSetForm.ts` | Notes to numbers, normal form or prime form, entered as numbers (M9c, ch. 33.1–33.3). |
+| `generators/setClass.ts` | Interval vectors, set classes and Z-relations (M9c, ch. 33.4–33.6). |
+| `generators/setOperation.ts` | Tₙ and TₙI of a set, written or played, and finding n (M9c, ch. 33.7–33.8). |
 | `generators/motive.ts` | Melodic alteration (M8a, ch. 11): how a later version of a motive is altered, by eye or by ear; or write an exact alteration (a `melody` answer, at any octave). |
 | `generators/fugue.ts` | Fugal answers (M7d, ch. 30.8): real or tonal, by eye (read) or by ear (hear); or write the answer to a subject (a `melody` answer, at any octave), each wrong note explained by the tonal-answer rule. |
 | `generators/voiceLeading.ts` | Four-part writing (M7a, ch. 26–27; chromatic chords, ch. 29, M7b): realize numerals in four parts (write, or play in; a `satb` answer, graded by the checker), find the one broken rule (read), and which of two playings has parallels (hear). |
@@ -418,6 +422,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   guide tones, spread or close voicings). `ChordNamer` takes `jazz`, and the Live Namer has a "Jazz chords" switch.
 - *Built (M9b):* `ChordScaleExplorer`, `JazzScales`, `BebopBlocks` (ch. 31), `Planing`, `StackBuilder` and
   `PolychordBuilder` (ch. 32). `JazzVoicings` puts a long progression on several lines and plays half-bar chords.
+- *Built (M9c):* `SetTheory/SetCalculator` with `PitchClassClock` (the set as a shape, HTML buttons for the hours), in
+  the Sandbox tab `?tab=sets` (`live`: it follows held notes) and in lessons as `PitchClassSets`; `SetClassTable`;
+  `Drill/NumbersAnswer` for the `numbers` answer kind.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or
@@ -614,4 +621,5 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Analysis & form part 4: binary, ternary, sonata and rondo forms (ch. 24–25) (M8d) | built |
 | Jazz part 1: chord symbols, guide tones and voicings (ch. 31.1–31.7) (M9a) | built |
 | Jazz part 2: progressions and chord-scales (ch. 31.8–31.11); impressionism (ch. 32) (M9b) | built |
-| Set theory, serialism and minimalism (ch. 33–35) (M9c–d) | planned |
+| Set theory (ch. 33) (M9c) | built |
+| Serialism and minimalism (ch. 34–35) (M9d) | planned |

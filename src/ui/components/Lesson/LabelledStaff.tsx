@@ -9,7 +9,7 @@
  */
 import { useMemo, useState } from 'react';
 import { keyId, type KeyContext, parseKeyId } from '../../../engine/key';
-import { formatPitch, parsePitch, type Pitch } from '../../../engine/pitch';
+import { formatPitch, parsePitch, type Pitch, staffStep } from '../../../engine/pitch';
 import { formatRhythm, parseRhythm, type RhythmEvent } from '../../../engine/rhythm';
 import type { Embellishment } from '../../../engine/embellishment';
 import { Staff } from '../Staff/Staff';
@@ -36,6 +36,17 @@ export interface LabelledStaffProps {
   marks?: ReadonlyMap<string, NoteMark>;
   /** Four-part non-chord tones (M7b), by column, then voice. */
   ncts?: readonly (readonly (Embellishment | null)[])[] | null;
+}
+
+/**
+ * Extra width for a chord (M9c): noteheads a 2nd apart sit side by side, and each accidental after the first may need a
+ * column of its own. Without it, two clusters ran off the end of the staff.
+ */
+function chordCrowding(notes: readonly Pitch[]): number {
+  const steps = notes.map(staffStep).sort((a, b) => a - b);
+  const displaced = steps.some((s, i) => s - (steps[i - 1] ?? -Infinity) <= 1);
+  const accidentals = notes.filter((n) => n.accidental !== 0).length;
+  return (displaced ? 16 : 0) + Math.max(0, accidentals - 1) * 12;
 }
 
 export function LabelledStaff({
@@ -105,7 +116,8 @@ export function LabelledStaff({
   const count = Math.max(columns.length, durations?.length ?? 0);
   // Two eighths need a little more room than a quarter.
   const perColumn = satb ? (nctsKey ? 76 : 60) : 46;
-  const w = width ?? Math.max(180, 70 + count * perColumn + (keySignature ? 60 : 0));
+  const crowding = columns.reduce((sum, c) => sum + chordCrowding(c), 0);
+  const w = width ?? Math.max(180, 70 + count * perColumn + crowding + (keySignature ? 60 : 0));
   const hasLabels = under.length > 0 || between.length > 0;
   const lines = Math.max(1, ...[...under, ...between].map((l) => l.split('\n').length));
   const spoken = (l: string) => l.replace(/\n/g, ' = ');

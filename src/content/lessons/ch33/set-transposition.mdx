@@ -1,0 +1,41 @@
+## Add n
+
+Transposing a set by *n* half steps is written **Tₙ**. Add *n* to every number, and if you pass 11, take off 12.
+
+T₅ of [2, 3, 7]: 2 + 5 = 7, 3 + 5 = 8, 7 + 5 = 12, which is 0. So **T₅ of [2, 3, 7] is [7, 8, 0]**.
+
+<PitchClassSets set="2 3 7" show="normal|operation" op="T5" title="Try it: transpose a set" />
+
+On the clock the shape turns by *n* hours and otherwise stays the same.
+
+T always goes **up**. To move down 3, go up 9: that's T₉. Octaves don't count, so it's the same thing.
+
+## Finding n
+
+Is one set a transposition of another? Put both in normal form and subtract the first from the second, number by number. If every answer is
+the same, that's *n*.
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Second set | 1 | 2 | 5 | 8 |
+| First set | 10 | 11 | 2 | 5 |
+| Difference | 3 | 3 | 3 | 3 |
+
+So [1, 2, 5, 8] is T₃ of [10, 11, 2, 5]. (1 − 10 is −9; add 12 to get 3.)
+
+<Example notes="B♭4 B4 D5 F5 C♯5 D5 F5 A♭5" labels="10|11|2|5|1|2|5|8" caption="The same shape, 3 half steps higher." />
+
+If the answers differ, it isn't a transposition. It might be an inversion, which is the next lesson.
+
+<DeeperDive title="the number is a distance, not a key">
+
+In tonal music, transposing often means changing key. Here Tₙ only measures how far apart two sets are. A chain of T₄s in a piece (T₄, then T₄
+again) is a pattern you can hear, even with no key at all.
+
+</DeeperDive>
+
+### Common mistakes
+
+- **Leaving a 12 or more.** 12 is 0, 13 is 1, 14 is 2.
+- **Subtracting the wrong way round.** It's second minus first. The other way gives the *n* that leads back.
+- **Comparing sets that aren't in normal form.** The numbers won't line up.
