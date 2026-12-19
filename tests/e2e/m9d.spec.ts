@@ -202,3 +202,40 @@ for (const [width, where] of [
       expect(await notesOutsideStaves(page)).toEqual([]);
       await main.screenshot({ path: test.info().outputPath('feedback.png') });
     });
+
+// With the piano dock on show and the page at its end, whatever gets shorter when the staff loses the focus moves the
+// button under the pointer (PR 28 review).
+for (const width of [390, 600])
+  for (const [drill, label] of [
+    ['notes.treble', 'Your answer'],
+    ['voice-leading.realize', 'Your four parts'],
+    ['counterpoint.first', 'Your counterpoint'],
+  ] as const)
+    test(`one press on Check is enough: ${drill}, ${String(width)} px wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(`/drills/${drill}?mode=write&tier=0&questions=1`);
+      await page.getByRole('button', { name: 'Start' }).click();
+      const entry = page.getByRole('group', { name: label, exact: true });
+      await entry.focus();
+      await page.keyboard.press('d');
+      await expect(entry.locator('.vf-stave').first()).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const dock = page.getByRole('region', { name: 'Piano', exact: true });
+      await expect(dock).toBeInViewport();
+      const toEnd = () =>
+        page.evaluate(() => {
+          const s = document.scrollingElement ?? document.body;
+          s.scrollTop = s.scrollHeight;
+          return s.scrollHeight - s.clientHeight - s.scrollTop;
+        });
+      await expect.poll(toEnd).toBeLessThanOrEqual(1);
+      const check = page.getByRole('button', { name: /^Check/ });
+      const before = await check.boundingBox();
+      if (!before) throw new Error('no Check button');
+      await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+      await page.mouse.down();
+      await expect(entry).not.toHaveAttribute('data-focused');
+      expect(await check.boundingBox()).toEqual(before);
+      await page.mouse.up();
+      await expect(page.getByRole('region', { name: 'Feedback' })).toBeVisible();
+    });

@@ -28,3 +28,17 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+
+/* One cell for both hints: as tall and wide as the larger. */
+.hints {
+  display: grid;
+  align-items: center;
+}
+
+.hints > * {
+  grid-area: 1 / 1;
+}
+
+.hints > [aria-hidden='true'] {
+  visibility: hidden;
+}

@@ -4,6 +4,16 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M9d second review (PR 28)
+
+Asked by the user's review:
+- **The piano dock keeps its height whichever hint it shows** ("Computer keys paused…" or "Computer keys: A–;…"): both sit in
+  one grid cell, the other unseen and hidden from screen readers. In a narrow window they wrap differently, and at the end
+  of a page the shorter dock moved Check from under the pointer.
+- **The one-press test also runs as the reviewer found the fault**: dock on show, 390 and 600 px wide, 844 tall, scrolled to
+  the end, on a plain, a four-part and a counterpoint staff. The earlier test hid the dock.
+- **The header's width on phones goes to the roadmap** (PLAN §11).
+
 ## 2026-12-19 · M9d review fixes (PR 28)
 
 Asked by the user's review; choices marked (agent) were left open by it:

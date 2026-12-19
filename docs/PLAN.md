@@ -710,7 +710,8 @@ the relevant guide if it didn't already make it clear.
 ## 11. Roadmap (post-v1)
 - Optional account sync (static hosting is done: Vercel, see §10a).
 - Packaged desktop app (Electron — Chromium supports Web MIDI; note Tauri's macOS/Linux webviews do not).
-- Visual design polish, theming, mobile layout.
+- Visual design polish, theming, mobile layout. First: on phones the header's navigation is about 760 px wide and makes
+  the whole page scroll sideways.
 - Analyze MIDI from KeyStep's sequencer/arpeggiator or from imported MIDI files.
 - **Solfège options:** display scale degrees as numbers (1̂, 2̂…), movable-do syllables (do, re, mi; la-based
   or do-based minor), fixed-do, or combinations — in lessons, ear-training answers and feedback.
