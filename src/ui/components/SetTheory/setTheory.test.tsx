@@ -31,6 +31,9 @@ it('names a set chosen on the clock or typed, with the working', async () => {
   expect(facts()).toHaveTextContent('4–Z29 (0137)');
   await user.type(input, ' 12');
   expect(screen.getByText(/Type numbers from 0 to 11/)).toBeInTheDocument();
+  // No results for a text that can't be read.
+  expect(screen.queryByTestId('set-facts')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { pressed: true, name: /^0, C/ })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Clear' }));
   expect(input).toHaveValue('');
 });
@@ -73,6 +76,80 @@ it('lists every set class beside its complement', async () => {
   await user.click(screen.getByRole('checkbox', { name: 'Z-related only' }));
   expect(rows()).toBe(30);
   expect(screen.getByRole('table')).toHaveTextContent('6–Z29 (023679)*');
+});
+
+it('reads a prime form or an unclear E as you type, and says how', async () => {
+  const user = userEvent.setup();
+  show(<SetCalculator />);
+  const input = screen.getByRole('textbox');
+  await user.type(input, '(0148)');
+  expect(facts()).toHaveTextContent('[0, 1, 4, 8]');
+  expect(screen.getByText('Read as a prime form: 0, 1, 4, 8.')).toBeInTheDocument();
+  await user.clear(input);
+  await user.type(input, '0 1 4 E');
+  expect(facts()).toHaveTextContent('[11, 0, 1, 4]');
+  expect(screen.getByText(/E is read as 11/)).toBeInTheDocument();
+});
+
+it('Sandbox: latched notes follow the latch, and held notes still add up', async () => {
+  const services = testServices('none');
+  const disconnect = connectServices(services, window);
+  await act(async () => {
+    await Promise.resolve();
+  });
+  const { midi } = services;
+  const run = (f: () => void) => {
+    act(f);
+  };
+  run(() => {
+    midi.setLatch(true);
+    midi.toggleLatched(60, 'onscreen');
+  });
+  // A note latched before the tab opens counts too.
+  renderApp('/sandbox?tab=sets', services);
+  expect(facts()).toHaveTextContent('[0]');
+  for (const m of [64, 67])
+    run(() => {
+      midi.toggleLatched(m, 'onscreen');
+    });
+  expect(facts()).toHaveTextContent('[0, 4, 7]');
+  run(() => {
+    midi.toggleLatched(64, 'onscreen');
+  });
+  expect(facts()).toHaveTextContent('[7, 0]');
+  // Two notes played on a keyboard join them, and stay when let go, whichever goes first.
+  run(() => {
+    midi.press(61, 'midi');
+    midi.press(62, 'midi');
+  });
+  expect(facts()).toHaveTextContent('[0, 1, 2, 7]');
+  run(() => {
+    midi.release(61, 'midi');
+  });
+  run(() => {
+    midi.release(62, 'midi');
+  });
+  expect(facts()).toHaveTextContent('[0, 1, 2, 7]');
+  run(() => {
+    midi.toggleLatched(67, 'onscreen');
+  });
+  expect(facts()).toHaveTextContent('[0]');
+  // Switched off with the pedal down, a note still rings but isn't latched.
+  run(() => {
+    midi.toggleLatched(65, 'onscreen');
+    midi.setSustain(true, 'midi');
+  });
+  expect(facts()).toHaveTextContent('[0, 5]');
+  run(() => {
+    midi.toggleLatched(65, 'onscreen');
+  });
+  expect(facts()).toHaveTextContent('[0]');
+  run(() => {
+    midi.setSustain(false, 'midi');
+    midi.toggleLatched(60, 'onscreen');
+  });
+  expect(screen.queryByTestId('set-facts')).not.toBeInTheDocument();
+  disconnect();
 });
 
 it('Sandbox: held notes make a set that stays when they’re let go', async () => {

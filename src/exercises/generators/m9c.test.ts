@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { pitchClass } from '../../engine/pitch';
 import {
   formatPrime,
+  formatSet,
   intervalVector,
   normalForm,
   operate,
@@ -14,7 +15,7 @@ import {
 import { DRILLS } from '../drills';
 import { createRng } from '../framework/rng';
 import type { Question } from '../framework/types';
-import { pcSetFormGenerator as forms, type PcSetFormData } from './pcSetForm';
+import { pcSetFormGenerator as forms, type PcSetFormData, whyNormal } from './pcSetForm';
 import { setClassGenerator as classes, type SetClassData } from './setClass';
 import { setOperationGenerator as operations, type SetOperationData } from './setOperation';
 
@@ -84,6 +85,45 @@ describe('forms', () => {
     expect(asked.size).toBeGreaterThan(60);
   });
 
+  it('gives a true reason for every set of 3 to 6 notes that ties on its span', () => {
+    const above = (o: number[], i: number) => ((((o[i] ?? 0) - (o[0] ?? 0)) % 12) + 12) % 12;
+    let checked = 0;
+    for (let bits = 1; bits < 4096; bits++) {
+      const pcs = Array.from({ length: 12 }, (_, i) => i).filter((i) => (bits >> i) & 1);
+      if (pcs.length < 3 || pcs.length > 6) continue;
+      const n = normalForm(pcs);
+      const last = n.length - 1;
+      const rivals = pcs
+        .map((_, i) => [...pcs.slice(i), ...pcs.slice(0, i)])
+        .filter((o) => o.join() !== n.join() && above(o, last) === above(n, last));
+      if (rivals.length === 0) continue;
+      const text = whyNormal(pcs);
+      for (const o of rivals) {
+        const reason = text.split(`${formatSet(o)} `)[1]?.split('. ')[0] ?? '';
+        const m =
+          /its (next-to-last|\d)\S* note is (\d+) half steps? above the first, against (\d+)/.exec(
+            reason,
+          );
+        if (!m) {
+          expect(reason).toContain('just as compact');
+          expect(o.map((_, i) => above(o, i))).toEqual(n.map((_, i) => above(n, i)));
+          expect(n[0]).toBeLessThan(o[0] ?? 0);
+          continue;
+        }
+        const at = m[1] === 'next-to-last' ? last - 1 : Number(m[1]) - 1;
+        expect([above(o, at), above(n, at)], text).toEqual([Number(m[2]), Number(m[3])]);
+        expect(above(n, at)).toBeLessThan(above(o, at));
+        for (let i = at + 1; i <= last; i++) expect(above(o, i)).toBe(above(n, i));
+        expect(reason.includes('ties on the notes')).toBe(at < last - 1);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(300);
+    expect(whyNormal([11, 0, 4, 5, 7])).toContain(
+      '[4, 5, 7, 11, 0] spans 8 too, but its next-to-last note is 7 half steps above the first, against 6.',
+    );
+  });
+
   it('says what went wrong', () => {
     const q = forms.generate(createRng(1), forms.parse({ ask: ['normal'], sizes: [3] }), 'read');
     const set: Question<PcSetFormData> = {
@@ -100,7 +140,7 @@ describe('forms', () => {
     };
     const normal = (v: number[]) => reply(set, v);
     expect(normal([11, 2, 3, 7]).feedback.message).toContain(
-      'So does [7, 11, 2, 3], but in [11, 2, 3, 7] the other notes lie closer to the first.',
+      '[7, 11, 2, 3] spans 8 too, but its next-to-last note is 7 half steps above the first, against 4.',
     );
     expect(normal([2, 3, 7, 11]).feedback.message).toContain('[2, 3, 7, 11] spans 9 half steps');
     expect(normal([7, 11, 2, 3]).confusion?.given).toBe('The other order in a tie');
@@ -133,6 +173,19 @@ describe('set classes', () => {
       if (d.ask === 'z' && q.input.kind === 'choice')
         for (const o of q.input.options) expect(o.label).toMatch(/^\([0-9TE]+\)$/);
     }
+  });
+
+  it('asks for Z partners of 4, 5 and 6 notes equally, with the shortcut for six', () => {
+    const params = classes.parse({ ask: ['z'], sizes: [4, 5, 6] });
+    const counts = { 4: 0, 5: 0, 6: 0 };
+    for (const rng of seeds(900)) {
+      const q = classes.generate(rng, params, 'read');
+      const size = q.data.pcs.length as 4 | 5 | 6;
+      counts[size]++;
+      const { message } = classes.check(q, classes.solve(q)).feedback;
+      expect(message.includes('shortcut')).toBe(size === 6);
+    }
+    for (const n of Object.values(counts)) expect(n).toBeGreaterThan(250);
   });
 
   it('checks a vector’s total', () => {

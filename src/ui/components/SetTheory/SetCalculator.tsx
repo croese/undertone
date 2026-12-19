@@ -4,7 +4,8 @@
  * parts they've reached; the Sandbox shows all of them and, with `live`, takes the notes you hold.
  *
  * Held notes: the first note pressed after letting go of everything starts a new set, and each note pressed while
- * others are held joins it. So a chord can be released in any order without the set shrinking.
+ * others are held joins it. So a chord can be released in any order without the set shrinking. Latched notes are in the
+ * set exactly while they're switched on.
  */
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useServices } from '../../../app/useServices';
@@ -26,6 +27,8 @@ import {
   operateOnSet,
   orderings,
   parseSet,
+  type ReadSet,
+  readSet,
   risingPitches,
   setClassOf,
   toPcSet,
@@ -38,7 +41,10 @@ import { PitchClassClock } from './PitchClassClock';
 import { SET_PARTS, type SetPart } from './setParts';
 import styles from './SetTheory.module.css';
 
-/** Calls `onChange` with the set being held, as described above. */
+/**
+ * Calls `onChange` with the set being played. Latched notes count exactly while they're latched. Held notes add up until
+ * all of them are let go, and letting go doesn't take them out.
+ */
 function useHeldSet(live: boolean, onChange: (pcs: number[]) => void) {
   const onChangeRef = useRef(onChange);
   useLayoutEffect(() => {
@@ -46,21 +52,38 @@ function useHeldSet(live: boolean, onChange: (pcs: number[]) => void) {
   });
   useEffect(() => {
     if (!live) return;
-    let building: number[] = [];
-    return useInputStore.subscribe((now, before) => {
-      if (now.sounding === before.sounding && now.latched === before.latched) return;
-      const notes = [...now.sounding, ...now.latched];
-      if (notes.length === 0) {
-        building = [];
-        return;
-      }
-      const next = toPcSet([...building, ...notes]);
-      if (next.join() === building.join()) return;
-      building = next;
+    let latched = new Set<number>();
+    let building = new Set<number>();
+    /** Switched off in the latch but still ringing on the pedal: no longer in the set. */
+    let ringing = new Set<number>();
+    let last = '';
+    const follow = ({ sounding, latched: on }: { sounding: number[]; latched: number[] }) => {
+      const off = [...latched].filter((m) => !on.includes(m));
+      const latchChanged = off.length > 0 || on.some((m) => !latched.has(m));
+      latched = new Set(on);
+      ringing = new Set(
+        [...ringing, ...off].filter((m) => sounding.includes(m) && !latched.has(m)),
+      );
+      const held = sounding.filter((m) => !latched.has(m) && !ringing.has(m));
+      building = new Set(
+        held.length > 0 ? [...building, ...held].filter((m) => !latched.has(m)) : [],
+      );
+      const next = toPcSet([...latched, ...building]);
+      if (next.length === 0) last = '';
+      // Letting go of held notes leaves the set as it was.
+      if ((held.length === 0 && !latchChanged) || (next.length > 0 && next.join() === last)) return;
+      last = next.join();
       onChangeRef.current(next);
+    };
+    const { sounding, latched: on } = useInputStore.getState();
+    if (sounding.length > 0) follow({ sounding, latched: on });
+    return useInputStore.subscribe((now, before) => {
+      if (now.sounding !== before.sounding || now.latched !== before.latched) follow(now);
     });
   }, [live]);
 }
+
+const NOTHING_TYPED: ReadSet = { pcs: [] };
 
 export function SetCalculator({
   start = [],
@@ -86,7 +109,7 @@ export function SetCalculator({
     setText(null);
   });
 
-  const typed = text === null ? pcs : parseSet(text);
+  const typed = text === null ? NOTHING_TYPED : readSet(text);
   const set = normalForm(pcs);
   const has = (part: SetPart) => show.includes(part);
   const op = { invert, n };
@@ -112,18 +135,18 @@ export function SetCalculator({
         <input
           id={`${id}-text`}
           value={text ?? pcs.join(' ')}
-          placeholder="11 2 3 or B D E♭"
+          placeholder="11 2 3, B D E♭ or 014"
           autoComplete="off"
           aria-invalid={typed === null}
           aria-describedby={`${id}-error`}
           onChange={(e) => {
             setText(e.target.value);
-            const next = parseSet(e.target.value);
-            if (next) setPcs(next);
+            // Nothing is worked out from a text that can't be read.
+            setPcs(parseSet(e.target.value) ?? []);
           }}
         />
         <Button
-          disabled={pcs.length === 0}
+          disabled={pcs.length === 0 && !text}
           onClick={() => {
             choose([]);
           }}
@@ -139,7 +162,9 @@ export function SetCalculator({
           ▶ Play
         </Button>
         <span id={`${id}-error`} role="status">
-          {typed === null ? 'Type numbers from 0 to 11, or note names.' : ''}
+          {typed === null
+            ? 'Type numbers from 0 to 11, note names, or a prime form such as 0148.'
+            : typed.note}
         </span>
       </div>
       <div className={styles.layout}>
@@ -151,7 +176,7 @@ export function SetCalculator({
           }}
         />
         <div className={styles.results}>
-          {pcs.length === 0 ? (
+          {typed === null ? null : pcs.length === 0 ? (
             <p className={styles.note}>
               Choose some notes{live ? ', or hold them on your keyboard or the piano below' : ''}.
             </p>

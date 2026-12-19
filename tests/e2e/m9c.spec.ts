@@ -3,6 +3,7 @@
  * notes, the table of set classes, and the three drills with their number-entry answer.
  */
 import { expect, test } from './fixtures';
+import { notesOutsideStaves } from './staves';
 
 const HIDE_DOCK = '[data-keyboard-dock]{display:none !important}';
 const LESSONS = [
@@ -36,6 +37,7 @@ for (const id of LESSONS)
     await page.setViewportSize({ width: 1100, height: 900 });
     await page.evaluate(() => document.fonts.ready);
     await page.locator('main').screenshot({ path: test.info().outputPath(`${id}.png`) });
+    expect(await notesOutsideStaves(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 
@@ -69,6 +71,20 @@ test('set class table: six-note sets that are Z-related', async ({ page }) => {
   await expect(widget.getByRole('row')).toHaveCount(31);
 });
 
+for (const tab of ['namer', 'circle', 'ladder', 'progression', 'voices', 'counterpoint', 'sets'])
+  test(`Sandbox tab on a phone: ${tab}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/sandbox?tab=${tab}`);
+    await page.addStyleTag({ content: HIDE_DOCK });
+    await expect(page.getByRole('tabpanel')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = () => page.locator('main').evaluate((m) => m.scrollWidth - m.clientWidth);
+    await expect.poll(overflow).toBeLessThanOrEqual(0);
+    await page.locator('main').screenshot({ path: test.info().outputPath(`tab-${tab}.png`) });
+    await page.addStyleTag({ content: '*{letter-spacing:.06em !important}' });
+    await expect.poll(overflow).toBeLessThanOrEqual(0);
+  });
+
 const NUMBERS = [
   ['sets.forms', 0, /Write these notes as numbers/, '01234'],
   ['sets.forms', 2, /normal form of these notes/, '026'],
@@ -87,6 +103,7 @@ for (const [id, tier, heading, keys] of NUMBERS)
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Feedback' })).toContainText(/Yes|It's| is \[/);
     await page.evaluate(() => document.fonts.ready);
+    expect(await notesOutsideStaves(page)).toEqual([]);
     await page.locator('main').screenshot({ path: test.info().outputPath('feedback.png') });
   });
 
@@ -102,6 +119,7 @@ for (const [id, tier, heading] of [
     await page.keyboard.press('1');
     await expect(page.getByRole('region', { name: 'Feedback' })).toContainText(/Yes|It's/);
     await page.evaluate(() => document.fonts.ready);
+    expect(await notesOutsideStaves(page)).toEqual([]);
     await page.locator('main').screenshot({ path: test.info().outputPath('drill.png') });
   });
 

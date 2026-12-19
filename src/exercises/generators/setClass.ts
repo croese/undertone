@@ -7,6 +7,7 @@
 import { z } from 'zod';
 import { pitchToMidi } from '../../engine/pitch';
 import {
+  complement,
   findPrimeForm,
   formatPrime,
   formatSet,
@@ -68,14 +69,13 @@ function optionsFor(rng: Rng, right: SetClass, not?: SetClass): SetClass[] {
 
 function generate(rng: Rng, params: SetClassParams, mode: Mode): Question<SetClassData> {
   const ask = pick(rng, params.ask);
-  const size = pick(rng, params.sizes);
+  // No set class of three notes is Z-related.
+  const sizes = ask === 'z' ? params.sizes.filter((n) => n > 3) : params.sizes;
+  const size = pick(rng, sizes.length > 0 ? sizes : [4, 5, 6]);
   const only = params.classes?.flatMap((f) => setClassByForte(f) ?? []);
   const c = pick(
     rng,
-    only ??
-      SET_CLASSES.filter((x) =>
-        ask === 'z' ? x.z && params.sizes.includes(x.prime.length) : x.prime.length === size,
-      ),
+    only ?? SET_CLASSES.filter((x) => x.prime.length === size && (ask !== 'z' || x.z)),
   );
   const pcs = operateOnSet(c.prime, { invert: randomInt(rng, 2) === 0, n: randomInt(rng, 12) });
   const partner = zPartner(c);
@@ -154,7 +154,7 @@ function check(q: Question<SetClassData>, answer: Answer): CheckResult {
   const message =
     d.ask === 'class'
       ? `${start} From 0 the set is ${prime.zeroed.join(' ')}${prime.from === 'both' ? ', and so is its inversion.' : ` and its inversion ${prime.invertedZeroed.join(' ')}; the prime form is the one packed more to the left.`}`
-      : `${start} Both have the vector ${formatVector(right.vector)}${given && !correct ? `; ${said} has ${formatVector(given.vector)}` : ''}.`;
+      : `${start} Both have the vector ${formatVector(right.vector)}${given && !correct ? `; ${said} has ${formatVector(given.vector)}` : ''}.${right.prime.length === 6 ? ` A shortcut with six notes: the partner is the set class of the notes left out, here ${formatSet(complement(d.pcs))}.` : ''}`;
   return {
     correct,
     feedback: {

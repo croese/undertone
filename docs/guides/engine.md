@@ -377,7 +377,8 @@ then the one before, and so on; [7, 11, 2, 3] also spans 8, but has 4, 7, 8. `fi
 its inversion, moves both to 0 (0 3 4 8 and 0 1 4 8) and keeps the smaller by the same comparison: (0148).
 
 `FORTE_TABLE` is the only data, because Forte's numbering can't be worked out. `SET_CLASSES` computes the rest, and the
-tests check it against all 4,095 possible sets. `operationsBetween` just tries all 24 operations. `spellPcs` picks note
+tests check it against all 4,095 possible sets. `operationsBetween` just tries all 24 operations. `readSet` reads typed sets, and adds a `note` when
+it had to choose a reading: "0 1 4 E" is 11, "C E G" the note E. `spellPcs` picks note
 names only so that a set is readable on a staff.
 
 ### Binary, ternary, sonata and rondo forms ([`form.ts`](../../src/engine/form.ts), M8d)

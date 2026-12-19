@@ -38,6 +38,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 ### Fixed
 
 - Scales in drills: with an accidental on every note, the last note ran off the end of the staff.
+- The Sandbox fits a phone: its tabs wrap instead of scrolling the page sideways, and so does the chord ladder.
 
 ## [0.9.0] - Milestone 8: analysis and form
 

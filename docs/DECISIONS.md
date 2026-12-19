@@ -4,6 +4,26 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M9c review fixes (PR 26)
+
+Asked by the user's review; choices marked (agent) were left open by it:
+- **Staves get wider for crowded chords**: `LabelledStaff` adds room for noteheads a 2nd apart and for each accidental
+  after the first (agent). *Alt:* write the sets as rising notes, which would have left the fault for the next cluster.
+  Two examples ran off: (0137), and the cluster and 4ths in the interval-vector lesson. Browser tests measure every
+  notehead and accidental against its staff, in the ch. 33 lessons and drill feedback.
+- **The set drills' answers are always rising notes**, not clusters, for finding n and Z partners too (agent).
+- **A tie's explanation names the comparison that settled it**, for each order with the same span: "its next-to-last note
+  is 7 half steps above the first, against 6". Tested on every set of 3 to 6 notes that ties.
+- **Latched notes are in the set exactly while they're on.** So Submit, or turning the latch off, empties the set, as it
+  empties the keyboard (agent). Held notes still add up, and letting go doesn't shrink the set.
+- **Typed sets**: a prime form can be run together if it starts on 0 (`0148`); 10 and 11 alone stay numbers (agent). T is
+  10. E is 11 in a prime form or a row of numbers, and the note E among note names, when alone, or when the row has both
+  (agent); the calculator says which when it's unclear. A text that can't be read shows no results.
+- **Z questions pick the size first**, so 4, 5 and 6 notes come up equally. The only 4-note pair is then a third of them.
+  The lesson and the feedback give the six-note shortcut, the complement.
+- **Every Sandbox tab fits a phone**: the tabs wrap (agent; *alt:* a scrolling strip, which hides some), the key selector
+  may shrink, and the Chord ladder's rungs take two lines, a second overflow the new test found.
+
 ## 2026-12-18 · M9c decisions (set theory, ch. 33)
 
 Asked and decided by the user (§10b):

@@ -49,25 +49,58 @@ export function formatVector(v: readonly number[]): string {
   return v.join(v.some((n) => n > 9) ? ', ' : '');
 }
 
+export interface ReadSet {
+  pcs: PcSet;
+  /** How it was read, when it could have been read another way. */
+  note?: string;
+}
+
 /**
- * Read a set typed as numbers or note names, in any mix: "11 2 3 7", "E♭, B, D". The letter E is the note, so 11 has
- * to be written as a number. Null when something in it is neither; an empty text is an empty set.
+ * Read a typed set: numbers, note names, or both ("11 2 3 7", "E♭, B, D"), or a prime form run together, which starts on
+ * 0 ("0148", "(0123468T)"). T is 10. E is 11 in a prime form and in a row of numbers, but the note E once there are note
+ * names, or when it's alone. Null when something in it can't be read; an empty text is an empty set.
  */
-export function parseSet(text: string): PcSet | null {
-  const out: number[] = [];
-  for (const token of text.split(/[\s,;[\](){}]+/).filter(Boolean)) {
-    if (/^\d+$/.test(token)) {
+export function readSet(text: string): ReadSet | null {
+  const tokens = text.split(/[\s,;[\](){}]+/).filter(Boolean);
+  const [only = ''] = tokens;
+  if (tokens.length === 1 && /^0[0-9TE]+$/i.test(only)) {
+    const digits = Array.from(only.toUpperCase(), (d) =>
+      d === 'T' ? 10 : d === 'E' ? 11 : Number(d),
+    );
+    return { pcs: toPcSet(digits), note: `Read as a prime form: ${digits.join(', ')}.` };
+  }
+  const isNumber = (t: string) => /^(\d+|T)$/i.test(t);
+  const isE = (t: string) => /^E$/i.test(t);
+  const numbers = tokens.some(isNumber);
+  const names = tokens.some((t) => !isNumber(t) && !isE(t));
+  const eIsNote = names || !numbers;
+  const pcs: number[] = [];
+  for (const token of tokens) {
+    if (/^T$/i.test(token)) pcs.push(10);
+    else if (isNumber(token)) {
       if (Number(token) > 11) return null;
-      out.push(Number(token));
-      continue;
-    }
-    try {
-      out.push(pitchClass(parsePitchName(token)));
-    } catch {
-      return null;
+      pcs.push(Number(token));
+    } else if (isE(token)) pcs.push(eIsNote ? 4 : 11);
+    else {
+      try {
+        pcs.push(pitchClass(parsePitchName(token)));
+      } catch {
+        return null;
+      }
     }
   }
-  return toPcSet(out);
+  const unclear = tokens.some(isE) && (numbers || tokens.length === 1);
+  const note = !unclear
+    ? undefined
+    : eIsNote
+      ? 'E is read as the note E, 4. For 11, type 11.'
+      : 'E is read as 11, as in a prime form. For the note E, type 4.';
+  return { pcs: toPcSet(pcs), ...(note ? { note } : {}) };
+}
+
+/** Just the pitch classes of a typed set (`readSet`). */
+export function parseSet(text: string): PcSet | null {
+  return readSet(text)?.pcs ?? null;
 }
 
 const SPELLINGS: readonly (readonly string[])[] = [

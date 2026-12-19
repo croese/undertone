@@ -23,6 +23,7 @@ import {
   parseSet,
   pcLabel,
   primeForm,
+  readSet,
   risingPitches,
   samePcs,
   SET_CLASSES,
@@ -218,6 +219,42 @@ describe('writing sets', () => {
     expect(formatPrime([0, 1, 3, 4, 6, 7, 9, 10])).toBe('(0134679T)');
     expect(pcLabel(1)).toBe('C♯/D♭');
     expect(pcLabel(5)).toBe('F');
+  });
+
+  it('reads a prime form run together, with T and E as 10 and 11', () => {
+    for (const { prime } of SET_CLASSES) {
+      const form = formatPrime(prime);
+      expect(parseSet(form)).toEqual(prime);
+      expect(parseSet(form.slice(1, -1).toLowerCase())).toEqual(prime);
+    }
+    expect(parseSet('(014E)')).toEqual([0, 1, 4, 11]);
+    expect(readSet('0148')?.note).toBe('Read as a prime form: 0, 1, 4, 8.');
+    // 10 and 11 stay numbers, and only a form that starts on 0 is run together.
+    expect(readSet('11')).toEqual({ pcs: [11] });
+    expect(parseSet('148')).toBeNull();
+    expect(parseSet('01 48')).toBeNull();
+  });
+
+  it('reads E by what’s around it, and says so when it’s unclear', () => {
+    expect(readSet('0 1 4 E')).toMatchObject({
+      pcs: [0, 1, 4, 11],
+      note: expect.stringContaining('E is read as 11') as string,
+    });
+    expect(readSet('C E G')).toEqual({ pcs: [0, 4, 7] });
+    expect(readSet('E B')).toEqual({ pcs: [4, 11] });
+    expect(readSet('E')).toMatchObject({ pcs: [4], note: expect.any(String) as string });
+    expect(readSet('0 E♭ E')).toMatchObject({
+      pcs: [0, 3, 4],
+      note: expect.stringContaining('the note E') as string,
+    });
+    expect(readSet('0 2 T')).toEqual({ pcs: [0, 2, 10] });
+    expect(parseSet('t e')).toEqual([10, 11]);
+  });
+
+  it('a six-note Z set’s partner is the set class of its complement', () => {
+    const z = SET_CLASSES.filter((c) => c.z && c.prime.length === 6);
+    expect(z).toHaveLength(30);
+    for (const c of z) expect(setClassOf(complement(c.prime))).toBe(zPartner(c));
   });
 
   it('spells a normal form so no natural follows an accidental on its letter', () => {

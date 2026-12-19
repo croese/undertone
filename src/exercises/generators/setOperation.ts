@@ -144,10 +144,7 @@ function checkFind(d: SetOperationData, id: string): CheckResult {
       message: correct
         ? `Yes: ${right}. ${how}`
         : `It's ${right}. ${formatOperation(said)} gives ${formatSet(operateOnSet(d.from, said))}. ${how}`,
-      answer: {
-        clef: 'treble',
-        columns: chords.map((c) => ({ notes: c.map((pitch) => ({ pitch })) })),
-      },
+      answer: risingLine(d.to, correct ? 'correct' : 'expected').answer,
       audio: chords.map((c) => c.map(pitchToMidi)),
     },
     ...(correct

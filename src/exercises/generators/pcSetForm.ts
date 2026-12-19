@@ -125,19 +125,24 @@ const halfSteps = (n: number) => `${String(n)} half step${n === 1 ? '' : 's'}`;
 const span = (pcs: readonly number[]) => fromZero(pcs).at(-1) ?? 0;
 const digits = (pcs: readonly number[]) => pcs.join(' ');
 
-/** Why this is the normal form. */
-function whyNormal(pcs: readonly number[]): string {
+const ORDINALS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+
+/** Why this is the normal form: its span, and for each order with the same span, the comparison that settled it. */
+export function whyNormal(pcs: readonly number[]): string {
   const n = findNormalForm(pcs);
-  const size = halfSteps(n.sizes.at(-1) ?? 0);
-  const text = `${formatSet(n.pcs)} spans ${size} from first to last`;
+  const last = n.sizes.length - 1;
+  const text = `${formatSet(n.pcs)} spans ${halfSteps(n.sizes[last] ?? 0)} from first to last`;
   if (n.settledBy === 'span') return `${text}, less than any other order.`;
-  const tied = orderings(pcs)
-    .filter((o) => o.sizes.at(-1) === n.sizes.at(-1) && o.pcs[0] !== n.pcs[0])
-    .map((o) => formatSet(o.pcs))
-    .join(' and ');
-  return n.settledBy === 'inside'
-    ? `${text}. So does ${tied}, but in ${formatSet(n.pcs)} the other notes lie closer to the first.`
-    : `${text}. ${tied} ${tied.includes(' and ') ? 'are' : 'is'} just as compact, so the lowest first number decides.`;
+  const reasons = orderings(pcs)
+    .filter((o) => o.sizes[last] === n.sizes[last] && o.pcs[0] !== n.pcs[0])
+    .map((o) => {
+      const at = o.sizes.findLastIndex((size, i) => size !== n.sizes[i]);
+      if (at < 0)
+        return `${formatSet(o.pcs)} is just as compact, so the lower first number decides.`;
+      const which = at === last - 1 ? 'next-to-last' : ORDINALS[at + 1];
+      return `${formatSet(o.pcs)} spans ${String(o.sizes[last])} too${at < last - 1 ? ', and ties on the notes just before the last' : ''}, but its ${which ?? ''} note is ${halfSteps(o.sizes[at] ?? 0)} above the first, against ${String(n.sizes[at])}.`;
+    });
+  return `${text}. ${reasons.join(' ')}`;
 }
 
 function whyPrime(pcs: readonly number[]): string {
