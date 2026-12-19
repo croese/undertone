@@ -18,6 +18,7 @@ import {
   formatPitchName,
   midiToPitchCandidates,
   type Pitch,
+  type PitchName,
   pitchClass,
   pitchToMidi,
 } from '../../../engine/pitch';
@@ -42,23 +43,31 @@ function read(text: string): { chord: JazzChord } | { error: string } {
   }
 }
 
-/** "C–E: a 3rd to fill, with D" in note names, spelled as plainly as possible. */
-function gapText(chord: JazzChord): string[] {
-  const root = pitchToMidi({ ...chord.root, octave: 4 });
-  const nameAt = (offset: number) => {
-    const i = chord.tones.findIndex(
-      (t) => (pitchToMidi({ ...t, octave: 4 }) - root - offset) % 12 === 0,
-    );
-    const p = chord.shown[i] ?? midiToPitchCandidates(root + offset)[0];
+/** "G to B: A; D to F♯: E", spelled as in the first scale that fills the gap that way. */
+function gapText(chord: JazzChord): string {
+  const scales = fittingScales(chord).map((t) => scaleOverChord(chord, t));
+  const at = (p: PitchName) => (pitchClass(p) - pitchClass(chord.root) + 12) % 12;
+  const chordName = (offset: number) => {
+    const p = chord.shown.find((t) => at(t) === offset % 12);
     return p ? formatPitchName(p) : '';
   };
-  return chordGaps(chord).map((g) => {
-    // The chord says the 3rd is minor, so never a major 3rd beside it.
-    const minor = chord.members.some((m) => m.number === 3 && m.alter === -1);
-    const fills = g.fills.filter((f) => !(minor && f.includes(4)));
-    const ways = fills.map((f) => f.map(nameAt).join(' and ')).join(', or ');
-    return `${nameAt(g.from)} to ${nameAt(g.to % 12)}: ${ways || 'nothing fits'}`;
-  });
+  const fillNames = (fill: readonly number[]) => {
+    const notes = scales.find((s) => fill.every((f) => s.some((n) => at(n.pitch) === f)));
+    return fill
+      .map((f) => {
+        const p =
+          notes?.find((n) => at(n.pitch) === f)?.pitch ??
+          midiToPitchCandidates(60 + pitchClass(chord.root) + f)[0];
+        return p ? formatPitchName(p) : '';
+      })
+      .join(' and ');
+  };
+  const gaps = chordGaps(chord).map(
+    (g) => `${chordName(g.from)} to ${chordName(g.to)}: ${g.fills.map(fillNames).join(', or ')}`,
+  );
+  return gaps.length > 0
+    ? `Gaps to fill. ${gaps.join('; ')}.`
+    : 'No gaps to fill: the chord’s notes already make a scale.';
 }
 
 export function ChordScaleExplorer({ start = 'GΔ7(♯11)' }: { start?: string }) {
@@ -159,7 +168,7 @@ export function ChordScaleExplorer({ start = 'GΔ7(♯11)' }: { start?: string }
           The chord’s notes in one octave: {inOrder.map((n) => formatPitchName(n.p)).join(' ')} (
           {inOrder.map((n) => (n.m ? memberName(n.m) : '')).join(' ')}).
         </li>
-        <li>Gaps to fill. {gaps.join('; ')}.</li>
+        <li>{gaps}</li>
         <li>
           {usual.length > 0
             ? `With no two half steps in a row, that makes${others.length > 0 ? ' (the usual choices first)' : ''}:`

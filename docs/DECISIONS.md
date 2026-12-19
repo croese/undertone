@@ -4,6 +4,27 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M9b review fixes (PR 25)
+
+Asked by the user's review; choices marked (agent) were left open by it:
+- **A scale fits when it has every chord note, no two half steps in a row, and no major 3rd over a minor chord.** The
+  first version filled each gap with as few notes as it could, so it missed scales and marked them wrong: the altered
+  scale for 7(♯5); Lydian-Dominant, altered and half–whole octatonic for 7(♭5); half–whole octatonic for 7. Mixolydian
+  ♭6 for 7(♯5) passes too. All are under "Also possible", accepted in Write and Play, and never offered as wrong. The
+  table's scales stay the usual answers. The drill's 17 chords are tested against all 14 offered scales.
+- **Gaps list only fills that lead to a scale** (agent), so C7 offers D, or D♭ and E♭, and CΔ7 only D. A chord that is
+  already a scale, like C13(♯11), says there are none.
+- **"Play a scale that fits" ends on the top root**, in any octave, not after a fixed count (agent): 7(♭5) takes scales
+  of 6, 7 and 8 notes. `steps` answers have an optional `until`. *Alt:* state the count, which would rule scales out.
+- **Functional examples have no parallel 5ths or octaves**, in the lesson and the drill. Tested in all 15 keys.
+- **Polychords never add up to one ordinary triad or seventh chord** (E♭ over Cm is Cm7). By ear, stacks and polychords
+  both play as the whole chord, its lower half, its upper half, and the whole again (agent).
+- **The ninth chord on 7 of a key is named** m7(♭5,♭9). Planing labels fall back to note names, never a bare root.
+- **Guide tones avoid leaps**: moving past a whole step costs extra in `voiceJazz`. In every progression and key they
+  now move by step where the roots fall a 5th or a half step, and by a 3rd at most elsewhere, as the caption says.
+  **Spread voicings still shift now and then** (F9(13) to B♭Δ9), because of PR 24's rule against a 3rd above a root
+  below C3, so their caption says so instead.
+
 ## 2026-12-18 · M9b decisions (jazz progressions and scales, ch. 31.8–31.11; impressionism, ch. 32)
 
 Asked and decided by the user (§10b):
@@ -17,8 +38,8 @@ Asked and decided by the user (§10b):
 Made while building (agent):
 - **Chord-scales are computed, not listed** (`engine/chordScale.ts`), by §31.10's own method: fill the gaps with whole
   and half steps, no two half steps in a row, no major 3rd in a minor chord. That gives the book's table exactly.
-  Where it allows more (C7 also takes Lydian-Dominant and Mixolydian ♭6; Cm7 Phrygian and Phrygian-Dorian), the
-  explorer lists the extras as "Also possible" and the drill never offers one as a wrong answer.
+  Where it allows more (Cm7 also takes Phrygian and Phrygian-Dorian), the explorer lists the extras as "Also
+  possible" and the drill never offers one as a wrong answer. (The first version missed some: see the review fixes.)
 - **Cm13(♯11) has no scale by these rules**, the only chord of §31.4 without one, and the explorer says so.
 - **Scale names are the book's** ("diminished-whole tone"), with the common one beside it ("altered").
 - **Spelling**: the seven-note modes need one letter a note. The altered, blues, bebop and symmetric scales, and any

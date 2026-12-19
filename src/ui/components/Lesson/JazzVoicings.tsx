@@ -23,12 +23,14 @@ const STYLES: { id: VoicingStyle; label: string; about: string }[] = [
   {
     id: 'guide',
     label: 'Guide tones',
-    about: 'Only the root, 3rd and 7th. Each guide tone stays or moves by step.',
+    about:
+      'Only the root, 3rd and 7th. Where the roots fall a 5th or a half step, each guide tone stays or moves by step; between other roots it may move a 3rd.',
   },
   {
     id: 'spread',
     label: 'Spread',
-    about: 'Root, 3rd and 7th at the bottom, the other notes spaced out above them.',
+    about:
+      'Root, 3rd and 7th at the bottom, the other notes spaced out above them. The whole shape sometimes shifts up, since a 3rd just above a very low root sounds muddy.',
   },
   {
     id: 'close',

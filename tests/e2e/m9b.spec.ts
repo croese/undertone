@@ -125,3 +125,47 @@ test('drill: play a mode on a MIDI keyboard', async ({ page, midi }) => {
   }
   await expect(page.getByRole('region', { name: 'Feedback' })).toContainText('Yes.');
 });
+
+test('drill: play a scale that fits a chord, of any length, ending on the top root', async ({
+  page,
+  midi,
+}) => {
+  await page.goto('/drills/jazz.scales?mode=play&tier=3&questions=1');
+  await page.getByRole('button', { name: 'Start' }).click();
+  const heading = page.getByRole('heading', { name: /^Play a scale that fits / });
+  await expect(heading).toBeVisible();
+  const m = /fits [A-G][♯♭]?(\S+), going up from ([A-G])([♯♭]?)(\d)/.exec(
+    (await heading.textContent()) ?? '',
+  );
+  const [, suffix = '', letter = '', sign = '', octave = ''] = m ?? [];
+  // Where the book's usual scale isn't the only one, one of the others.
+  const scales: Record<string, number[]> = {
+    Δ7: [0, 2, 4, 6, 7, 9, 11],
+    'Δ7(♯11)': [0, 2, 4, 6, 7, 9, 11],
+    'Δ7(♯5)': [0, 2, 4, 6, 8, 9, 11],
+    m7: [0, 1, 3, 5, 7, 8, 10],
+    'm7(♭5)': [0, 2, 3, 5, 6, 8, 10],
+    'm9(♭5)': [0, 2, 3, 5, 6, 8, 10],
+    '°7': [0, 2, 3, 5, 6, 8, 9, 11],
+    mΔ7: [0, 2, 3, 5, 7, 9, 11],
+    'm6/9': [0, 2, 3, 5, 7, 9, 11],
+    '7': [0, 1, 3, 4, 6, 7, 9, 10],
+    '9(♯11)': [0, 2, 4, 6, 7, 9, 10],
+    '7(♯5)': [0, 1, 3, 4, 6, 8, 10],
+    '7(♭5)': [0, 1, 3, 4, 6, 7, 9, 10],
+    '7(♭9)': [0, 1, 3, 4, 6, 7, 9, 10],
+    '7(♯9)': [0, 1, 3, 4, 6, 7, 9, 10],
+    '7(♯11,♯9)': [0, 1, 3, 4, 6, 7, 9, 10],
+    '7(♯9,♯5)': [0, 1, 3, 4, 6, 8, 10],
+  };
+  expect(scales[suffix], suffix).toBeDefined();
+  const root =
+    'C D EF G A B'.indexOf(letter) +
+    (sign === '♯' ? 1 : sign === '♭' ? -1 : 0) +
+    12 * (Number(octave) + 1);
+  for (const s of [...(scales[suffix] ?? []), 12]) {
+    await midi.send([0x90, root + s, 90]);
+    await midi.send([0x80, root + s, 0]);
+  }
+  await expect(page.getByRole('region', { name: 'Feedback' })).toContainText('Yes.');
+});

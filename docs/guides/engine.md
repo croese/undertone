@@ -361,9 +361,9 @@ above a root below C3 (`CLEAR_THIRD`).
 ### Chord-scales and ch. 32 ([`chordScale.ts`](../../src/engine/chordScale.ts), [`sonority.ts`](../../src/engine/sonority.ts), M9b)
 
 `fittingScales(chord)` follows the book's §31.10. Take GΔ7(♯11): its notes are 0, 4, 6, 7 and 11 half steps above G.
-`chordGaps` finds 0–4 and 7–11 and how whole and half steps can fill each (2; 9). Every combination is tried, those
-with two half steps in a row are dropped, and what's left, 0 2 4 6 7 9 11, is looked up by its notes: Lydian.
-`usualScales` keeps the book's choices where the method allows more. `scaleOverChord` spells the scale, keeping the
+Every scale in `MATCHED` that has them all fits, unless it puts a major 3rd in a minor chord: here only Lydian,
+0 2 4 6 7 9 11. (`MATCHED` is every scale of whole and half steps with no two half steps in a row.) `chordGaps` finds 0–4
+and 7–11 and how the fitting scales fill each (2; 9). `usualScales` keeps the book's choices where more fit. `scaleOverChord` spells the scale, keeping the
 chord's own spellings.
 
 `readStack(notes)` compares neighbours by letter: all 4ths is quartal, even when one is augmented. `planeExactly`

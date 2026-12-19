@@ -134,7 +134,16 @@ export type AnswerSpec =
    * step, so legato playing works; with more, each captured chord is a step (and with latch on, each
    * Submit).
    */
-  | { kind: 'steps'; steps: number; notesPerStep: number }
+  | {
+      kind: 'steps';
+      steps: number;
+      notesPerStep: number;
+      /**
+       * Several lengths are right (M9b: any scale that fits a chord): the answer ends on this note, in any octave,
+       * once something has been played before it, or after `steps`.
+       */
+      until?: Pitch;
+    }
   /** Write a key signature: place sharps or flats on the staff. */
   | { kind: 'keySignature'; clef: Clef; maxAccidentals: number }
   /**

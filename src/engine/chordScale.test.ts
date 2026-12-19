@@ -32,7 +32,19 @@ describe('chord-scale relationships', () => {
     expect(fittingScales(parseJazzSymbol('C7'))).toEqual([
       'mixolydian',
       'lydianDominant',
+      'octatonicHalfWhole',
       'mixolydianFlat6',
+    ]);
+    expect(fittingScales(parseJazzSymbol('C7(♯5)'))).toEqual([
+      'altered',
+      'wholeTone',
+      'mixolydianFlat6',
+    ]);
+    expect(fittingScales(parseJazzSymbol('C7(♭5)'))).toEqual([
+      'lydianDominant',
+      'altered',
+      'wholeTone',
+      'octatonicHalfWhole',
     ]);
     expect(fittingScales(parseJazzSymbol('Cm7'))).toEqual([
       'dorian',
@@ -40,6 +52,26 @@ describe('chord-scale relationships', () => {
       'phrygian',
       'phrygianDorian',
     ]);
+  });
+
+  it('offers only fills that end up in a scale, and has none for a chord that is one already', () => {
+    const fills = (s: string) => chordGaps(parseJazzSymbol(s)).map((g) => g.fills);
+    expect(fills('C7')).toEqual([
+      [[2], [1, 3]],
+      [[5], [6]],
+      [[8], [9]],
+    ]);
+    expect(fills('CΔ7')).toEqual([[[2]], [[5], [6]], [[9]]]);
+    for (const s of ['C13(♯11)', 'CΔ13(♯11)', 'Cm13']) expect(fills(s)).toEqual([]);
+    // Each scale that fits is one choice from each gap, for every chord on the list.
+    for (const s of JAZZ_SUFFIXES) {
+      const chord = makeJazzChord(parsePitchName('C'), s);
+      for (const t of fittingScales(chord)) {
+        const own = scale(parsePitchName('C'), t).map((p) => (pitchClass(p) + 12) % 12);
+        for (const g of chordGaps(chord))
+          expect(g.fills, `${s} ${t}`).toContainEqual(own.filter((n) => n > g.from && n < g.to));
+      }
+    }
   });
 
   it('gives a plain extension the scales of its seventh chord that hold it', () => {

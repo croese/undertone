@@ -12,7 +12,8 @@ import { SCALE_INFO, usualScales } from '../engine/chordScale';
 import { key } from '../engine/key';
 import { parsePitch, pitchToMidi } from '../engine/pitch';
 import { SCALE_TYPES } from '../engine/scale';
-import { isPandiatonic, readStack } from '../engine/sonority';
+import { isPandiatonic, readPlaning, readStack } from '../engine/sonority';
+import { parallels } from '../test/parallels';
 import { PROGRESSION_IDS } from '../exercises/jazzProgressions';
 
 const read = (chapter: string) => {
@@ -81,6 +82,9 @@ describe('chapter 32 lessons', () => {
     const C = key('C', 'major');
     expect(isPandiatonic(pandiatonic ?? [], C)).toBe(true);
     expect(isPandiatonic(functional ?? [], C)).toBe(false);
+    expect(functional?.map((c) => identifyChord(c)[0]?.symbol)).toEqual(['C', 'F', 'G', 'C']);
+    expect(parallels(functional ?? [])).toEqual([]);
+    expect(readPlaning(functional ?? [])).toBeNull();
     const all = [polychord ?? [], stacks ?? []];
     const restacked = all.find((c) => c.length === 4) ?? [];
     expect(restacked.map((c) => readStack(c)?.kind)).toEqual([

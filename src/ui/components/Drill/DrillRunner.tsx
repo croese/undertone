@@ -168,6 +168,7 @@ function AnswerInput({
         <StepsAnswer
           steps={input.steps}
           notesPerStep={input.notesPerStep}
+          until={input.until}
           disabled={disabled}
           onAnswer={(steps) => {
             onAnswer({ kind: 'steps', steps });

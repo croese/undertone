@@ -1,16 +1,19 @@
 // The M9b drills: jazz progressions, jazz scales and chord-scales, and ch. 32's sonorities.
 import { describe, expect, it } from 'vitest';
-import { fittingScales } from '../../engine/chordScale';
-import { makeJazzChord, JAZZ_SUFFIXES } from '../../engine/jazz';
-import { parsePitch, parsePitchName, pitchToMidi } from '../../engine/pitch';
-import { scaleIntervals } from '../../engine/scale';
+import { fittingScales, usualScales } from '../../engine/chordScale';
+import { makeJazzChord } from '../../engine/jazz';
+import { parsePitch, parsePitchName, pitchClass, pitchToMidi } from '../../engine/pitch';
+import { scale, type ScaleType } from '../../engine/scale';
+import { identifyChord } from '../../engine/chord';
+import { allKeys, formatKey } from '../../engine/key';
+import { parallels } from '../../test/parallels';
 import { readPlaning, readStack } from '../../engine/sonority';
 import { DRILLS } from '../drills';
 import { createRng } from '../framework/rng';
 import type { Question } from '../framework/types';
 import { chordScaleGenerator, type ChordScaleData } from './chordScale';
 import { jazzProgressionGenerator } from './jazzProgression';
-import { sonorityGenerator } from './sonority';
+import { functionalProgressions, sonorityGenerator } from './sonority';
 
 const pitches = (t: string) => t.split(' ').map(parsePitch);
 
@@ -86,13 +89,47 @@ describe('chord-scales', () => {
     }
   });
 
-  it('has the same number of notes in every scale that fits a chord, so "play 8 notes" is fair', () => {
-    for (const s of JAZZ_SUFFIXES) {
-      const sizes = fittingScales(makeJazzChord(parsePitchName('C'), s)).map(
-        (t) => scaleIntervals(t).length,
-      );
-      expect(new Set(sizes).size, s).toBeLessThanOrEqual(1);
+  it('judges every chord of the drill against every offered scale by the lesson’s rules', () => {
+    const tier = DRILLS.find((d) => d.id === 'jazz.scales')?.tiers[3];
+    const { chords, types } = tier?.params as { chords: string[]; types: ScaleType[] };
+    expect(chords.length * types.length).toBe(17 * 14);
+    const C = parsePitchName('C');
+    for (const suffix of chords) {
+      const chord = makeJazzChord(C, suffix);
+      const tones = chord.tones.map(pitchClass);
+      const minor = tones.includes(3) && !tones.includes(4);
+      const usual = usualScales(chord)[0];
+      if (!usual) throw new Error(suffix);
+      const top = { ...parsePitch('C5') };
+      for (const type of types) {
+        const notes = scale(C, type);
+        const pcs = notes.map(pitchClass).sort((x, y) => x - y);
+        const steps = pcs.map((p, i) => (pcs[i + 1] ?? 12) - p);
+        const fits =
+          tones.every((t) => pcs.includes(t)) &&
+          steps.every((s, i) => s <= 2 && (s > 1 || steps[(i + 1) % steps.length] !== 1)) &&
+          !(minor && pcs.includes(4));
+        const data = { type: usual, chord: suffix, notes: [...scale(C, usual), top] };
+        const up = [...notes, top];
+        const written = chordScaleGenerator.check(ask(data, 'write'), {
+          kind: 'staff',
+          columns: up.map((p) => [p]),
+        });
+        const played = chordScaleGenerator.check(ask(data, 'play'), {
+          kind: 'steps',
+          steps: up.map((p) => [pitchToMidi(p)]),
+        });
+        expect([written.correct, played.correct], `${suffix} with ${type}`).toEqual([fits, fits]);
+        expect(fittingScales(chord).includes(type), `${suffix} with ${type}`).toBe(fits);
+      }
     }
+  });
+
+  it('ends a played scale on the top root, however many notes it has', () => {
+    const p = chordScaleGenerator.parse({ types: ['major', 'lydian'], chords: ['7(♭5)'] });
+    const q = chordScaleGenerator.generate(createRng(2), p, 'play');
+    expect(q.input).toMatchObject({ kind: 'steps', steps: 9, until: q.data.notes.at(-1) });
+    expect(q.prompt.text).not.toMatch(/\d+ notes/);
   });
 
   it('wants a mode spelled with one letter a note, and says what is wrong', () => {
@@ -175,5 +212,27 @@ describe('sonorities', () => {
       given: 'Polychord (two triads)',
     });
     expect(focus).toMatchObject({ ask: ['stack', 'polychord'], stacks: ['quartal'] });
+  });
+
+  it('writes functional progressions without parallel 5ths or octaves, in every key', () => {
+    for (const k of allKeys('major'))
+      for (const chords of functionalProgressions(k))
+        expect(parallels(chords), formatKey(k)).toEqual([]);
+  });
+
+  it('never asks for a polychord that is one ordinary chord, and plays it like a stack', () => {
+    const p = sonorityGenerator.parse({ ask: ['polychord', 'stack'], maxKeyAccidentals: 4 });
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 600; seed++) {
+      const q = sonorityGenerator.generate(createRng(seed), p, 'hear');
+      kinds.add(q.data.ask);
+      const midis = (q.data.chords[0] ?? []).map(pitchToMidi);
+      const half = midis.length / 2;
+      expect(q.prompt.audio).toEqual([midis, midis.slice(0, half), midis.slice(half), midis]);
+      if (q.data.ask === 'polychord')
+        expect(identifyChord([...midis]), q.data.polychord).toEqual([]);
+    }
+    expect(kinds.size).toBe(2);
+    expect(identifyChord([48, 51, 55, 63, 67, 70])[0]?.symbol).toBe('Cm7');
   });
 });

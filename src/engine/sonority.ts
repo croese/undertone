@@ -4,10 +4,12 @@
  * - polychords: two chords at once, one over the other;
  * - planing: a chord shape moving in parallel, exactly (every chord the same type) or within the key.
  */
-import { type ChordId, parseChordSymbol, voiceChord } from './chord';
+import { type ChordId, identifyChord, parseChordSymbol, voiceChord } from './chord';
 import { intervalBetween, transpose } from './interval';
+import { identifyJazz } from './jazz';
 import { isInKey, keyCollection, type KeyContext } from './key';
 import {
+  formatPitchName,
   letterAt,
   letterIndex,
   midiToPitchCandidates,
@@ -158,4 +160,27 @@ export function isPandiatonic(chords: readonly (readonly Pitch[])[], k: KeyConte
     const letters = new Set(c.map((p) => letterIndex(p.letter)));
     return c.every((p) => isInKey(p, k)) && [...letters].some((l) => letters.has((l + 1) % 7));
   });
+}
+
+/**
+ * The symbol of a triad, seventh or ninth chord stacked on its root: "G", "Am7", "G9". A minor 9th the jazz list has no
+ * chord for is added to the seventh chord's symbol: "Bm7(♭5,♭9)", the ninth chord on 7 of a major key. Anything else
+ * gets its notes, never a bare root, which would read as a major triad.
+ */
+export function stackSymbol(notes: readonly Pitch[]): string {
+  const midis = notes.map(pitchToMidi);
+  const root = notes[0];
+  if (!root) return '';
+  const spelled = notes.map(formatPitchName).join(' ');
+  if (notes.length < 5)
+    return identifyChord(notes).find((c) => c.inversion === 0)?.symbol ?? spelled;
+  const suffixOf = (m: readonly number[]) =>
+    identifyJazz(m).find((r) => r.rootInBass && r.missing.length === 0)?.chord.suffix;
+  const whole = suffixOf(midis);
+  if (whole !== undefined) return formatPitchName(root) + whole;
+  const seventh = suffixOf(midis.slice(0, 4));
+  const flatNinth = notes.length === 5 && (midis[4] as number) - (midis[0] as number) === 13;
+  if (seventh === undefined || !flatNinth) return spelled;
+  const suffix = seventh.endsWith(')') ? `${seventh.slice(0, -1)},♭9)` : `${seventh}(♭9)`;
+  return formatPitchName(root) + suffix;
 }

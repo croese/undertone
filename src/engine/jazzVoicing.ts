@@ -155,6 +155,12 @@ export function movement(a: JazzVoicing, b: JazzVoicing): number {
   return sum;
 }
 
+/** Semitones moved beyond a whole step, over all the upper notes: one big leap costs more than several steps. */
+function jumps(a: JazzVoicing, b: JazzVoicing): number {
+  const [x, y] = [uppers(a), uppers(b)];
+  return x.reduce((sum, m, i) => sum + Math.max(0, Math.abs(m - (y[i] ?? m)) - 2), 0);
+}
+
 /** Comfortable height of the upper notes' middle: near C4–E4 (spread voicings a little lower). */
 const CENTRE = { guide: 62, spread: 61, close: 63 };
 
@@ -182,7 +188,7 @@ export function voiceJazz(
       let bestCost = Infinity;
       for (const s of layer) {
         const leap = Math.abs(bass - pitchToMidi(s.v.notes[0] as Pitch));
-        const cost = s.cost + movement(s.v, v) + leap * 0.1 + own;
+        const cost = s.cost + movement(s.v, v) + jumps(s.v, v) + leap * 0.1 + own;
         if (cost < bestCost) [best, bestCost] = [s, cost];
       }
       return { v, cost: bestCost, from: best };

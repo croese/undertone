@@ -26,8 +26,21 @@ it('ChordScaleExplorer fills the gaps and offers the scales, the book’s first'
   await user.click(within(also).getByRole('button', { name: 'G Lydian-Dominant' }));
   expect(screen.getByText(/Labels: 1, \(2\), 3, \(♯4\), 5, \(6\), ♭7, 1/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Gm7' }));
+  await user.clear(screen.getByRole('textbox'));
+  await user.type(screen.getByRole('textbox'), 'C13(#11)');
+  expect(screen.getByText(/No gaps to fill/)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Cm7' }));
   // Never a major 3rd in a minor chord's scale.
-  expect(screen.getByText(/Gaps to fill/)).toHaveTextContent('B♭ to D: C');
+  expect(screen.getByText(/Gaps to fill/)).toHaveTextContent('E♭ to G: F;');
+  await user.click(screen.getByRole('button', { name: 'C7' }));
+  expect(screen.getByText(/Gaps to fill/)).toHaveTextContent(
+    'C to E: D, or D♭ and E♭; E to G: F, or F♯; G to B♭: A♭, or A.',
+  );
+  expect(
+    within(screen.getByRole('group', { name: 'Also possible' })).getByRole('button', {
+      name: 'C octatonic (half–whole)',
+    }),
+  ).toBeInTheDocument();
 });
 
 it('JazzScales numbers each note against the major scale', async () => {
@@ -47,8 +60,9 @@ it('Planing keeps one type exactly, or changes types in the key', async () => {
   const user = userEvent.setup();
   show(<Planing shape="ninth" />);
   expect(screen.getByText(/Labels: G9, A9, B♭9, A9, G9, F9, G9/)).toBeInTheDocument();
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Chords' }), 'Triads');
   await user.click(screen.getByRole('button', { name: 'Within the key' }));
+  expect(screen.getByText(/Labels: G9, Am9, Bm7\(♭5,♭9\)/)).toBeInTheDocument();
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Chords' }), 'Triads');
   expect(screen.getByText(/Labels: G, Am, B°|Labels: G, Am, Bdim/)).toBeInTheDocument();
 });
 

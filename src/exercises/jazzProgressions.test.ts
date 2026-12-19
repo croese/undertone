@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { guideTones } from '../engine/jazzVoicing';
+import { guideTones, voiceJazz } from '../engine/jazzVoicing';
 import { makeJazzChord } from '../engine/jazz';
-import { allKeys, key } from '../engine/key';
-import { formatPitchName, parsePitchName, pitchClass } from '../engine/pitch';
+import { allKeys, formatKey, key } from '../engine/key';
+import { formatPitchName, parsePitchName, pitchClass, pitchToMidi } from '../engine/pitch';
 import {
   type JazzProgression,
   PROGRESSION_IDS,
@@ -64,5 +64,26 @@ describe('jazz progressions (§31.8, read from the book)', () => {
       progressionChords(id, key('C', 'major')).map((c) => pitchClass(c.root));
     for (const i of progressionInfo('dominants-sub').substitutes ?? [])
       expect(((pcs('dominants-sub')[i] ?? 0) - (pcs('dominants')[i] ?? 0) + 12) % 12).toBe(6);
+  });
+});
+
+describe('every progression in every key (PR 25 review)', () => {
+  it('moves guide tones by step when roots fall a 5th or a half step, and never more than a 3rd', () => {
+    for (const id of PROGRESSION_IDS)
+      for (const k of allKeys(progressionInfo(id).mode))
+        for (const low of ['3rd', '7th'] as const) {
+          const voiced = voiceJazz(progressionChords(id, k), 'guide', low) ?? [];
+          voiced.slice(1).forEach((v, i) => {
+            const before = (voiced[i]?.notes ?? []).map(pitchToMidi);
+            const after = v.notes.map(pitchToMidi);
+            const fall = ((((before[0] ?? 0) - (after[0] ?? 0)) % 12) + 12) % 12;
+            const most = Math.max(
+              ...[1, 2].map((n) => Math.abs((before[n] ?? 0) - (after[n] ?? 0))),
+            );
+            expect(most, `${id} ${formatKey(k)} chord ${String(i + 2)}`).toBeLessThanOrEqual(
+              [1, 7].includes(fall) ? 2 : 3,
+            );
+          });
+        }
   });
 });

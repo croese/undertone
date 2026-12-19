@@ -120,7 +120,12 @@ function generate(rng: Rng, params: ChordScaleParams, mode: Mode): Question<Chor
             maxNotesPerColumn: 1,
           }
         : mode === 'play'
-          ? { kind: 'steps', steps: notes.length, notesPerStep: 1 }
+          ? {
+              kind: 'steps',
+              // Scales that fit a chord can have 6, 7 or 8 notes: stop on the top root instead of a count.
+              ...(suffix ? { steps: 9, until: notes.at(-1) as Pitch } : { steps: notes.length }),
+              notesPerStep: 1,
+            }
           : { kind: 'choice', options },
     data,
   };
@@ -163,7 +168,7 @@ function promptFor(d: ChordScaleData, mode: Mode): Question['prompt'] {
         };
       case 'play':
         return {
-          text: `Play a scale that fits ${symbol}, going up from ${start} to the next ${root}: ${count} notes, one at a time.`,
+          text: `Play a scale that fits ${symbol}, going up from ${start}, one note at a time, and end on the next ${root}.`,
           staff: first,
         };
     }

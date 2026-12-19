@@ -4,17 +4,9 @@
  */
 import { useId, useState } from 'react';
 import { useServices } from '../../../app/useServices';
-import { identifyChord } from '../../../engine/chord';
-import { identifyJazz } from '../../../engine/jazz';
 import { formatKey, type KeyContext } from '../../../engine/key';
-import {
-  formatPitch,
-  formatPitchName,
-  type Pitch,
-  pitchToMidi,
-  staffStep,
-} from '../../../engine/pitch';
-import { keyNoteAt, planeExactly, planeInKey } from '../../../engine/sonority';
+import { formatPitch, type Pitch, pitchToMidi, staffStep } from '../../../engine/pitch';
+import { keyNoteAt, planeExactly, planeInKey, stackSymbol } from '../../../engine/sonority';
 import { Button } from '../Button';
 import { keyFromProp } from './keyFromProp';
 import { KeyPicker } from './KeyPicker';
@@ -40,18 +32,6 @@ function planed(k: KeyContext, shape: Shape, exact: boolean): Pitch[][] {
   const line = MELODY.map((s) => keyNoteAt(k, top + s - 1));
   const first = steps.map((s) => keyNoteAt(k, tonic - 3 + s));
   return exact ? planeExactly(first, line) : planeInKey(first, line, k);
-}
-
-/** "G9", from the chord's notes: they're stacked on their root. */
-function stackName(notes: readonly Pitch[]): string {
-  const [root] = notes;
-  if (!root) return '';
-  const symbol =
-    notes.length < 5
-      ? identifyChord(notes).find((c) => c.inversion === 0)?.symbol
-      : identifyJazz(notes.map(pitchToMidi)).find((r) => r.rootInBass)?.chord.suffix;
-  if (symbol === undefined) return formatPitchName(root);
-  return notes.length < 5 ? symbol : formatPitchName(root) + symbol;
 }
 
 export function Planing({
@@ -119,9 +99,9 @@ export function Planing({
         <LabelledStaff
           clef="grand"
           columns={chords}
-          under={chords.map(stackName)}
+          under={chords.map(stackSymbol)}
           width={90 + chords.length * 78}
-          label={chords.map((c) => `${stackName(c)}: ${c.map(formatPitch).join(' ')}`).join('; ')}
+          label={chords.map((c) => `${stackSymbol(c)}: ${c.map(formatPitch).join(' ')}`).join('; ')}
         />
       </div>
       <p className={styles.caption}>

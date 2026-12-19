@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { allKeys, isInKey, key } from './key';
-import { formatPitch, parsePitch, parsePitchName, pitchToMidi } from './pitch';
+import {
+  formatPitch,
+  formatPitchName,
+  parsePitch,
+  parsePitchName,
+  pitchToMidi,
+  staffStep,
+} from './pitch';
 import {
   buildStack,
   isPandiatonic,
+  keyNoteAt,
   makePolychord,
   neighbourIntervals,
   planeExactly,
@@ -13,6 +21,7 @@ import {
   readStack,
   restack,
   STACK_KINDS,
+  stackSymbol,
 } from './sonority';
 
 const C = key('C', 'major');
@@ -75,6 +84,21 @@ describe('planing', () => {
     const chords = planeInKey(ps('C4 E4 G4'), ps('G4 A4 B4'), C);
     expect(chords.map(text)).toEqual(['C4 E4 G4', 'D4 F4 A4', 'E4 G4 B4']);
     expect(readPlaning(chords)).toBe('inKey');
+  });
+  it('names every chord planed within any key, and never a chord by its root alone', () => {
+    for (const k of allKeys('major'))
+      for (const size of [3, 4, 5])
+        for (let degree = 0; degree < 7; degree++) {
+          const bass = keyNoteAt(k, staffStep({ ...k.tonic, octave: 3 }) + degree);
+          const notes = buildStack(k, bass, 'tertian', size);
+          const suffix = stackSymbol(notes).slice(formatPitchName(bass).length);
+          const isMajorTriad = size === 3 && [0, 3, 4].includes(degree);
+          expect(suffix === '', `${formatPitch(bass)} ${String(size)}`).toBe(isMajorTriad);
+          expect(suffix).not.toMatch(/ /);
+          if (size === 5)
+            expect(suffix).toBe(['Δ9', 'm9', 'm7(♭9)', 'Δ9', '9', 'm9', 'm7(♭5,♭9)'][degree]);
+        }
+    expect(stackSymbol(ps('C4 D♯4 A4'))).not.toBe('C');
   });
   it('isn’t planing when the voices move on their own', () => {
     expect(readPlaning([ps('C4 E4 G4'), ps('C4 F4 A4')])).toBeNull();

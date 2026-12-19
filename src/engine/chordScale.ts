@@ -1,8 +1,7 @@
 /**
- * Which scale fits a chord (book ch. 31.9–31.11, M9b), worked out by the book's method (§31.10): write the chord's
- * notes as a scale, then fill the gaps, never with an augmented 2nd or two half steps in a row. A minor chord
- * also never takes a major 3rd. Those rules alone give the book's whole table; where they allow more scales than
- * it lists (C7 can also take Lydian-Dominant), `usualScales` has the book's and `fittingScales` has all.
+ * Which scale fits a chord (book ch. 31.9–31.11, M9b), by the book's method (§31.10): write the chord's notes as a
+ * scale, then fill the gaps, never with an augmented 2nd or two half steps in a row. A minor chord also never
+ * takes a major 3rd. `fittingScales` has every scale that passes; `usualScales` the ones the book's table gives.
  *
  * Also the bebop scale in block chords (§31.11): the tonic 6th chord and the vii°7 take turns under the melody.
  */
@@ -86,7 +85,10 @@ export const SCALE_INFO: Record<ScaleType, { name: string; about: string; also?:
   hexatonic: { name: 'hexatonic', about: 'six notes, half steps and minor 3rds in turn' },
 };
 
-/** Scales a chord can be matched to, commonest first. */
+/**
+ * Scales a chord can be matched to, commonest first. The list is complete: whole and half steps with no two half
+ * steps in a row make only the modes of major and melodic minor, the whole tone scale and the two octatonic ones.
+ */
 const MATCHED: readonly ScaleType[] = [
   'major',
   'mixolydian',
@@ -109,9 +111,8 @@ const MATCHED: readonly ScaleType[] = [
 
 const offsets = (type: ScaleType) => scaleIntervals(type).map((i) => mod(intervalSemitones(i), 12));
 const keyOf = (pcs: readonly number[]) => [...pcs].sort((a, b) => a - b).join();
-const BY_NOTES = new Map(MATCHED.map((t) => [keyOf(offsets(t)), t]));
 
-/** The chords of the book's table (§31.10) where it lists fewer scales than fit, or prefers an order. */
+/** Seventh chords where the book's table (§31.10) doesn't simply give the shortest scales that fit. */
 const USUAL: Record<string, readonly ScaleType[]> = {
   '1 3 5 7': ['major', 'lydian'],
   '1 ♭3 5 ♭7': ['dorian', 'naturalMinor'],
@@ -134,52 +135,54 @@ export interface Gap {
   fills: number[][];
 }
 
-/** Whole and half steps adding up to `size`, as few as possible: 3 → H W or W H, 4 → W W. */
-function stepsFor(size: number): number[][] {
-  const count = Math.ceil(size / 2);
-  const build = (left: number, n: number): number[][] =>
-    n === 0
-      ? left === 0
-        ? [[]]
-        : []
-      : [1, 2].flatMap((s) => (s <= left ? build(left - s, n - 1).map((r) => [s, ...r]) : []));
-  return build(size, count);
+/** Whole and half steps adding up to `size`, with no two half steps in a row: 3 → H W, W H; 4 → W W, H W H. */
+function stepsFor(size: number, last = 2): number[][] {
+  if (size === 0) return [[]];
+  return [1, 2].flatMap((s) =>
+    s > size || (s === 1 && last === 1) ? [] : stepsFor(size - s, s).map((rest) => [s, ...rest]),
+  );
 }
 
-/** Where the chord's notes are more than a whole step apart, and what could go between. */
+const isMinor = (chord: JazzChord) => chord.members.some((m) => m.number === 3 && m.alter === -1);
+
+/**
+ * Where the chord's notes are more than a whole step apart, and what can go between: the ways that some fitting scale
+ * uses, fewest notes first. (For a chord no scale fits, every way that's right for its own gap.)
+ */
 export function chordGaps(chord: JazzChord): Gap[] {
   const notes = chordOffsets(chord);
+  const scales = fittingScales(chord).map(offsets);
   return notes.flatMap((from, i) => {
     const to = notes[i + 1] ?? 12;
     if (to - from <= 2) return [];
-    const fills = stepsFor(to - from).map((steps) => {
-      let at = from;
-      return steps.slice(0, -1).map((s) => (at += s));
-    });
+    const fills = stepsFor(to - from)
+      .map((steps) => {
+        let at = from;
+        return steps.slice(0, -1).map((s) => (at += s));
+      })
+      .filter((fill) =>
+        scales.length > 0
+          ? scales.some((s) => keyOf(s.filter((n) => n > from && n < to)) === keyOf(fill))
+          : !(isMinor(chord) && fill.includes(4)),
+      )
+      .sort((a, b) => a.length - b.length);
     return [{ from, to, fills }];
   });
 }
 
-/** No two half steps in a row, counting round the octave. */
-function stepsWell(pcs: readonly number[]): boolean {
-  const sorted = [...pcs].sort((a, b) => a - b);
-  const steps = sorted.map((p, i) => (sorted[i + 1] ?? 12 + (sorted[0] ?? 0)) - p);
-  return steps.every((s, i) => s <= 2 && !(s === 1 && steps[(i + 1) % steps.length] === 1));
-}
-
-/** Every named scale the method gives for a chord, commonest first. */
+/** Every scale with all the chord's notes, and no major 3rd over a minor chord, commonest first. */
 export function fittingScales(chord: JazzChord): ScaleType[] {
-  let sets: number[][] = [chordOffsets(chord)];
-  for (const gap of chordGaps(chord))
-    sets = sets.flatMap((s) => gap.fills.map((fill) => [...s, ...fill]));
-  const minor = chord.members.some((m) => m.number === 3 && m.alter === -1);
-  const types = sets
-    .filter((s) => stepsWell(s) && !(minor && s.includes(4)))
-    .flatMap((s) => BY_NOTES.get(keyOf(s)) ?? []);
-  return [...new Set(types)].sort((a, b) => MATCHED.indexOf(a) - MATCHED.indexOf(b));
+  const notes = chordOffsets(chord);
+  return MATCHED.filter((type) => {
+    const s = offsets(type);
+    return notes.every((n) => s.includes(n)) && !(isMinor(chord) && s.includes(4));
+  });
 }
 
-/** The scales players reach for first: the book's table, also for a listed chord's plain extensions (C9, Cm11). */
+/**
+ * The scales players reach for first: the book's table, also for a listed chord's plain extensions (C9, Cm11).
+ * Besides the seventh chords in `USUAL`, they are the ones that add the fewest notes.
+ */
 export function usualScales(chord: JazzChord): ScaleType[] {
   const fits = fittingScales(chord);
   const seventh = chord.members
@@ -187,7 +190,9 @@ export function usualScales(chord: JazzChord): ScaleType[] {
     .map(memberName)
     .join(' ');
   const usual = (USUAL[seventh] ?? []).filter((t) => fits.includes(t));
-  return usual.length > 0 ? usual : fits;
+  if (usual.length > 0) return usual;
+  const shortest = Math.min(...fits.map((t) => offsets(t).length));
+  return fits.filter((t) => offsets(t).length === shortest);
 }
 
 export interface ScaleNote {

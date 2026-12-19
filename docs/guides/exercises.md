@@ -300,7 +300,7 @@ today's weak-spot blocks.
   tritone substitute (confusions `tritoneSubstitute`, which can't be narrowed).
 - [`chordScale.ts`](../../src/exercises/generators/chordScale.ts): with `types` alone, name or write a scale. With
   `chords`, match one: wrong choices never fit the chord, and a written scale is compared with the fitting one
-  nearest to it.
+  nearest to it. Played ones end on the top root (`until`), since fitting scales differ in length.
 - [`sonority.ts`](../../src/exercises/generators/sonority.ts): `ask` is `technique`, `stack` or `polychord`. Random planing
   examples are drawn again until they show only their own technique (`fair`).
 

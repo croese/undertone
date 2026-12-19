@@ -5,7 +5,7 @@
  * - 'polychord': read → which two chords; by ear the options are the kinds of chord.
  */
 import { z } from 'zod';
-import { makeChord } from '../../engine/chord';
+import { type ChordId, identifyChord, makeChord } from '../../engine/chord';
 import { intervalBetween, parseInterval, transpose } from '../../engine/interval';
 import { formatKey, isInKey, keyFromSignature, type KeyContext } from '../../engine/key';
 import {
@@ -14,6 +14,7 @@ import {
   letterIndex,
   parsePitchName,
   type Pitch,
+  pitchClass,
   pitchToMidi,
   staffStep,
 } from '../../engine/pitch';
@@ -94,11 +95,12 @@ export interface SonorityData {
 
 /** Functional progressions as scale steps above the tonic in octave 3 (0 = C3 in C, 7 = C4). */
 const FUNCTIONAL = [
+  // I IV V I; I vi ii V I; I V vi IV V I.
   [
     [0, 7, 9, 11],
     [3, 7, 10, 12],
-    [4, 6, 11, 15],
-    [0, 7, 9, 14],
+    [4, 6, 8, 11],
+    [0, 7, 9, 11],
   ],
   [
     [0, 9, 11, 14],
@@ -112,8 +114,8 @@ const FUNCTIONAL = [
     [4, 8, 11, 13],
     [5, 7, 9, 14],
     [3, 7, 10, 12],
-    [4, 6, 11, 15],
-    [0, 7, 9, 14],
+    [4, 6, 8, 11],
+    [0, 7, 9, 11],
   ],
 ];
 /** Shapes with a 2nd in them, in steps above their lowest note. */
@@ -139,12 +141,16 @@ function melody(rng: Rng, k: KeyContext, n: number): Pitch[] {
   });
 }
 
+/** The functional progressions in a key. From F up, an octave lower, so the upper parts stay near the staff. */
+export function functionalProgressions(k: KeyContext): Pitch[][][] {
+  const base = staffStep({ ...k.tonic, octave: letterIndex(k.tonic.letter) > 2 ? 2 : 3 });
+  return FUNCTIONAL.map((chords) => chords.map((c) => c.map((s) => keyNoteAt(k, base + s))));
+}
+
 function chordsFor(rng: Rng, t: Technique, k: KeyContext): Pitch[][] {
   const base = staffStep({ ...k.tonic, octave: 3 });
-  // From F up, an octave lower: the upper parts stay near the staff.
-  const low = letterIndex(k.tonic.letter) > 2 ? -7 : 0;
   const at = (steps: readonly number[]) => steps.map((s) => keyNoteAt(k, base + s));
-  if (t === 'functional') return pick(rng, FUNCTIONAL).map((c) => at(c.map((s) => s + low)));
+  if (t === 'functional') return pick(rng, functionalProgressions(k));
   if (t === 'pandiatonic') {
     let last = -1;
     return Array.from({ length: 5 }, () => {
@@ -188,9 +194,15 @@ function fair(t: Technique, chords: Pitch[][], k: KeyContext): boolean {
   return t === 'inKey' ? moves === 'inKey' : moves === null;
 }
 
-/** Upper chords that don't blend into one familiar chord with a lower triad. */
+/** Upper major triads to choose from, as intervals above the lower root (but see `blends`). */
 const UPPER = ['m2', 'M2', 'm3', 'd5', 'm6', 'M6'];
 const LOWER_ROOTS = ['C', 'D', 'E♭', 'F', 'G', 'A', 'B♭'];
+
+/** Together they're one ordinary triad or seventh chord: E♭ over Cm is just Cm7. */
+function blends(upper: ChordId, lower: ChordId): boolean {
+  const pcs = [...new Set([...lower.tones, ...upper.tones].map(pitchClass))];
+  return identifyChord(pcs.map((pc) => 60 + pc)).length > 0;
+}
 
 function polychordParts(rng: Rng): { upper: string; lower: string; wrong: string[] } {
   for (;;) {
@@ -202,9 +214,9 @@ function polychordParts(rng: Rng): { upper: string; lower: string; wrong: string
     const symbols = uppers.map((u) => makeChord(u, 'maj'));
     if (symbols.some((s) => s.tones.some((t) => Math.abs(t.accidental) > 1))) continue;
     const lower = makeChord(root, pick(rng, ['maj', 'min']));
-    const names = symbols.map((s) => s.symbol);
-    const [upper, second, third] = names;
-    if (!upper || !second || !third) continue;
+    const names = symbols.filter((s) => !blends(s, lower)).map((s) => s.symbol);
+    const [upper, second] = names;
+    if (!upper || !second) continue;
     const over = (a: string, b: string) => `${a} over ${b}`;
     return {
       upper,
@@ -295,13 +307,15 @@ function shown(d: SonorityData, mark?: NotationMark): Notation {
   };
 }
 
-/** Several chords in order; one chord together, then upwards (a polychord: each half), then together. */
+/**
+ * Several chords in order; one chord together, its lower half, its upper half, then together. Stacks and polychords
+ * play the same way, so the number of sounds doesn't give the kind away.
+ */
 function sound(d: SonorityData): number[][] {
   const chords = d.chords.map((c) => c.map(pitchToMidi));
   const [one = []] = chords;
   if (d.ask === 'technique') return chords;
-  if (d.halves) return [one, d.halves.lower.map(pitchToMidi), d.halves.upper.map(pitchToMidi), one];
-  return [one, ...one.map((m) => [m]), one];
+  return [one, one.slice(0, one.length / 2), one.slice(one.length / 2), one];
 }
 
 const WORDS: Record<string, string> = {
