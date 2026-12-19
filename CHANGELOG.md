@@ -17,6 +17,19 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
   voicings from close ones.
 - The Live Namer can name jazz chords, including voicings without a root: turn on "Jazz chords" (off by default).
 - The placement test covers chapter 31.1–31.7 (161 questions).
+- Jazz, part 2, and impressionism (milestone 9b): type a chord and follow how its scale is worked out, step by
+  step, then hear each scale that fits over the chord.
+- Lessons for chapter 31.8–31.11 (4 lessons): ii–V–I, turnarounds, tritone substitutions and a jazz blues; jazz
+  scales; chord-scales; a bebop scale in block chords. The voicing player has the new progressions too.
+- Lessons for chapter 32 (4 lessons): impressionism and planing, pandiatonicism, chords in 4ths, 5ths and 2nds,
+  and polychords, with a planing player, a chord stacker and a polychord builder.
+- Drills: name a jazz progression or a tritone substitute; name, write or play a jazz scale, or find one that
+  fits a chord; tell planing, stacked chords and polychords apart.
+- The placement test covers chapter 32 (162 questions).
+
+### Fixed
+
+- Scales in drills: with an accidental on every note, the last note ran off the end of the staff.
 
 ## [0.9.0] - Milestone 8: analysis and form
 

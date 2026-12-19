@@ -26,7 +26,16 @@ export type ScaleType =
   | 'bebopDominant'
   | 'wholeTone'
   | 'octatonicHalfWhole'
-  | 'octatonicWholeHalf';
+  | 'octatonicWholeHalf'
+  // Book ch. 31.9 (M9b): the modes of melodic minor, under the book's names, and two more.
+  | 'phrygianDorian'
+  | 'lydianAugmented'
+  | 'lydianDominant'
+  | 'mixolydianFlat6'
+  | 'locrianSharp2'
+  | 'altered'
+  | 'bebopMajor'
+  | 'hexatonic';
 
 const SCALE_INTERVALS: Record<ScaleType, readonly string[]> = {
   major: ['P1', 'M2', 'M3', 'P4', 'P5', 'M6', 'M7'],
@@ -46,10 +55,20 @@ const SCALE_INTERVALS: Record<ScaleType, readonly string[]> = {
   // The "blue note" is spelled as a lowered 5th (♭5̂), the usual lead-sheet spelling.
   blues: ['P1', 'm3', 'P4', 'd5', 'P5', 'm7'],
   bebopDominant: ['P1', 'M2', 'M3', 'P4', 'P5', 'M6', 'm7', 'M7'],
-  wholeTone: ['P1', 'M2', 'M3', 'A4', 'A5', 'A6'],
+  wholeTone: ['P1', 'M2', 'M3', 'A4', 'A5', 'm7'],
   // Eight notes on seven letters, so one letter repeats; these are the common spellings.
   octatonicHalfWhole: ['P1', 'm2', 'm3', 'M3', 'A4', 'P5', 'M6', 'm7'],
   octatonicWholeHalf: ['P1', 'M2', 'm3', 'P4', 'd5', 'm6', 'M6', 'M7'],
+  // Modes 2 to 7 of ascending melodic minor.
+  phrygianDorian: ['P1', 'm2', 'm3', 'P4', 'P5', 'M6', 'm7'],
+  lydianAugmented: ['P1', 'M2', 'M3', 'A4', 'A5', 'M6', 'M7'],
+  lydianDominant: ['P1', 'M2', 'M3', 'A4', 'P5', 'M6', 'm7'],
+  mixolydianFlat6: ['P1', 'M2', 'M3', 'P4', 'P5', 'm6', 'm7'],
+  locrianSharp2: ['P1', 'M2', 'm3', 'P4', 'd5', 'm6', 'm7'],
+  // "Diminished-whole tone" in the book. Its ♭4 sounds as a major 3rd.
+  altered: ['P1', 'm2', 'm3', 'd4', 'd5', 'm6', 'm7'],
+  bebopMajor: ['P1', 'M2', 'M3', 'P4', 'P5', 'A5', 'M6', 'M7'],
+  hexatonic: ['P1', 'm2', 'M3', 'P4', 'A5', 'M6'],
 };
 
 export const SCALE_TYPES = Object.keys(SCALE_INTERVALS) as ScaleType[];

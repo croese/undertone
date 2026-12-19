@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9a jazz pages on 2026-12-18). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz and 20th-century pages on 2026-12-18). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -60,6 +60,13 @@ const omtJazz = (path: string, title: string): ReadingLink => ({
   source: 'omt',
   title,
   url: OMT_JAZZ + path,
+});
+const OMT_20TH =
+  'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/08%3A_20th-_and_21st-Century_Techniques/';
+const omt20th = (path: string, title: string): ReadingLink => ({
+  source: 'omt',
+  title,
+  url: OMT_20TH + path,
 });
 const OMT_ORCHESTRATION =
   'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/10%3A_Orchestration/';
@@ -489,6 +496,25 @@ export const READING = {
     omtJazz('6.03%3A_Jazz_Voicings', 'Jazz Voicings'),
     omtJazz('6.04%3A_iiVI', 'ii–V–I'),
   ],
+  // Jazz progressions and scales (ch. 31, M9b).
+  jazzProgressions: [
+    omtJazz('6.04%3A_iiVI', 'ii–V–I'),
+    omtJazz('6.06%3A_Substitutions', 'Substitutions'),
+    omtJazz('6.08%3A_Blues_Harmony', 'Blues Harmony'),
+  ],
+  jazzScales: [
+    omtJazz('6.07%3A_Chord-Scale_Theory', 'Chord-Scale Theory'),
+    omtJazz('6.09%3A_Blues_Melodies_and_the_Blues_Scale', 'Blues Melodies and the Blues Scale'),
+  ],
+  // Impressionism and extended tonality (ch. 32, M9b).
+  impressionism: [
+    omt20th('8.08%3A_Diatonic_Modes', 'Diatonic Modes'),
+    omt20th(
+      '8.10%3A_Analyzing_with_Modes_Scales_and_Collections',
+      'Analyzing with Modes, Scales, and Collections',
+    ),
+  ],
+  stackedChords: [omt20th('8.09%3A_Collections', 'Collections')],
 } satisfies Record<string, ReadingLink[]>;
 
 export type ReadingTopic = keyof typeof READING;

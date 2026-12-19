@@ -4,6 +4,33 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-18 · M9b decisions (jazz progressions and scales, ch. 31.8–31.11; impressionism, ch. 32)
+
+Asked and decided by the user (§10b):
+- **Three drills**: `jazz.progressions` (read, hear), `jazz.scales` (read, write, hear, play; its last level matches
+  scales to chords) and `impressionism.sonorities` (read, hear). *Alt:* two drills, or four.
+- **The chord-scale tool is an explorer only**: the chord's notes, the gaps, the scales, each playable over the chord.
+  *Alt:* also a looping play-along.
+- **The Live Namer doesn't change**: stacks and polychords are named only in the ch. 32 builders. *Alt:* extra
+  readings in the namer, or a second switch.
+
+Made while building (agent):
+- **Chord-scales are computed, not listed** (`engine/chordScale.ts`), by §31.10's own method: fill the gaps with whole
+  and half steps, no two half steps in a row, no major 3rd in a minor chord. That gives the book's table exactly.
+  Where it allows more (C7 also takes Lydian-Dominant and Mixolydian ♭6; Cm7 Phrygian and Phrygian-Dorian), the
+  explorer lists the extras as "Also possible" and the drill never offers one as a wrong answer.
+- **Cm13(♯11) has no scale by these rules**, the only chord of §31.4 without one, and the explorer says so.
+- **Scale names are the book's** ("diminished-whole tone"), with the common one beside it ("altered").
+- **Spelling**: the seven-note modes need one letter a note. The altered, blues, bebop and symmetric scales, and any
+  scale written for a chord, are checked by sound, since the book calls many spellings right.
+- **The whole tone scale is spelled with ♭7**, as §31.9 has it, where M1 had ♯6 (nothing showed it until now).
+- **`JAZZ_PROGRESSIONS` moved to `exercises/jazzProgressions.ts`**, shared by two drills and the voicing widget. Lowered
+  roots are written as on a lead sheet: ♭II7 in B♭ is B7, not C♭7.
+- **Polychord halves stay on their own staves** (the lower below middle C) and are labelled "D over C" in text. The
+  builder draws the book's horizontal line.
+- **One misprint left out of the fixtures**: §31.12's E♭ "whole-half" octatonic answer goes half step first.
+- **One placement question for all of ch. 32**, as for ch. 31: 162 in all.
+
 ## 2026-12-18 · M9a review fixes (PR 24)
 
 Asked by the user's review; choices marked (agent) were left open by it:

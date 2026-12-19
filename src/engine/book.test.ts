@@ -37,11 +37,13 @@ import {
   singleValue,
 } from './rhythm';
 import { realizeFigures } from './figuredBass';
+import { usualScales } from './chordScale';
 import { acceptsSpelling, memberName, parseJazzSymbol } from './jazz';
 import { chromaticMediants, closelyRelatedKeys, pivotChords } from './modulation';
 import { circleOfFifths, harmonicFunction, parseProgression } from './progression';
 import { parseRoman, romanNumeral, secondaryReadings } from './roman';
 import { scale, type ScaleType } from './scale';
+import { makePolychord, readStack } from './sonority';
 
 interface Case {
   ref: string;
@@ -212,6 +214,19 @@ const checks: Record<string, (c: Case) => void> = {
     const sum = eventsTicks(parseRhythm(str(c, 'values')));
     expect(answer && durationTicks(answer.duration)).toBe(sum);
     expect(singleValue(sum)).toEqual(answer?.duration);
+  },
+  /** The scales the book gives for a chord (§31.10), in its order. */
+  chordScale(c) {
+    expect(usualScales(parseJazzSymbol(str(c, 'symbol')))).toEqual(strs(c, 'scales'));
+  },
+  stack(c) {
+    const read = readStack(strs(c, 'notes').map(parsePitch));
+    expect(read).toEqual({ kind: str(c, 'stack'), all: true });
+  },
+  polychord(c) {
+    const p = makePolychord(str(c, 'upper'), str(c, 'lower'));
+    expect(p.upperNotes.map(formatPitchName)).toEqual(strs(c, 'upperNotes'));
+    expect(p.lowerNotes.map(formatPitchName)).toEqual(strs(c, 'lowerNotes'));
   },
   /** A jazz symbol and its notes as the book prints them (ch. 31); a perfect 5th may be left out. */
   jazz(c) {

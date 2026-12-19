@@ -358,6 +358,17 @@ octave) and finds the path whose upper notes move least (`movement`), by dynamic
 each candidate of a chord needs only the best ways to reach the chord before. A spread voicing never has a 3rd right
 above a root below C3 (`CLEAR_THIRD`).
 
+### Chord-scales and ch. 32 ([`chordScale.ts`](../../src/engine/chordScale.ts), [`sonority.ts`](../../src/engine/sonority.ts), M9b)
+
+`fittingScales(chord)` follows the book's §31.10. Take GΔ7(♯11): its notes are 0, 4, 6, 7 and 11 half steps above G.
+`chordGaps` finds 0–4 and 7–11 and how whole and half steps can fill each (2; 9). Every combination is tried, those
+with two half steps in a row are dropped, and what's left, 0 2 4 6 7 9 11, is looked up by its notes: Lydian.
+`usualScales` keeps the book's choices where the method allows more. `scaleOverChord` spells the scale, keeping the
+chord's own spellings.
+
+`readStack(notes)` compares neighbours by letter: all 4ths is quartal, even when one is augmented. `planeExactly`
+moves a shape by the melody's interval, `planeInKey` by its number of scale steps, and `readPlaning` tells which.
+
 ### Binary, ternary, sonata and rondo forms ([`form.ts`](../../src/engine/form.ts), M8d)
 Book ch. 24–25. A piece is sections (`FormSectionInfo`: phrases, `repeated` for a reprise), each phrase only what
 the forms need (`FormPhraseInfo`): its opening and ending ids (alike or not), its cadence and the key it cadences

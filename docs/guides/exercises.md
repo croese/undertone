@@ -294,6 +294,16 @@ today's weak-spot blocks.
   five-note voicing of one of `types`; write and play give a progression from `JAZZ_PROGRESSIONS` with its roots and
   the first chord's guide tones, and grade the other 3rds and 7ths chord by chord. Confusions: `jazzVoicing`.
 
+**Jazz progressions, scales and sonorities** (M9b).
+- [`jazzProgression.ts`](../../src/exercises/generators/jazzProgression.ts): `progressions` are ids in
+  [`jazzProgressions.ts`](../../src/exercises/jazzProgressions.ts). With `substitutes`, half the read questions ask for a
+  tritone substitute (confusions `tritoneSubstitute`, which can't be narrowed).
+- [`chordScale.ts`](../../src/exercises/generators/chordScale.ts): with `types` alone, name or write a scale. With
+  `chords`, match one: wrong choices never fit the chord, and a written scale is compared with the fitting one
+  nearest to it.
+- [`sonority.ts`](../../src/exercises/generators/sonority.ts): `ask` is `technique`, `stack` or `polychord`. Random planing
+  examples are drawn again until they show only their own technique (`fair`).
+
 **Binary, ternary, sonata and rondo forms** (M8d).
 - [`forms.ts`](../../src/exercises/forms.ts) builds a piece from text (`buildForm(text, key)`): sections split by
   `|`, each `Theme[=Name]` then `::` (repeated) or `:`, then phrases `opening[@K]/ending[@K]` from

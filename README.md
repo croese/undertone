@@ -10,7 +10,7 @@ with MIDI keyboard support. It follows the curriculum of
 [_Music Theory for the 21st-Century Classroom_](https://musictheory.pugetsound.edu/mt21c/MusicTheory.html)
 by Robert Hutchinson.
 
-> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) and the first part of milestone 9 (chapter 31.1–31.7, jazz chords)
+> 🚧 Work in progress: milestones 0–8 (with lessons for chapters 1–30) and the first two parts of milestone 9 (chapters 31 and 32, jazz and impressionism)
 > are in place. See [`docs/PLAN.md`](docs/PLAN.md)
 > for the plan and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
 
@@ -30,6 +30,16 @@ progress with Settings → Backup).
 
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
+
+## What to try (milestone 9, part 2)
+
+- **Which scale fits which chord** (_Course_ → Chapter 31): type a chord such as `Fm7` or `B7(#9,#5)`, see its scale
+  worked out step by step, and play each scale that fits over the chord.
+- **Standard chord progressions** (_Course_ → Chapter 31): hear a tritone substitution, then a 12-bar jazz blues, in
+  any key.
+- **Impressionism**, **Quartal harmony** and **Polychords** (_Course_ → Chapter 32): slide a ninth chord along a melody,
+  stack a key's notes in 4ths or 5ths, and put one chord over another.
+- **Jazz progressions**, **Jazz scales and chord-scales** and **Planing, stacked chords and polychords** (_Drills_).
 
 ## What to try (milestone 9, part 1)
 

@@ -64,6 +64,12 @@ by script, so lessons don't link them individually.
   how their symbols are written follow the book's list (§31.4), checked against its figures in
   `tests/fixtures/book/ch31.json`. The notes in examples are worked out by the engine, progressions are the common
   ones (ii–V–I and longer circles of fifths), and the wording is the app's own. No tune is quoted.
+- **Jazz progressions, scales and ch. 32** (`src/exercises/jazzProgressions.ts`, `src/engine/chordScale.ts`,
+  `src/engine/sonority.ts`, `src/content/lessons/ch31/`, `ch32/`, M9b): chord successions, scale formulas, the
+  chord-scale table and the works named as places to listen (with bar numbers) are facts from the book's §31.8–32.4.
+  The text, notated examples and drill chords are original; no work is transcribed. Wikipedia's articles on tritone
+  substitution, bebop scales, parallel harmony, pandiatonicism, quartal harmony and polychords were read to check
+  facts (the Petrushka chord, Slonimsky's coinage, Barry Harris's name for the scale); no text was adapted.
 
 ## Attribution format (adapted passages)
 Footnote on the lesson:

@@ -1,0 +1,34 @@
+{
+  "id": "jazz.progressions",
+  "title": "Jazz progressions",
+  "description": "Name ii–V–I, turnarounds and tritone substitutions, from their symbols or by ear.",
+  "chapter": 31,
+  "section": "31.8",
+  "order": 1,
+  "generator": "jazzProgression",
+  "modes": ["read", "hear"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "ii–V–I, major and minor, and I–vi–ii–V",
+      "params": {
+        "progressions": ["ii-V-I", "ii-V-i", "I-vi-ii-V"]
+      }
+    },
+    {
+      "label": "Turnarounds",
+      "params": {
+        "progressions": ["ii-V-I", "I-vi-ii-V", "iii-vi-ii-V-I", "dominants"],
+        "maxKeyAccidentals": 3
+      }
+    },
+    {
+      "label": "Tritone substitutions",
+      "params": {
+        "progressions": ["ii-V-I", "ii-subV-I", "dominants", "dominants-sub"],
+        "maxKeyAccidentals": 4,
+        "substitutes": true
+      }
+    }
+  ]
+}

@@ -21,6 +21,12 @@ import { InventionExposition } from './InventionExposition';
 import { JazzChordExplorer } from './JazzChordExplorer';
 import { JazzChords } from './JazzChords';
 import { JazzVoicings } from './JazzVoicings';
+import { PolychordBuilder } from './PolychordBuilder';
+import { StackBuilder } from './StackBuilder';
+import { Planing } from './Planing';
+import { JazzScales } from './JazzScales';
+import { ChordScaleExplorer } from './ChordScaleExplorer';
+import { BebopBlocks } from './BebopBlocks';
 import { Keys } from './Keys';
 import { MelodyExample } from './MelodyExample';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
@@ -58,6 +64,12 @@ export const LESSON_COMPONENTS: MDXComponents = {
   JazzChordExplorer,
   JazzChords,
   JazzVoicings,
+  PolychordBuilder,
+  StackBuilder,
+  Planing,
+  JazzScales,
+  ChordScaleExplorer,
+  BebopBlocks,
   Keys,
   KeySignatureExplorer,
   MelodyExample,

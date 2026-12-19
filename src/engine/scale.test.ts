@@ -31,7 +31,7 @@ describe('scales', () => {
     expect(names('B', 'locrian')).toBe('B C D E F G A');
     expect(names('C', 'blues')).toBe('C E♭ F G♭ G B♭');
     expect(names('A', 'minorPentatonic')).toBe('A C D E G');
-    expect(names('C', 'wholeTone')).toBe('C D E F♯ G♯ A♯');
+    expect(names('C', 'wholeTone')).toBe('C D E F♯ G♯ B♭');
     expect(names('C', 'octatonicHalfWhole')).toBe('C D♭ E♭ E F♯ G A B♭');
   });
 
