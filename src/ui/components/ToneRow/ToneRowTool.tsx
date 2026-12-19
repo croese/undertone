@@ -306,6 +306,10 @@ function Matrix({
 
 const SIZES = [3, 4, 6] as const;
 
+/** "I₁₀ (also RI₄)". */
+const nameAll = ([first, ...others]: readonly RowForm[]) =>
+  `${first ? formatForm(first) : ''}${others.length > 0 ? ` (also ${others.map(formatForm).join(', ')})` : ''}`;
+
 /** The row cut up, each group's set class, and what's special about the row. */
 function Groups({ row }: { row: readonly number[] }) {
   const [size, setSize] = useState<number>(3);
@@ -319,8 +323,8 @@ function Groups({ row }: { row: readonly number[] }) {
       ? `The row is also its own ${formatForm(mirror)}, so it has only ${String(forms)} different forms.`
       : `It has ${String(forms)} different forms.`,
     partners.length > 0
-      ? `The first six notes of ${partners.map(formatForm).join(', ')} are the six this row’s first half leaves out, so the two can sound together without repeating a note.`
-      : 'No other form starts with exactly the six notes its first half leaves out.',
+      ? `The first six notes of ${partners.map(nameAll).join(', ')} are the six this row’s first half leaves out, so the two can sound together without repeating a note.`
+      : 'Only its own retrograde starts with exactly the six notes its first half leaves out.',
   ];
   return (
     <section className={styles.part} aria-label="Groups">

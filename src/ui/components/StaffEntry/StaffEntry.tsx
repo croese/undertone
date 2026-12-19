@@ -39,6 +39,7 @@ import {
 } from '../../../engine/rhythm';
 import { useServices } from '../../../app/useServices';
 import { Button } from '../Button';
+import { EntryHelp } from './EntryHelp';
 import { Staff } from '../Staff/Staff';
 import type { StaffColumn, StaffLayout } from '../Staff/types';
 import { hitTest, keyToAction, VALUE_KEYS } from './entryInput';
@@ -52,6 +53,7 @@ import {
   spellingOptions,
 } from './entryModel';
 import { rhythmStatus } from './rhythmStatus';
+import { usePress } from './usePress';
 import styles from './StaffEntry.module.css';
 
 /** Write rhythm too (M5b). */
@@ -192,7 +194,23 @@ export function StaffEntry({
     return out;
   }, [state, focused, maxColumns, timeSignature, rhythmOnly]);
 
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  // On a staff that scrolls, keep the selected note (or the last one) in view, and the free slot after it. Only when the
+  // notes or the selection change: the reader may have scrolled elsewhere.
+  const followed = useRef<typeof state | null>(null);
+  const follow = (l: StaffLayout) => {
+    const scroller = root.current?.querySelector<HTMLElement>('figure > div');
+    if (!scroller || followed.current === state) return;
+    followed.current = state;
+    const at = state.selected?.column ?? state.columns.length - 1;
+    const x = l.columnX[at];
+    if (x === undefined) return;
+    const right = Math.max(x, l.columnX[at + 1] ?? x) + 30;
+    if (right > scroller.scrollLeft + scroller.clientWidth)
+      scroller.scrollLeft = right - scroller.clientWidth;
+    if (x - 50 < scroller.scrollLeft) scroller.scrollLeft = Math.max(0, x - 50);
+  };
+
+  const onPress = (e: React.MouseEvent<HTMLDivElement>) => {
     // Only clicks on the staff drawing; the buttons below handle their own. VexFlow's <svg> has
     // pointer-events: none, so the click lands on the staff's <figure>; measure from the svg inside it.
     const svg = (e.target as Element).closest('figure')?.querySelector('svg');
@@ -208,6 +226,8 @@ export function StaffEntry({
     const stave = layout.current.staves[hit.clefIndex];
     dispatch({ type: 'toggleAt', column: hit.column, position: hit.position, clef: stave?.clef });
   };
+
+  const press = usePress(onPress);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const action = keyToAction(e, { rhythm: !!timeSignature });
@@ -245,7 +265,7 @@ export function StaffEntry({
       aria-label={label}
       aria-describedby={helpId}
       onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
+      {...press}
       onFocus={() => {
         setFocused(true);
         lastFocusedEntry = id;
@@ -259,9 +279,12 @@ export function StaffEntry({
         keySignature={keySignature}
         columns={columns}
         {...(timeSignature ? { rhythm: { timeSignature, rhythmOnly } } : {})}
+        // Room for an accidental on every note, as in `staffWidth`. A rhythm is spaced by its durations.
+        {...(rhythm ? {} : { minWidth: 64 + columns.length * 44 + (keySignature ? 60 : 0) })}
         label={label}
         onLayout={(l) => {
           layout.current = l;
+          follow(l);
         }}
       />
       {count && (
@@ -315,8 +338,12 @@ export function StaffEntry({
           </Button>
         </div>
       )}
-      <p id={helpId} className={styles.help}>
-        {focused ? status : 'Click here or press Tab to write on the staff.'}{' '}
+      <EntryHelp
+        id={helpId}
+        focused={focused}
+        status={status}
+        idle="Click here or press Tab to write on the staff."
+      >
         {rhythmOnly ? (
           <span className={styles.keys}>
             <kbd>7</kbd> whole · <kbd>6</kbd> half · <kbd>5</kbd> quarter · <kbd>4</kbd> 8th ·{' '}
@@ -339,7 +366,7 @@ export function StaffEntry({
             )}
           </span>
         )}
-      </p>
+      </EntryHelp>
       {spellings.length > 1 && selected && (
         <div
           className={styles.spellings}

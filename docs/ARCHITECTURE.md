@@ -432,6 +432,9 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - *Built (M9d):* `ToneRow/ToneRowTool` (type, play in or draw a row; any of its 48 forms, the matrix with form labels as
   buttons, groups and their set classes), in the Sandbox tab `?tab=rows` and in lessons as `ToneRow`; `ProcessPlayer`
   and `PhasePlayer` (ch. 35), which light up the notes as they sound.
+- *Built (M9d review), writing on a phone:* `Staff` takes `minWidth` and scrolls when its box is narrower; `StaffEntry`
+  keeps the selected note in view. `StaffEntry/EntryHelp` (help text of a fixed height) and `usePress` (a touch counts as
+  a click, so a swipe only scrolls) are shared with the other note entries.
 - *Built (M3b):* `MidiExport` (click to save a .mid, or drag it out: Chrome's `DownloadURL` drag data) on drill
   prompts and feedback (`Drill/exportNotes.ts`: the sound as played, or the notation for silent prompts), the
   Live Namer's last held chord, the circle of fifths (the key's I–IV–V–I) and the chord ladder (the last chord, or

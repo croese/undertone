@@ -25,6 +25,8 @@ import {
 } from '../../../engine/counterpoint';
 import { formatPitch } from '../../../engine/pitch';
 import { Button } from '../Button';
+import { EntryHelp } from '../StaffEntry/EntryHelp';
+import { usePress } from '../StaffEntry/usePress';
 import { Staff } from '../Staff/Staff';
 import type { StaffLayout } from '../Staff/types';
 import { keyToAction } from '../StaffEntry/entryInput';
@@ -130,7 +132,7 @@ export function CounterpointEntry({
   };
 
   const cpStave = lines.findIndex((l) => l.name === 'Counterpoint');
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onPress = (e: React.MouseEvent<HTMLDivElement>) => {
     const svg = (e.target as Element).closest('figure')?.querySelector('svg');
     const l = layout.current;
     if (!svg || !l || l.columnX.length === 0) return;
@@ -150,6 +152,8 @@ export function CounterpointEntry({
     const position = Math.round((stave.middleY - y) / (stave.lineSpacing / 2));
     dispatch({ type: 'toggleAt', column: slot, position, clef: stave.clef });
   };
+
+  const press = usePress(onPress);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const action = keyToAction(e);
@@ -176,7 +180,7 @@ export function CounterpointEntry({
       aria-label={label}
       aria-describedby={helpId}
       onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
+      {...press}
       onFocus={() => {
         setFocused(true);
         lastFocusedEntry = id;
@@ -196,14 +200,18 @@ export function CounterpointEntry({
           follow(l);
         }}
       />
-      <p id={helpId} className={entryStyles.help}>
-        {focused ? status : 'Click here or press Tab to write the counterpoint.'}{' '}
+      <EntryHelp
+        id={helpId}
+        focused={focused}
+        status={status}
+        idle="Click here or press Tab to write the counterpoint."
+      >
         <span className={entryStyles.keys}>
           <kbd>A</kbd>–<kbd>G</kbd> next note · <kbd>←</kbd>/<kbd>→</kbd> select · <kbd>↑</kbd>/
           <kbd>↓</kbd> step (<kbd>Shift</kbd> octave) · <kbd>#</kbd> <kbd>-</kbd> <kbd>N</kbd>{' '}
           accidentals · <kbd>⌫</kbd> delete · <kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> undo
         </span>
-      </p>
+      </EntryHelp>
       <p className={entryStyles.count}>
         {written} of {count} notes written.
       </p>

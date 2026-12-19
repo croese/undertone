@@ -87,6 +87,18 @@ it('reads typed rows and says what is missing', () => {
   expect(row('0 1 H')).toMatch(/Type the twelve/);
 });
 
+it('says how it read an E, in a row’s words', () => {
+  expect(readRow('4 5 7 1 6 3 8 2 E 0 9 T')).toEqual({
+    row: OP25,
+    note: 'E is read as 11, beside T for 10. For the note E, type 4.',
+  });
+  expect(readRow('E F G Db Gb Eb Ab D B C A 10')).toEqual({
+    row: OP25,
+    note: 'E is read as the note E, 4. For 11, type 11.',
+  });
+  expect(readRow('E F G Db Gb Eb Ab D B C A Bb')).toEqual({ row: OP25 });
+});
+
 describe('row properties', () => {
   it('finds derived rows', () => {
     expect(rowSegments(OP24, 3)).toHaveLength(4);
@@ -112,10 +124,27 @@ describe('row properties', () => {
 
   it('finds the forms whose first halves complete each other', () => {
     for (const row of [OP25, OP24, OP21, BERG])
-      for (const f of findRowProperties(row).partners)
+      for (const f of findRowProperties(row).partners.flat())
         expect(new Set([...row.slice(0, 6), ...rowForm(row, f).slice(0, 6)]).size).toBe(12);
     // Schoenberg's Fourth Quartet, op. 37: the textbook case, its inversion five half steps up.
     const op37 = [2, 1, 9, 10, 5, 3, 4, 0, 8, 7, 6, 11];
-    expect(findRowProperties(op37).partners.map(formatForm)).toContain('I₇');
+    expect(findRowProperties(op37).partners.flat().map(formatForm)).toContain('I₇');
+  });
+
+  it('lists each such form once, with both names, and never the row’s own retrograde', () => {
+    const partners = (row: number[]) =>
+      findRowProperties(row).partners.map((names) => names.map(formatForm));
+    expect(partners(OP21)).toEqual([['I₁₀', 'RI₄']]);
+    const chromatic = Array.from({ length: 12 }, (_, i) => i);
+    expect(partners(chromatic)).toEqual([['P₆', 'RI₅']]);
+    for (const row of [OP25, OP24, OP21, BERG, chromatic]) {
+      const notes = findRowProperties(row).partners.map((names) => {
+        const each = new Set(names.map((f) => rowForm(row, f).join()));
+        expect(each.size).toBe(1);
+        return [...each].join();
+      });
+      expect(new Set(notes).size).toBe(notes.length);
+      expect(notes).not.toContain([...row].reverse().join());
+    }
   });
 });

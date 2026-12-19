@@ -245,6 +245,8 @@ export function renderStaff(
   const height = model.rhythm?.rhythmOnly ? TOP + 90 : TOP + clefs.length * STAVE_GAP + 60;
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(model.width, height);
+  // VexFlow pins the box to the drawing's width; let it keep its own, so that it can shrink, or scroll a wider drawing.
+  container.style.width = '';
   const context = renderer.getContext();
   context.setFillStyle(colours.ink);
   context.setStrokeStyle(colours.ink);

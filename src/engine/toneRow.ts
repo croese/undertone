@@ -7,7 +7,7 @@
  * `findRowProperties` and `rowMatrix`'s size works for a series of any length (§34.6).
  */
 import { mod } from './pitch';
-import { readPcs, type SetClass, setClassOf, subscript } from './setTheory';
+import { E_IS_NOTE, readPcs, type SetClass, setClassOf, subscript } from './setTheory';
 
 export const ROW_KINDS = ['P', 'I', 'R', 'RI'] as const;
 export type RowKind = (typeof ROW_KINDS)[number];
@@ -51,7 +51,13 @@ export function readRow(text: string): ReadRow {
   const read = readPcs(text);
   if (!read)
     return { problem: 'Type the twelve notes in order, as numbers from 0 to 11 or note names.' };
-  const { pcs, note } = read;
+  const { pcs, unclearE } = read;
+  const note =
+    unclearE === 11
+      ? 'E is read as 11, beside T for 10. For the note E, type 4.'
+      : unclearE === 4
+        ? E_IS_NOTE
+        : undefined;
   const twice = pcs.find((p, i) => pcs.indexOf(p) < i);
   if (twice !== undefined)
     return { problem: `${String(twice)} comes twice. A row has every note once.` };
@@ -110,9 +116,10 @@ export interface RowProperties {
   mirror?: RowForm;
   /**
    * Forms whose first six notes are the six that the row's first half leaves out, so the two halves together make all
-   * twelve (hexachordal combinatoriality). The row's own retrograde always does and isn't listed.
+   * twelve (hexachordal combinatoriality), each with every name it has: two for a row that mirrors itself. The row's own
+   * retrograde always does, whatever it's called, and isn't listed.
    */
-  partners: RowForm[];
+  partners: RowForm[][];
 }
 
 export function findRowProperties(row: readonly number[]): RowProperties {
@@ -123,13 +130,19 @@ export function findRowProperties(row: readonly number[]): RowProperties {
   const names = formsMatching(row, row);
   const mirror = names.find((f) => f.kind !== 'P');
   const half = row.slice(0, 6);
-  const own = formId({ kind: 'R', n: row[0] ?? 0 });
-  const partners = ROW_KINDS.flatMap((kind) => ALL.map((n) => ({ kind, n }))).filter(
-    (form) =>
-      formId(form) !== own &&
-      rowForm(row, form)
-        .slice(0, 6)
-        .every((p) => !half.includes(p)),
-  );
-  return { alike, forms: 48 / names.length, partners, ...(mirror ? { mirror } : {}) };
+  const backwards = [...row].reverse().join();
+  // By their notes, not their names: in a row that mirrors itself each form has two.
+  const partners = new Map<string, RowForm[]>();
+  for (const form of ROW_KINDS.flatMap((kind) => ALL.map((n) => ({ kind, n })))) {
+    const notes = rowForm(row, form);
+    const key = notes.join();
+    if (key === backwards || notes.slice(0, 6).some((p) => half.includes(p))) continue;
+    partners.set(key, [...(partners.get(key) ?? []), form]);
+  }
+  return {
+    alike,
+    forms: 48 / names.length,
+    partners: [...partners.values()],
+    ...(mirror ? { mirror } : {}),
+  };
 }

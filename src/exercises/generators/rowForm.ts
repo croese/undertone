@@ -185,7 +185,7 @@ function explain(d: RowFormData): string {
 const BY_EAR: Record<RowKind, string> = {
   P: 'The same tune, only higher or lower.',
   I: 'The same tune upside down: where it rose, this falls.',
-  R: 'The same tune backwards: it ends with the notes it began with.',
+  R: 'The same tune played from the end.',
   RI: 'Backwards and upside down.',
 };
 

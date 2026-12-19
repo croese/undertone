@@ -51,6 +51,17 @@ describe('tone-row tool', () => {
     expect(form()).toHaveTextContent(/^P/);
   });
 
+  it('gives a form with two names once, and reads E in a row’s words', async () => {
+    const user = userEvent.setup();
+    show(<ToneRowTool start={[9, 6, 7, 8, 4, 5, 11, 10, 2, 1, 0, 3]} />);
+    expect(screen.getByText(/^The first six notes of I₁₀ \(also RI₄\) are/)).toBeVisible();
+    const box = screen.getByRole('textbox', { name: 'Row' });
+    await user.clear(box);
+    await user.type(box, '4 5 7 1 6 3 8 2 E 0 9 T');
+    expect(screen.getByText(/E is read as 11, beside T for 10/)).toBeVisible();
+    expect(screen.queryByText(/prime form/)).not.toBeInTheDocument();
+  });
+
   it('takes a row from the keyboard, each note once', async () => {
     const user = userEvent.setup();
     const { midi } = show(<ToneRowTool start={OP25} />);

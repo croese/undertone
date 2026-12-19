@@ -71,6 +71,10 @@ describe('naming forms', () => {
     const q = naming.generate(createRng(1), naming.parse({ ask: 'form' }), 'hear');
     expect(q.data.ask).toBe('kind');
     expect(q.prompt.staff).toBeUndefined();
+    const back = { ...q, data: { ...q.data, form: { kind: 'R' as const, n: 3 } } };
+    expect(naming.check(back, naming.solve(back)).feedback.message).toContain(
+      'The same tune played from the end.',
+    );
   });
 
   it('explains a number read off the wrong end', () => {
@@ -110,6 +114,36 @@ describe('writing forms', () => {
     expect(r.confusion).toBeUndefined();
     expect(r.feedback.message).toContain('Note 4 should be 11, not 5. You used 5 twice');
     expect(r.feedback.message).toContain('take each number of the row from 12 (4 + 8)');
+  });
+
+  it('names the rules that work only for a row starting on 0, whatever the kind', () => {
+    const texts = {
+      P: 'You added 8 to',
+      R: 'You added 8 to',
+      I: 'You took each number from 8,',
+      RI: 'You took each number from 8,',
+    };
+    for (const kind of ROW_KINDS) {
+      const line = OP25.map((x) => (kind.endsWith('I') ? 8 - x + 12 : x + 8) % 12);
+      const r = reply(ask(kind, 8), kind.startsWith('R') ? line.reverse() : line);
+      expect(r.correct).toBe(false);
+      expect(r.feedback.message).toContain(texts[kind]);
+      expect(r.feedback.message).toContain('This one starts on 4.');
+      expect(r.confusion?.given).toBe(kind.endsWith('I') ? 'From n' : 'Adding n');
+    }
+  });
+
+  it('names them before “you started on that number”, which can match by chance', () => {
+    // A row from 4 to 0: n + each number, or n − each number, then starts on n when read backwards.
+    const row = [4, 5, 7, 1, 6, 3, 8, 2, 11, 10, 9, 0];
+    for (const kind of ['R', 'RI'] as const) {
+      const q = ask(kind, 8);
+      const line = row.map((x) => (kind === 'RI' ? 8 - x + 12 : x + 8) % 12).reverse();
+      expect(line[0]).toBe(8);
+      const r = reply({ ...q, data: { ...q.data, row } }, line);
+      expect(r.confusion?.given).toBe(kind === 'RI' ? 'From n' : 'Adding n');
+      expect(r.feedback.message).not.toContain('You started on that number');
+    }
   });
 
   it('the rule in the feedback gives the answer', () => {
@@ -166,6 +200,44 @@ describe('processes', () => {
     const data = { ...q.data, shift: 2 };
     const r = processes.check({ ...q, data }, { kind: 'choice', id: '4' });
     expect(r.feedback.message).toMatch(/^It’s 2 notes ahead\. You counted back round/);
+  });
+
+  it('says which octave when a letter comes in two', () => {
+    const q = processes.generate(createRng(2), processes.parse({ ask: 'shift', size: 6 }), 'read');
+    const message = (pattern: string[], shift: number) =>
+      processes.check(
+        { ...q, data: { ...q.data, pattern, shift } },
+        { kind: 'choice', id: String(shift) },
+      ).feedback.message;
+    expect(message(['G4', 'E4', 'B4', 'E5', 'D5', 'A4'], 1)).toContain(
+      'It starts low E, B, high E, which is note 2 of the pattern onwards. The pattern has a high E too',
+    );
+    expect(message(['G4', 'E5', 'B4', 'E5', 'E4', 'A4'], 1)).toContain(
+      'It starts high E, B, high E, which is note 2 of the pattern onwards. High E comes more than once',
+    );
+    expect(message(['G4', 'E4', 'B4', 'D5', 'C5', 'A4'], 1)).toContain(
+      'It starts E, B, D, which is note 2 of the pattern onwards.',
+    );
+    expect(message(['G4', 'E4', 'B4', 'D5', 'C5', 'A4'], 1)).not.toMatch(/too|low|high/);
+  });
+
+  it('never gives two different notes one name', () => {
+    for (const rng of seeds(300)) {
+      const q = processes.generate(
+        rng,
+        processes.parse({ ask: 'shift', size: 8, repeats: true }),
+        'read',
+      );
+      const { pattern, shift } = q.data;
+      const { message } = processes.check(q, processes.solve(q)).feedback;
+      const said = /It starts ([^.]*?), which/.exec(message)?.[1]?.split(', ') ?? [];
+      rotate(pattern, shift)
+        .slice(0, 3)
+        .forEach((p, i) => {
+          const both = new Set(pattern.filter((x) => x.startsWith(p.slice(0, -1)))).size > 1;
+          expect(said[i], message).toMatch(both ? /^(low|high) [A-G]$/ : /^[A-G]$/);
+        });
+    }
   });
 
   it('the beams group the versions', () => {

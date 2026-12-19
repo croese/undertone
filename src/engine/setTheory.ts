@@ -60,7 +60,7 @@ export interface ReadSet {
  * prime form, which starts on 0 ("0148", "(0123468T)"), or all twelve (a tone row). T is 10. E is 11 among digits and in
  * a row of numbers, but the note E once there are note names, or when it's alone. Null when something can't be read.
  */
-export function readPcs(text: string): { pcs: number[]; compact?: true; note?: string } | null {
+export function readPcs(text: string): { pcs: number[]; compact?: true; unclearE?: 4 | 11 } | null {
   const tokens = text.split(/[\s,;[\](){}]+/).filter(Boolean);
   const [only = ''] = tokens;
   if (tokens.length === 1 && /^(0[0-9TE]+|[0-9TE]{12})$/i.test(only)) {
@@ -90,19 +90,23 @@ export function readPcs(text: string): { pcs: number[]; compact?: true; note?: s
     }
   }
   const unclear = tokens.some(isE) && (numbers || tokens.length === 1);
-  const note = !unclear
-    ? undefined
-    : eIsNote
-      ? 'E is read as the note E, 4. For 11, type 11.'
-      : 'E is read as 11, as in a prime form. For the note E, type 4.';
-  return { pcs, ...(note ? { note } : {}) };
+  return { pcs, ...(unclear ? { unclearE: eIsNote ? 4 : 11 } : {}) };
 }
+
+/** What to say when an unclear E was read as the note. */
+export const E_IS_NOTE = 'E is read as the note E, 4. For 11, type 11.';
 
 /** A typed set (`readPcs`), its order and repeats dropped; an empty text is an empty set. */
 export function readSet(text: string): ReadSet | null {
   const read = readPcs(text);
   if (!read) return null;
-  const note = read.compact ? `Read as a prime form: ${read.pcs.join(', ')}.` : read.note;
+  const note = read.compact
+    ? `Read as a prime form: ${read.pcs.join(', ')}.`
+    : read.unclearE === 11
+      ? 'E is read as 11, as in a prime form. For the note E, type 4.'
+      : read.unclearE === 4
+        ? E_IS_NOTE
+        : undefined;
   return { pcs: toPcSet(read.pcs), ...(note ? { note } : {}) };
 }
 

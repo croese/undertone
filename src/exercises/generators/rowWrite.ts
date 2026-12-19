@@ -72,9 +72,32 @@ function working({ row, form }: RowWriteData): string {
 const slips: {
   expected: string;
   given: string;
-  text: string;
+  text: string | ((f: RowForm, row: number[]) => string);
   of: (f: RowForm, row: number[]) => number[] | null;
 }[] = [
+  // The two rules that work only for a row starting on 0. First, since by chance they can start on the form's number.
+  {
+    expected: 'From the first note plus n',
+    given: 'From n',
+    text: (f, [first = 0]) =>
+      `You took each number from ${String(f.n)}, which works only for a row that starts on 0. This one starts on ${String(first)}.`,
+    of: (f, row) => {
+      if (!isInverted(f.kind)) return null;
+      const out = row.map((p) => mod12(f.n - p));
+      return isBackwards(f.kind) ? out.reverse() : out;
+    },
+  },
+  {
+    expected: 'Adding n minus the first note',
+    given: 'Adding n',
+    text: (f, [first = 0]) =>
+      `You added ${String(f.n)} to each number, which works only for a row that starts on 0. This one starts on ${String(first)}.`,
+    of: (f, row) => {
+      if (isInverted(f.kind)) return null;
+      const out = row.map((p) => mod12(p + f.n));
+      return isBackwards(f.kind) ? out.reverse() : out;
+    },
+  },
   {
     expected: 'Numbering by the last note',
     given: 'By the first note',
@@ -140,7 +163,7 @@ function check(q: Question<RowWriteData>, answer: Answer): CheckResult {
     feedback: {
       message: [
         `${correct ? 'Yes: ' : ''}${name} is ${want.join(', ')}.`,
-        slip?.text ??
+        (typeof slip?.text === 'function' ? slip.text(form, row) : slip?.text) ??
           (correct
             ? ''
             : gave === undefined

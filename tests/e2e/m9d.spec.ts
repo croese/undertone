@@ -2,6 +2,7 @@
  * M9d acceptance: serialism and minimalism (book ch. 34–35): the lessons, the tone-row tool with a row played on a MIDI
  * keyboard, the process and phase players following their sound, and the three drills.
  */
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { notesOutsideStaves } from './staves';
 
@@ -128,33 +129,76 @@ for (const [id, mode, tier, heading] of CHOICES)
   });
 
 const ROW = /^P[₀-₉]+ is ([\d, ]+)\. \S+(?: is)? (RI|[PIR])([₀-₉]+), in order/;
-for (const mode of ['read', 'write', 'play'] as const)
-  test(`drill: rows.write, ${mode}, works out a form`, async ({ page, midi }) => {
-    await page.goto(`/drills/rows.write?mode=${mode}&tier=1&questions=1`);
-    await page.addStyleTag({ content: HIDE_DOCK });
-    await page.getByRole('button', { name: 'Start' }).click();
-    const heading = page.getByRole('heading', { name: ROW });
-    await expect(heading).toBeVisible();
-    const [, numbers = '', , sub = ''] = ROW.exec((await heading.textContent()) ?? '') ?? [];
-    const row = numbers.split(', ').map(Number);
-    const n = Number(sub.replace(/./g, (d) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(d))));
-    const answer = row.map((p) => ((row[0] ?? 0) + n - p + 24) % 12);
-    if (mode === 'read') {
-      await page.keyboard.type(answer.map((p) => (p === 10 ? 't' : p === 11 ? 'e' : p)).join(''));
-      await page.locator('main').screenshot({ path: test.info().outputPath('question.png') });
-      await page.keyboard.press('Enter');
-    } else {
-      if (mode === 'write') await page.getByRole('group', { name: 'Your answer' }).first().focus();
-      for (const p of answer) {
-        await midi.send([0x90, 60 + p, 90]);
-        await midi.send([0x80, 60 + p, 0]);
+/** Starts an inversion question, and works out its answer. */
+async function rowQuestion(page: Page, mode: string): Promise<number[]> {
+  await page.goto(`/drills/rows.write?mode=${mode}&tier=1&questions=1`);
+  await page.addStyleTag({ content: HIDE_DOCK });
+  await page.getByRole('button', { name: 'Start' }).click();
+  const heading = page.getByRole('heading', { name: ROW });
+  await expect(heading).toBeVisible();
+  const [, numbers = '', , sub = ''] = ROW.exec((await heading.textContent()) ?? '') ?? [];
+  const row = numbers.split(', ').map(Number);
+  const n = Number(sub.replace(/./g, (d) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(d))));
+  return row.map((p) => ((row[0] ?? 0) + n - p + 24) % 12);
+}
+
+for (const [width, where] of [
+  [1280, ''],
+  [390, ' on a phone'],
+] as const)
+  for (const mode of ['read', 'write', 'play'] as const)
+    test(`drill: rows.write, ${mode}, works out a form${where}`, async ({ page, midi }) => {
+      // Tall enough not to scroll: at the end of a page, what's above can shrink without moving a button.
+      await page.setViewportSize({ width, height: 1400 });
+      const answer = await rowQuestion(page, mode);
+      const main = page.locator('main');
+      const fits = () =>
+        expect
+          .poll(() => main.evaluate((m) => m.scrollWidth - m.clientWidth))
+          .toBeLessThanOrEqual(0);
+      await page.evaluate(() => document.fonts.ready);
+      await fits();
+      if (mode === 'read') {
+        await page.keyboard.type(answer.map((p) => (p === 10 ? 't' : p === 11 ? 'e' : p)).join(''));
+        await main.screenshot({ path: test.info().outputPath('question.png') });
+        await page.keyboard.press('Enter');
+      } else {
+        const entry = page.getByRole('group', { name: 'Your answer' }).first();
+        if (mode === 'write') await entry.focus();
+        for (const [i, p] of answer.entries()) {
+          await midi.send([0x90, 60 + p, 90]);
+          await midi.send([0x80, 60 + p, 0]);
+          if (mode !== 'write') continue;
+          // The note just written stays in view, all of it, on a staff that scrolls.
+          const heads = entry.locator('.vf-notehead');
+          await expect(heads).toHaveCount(i + 1);
+          await expect
+            .poll(() =>
+              heads.last().evaluate((h) => {
+                const box = h.closest('figure')?.firstElementChild?.getBoundingClientRect();
+                const note = h.getBoundingClientRect();
+                return !!box && note.left >= box.left && note.right <= box.right;
+              }),
+            )
+            .toBe(true);
+        }
+        if (mode === 'write') {
+          await fits();
+          await main.screenshot({ path: test.info().outputPath('question.png') });
+          // One press, as a hand does it: the staff loses the focus on the way down, and the button must still be
+          // there on the way up.
+          const check = page.getByRole('button', { name: /^Check/ });
+          const before = await check.boundingBox();
+          if (!before) throw new Error('no Check button');
+          await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+          await page.mouse.down();
+          await expect(entry).not.toHaveAttribute('data-focused');
+          expect(await check.boundingBox()).toEqual(before);
+          await page.mouse.up();
+        }
       }
-      if (mode === 'write') {
-        await page.locator('main').screenshot({ path: test.info().outputPath('question.png') });
-        await page.getByRole('button', { name: /^Check/ }).click();
-      }
-    }
-    await expect(page.getByRole('region', { name: 'Feedback' })).toContainText('Yes: I');
-    expect(await notesOutsideStaves(page)).toEqual([]);
-    await page.locator('main').screenshot({ path: test.info().outputPath('feedback.png') });
-  });
+      await expect(page.getByRole('region', { name: 'Feedback' })).toContainText('Yes: I');
+      await fits();
+      expect(await notesOutsideStaves(page)).toEqual([]);
+      await main.screenshot({ path: test.info().outputPath('feedback.png') });
+    });

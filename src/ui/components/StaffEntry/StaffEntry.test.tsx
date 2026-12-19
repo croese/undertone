@@ -65,6 +65,19 @@ describe('StaffEntry', () => {
     expect(last()).toEqual([]);
   });
 
+  it('waits for a touch to be a click, since it may be scrolling', async () => {
+    const { entry, last, onChange } = setup();
+    const svg = await drawn(entry);
+    fireEvent.pointerDown(svg, { clientX: 100, clientY: 50, pointerType: 'touch' });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(svg, { clientX: 100, clientY: 50 });
+    expect(last()).toEqual(['B4']);
+    // With a mouse the press counts (here it takes the note away), and the click after it doesn't again.
+    fireEvent.pointerDown(svg, { clientX: 100, clientY: 50, pointerType: 'mouse' });
+    fireEvent.click(svg, { clientX: 100, clientY: 50 });
+    expect(last()).toEqual([]);
+  });
+
   it('enters notes on the bass staff of a grand staff', async () => {
     const { entry, last } = setup({ clef: 'grand' });
     const svg = await drawn(entry);

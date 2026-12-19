@@ -132,9 +132,18 @@ function generate(rng: Rng, params: ProcessParams, mode: Mode): Question<Process
   };
 }
 
+const letter = (p: string) => p.replace(/\d/, '');
+
+/** Note names for the text: just the letter, or "low E" and "high E" when the pattern has both. */
+function nameIn(pattern: readonly string[], p: string): string {
+  const other = pattern.find((x) => letter(x) === letter(p) && x !== p);
+  if (!other) return letter(p);
+  return `${pitchToMidi(parsePitch(p)) > pitchToMidi(parsePitch(other)) ? 'high' : 'low'} ${letter(p)}`;
+}
+
 function explainProcess(d: ProcessData): string {
   const sizes = versions(d).map((s) => s.notes.length);
-  const names = d.pattern.map((p) => p.replace(/\d/, ''));
+  const names = d.pattern.map((p) => nameIn(d.pattern, p));
   const last = names[names.length - 1] ?? '';
   switch (d.kind) {
     case 'additive':
@@ -152,13 +161,20 @@ const count = (n: number) => `${String(n)} ${n === 1 ? 'note' : 'notes'}`;
 
 function explainShift(d: ProcessData, said?: number): string {
   const size = d.pattern.length;
-  const later = rotate(d.pattern, d.shift).map((p) => p.replace(/\d/, ''));
+  const later = rotate(d.pattern, d.shift).map((p) => nameIn(d.pattern, p));
   const back = said !== undefined && said === size - d.shift;
-  const same = d.pattern.filter((p) => p === d.pattern[d.shift]).length > 1;
+  const start = d.pattern[d.shift] ?? '';
+  const name = later[0] ?? '';
+  const again = d.pattern.filter((p) => p === start).length > 1;
+  const other = d.pattern.find((p) => letter(p) === letter(start) && p !== start);
   return [
     back ? `You counted back round to the start: that’s ${count(said)}.` : '',
-    `It starts ${later.slice(0, 3).join(' ')}, which is note ${String(d.shift + 1)} of the pattern onwards.`,
-    same ? `${later[0] ?? ''} comes more than once, so check the notes after it too.` : '',
+    `It starts ${later.slice(0, 3).join(', ')}, which is note ${String(d.shift + 1)} of the pattern onwards.`,
+    again
+      ? `${name.charAt(0).toUpperCase()}${name.slice(1)} comes more than once, so check the notes after it too.`
+      : other
+        ? `The pattern has a ${nameIn(d.pattern, other)} too, so check which one it starts on.`
+        : '',
   ]
     .filter(Boolean)
     .join(' ');
