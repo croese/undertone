@@ -503,7 +503,6 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
   each with the chorale texture's harmony, two chords a bar.
 - `forms.ts` (M8d) — original pieces in binary, ternary, sonata and rondo forms (as `exercises/forms.ts` text), and
   named public-domain works as sections, bars and keys with the source of the bar numbers and an IMSLP link.
-- `examples/` — public-domain/original musical examples (MusicXML/ABC/JSON). *Planned.*
 
 ---
 

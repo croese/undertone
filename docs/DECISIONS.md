@@ -4,6 +4,14 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · After M9: harmonic dictation next
+
+Decided by the user:
+- **M10 is harmonic dictation** (PLAN §7.8), which no milestone had taken. *Alt:* start on the roadmap.
+- **Phrases in 3/4 go to the roadmap** (PLAN §11): one example is affected, and its lesson says so.
+- **The planned `content/examples/` folder is dropped from the docs.** Examples live in the lessons and the other content
+  files.
+
 ## 2026-12-19 · M9d decisions (serialism and minimalism, ch. 34–35)
 
 Asked and decided by the user (§10b):
