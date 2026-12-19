@@ -3,7 +3,7 @@ import { formatKey, key } from './key';
 import { KeyTracker } from './keyTracker';
 import { nameNotes } from './namer';
 import { JAZZ_SUFFIXES, makeJazzChord, NAMER_SUFFIXES, stackJazzChord } from './jazz';
-import { formatPitch, mod, pitchToMidi } from './pitch';
+import { formatPitch, mod, pitchClass, pitchToMidi } from './pitch';
 
 const C = key('C', 'major');
 
@@ -78,11 +78,20 @@ describe('nameNotes with jazz chords (M9a)', () => {
           const plain = nameNotes(midis, k);
           const r = nameNotes(midis, k, { jazz: true });
           if (plain.kind !== 'chord') throw new Error('expected an ordinary chord');
+          if (name === 'diminished 7th') {
+            // The same name; the °7 on the bass is always somewhere in the list.
+            if (r.kind !== 'chord') throw new Error('expected an ordinary chord');
+            expect(r.best).toEqual(plain.best);
+            const onBass = [r.best, ...r.alternatives].filter((c) => c.chord.inversion === 0);
+            expect(onBass).toHaveLength(1);
+            expect(onBass[0]?.chord.quality).toBe('dim7');
+            continue;
+          }
           if (sixth === null || inversion !== 1) {
             expect(r).toEqual(plain);
             continue;
           }
-          // The one exception: C–E–G–A is C6, with Am7/C as the other reading.
+          // The first exception: C–E–G–A is C6, with Am7/C as the other reading.
           if (r.kind !== 'jazz') throw new Error('expected a 6th chord');
           expect(r.best.chord.suffix).toBe(sixth);
           expect(r.best.rootInBass).toBe(true);
@@ -91,6 +100,46 @@ describe('nameNotes with jazz chords (M9a)', () => {
             r.alternatives.map((a) => mod(pitchToMidi({ ...a.chord.root, octave: 4 }), 12)),
           ).not.toContain(root % 12);
         }
+  });
+
+  it('names a 7(♭5) from its root in the bass, on all 12 roots, with the other a tritone away', () => {
+    for (const k of [...keys, key('D', 'major'), key('A♭', 'major'), key('B', 'major')])
+      for (let root = 48; root < 60; root++) {
+        const up = [0, 4, 6, 10].map((n) => root + n);
+        const at = `${formatKey(k)}, root ${String(root)}`;
+        const r = nameNotes(up, k, { jazz: true });
+        if (r.kind !== 'chord') throw new Error('expected a chord');
+        expect(r.best.chord.symbol, at).toMatch(/^[A-G][♯♭]?7\(♭5\)$/);
+        expect(pitchClass(r.best.chord.root), at).toBe(root % 12);
+        expect(r.pitches.map(pitchToMidi), at).toEqual(up);
+        expect(r.alternatives, at).toHaveLength(1);
+        const [other] = r.alternatives;
+        expect(other?.chord.quality).toBe('dom7b5');
+        expect(other && pitchClass(other.chord.root), at).toBe((root + 6) % 12);
+        // On its 3rd or 7th it isn't standing on either root: the ordinary reading stays.
+        for (const low of [1, 3]) {
+          const turned = up.map((m, i) => (i < low ? m + 12 : m));
+          expect(nameNotes(turned, k, { jazz: true }), at).toEqual(nameNotes(turned, k));
+        }
+      }
+  });
+
+  it('spells the 7(♭5) and °7 on the bass as the ordinary reading names the bass', () => {
+    const names = (midis: number[], k = C) => {
+      const r = nameNotes(midis, k, { jazz: true });
+      return r.kind === 'chord' ? [r.best, ...r.alternatives].map((c) => c.chord.symbol) : [];
+    };
+    expect(names([56, 60, 62, 66])).toEqual(['A♭7(♭5)', 'D7(♭5)/A♭']);
+    expect(names([48, 52, 54, 58], key('D', 'major'))).toEqual(['C7(♭5)', 'F♯7(♭5)/C']);
+    // E, not F♭.
+    expect(names([52, 56, 58, 62], key('C', 'minor'))[0]).toBe('E7(♭5)');
+    expect(names([48, 51, 54, 57]).slice(0, 2)).toEqual(['D♯°7/C', 'C°7']);
+    expect(names([53, 56, 59, 62], key('C', 'minor'))).toEqual(['B°7/F', 'F°7']);
+    // Off, nothing changes.
+    expect(nameNotes([56, 60, 62, 66], C)).toMatchObject({
+      best: { chord: { symbol: 'D7(♭5)/A♭' } },
+      alternatives: [],
+    });
   });
 
   it('keeps the names the review asked for', () => {
@@ -106,7 +155,7 @@ describe('nameNotes with jazz chords (M9a)', () => {
   });
 
   it('names a chord on its root, for every type beyond sevenths, on all 12 roots', () => {
-    // Chords with an ordinary name keep it; C6 and Cm6 are tested above with the inversions.
+    // Chords with an ordinary name keep it (7(♭5) and °7 on their roots are tested above); C6 and Cm6 are tested above with the inversions.
     const plain = new Set(['7', 'Δ7', 'm7', 'm7(♭5)', 'mΔ7', 'dim', '°7', 'sus', '7sus', '7(♭5)']);
     for (const s of ['7(♯5)', 'Δ7(♯5)']) plain.add(s);
     for (const s of NAMER_SUFFIXES) {

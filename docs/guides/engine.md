@@ -350,7 +350,8 @@ Each chord has two spellings: `tones` by the rule (♯9 of C is D♯) and `shown
 plain 5th may be missing. Lower cost is better: root in the bass (before anything else), nothing left out, few
 alterations. `nameNotes(midis, key, { jazz: true })` uses it when there's no ordinary reading; triads and sevenths keep
 theirs in every inversion, except that a complete m7 or ø7 in first inversion is a 6th chord (C6, with Am7/C as
-`ordinary`).
+`ordinary`), and a 7(♭5), whose notes are also the 7(♭5) a tritone away, is named from its root in the bass (`byBass`,
+using `identifyChord`'s `everyRoot`, which keeps symmetric chords' roots that fit the key less well).
 
 `voiceJazz(chords, style, start)` gives each chord its candidate voicings (which guide tone is lower, which
 octave) and finds the path whose upper notes move least (`movement`), by dynamic programming: the best way to reach

@@ -309,10 +309,13 @@ function rootSpellings(pc: number): PitchName[] {
  *
  * Ranking: exact spelling match (staff input) → complete chords before ones missing a 5th → triads and
  * sevenths before sus chords → most tones in the key → root in the bass → fewest accidentals.
+ *
+ * `everyRoot`: also the roots of a symmetric chord (°7, +, 7(♭5)) that fit the key less well than the best one.
  */
 export function identifyChord(
   notes: readonly number[] | readonly Pitch[],
   key?: KeyContext,
+  { everyRoot = false }: { everyRoot?: boolean } = {},
 ): ChordId[] {
   if (notes.length === 0) return [];
   const spelled = typeof notes[0] === 'object' ? (notes as readonly Pitch[]) : null;
@@ -344,7 +347,7 @@ export function identifyChord(
   candidates.sort(compareCandidates);
   const seen = new Set<string>();
   const out: ChordId[] = [];
-  for (const c of usefulReadings(candidates, spelled !== null)) {
+  for (const c of usefulReadings(candidates, spelled !== null, everyRoot)) {
     // Keep the best-spelled version of each (root pitch class, quality) reading.
     const id = `${String(pitchClass(c.chord.root))}:${c.chord.quality}`;
     if (seen.has(id)) continue;
@@ -393,7 +396,11 @@ const SYMMETRIC: ReadonlySet<ChordQuality> = new Set<ChordQuality>(['aug', 'dim7
  *   D°7/C♭ or E♯°7/B. Written notes always keep the reading that matches their spelling (E–G♯–B♯ is E+
  *   even in C major).
  */
-function usefulReadings(sorted: readonly Candidate[], written: boolean): Candidate[] {
+function usefulReadings(
+  sorted: readonly Candidate[],
+  written: boolean,
+  everyRoot: boolean,
+): Candidate[] {
   const complete = sorted.some((c) => c.chord.missing.length === 0);
   const bestFit = new Map<ChordQuality, number>();
   for (const c of sorted) {
@@ -405,6 +412,7 @@ function usefulReadings(sorted: readonly Candidate[], written: boolean): Candida
     (c) =>
       !(complete && c.chord.missing.length > 0) &&
       !(
+        !everyRoot &&
         SYMMETRIC.has(c.chord.quality) &&
         !(written && c.spellingMatches) &&
         c.keyFit < (bestFit.get(c.chord.quality) ?? 0)

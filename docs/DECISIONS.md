@@ -10,10 +10,17 @@ Asked by the user's review; choices marked (agent) were left open by it:
 - **With "Jazz chords" on, triads, sevenths and sus chords keep their ordinary name and numeral** in every
   inversion: Cm/E♭ and C°/E♭ were read as 6th chords without their 5th, and B°7/F as E♯°7. Tested for every triad
   and seventh quality, every inversion, all 12 roots, in four keys.
-- **One exception, the same everywhere: the first inversion of a complete m7 or ø7 is a 6th chord** (agent).
+- **First exception, the same everywhere: the first inversion of a complete m7 or ø7 is a 6th chord** (agent).
   C–E–G–A is C6, E♭–G–B♭–C is E♭6, E♭–G♭–B♭–C is E♭m6, each with the inversion (Am7/C, Cm7/E♭, Cø7/E♭) and its
   numeral first under "Could also be read as". It follows from C–E–G–A = C6, and from the lesson: the lowest note is
   the root. *Alt:* the inversion everywhere but C6 (the same shape would get two names depending on its root).
+- **Second exception: a 7(♭5) is named from its root in the bass** (second review). C7(♭5) and G♭7(♭5) have the
+  same notes, and the ordinary namer keeps only the one that fits the key better, so A♭7(♭5) in C major came out as
+  D7(♭5)/A♭ with no alternative. Now the bass decides and the other is listed. The root takes the name the ordinary
+  reading gives its bass, or the plain name of a white key (E, not F♭). On its 3rd or 7th, and with the switch off,
+  nothing changes.
+- **A °7 named as an inversion also lists the °7 on its bass** (second review): D♯°7/C in C major offers C°7. B°7/F in
+  C minor stays the main name, since the key settles which °7 it is.
 - **A chord standing on its root comes before any inversion** of another. The namer also knows full 11th and 13th
   chords (11, 13, Δ13, 13(♭9), 13(♯9)), 7(♯11), Δ7(♯11), 9(♯5), 7(♭13), 7(♭9,♭13) and 7(♯11,13); Δ11 and mΔ11 too
   (agent), since DΔ11 and DmΔ11 are in the lesson on writing chords. Each is tested on all 12 roots.
@@ -46,7 +53,7 @@ Made while building (agent):
 - **Two spellings, both right.** `tones` follow the rule (♯9 of C is D♯); `shown` is the readable one the book
   prints (E♭, and a natural rather than C♭ or a double accidental). Write questions take either.
 - **The namer's jazz reading yields to the ordinary one** for triads, sevenths and sus chords (corrected in the
-  PR 24 review fixes above: the one exception is the first inversion of m7 and ø7). With the root in the bass,
+  PR 24 review fixes above, with two exceptions: the first inversion of m7 and ø7, and 7(♭5)). With the root in the bass,
   alternatives are only chords with the same notes, or, up to four notes, a voicing without its root.
 - **Voicings are chosen as a path** (`voiceJazz`): each chord has a few candidates and the one whose upper notes
   move least over the whole progression wins, so the 3rd and 7th take turns as the book describes.
