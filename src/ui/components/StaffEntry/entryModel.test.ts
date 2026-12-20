@@ -470,3 +470,54 @@ describe('StaffEntry model: a locked column’s rhythm', () => {
     expect(formatRhythm(entryRhythm(entryReducer(cleared, { type: 'undo' }, ctx)))).toBe('h. 8');
   });
 });
+
+describe('StaffEntry model: locked columns on a rhythm-only staff', () => {
+  const ctx: EntryContext = {
+    clef: 'treble',
+    maxNotesPerColumn: 1,
+    maxColumns: 12,
+    lockedColumns: 2,
+    rhythm: { timeSignature: parseTimeSignature('4/4'), rhythmOnly: true },
+  };
+  const start = initialEntry([], parseRhythm('q 8'));
+  const after = (...actions: EntryAction[]) =>
+    actions.reduce((s, a) => entryReducer(s, a, ctx), start);
+  const written = (s: EntryState) => formatRhythm(entryRhythm(s));
+  const add = (value: '8' | 'q' | 'h'): EntryAction => ({ type: 'duration', value });
+
+  it('the given start can’t be changed, deleted or cleared', () => {
+    const select: EntryAction[] = [
+      { type: 'toggleAt', column: 0, position: 0 },
+      { type: 'selectColumn', delta: -5 },
+    ];
+    const change: EntryAction[] = [
+      { type: 'dot' },
+      { type: 'rest' },
+      { type: 'tie' },
+      { type: 'deleteSelected' },
+      { type: 'toggleAt', column: 1, position: 0 },
+      { type: 'toggleAt', column: 1, position: 0 },
+    ];
+    expect(written(after(...change))).toBe('q 8');
+    for (const s of select) expect(written(after(add('h'), s, ...change))).toBe('q 8 h');
+    expect(written(after(add('h'), { type: 'clear' }))).toBe('q 8');
+    expect(after({ type: 'clear' })).toBe(start);
+  });
+
+  it('new notes go after the given ones, never between them', () => {
+    expect(written(after(add('h'), { type: 'toggleAt', column: 0, position: 0 }, add('8')))).toBe(
+      'q 8 8 h',
+    );
+  });
+
+  it('replacing the first note written keeps its place', () => {
+    const s = after(
+      add('h'),
+      add('q'),
+      { type: 'selectColumn', delta: -1 },
+      { type: 'deleteSelected' },
+      add('8'),
+    );
+    expect(written(s)).toBe('q 8 8 q');
+  });
+});

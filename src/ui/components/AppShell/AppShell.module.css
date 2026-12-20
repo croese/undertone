@@ -37,6 +37,7 @@
 .link,
 .active {
   display: block;
+  white-space: nowrap;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   text-decoration: none;
@@ -60,6 +61,30 @@
   text-decoration: none;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
+}
+
+/* The logo, seven links and the MIDI status need about 1000 px: below that, the links take a row of their own. */
+@media (width < 1000px) {
+  .header {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .header nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+  }
+}
+
+/* On a phone the links take two rows, so the header scrolls away and leaves the room to the page and the piano. */
+@media (width < 640px) {
+  .header {
+    position: static;
+  }
 }
 
 .main {

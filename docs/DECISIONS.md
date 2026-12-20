@@ -4,6 +4,17 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-20 · Finish the bar, and the header on phones (0.11.1)
+
+Asked by the user; choices marked (agent) were left open:
+- **The given start of a bar is fixed** in "Finish the bar" too. The checker already marked an answer wrong if it changed.
+  There the given notes can still be selected (agent), because the selection is where the next note goes: deleting your
+  first note and typing another puts it back in its place.
+- **The header's links wrap onto rows of their own in a narrow window** (agent: below 1000 px), and on phones (below 640 px)
+  the header scrolls away with the page, since two rows of links and the piano dock would leave little room. *Alt:* a menu
+  button (an extra press for every link); a strip that scrolls sideways (hides links).
+- **This is 0.11.1**, as v0.11.0 was already released. After it, the user tests the whole app before anything new starts.
+
 ## 2026-12-20 · Given notes stay put (after M10)
 
 Asked by the user; choices marked (agent) were left open:

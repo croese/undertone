@@ -37,6 +37,7 @@ export function RhythmAnswer({
         label="Your rhythm"
         rhythm={{ timeSignature: spec.timeSignature, rhythmOnly: true, bars: spec.bars }}
         initialRhythm={spec.given}
+        lockedColumns={spec.given.length}
         maxColumns={24 * spec.bars}
         onRhythmChange={(events) => {
           latest.current = events;

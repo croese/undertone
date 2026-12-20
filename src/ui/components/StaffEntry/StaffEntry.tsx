@@ -83,7 +83,7 @@ export interface StaffEntryProps {
   maxNotesPerColumn?: number;
   maxColumns?: number;
   initial?: Pitch[][];
-  /** How many of the `initial` columns stay as they are: not selectable, and left by Clear (M10). */
+  /** How many of the `initial` columns stay as they are: they can't be edited, and Clear leaves them (M10). */
   lockedColumns?: number;
   onChange?: (columns: Pitch[][]) => void;
   rhythm?: StaffEntryRhythm;
@@ -248,9 +248,11 @@ export function StaffEntry({
     : undefined;
 
   const status = rhythmOnly
-    ? state.selected
-      ? 'A note is selected: . dots it, 0 makes it a rest, T ties it to the next, Backspace deletes it; new notes go after it.'
-      : 'Type a number for a note value (5 quarter, 4 eighth), click the staff, or tap a key.'
+    ? state.selected && state.selected.column < lockedColumns
+      ? 'The given notes stay as they are; new notes go after them.'
+      : state.selected
+        ? 'A note is selected: . dots it, 0 makes it a rest, T ties it to the next, Backspace deletes it; new notes go after it.'
+        : 'Type a number for a note value (5 quarter, 4 eighth), click the staff, or tap a key.'
     : state.selected
       ? 'A note is selected: ↑/↓ moves it, #/- changes its accidental, R respells, Backspace deletes.'
       : 'Click the staff, type A–G, or play notes.';
