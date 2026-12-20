@@ -4,6 +4,23 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-20 · Finish the bar, and the header on phones (0.11.1)
+
+Asked by the user; choices marked (agent) were left open:
+- **The given start of a bar is fixed** in "Finish the bar" too. The checker already marked an answer wrong if it changed.
+  There the given notes can still be selected (agent), because the selection is where the next note goes: deleting your
+  first note and typing another puts it back in its place.
+- **The header's links wrap onto rows of their own in a narrow window** (agent: below 1000 px), and on phones (below 640 px)
+  the header scrolls away with the page, since two rows of links and the piano dock would leave little room. *Alt:* a menu
+  button (an extra press for every link); a strip that scrolls sideways (hides links).
+- **Wide lesson tables scroll in a box of their own** (PR 31 review; agent: a wrapper, `ProseTable`, given to MDX as its
+  `table`). *Alt:* `display: block` on the table, which needs no component, but can stop a screen reader treating it as a
+  table.
+- **The layout test opens every lesson, and every drill's first question, at 390 px** (PR 31 review). It opens deeper dives
+  and waits for the font and every staff before measuring. Agent: every mode and level of each drill, as a fault can be in
+  one level only. It costs about two minutes on a laptop. The questions are the same each run; `LAYOUT_SEED` picks others.
+- **This is 0.11.1**, as v0.11.0 was already released. After it, the user tests the whole app before anything new starts.
+
 ## 2026-12-20 · Given notes stay put (after M10)
 
 Asked by the user; choices marked (agent) were left open:

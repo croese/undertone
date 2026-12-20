@@ -89,7 +89,8 @@ and an *input value* (`state.input`: a note value, tuplets on or off) that new n
   note, select it (click, ←/→), delete it (the one before becomes selected) and type the new value. A rest keeps
   its column's note, so turning the rest off brings the note back.
 - **Pitched staff with rhythm**: letters add notes with the input value; a number key changes the selected note's
-  value too (so type the note, then its value). `lockedColumns` keeps a question's given notes, and their rhythm, as they are. Melodic dictation's `Drill/MelodyAnswer` (M6b) uses it, starting
+  value too (so type the note, then its value). `lockedColumns` keeps a question's given notes, and their rhythm, as they are. (On a rhythm-only
+  staff they can still be selected, as the place where the next note goes.) Melodic dictation's `Drill/MelodyAnswer` (M6b) uses it, starting
   from `initial` notes and their `initialRhythm`, and reports both `onChange` and `onRhythmChange`.
 - Under the staff, [`rhythmStatus`](../../src/ui/components/StaffEntry/rhythmStatus.ts) counts beats: "1½ of 3
   beats written", "full", or "1 beat too many". It deliberately says nothing about *how* the rhythm is written,

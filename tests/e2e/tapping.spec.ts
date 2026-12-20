@@ -76,6 +76,22 @@ test('finish the bar: number keys write the rhythm, Enter checks it', async ({ p
   await expect(feedback).toContainText('reads clearly');
 });
 
+test('finish the bar: Clear leaves the given notes', async ({ page }) => {
+  await page.goto('/drills/rhythm.complete?mode=write&questions=1');
+  await page.getByRole('button', { name: 'Start' }).click();
+  const entry = page.getByRole('group', { name: 'Your rhythm' });
+  const heads = entry.locator('.vf-notehead');
+  await expect(heads).not.toHaveCount(0);
+  const given = await heads.count();
+  await entry.focus();
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('4');
+  await expect(heads).toHaveCount(given + 1);
+  await entry.getByRole('button', { name: 'Clear' }).click();
+  await expect(heads).toHaveCount(given);
+  await expect(entry.getByRole('button', { name: 'Clear' })).toBeDisabled();
+});
+
 test('rhythmic dictation: a wrong rhythm is explained, with your rhythm marked', async ({
   page,
 }) => {

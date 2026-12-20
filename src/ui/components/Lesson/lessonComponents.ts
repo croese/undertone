@@ -38,6 +38,7 @@ import { NoteExplorer } from './NoteExplorer';
 import { PartWriting } from './PartWriting';
 import { PhraseDiagram } from './PhraseDiagram';
 import { PivotFinder } from './PivotFinder';
+import { ProseTable } from './ProseTable';
 import { PopSketch } from './PopSketch';
 import { PatternPlayer } from './PatternPlayer';
 import { ContrastExample } from './ContrastExample';
@@ -50,6 +51,8 @@ import { WorkTimeline } from './WorkTimeline';
 import { Metronome } from '../Rhythm/Metronome';
 
 export const LESSON_COMPONENTS: MDXComponents = {
+  // What Markdown makes of a table.
+  table: ProseTable,
   AugmentedSixthBuilder,
   CadencePlayer,
   ChordExplorer,

@@ -93,7 +93,7 @@ export interface EntryContext {
   maxColumns: number;
   /** Write rhythm too (M5b). */
   rhythm?: RhythmContext;
-  /** The first columns can't be selected, changed or cleared, nor can their rhythm (M10: the given start of a line). */
+  /** The first columns can't be changed or cleared, nor can their rhythm (M10: the given start of a line). */
   lockedColumns?: number;
 }
 
@@ -285,7 +285,10 @@ function nearestWithLetter(state: EntryState, ctx: EntryContext, letter: Letter)
   return best as Pitch;
 }
 
-/** Edit the notes. Anything that would select or change a locked column does nothing; Clear leaves them. */
+/**
+ * Edit the notes. Anything that would change a locked column, or select it to be changed, does nothing; Clear leaves
+ * them.
+ */
 export function entryReducer(
   state: EntryState,
   action: EntryAction,
@@ -299,13 +302,17 @@ export function entryReducer(
     return commit(state, columns, locked - 1, null, state.rhythm.slice(0, locked));
   }
   const next = reduce(state, action, ctx);
-  if (next.selected && next.selected.column < locked) return state;
   const changed = Array.from({ length: locked }, (_, i) => i).some(
     (i) =>
       next.rhythm[i] !== state.rhythm[i] ||
       (next.columns[i] !== state.columns[i] && !sameNotes(next.columns[i], state.columns[i])),
   );
-  return changed ? state : next;
+  if (changed) return state;
+  if (!next.selected || next.selected.column >= locked) return next;
+  // In rhythm writing the selection is where the next note goes, so it may rest on the last locked column: deleting
+  // your first note and typing another puts it back in the same place.
+  if (!ctx.rhythm?.rhythmOnly) return state;
+  return { ...next, column: locked - 1, selected: { column: locked - 1, note: 0 } };
 }
 
 function sameNotes(a: readonly Pitch[] = [], b: readonly Pitch[] = []): boolean {

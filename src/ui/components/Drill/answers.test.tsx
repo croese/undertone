@@ -6,8 +6,10 @@ import type { MidiService } from '../../../io/midi/MidiService';
 import type { CheckResult } from '../../../exercises/framework/types';
 import { summary } from '../../../test/srsFixtures';
 import { testServices } from '../../../test/renderApp';
+import completeJson from '../../../content/drills/rhythm-complete.json';
 import dictationJson from '../../../content/drills/melodic-dictation.json';
 import { melodicDictationGenerator } from '../../../exercises/generators/melodicDictation';
+import { rhythmWriteGenerator } from '../../../exercises/generators/rhythmWrite';
 import { createRng } from '../../../exercises/framework/rng';
 import { key } from '../../../engine/key';
 import { parsePitch, type Pitch, staffStep } from '../../../engine/pitch';
@@ -18,6 +20,7 @@ import { FeedbackPanel } from './FeedbackPanel';
 import { KeySignatureAnswer } from './KeySignatureAnswer';
 import { MelodyAnswer } from './MelodyAnswer';
 import { NumbersAnswer } from './NumbersAnswer';
+import { RhythmAnswer } from './RhythmAnswer';
 import { SatbAnswer } from './SatbAnswer';
 import { SessionSummary } from './SessionSummary';
 import { StaffAnswer } from './StaffAnswer';
@@ -524,5 +527,32 @@ describe('StaffAnswer: given notes to build on stay editable', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     fireEvent.keyDown(entry, { key: 'Enter' });
     expect(onAnswer).toHaveBeenLastCalledWith([]);
+  });
+});
+
+describe('finish the bar: Clear keeps the given start', () => {
+  it('Clear, then write the rest, and the answer is right', () => {
+    const params = rhythmWriteGenerator.parse({
+      ...completeJson.params,
+      ...completeJson.tiers[0]?.params,
+    });
+    // One beat is missing, so a quarter note finishes any bar.
+    const q = rhythmWriteGenerator.generate(createRng(3), params, 'write');
+    if (q.input.kind !== 'rhythm') throw new Error('wrong input');
+    expect(q.input.given.length).toBeGreaterThan(0);
+    const onAnswer = vi.fn();
+    withServices(<RhythmAnswer spec={q.input} disabled={false} onAnswer={onAnswer} />);
+    const entry = screen.getByRole('group', { name: 'Your rhythm' });
+    const type = (k: string) => fireEvent.keyDown(entry, { key: k });
+    const clear = screen.getByRole('button', { name: 'Clear' });
+    fireEvent.focus(entry);
+    expect(clear).toBeDisabled();
+    for (const k of ['Backspace', '.', '0', 't', 'ArrowLeft', 'Backspace', '4', '4']) type(k);
+    fireEvent.click(clear);
+    type('5');
+    type('Enter');
+    const [events] = onAnswer.mock.calls[0] as [never];
+    const result = rhythmWriteGenerator.check(q, { kind: 'rhythm', events });
+    expect(result.correct, result.feedback.message).toBe(true);
   });
 });

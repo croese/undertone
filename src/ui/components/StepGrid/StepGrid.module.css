@@ -1,4 +1,6 @@
 .wrap {
+  /* In a column that doesn't stretch its items (a drill's prompt), it would be as wide as its table. */
+  max-width: 100%;
   overflow-x: auto;
   margin: var(--space-3) 0;
 }

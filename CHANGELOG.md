@@ -5,10 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.11.1] - Fixes
+
 ### Fixed
 
 - Melodic dictation: Clear keeps the given first note and its rhythm, so what you write next no longer shifts by a note.
   The same goes for the given first note when writing a scale.
+- "Finish the bar": Clear keeps the given start of the bar, and it can't be changed by accident.
+- Pages no longer scroll sideways on phones. The menu wraps, so every link is in sight. In 18 lessons, wide tables now
+  scroll in their own box, and long links and sentences wrap. So does the step grid in "Accompaniment patterns".
 
 ## [0.11.0] - Milestone 10: harmonic dictation
 

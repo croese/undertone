@@ -9,6 +9,11 @@
   margin-top: var(--space-6);
 }
 
+/* A footnote's link can be a bare URL, with nowhere to break. */
+.prose a {
+  overflow-wrap: anywhere;
+}
+
 .prose table {
   border-collapse: collapse;
   margin: var(--space-4) 0;
