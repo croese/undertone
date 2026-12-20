@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -375,7 +375,14 @@ export const READING = {
     P.mountPredominant,
     P.mt21cAnalysis,
   ],
-  popProgressions: [P.omtPhraseModel, P.mountMixture, P.mountFunction, P.mt21cMajorHarmony],
+  popProgressions: [
+    omtPop('7.09%3A_Four-Chord_Schemas', 'Four-Chord Schemas'),
+    omtPop('7.10%3A_Classical_Schemas_(in_a_Pop_Context)', 'Classical Schemas (in a Pop Context)'),
+    P.omtPhraseModel,
+    P.mountMixture,
+    P.mountFunction,
+    P.mt21cMajorHarmony,
+  ],
   figuredBass: [P.omtFigures, P.mountFiguredBass, P.mt21cTriads],
   sixFour: [P.omtCadentialSixFour, P.omtSixFours, P.mountFiguredBass, P.mt21cTriads],
   secondaryDominants: [P.omtTonicization, P.mountApplied, P.mt21cChromatic],

@@ -21,6 +21,12 @@ marked (agent) were left open:
 - **Parts of unequal length in a bar share the longest one's length** (agent; a fault found while checking the lessons).
   VexFlow refuses voices that don't match, so a short motive over its augmentation wasn't drawn. The layout test now fails
   if any lesson or drill it opens has a staff that couldn't be drawn.
+- **PR 34 review:** two *Open Music Theory* footnote links were dead (hyphens missing), and four lessons had a slip: an
+  unmarked pair of parallel octaves, "White Christmas"'s words, a doubling choice, and a third-species line that reached its
+  highest note twice. All fixed; the "fix it" exercise built on that line changed with it.
+- **Every *Open Music Theory* page a lesson links to on LibreTexts must be in `reading.ts`** (PR 34 review), where links are
+  checked before they're added. `curriculum.test.ts` enforces it. Two pages cited in chapter 9 weren't listed, so they joined
+  the pop progressions' further reading (agent).
 
 ## 2026-12-20 · Finish the bar, and the header on phones (0.11.1)
 
