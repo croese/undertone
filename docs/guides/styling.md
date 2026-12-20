@@ -22,6 +22,10 @@ polish (roadmap) a token change. Tailwind and CSS-in-JS were rejected ([DECISION
 
 ## 5. Changing it safely
 - Never hard-code a colour in a module; add a token for both themes.
+- Nothing may make the page scroll sideways at 390 px. Something wide (a staff, a table) scrolls in its own box; Markdown
+  tables get one from [`ProseTable`](../../src/ui/components/Lesson/ProseTable.tsx). In a flex column that doesn't stretch
+  its items, the box also needs `max-width: 100%`. [`layout.spec.ts`](../../tests/e2e/layout.spec.ts) checks every lesson
+  and drill.
 - Right/wrong must never rely on colour alone (PLAN §10): pair it with text or an icon (e.g. "✓"/"✕", the dot on
   held keys).
 

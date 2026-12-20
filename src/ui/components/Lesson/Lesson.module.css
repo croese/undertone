@@ -63,6 +63,12 @@
   font-size: var(--text-sm);
 }
 
+/* One sentence of facts: .facts is a grid for a <dl>, where a sentence can't wrap. */
+.factLine {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
 .facts dt {
   color: var(--color-text-muted);
 }
@@ -140,8 +146,12 @@
   max-width: 34rem;
 }
 
-/* The element comparison view (M8c, ContrastExample). */
+/*
+ * A table that may be wider than a phone (ProseTable, ContrastExample, …) scrolls in this box. It's positioned so that
+ * the screen-reader labels in its cells (.srOnly) are clipped with them, and don't widen the page.
+ */
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   margin: var(--space-3) 0;
 }

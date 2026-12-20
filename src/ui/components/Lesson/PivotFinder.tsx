@@ -101,7 +101,7 @@ export function PivotFinder({ from: fromProp, to: toProp = 'G-major', kinds }: P
           ▶ Play
         </Button>
       </div>
-      <p className={styles.facts} data-testid="relation">
+      <p className={styles.factLine} data-testid="relation">
         {sameKey(from, to)
           ? 'Choose two different keys.'
           : `${formatKey(to)} is ${relation.name} (${relation.numeral}) of ${formatKey(from)}: ${
