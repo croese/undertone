@@ -135,3 +135,21 @@ test('Clear leaves the given note, and the line goes on from it', async ({ page 
   await page.keyboard.press('g');
   await expect(entry.locator('.vf-notehead')).toHaveCount(2);
 });
+
+for (const [name, tier, label] of [
+  ['notes only', 0, 'Your answer'],
+  ['with rhythm', 2, 'Your melody'],
+] as const)
+  test(`melodic dictation, ${name}: Clear leaves the given note`, async ({ page }) => {
+    await page.goto(`/drills/melody.dictation?mode=hear&tier=${String(tier)}&questions=1`);
+    await page.getByRole('button', { name: 'Start' }).click();
+    const entry = page.getByRole('group', { name: label, exact: true });
+    const heads = entry.locator('.vf-notehead');
+    await expect(heads).toHaveCount(1);
+    await entry.focus();
+    for (const k of ['f', 'g']) await page.keyboard.press(k);
+    await expect(heads).toHaveCount(3);
+    await entry.getByRole('button', { name: 'Clear' }).click();
+    await expect(heads).toHaveCount(1);
+    await expect(entry.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  });

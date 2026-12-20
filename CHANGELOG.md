@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Fixed
+
+- Melodic dictation: Clear keeps the given first note and its rhythm, so what you write next no longer shifts by a note.
+  The same goes for the given first note when writing a scale.
+
 ## [0.11.0] - Milestone 10: harmonic dictation
 
 ### Added

@@ -1,6 +1,6 @@
 /**
  * Answer by writing a melody with its rhythm (M6b melodic dictation): StaffEntry's pitched rhythm mode,
- * in the key and meter given, from the given first note. Then Check (or Enter).
+ * in the key and meter given, from the given first note, which can't be changed. Then Check (or Enter).
  */
 import { useRef } from 'react';
 import type { Pitch } from '../../../engine/pitch';
@@ -46,6 +46,7 @@ export function MelodyAnswer({
         rhythm={{ timeSignature: spec.timeSignature, bars: spec.bars }}
         initial={spec.given.map((p) => [p])}
         initialRhythm={spec.givenRhythm}
+        lockedColumns={spec.given.length}
         onChange={(c) => {
           columns.current = c;
         }}

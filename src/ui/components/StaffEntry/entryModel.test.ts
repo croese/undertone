@@ -443,3 +443,30 @@ describe('StaffEntry model: locked columns (M10)', () => {
     expect(after({ type: 'clear' })).toBe(start);
   });
 });
+
+describe('StaffEntry model: a locked column’s rhythm', () => {
+  const ctx: EntryContext = {
+    clef: 'treble',
+    maxNotesPerColumn: 1,
+    maxColumns: 8,
+    lockedColumns: 1,
+    rhythm: { timeSignature: parseTimeSignature('4/4'), rhythmOnly: false },
+  };
+  const start = initialEntry([[parsePitch('G4')]], parseRhythm('h.'));
+  const after = (...actions: EntryAction[]) =>
+    actions.reduce((s, a) => entryReducer(s, a, ctx), start);
+
+  it('nothing changes it: values, dots, rests, ties, Clear or undo', () => {
+    const changes: EntryAction[] = [{ type: 'dot' }, { type: 'rest' }, { type: 'tie' }];
+    for (const c of changes) expect(after(c)).toBe(start);
+    const all = after({ type: 'duration', value: '8' }, ...changes, {
+      type: 'addLetter',
+      letter: 'A',
+    });
+    // The value picked is for the next note.
+    expect(formatRhythm(entryRhythm(all))).toBe('h. 8');
+    const cleared = entryReducer(all, { type: 'clear' }, ctx);
+    expect(formatRhythm(entryRhythm(cleared))).toBe('h.');
+    expect(formatRhythm(entryRhythm(entryReducer(cleared, { type: 'undo' }, ctx)))).toBe('h. 8');
+  });
+});

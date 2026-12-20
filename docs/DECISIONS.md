@@ -4,6 +4,19 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-20 · Given notes stay put (after M10)
+
+Asked by the user; choices marked (agent) were left open:
+- **Melodic dictation's given first note is fixed**, with its rhythm, in both versions of the drill (`lockedColumns`). Clear
+  goes back to it. Before, Clear took it away and the next note typed became the first.
+- **`StaffAnswer` locks given notes when a column takes one note** (agent). That covers melodic dictation, and also scales
+  and jazz scales, whose given first note had the same fault. Intervals, figured bass and jazz guide tones stay unlocked: there you
+  add notes to the given column. *Alt:* a flag on each question, which says nothing more today.
+- **Unit tests have 30 s each, not Vitest's 5 s** (agent). `modulation.test.ts` passed 5 s on GitHub's runners and failed
+  `main`'s CI and the v0.11.0 release, with nothing wrong; another test had done so after M9. *Alt:* raise one test at a
+  time, which waits for the next failure.
+- **Not changed: finishing a bar of rhythm** (`RhythmAnswer`), where Clear still removes the given start.
+
 ## 2026-12-19 · M10 review fixes (PR 29)
 
 Asked by the user's review; choices marked (agent) were left open by it:
