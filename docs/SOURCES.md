@@ -43,7 +43,7 @@ by script, so lessons don't link them individually.
   Invention No. 1 in C major (BWV 772, public domain), the book's own example: a sixteenth rest, then C D E F D E
   C, and its tonal inversion. Other works (and every real song) are named and linked, not quoted.
 
-- **Fuller lessons** (after 0.11.1): the methods and comparisons added to ch. 9–13, 19–21, 24–26, 29 and 30 come partly from *Open
+- **Fuller lessons** (0.11.2): the methods and comparisons added to ch. 9–13, 19–21, 24–26, 29 and 30 come partly from *Open
   Music Theory* 2e (CC BY-SA 4.0), reworded and credited in a footnote in each lesson. Lesson 10.5 (escape tones) plays the end of "The
   Star-Spangled Banner" (John Stafford Smith, about 1775), and 10.3 (neighbour tones) the first five notes of Beethoven's "Für
   Elise"; both are in the public domain.
