@@ -9,7 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ### Added
 
-- Harmonic dictation: after a cadence, hear four or five chords, then write the bass line and choose a Roman numeral for
+- Harmonic dictation: after a cadence, hear four to six chords, then write the bass line and choose a Roman numeral for
   each. Four levels, from I, IV and V to first inversions, V⁷ and minor keys. Feedback goes through each wrong chord.
 - A lesson in chapter 9, an extra to the book, on a method: the bass first, then the chord over it, then the cadence.
 

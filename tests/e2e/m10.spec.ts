@@ -78,12 +78,16 @@ test('the bass line played on a MIDI keyboard, with numerals by mouse', async ({
   await expect(page.getByRole('region', { name: 'Feedback' })).toBeVisible();
 });
 
-for (const width of [390, 600])
-  test(`with the piano on show, ${String(width)} px wide: fits, and one press on Check is enough`, async ({
+for (const [width, tier] of [
+  [390, 0],
+  [390, 2],
+  [600, 2],
+] as const)
+  test(`with the piano on show, ${String(width)} px wide, level ${String(tier + 1)}: fits, and one press on Check is enough`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
-    const entry = await start(page, 2);
+    const entry = await start(page, tier);
     await expect(page.getByRole('region', { name: 'Piano', exact: true })).toBeInViewport();
     await entry.focus();
     await page.keyboard.press('d');
@@ -115,3 +119,19 @@ for (const width of [390, 600])
     await page.addStyleTag({ content: HIDE_DOCK });
     await page.locator('main').screenshot({ path: test.info().outputPath('feedback.png') });
   });
+
+test('Clear leaves the given note, and the line goes on from it', async ({ page }) => {
+  const entry = await start(page, 1);
+  await entry.focus();
+  for (const k of ['f', 'g']) await page.keyboard.press(k);
+  await expect(entry.locator('.vf-notehead')).toHaveCount(3);
+  await entry.getByRole('button', { name: 'Clear' }).click();
+  await expect(entry.locator('.vf-notehead')).toHaveCount(1);
+  await expect(entry.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  // A click on the given note doesn't select it.
+  await entry.locator('.vf-notehead').click({ force: true });
+  await expect(entry).toContainText('Click the staff, type A–G');
+  await entry.focus();
+  await page.keyboard.press('g');
+  await expect(entry.locator('.vf-notehead')).toHaveCount(2);
+});

@@ -83,6 +83,8 @@ export interface StaffEntryProps {
   maxNotesPerColumn?: number;
   maxColumns?: number;
   initial?: Pitch[][];
+  /** How many of the `initial` columns stay as they are: not selectable, and left by Clear (M10). */
+  lockedColumns?: number;
   onChange?: (columns: Pitch[][]) => void;
   rhythm?: StaffEntryRhythm;
   /** Rhythm-only staff: the notes and rests it starts with. */
@@ -101,6 +103,7 @@ export function StaffEntry({
   maxNotesPerColumn = 8,
   maxColumns = 8,
   initial,
+  lockedColumns = 0,
   onChange,
   rhythm,
   initialRhythm,
@@ -121,9 +124,10 @@ export function StaffEntry({
       key: keySignature,
       maxNotesPerColumn: rhythmOnly ? 1 : maxNotesPerColumn,
       maxColumns,
+      lockedColumns,
       ...(timeSignature ? { rhythm: { timeSignature, rhythmOnly } } : {}),
     }),
-    [clef, keySignature, maxNotesPerColumn, maxColumns, timeSignature, rhythmOnly],
+    [clef, keySignature, maxNotesPerColumn, maxColumns, lockedColumns, timeSignature, rhythmOnly],
   );
   const [state, dispatchRaw] = useReducer(
     (s: ReturnType<typeof initialEntry>, a: EntryAction) => entryReducer(s, a, ctx),
@@ -400,7 +404,7 @@ export function StaffEntry({
           onClick={() => {
             dispatch({ type: 'clear' });
           }}
-          disabled={state.columns.length === 0}
+          disabled={state.columns.length <= lockedColumns}
         >
           Clear
         </Button>

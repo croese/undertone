@@ -121,6 +121,25 @@ describe('BassNumeralsAnswer', () => {
     expect(onAnswer).toHaveBeenCalledWith([parsePitch('C3')], ['I', 'V', 'IV', 'I']);
   });
 
+  it('keeps the given note: Clear goes back to it, and it can’t be selected or changed', () => {
+    const { onAnswer, type, staff } = setup();
+    const clear = screen.getByRole('button', { name: 'Clear' });
+    expect(clear).toBeDisabled();
+    staff.focus();
+    // Trying to change the given note.
+    for (const k of ['ArrowLeft', 'ArrowUp', '#', 'r', 'Backspace']) type(k);
+    type('a');
+    type('b');
+    fireEvent.click(clear);
+    expect(clear).toBeDisabled();
+    staff.focus();
+    for (const k of ['f', 'g', 'c', '2', '3', '1', 'Enter']) type(k);
+    expect(onAnswer).toHaveBeenCalledWith(
+      ['C3', 'F3', 'G3', 'C4'].map((p) => parsePitch(p)),
+      ['I', 'IV', 'V', 'I'],
+    );
+  });
+
   it('takes the bass line from a MIDI keyboard, also after choosing a numeral with the mouse', () => {
     const { onAnswer, midi, staff, type } = setup();
     staff.focus();

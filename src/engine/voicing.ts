@@ -360,6 +360,21 @@ function candidatesOf(chord: ChordId): Numbered[] {
   return found;
 }
 
+/** Choices a caller can make about a progression's voicing. */
+export interface VoicingOptions {
+  /**
+   * Keep the bass from leaping a 7th, or more than an octave, where the other octave of the note is nearer (M10: a bass
+   * line to write down by ear). Off by default, so that other voicings stay as they are.
+   */
+  smoothBass?: boolean;
+}
+
+/** Does the bass leap a 7th, or further than an octave? */
+function wideBassLeap(a: Numbered, b: Numbered): boolean {
+  const letters = Math.abs((b.steps[0] as number) - (a.steps[0] as number));
+  return letters === 6 || letters > 7;
+}
+
 /** Recent results: drills and cadences voice the same progressions again and again. */
 const RESULTS = new Map<string, Pitch[][]>();
 const RESULTS_LIMIT = 500;
@@ -368,11 +383,13 @@ const RESULTS_LIMIT = 500;
  * Voice a progression: each chord as [bass, tenor, alto, soprano], low to high.
  * `topOfLast` puts that note on top of the final chord when it's a chord tone. `tendencies` (one entry per
  * chord, or undefined) gives chords whose leading tone and 7th must resolve (see `dominantTendency`).
+ * `options`: see `VoicingOptions`.
  */
 export function voiceProgression(
   chords: readonly ChordId[],
   topOfLast?: PitchName,
   tendencies?: readonly (Tendency | undefined)[],
+  { smoothBass = false }: VoicingOptions = {},
 ): Pitch[][] {
   if (chords.length === 0) return [];
   // Without tendencies from the caller, the 7th of any seventh chord still falls by step (book §27.1).
@@ -386,6 +403,7 @@ export function voiceProgression(
   const id = [
     chords.map((c, i) => `${chordKey(c)}~${tendencyKey(tendencyOf[i])}`).join(' '),
     topOfLast ? `${topOfLast.letter}${String(topOfLast.accidental)}` : '',
+    smoothBass ? 'smooth' : '',
   ].join('|');
   const cached = RESULTS.get(id);
   if (cached) return cached.map((v) => v.map((p) => ({ ...p })));
@@ -420,7 +438,11 @@ export function voiceProgression(
         if (start - 2 >= lowest) continue;
         const u = prev[k] as Numbered;
         const profile = profiles[k];
-        const c = start + transitionCost(u, v) + (profile ? tendencyCost(profile, u, v) : 0);
+        const c =
+          start +
+          transitionCost(u, v) +
+          (profile ? tendencyCost(profile, u, v) : 0) +
+          (smoothBass && wideBassLeap(u, v) ? RULE_PENALTY : 0);
         if (c < lowest) {
           lowest = c;
           arg = k;

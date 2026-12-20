@@ -1,6 +1,6 @@
 /**
  * Harmonic dictation (PLAN §7.8; M10, DECISIONS.md "M10 decisions"): a cadence sets the key, a progression of four
- * or five chords plays in four parts, and you write its bass line and Roman numerals. The first chord is given.
+ * to six chords plays in four parts, and you write its bass line and Roman numerals. The first chord is given.
  * - Progressions are walks through `NEXT`, the usual successors of each chord (the book's flowchart, §9.4, with
  *   the inversions a bass line uses), from I to a cadence: authentic or plagal, half, or deceptive.
  * - Right only when every bass note (in any octave) and every numeral is. The feedback takes each wrong chord in
@@ -183,13 +183,16 @@ function walks(params: HarmonicDictationParams, mode: KeyContext['mode'], length
   return found;
 }
 
+const SMOOTH = { smoothBass: true };
+
 /**
  * In four parts, the melody ending on any note of the last chord, so that the top voice doesn't give the cadence away.
- * An ending that would break a part-writing rule (a tenor too low, in a few keys) is passed over.
+ * An ending that would break a part-writing rule (a tenor too low, in a few keys) is passed over. The bass goes by step
+ * where it can, never by a 7th: it's the line to write down.
  */
 function voice(rng: Rng, chords: readonly ProgressionChord[], key: KeyContext): Pitch[][] {
   const { tones } = (chords[chords.length - 1] as ProgressionChord).chord;
-  const voicings = shuffle(rng, tones).map((top) => voiceAnalysed(chords, top));
+  const voicings = shuffle(rng, tones).map((top) => voiceAnalysed(chords, top, SMOOTH));
   const clean = voicings.find((columns) => {
     const voiced = chords.map(({ chord, analysis }, i) => ({
       voices: columns[i] as unknown as FourVoices,
@@ -198,7 +201,7 @@ function voice(rng: Rng, chords: readonly ProgressionChord[], key: KeyContext): 
     }));
     return voiceLeadingErrors(checkVoiceLeading(voiced, key)).length === 0;
   });
-  return clean ?? voiceAnalysed(chords);
+  return clean ?? voiceAnalysed(chords, undefined, SMOOTH);
 }
 
 function generate(

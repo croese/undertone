@@ -213,7 +213,7 @@ what each chord usually goes to; `dictationProgressions` lists every walk throug
 limited to a level's `chords` and holding at least one of its `features`. Chords are written as in major, and a minor key
 uses its own. [`BassNumeralsAnswer`](../../src/ui/components/Drill/BassNumeralsAnswer.tsx) collects both halves: number
 keys pick numerals, also while the staff has the focus, and a numeral moves on to the next chord without one. `check`
-explains each wrong chord; two chords over the same bass (IV and ii⁶) are told apart by the notes above it. To allow
+explains each wrong chord; the voicing's `smoothBass` keeps 7ths out of the bass line; two chords over the same bass (IV and ii⁶) are told apart by the notes above it. To allow
 another chord, add it to `DICTATION_CHORDS`, `MINOR` and `NEXT`: the tests check each step against the flowchart.
 
 **Harmony drills** (M6a, book ch. 9 and 16–18). They lean on the engine's `progression.ts`, `figuredBass.ts`

@@ -1,7 +1,7 @@
 /**
  * Harmonic dictation's answer (M10): the bass line on a bass staff (StaffEntry: click, type A–G or play it) and a
  * Roman numeral for each chord, in any order, then Check (or Enter). A numeral goes to the chosen chord and moves on
- * to the next one without a numeral; number keys pick the numerals, so they work while the staff has the focus.
+ * to the next one without a numeral; the given first chord can't be changed; number keys pick the numerals, so they work while the staff has the focus.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { Pitch } from '../../../engine/pitch';
@@ -93,6 +93,7 @@ export function BassNumeralsAnswer({
         keySignature={spec.keySignature}
         label="Your bass line"
         initial={initial}
+        lockedColumns={1}
         maxColumns={length}
         maxNotesPerColumn={1}
         onChange={(v) => {

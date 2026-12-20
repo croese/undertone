@@ -34,6 +34,7 @@ import {
   dominantTendency,
   type Tendency,
   voiceProgression,
+  type VoicingOptions,
 } from './voicing';
 
 export type HarmonicFunction = 'tonic' | 'tonicProlongation' | 'predominant' | 'dominant';
@@ -394,12 +395,14 @@ export function chordTendency(
 export function voiceAnalysed(
   chords: readonly (Pick<ProgressionChord, 'chord' | 'analysis'> & { key?: KeyContext })[],
   topOfLast?: PitchName,
+  options?: VoicingOptions,
 ): Pitch[][] {
   const tendencies = chords.map(chordTendency);
   return voiceProgression(
     chords.map((c) => c.chord),
     topOfLast,
     tendencies.some((t) => t !== undefined) ? tendencies : undefined,
+    options,
   );
 }
 

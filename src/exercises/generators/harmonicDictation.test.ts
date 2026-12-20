@@ -1,6 +1,12 @@
 import drillJson from '../../content/drills/harmonic-dictation.json';
 import { key } from '../../engine/key';
-import { formatPitchName, parsePitch, type Pitch, pitchToMidi } from '../../engine/pitch';
+import {
+  formatPitchName,
+  parsePitch,
+  type Pitch,
+  pitchToMidi,
+  staffStep,
+} from '../../engine/pitch';
 import { flowchartIssue, parseProgression } from '../../engine/progression';
 import { checkVoiceLeading, type FourVoices, voiceLeadingErrors } from '../../engine/voiceLeading';
 import { createRng } from '../framework/rng';
@@ -86,7 +92,10 @@ describe('harmonic dictation: progressions', () => {
     expect(new Set(used[3]?.flat())).toEqual(
       new Set(['i', 'i6', 'ii°6', 'iv', 'iv6', 'V', 'V6', 'V7', 'VI']),
     );
-    for (const n of used.flat()) expect([4, 5]).toContain(n.length);
+    used.forEach((level, i) => {
+      const lengths = new Set(level.map((n) => n.length));
+      expect(lengths, `level ${String(i + 1)}`).toEqual(new Set(i === 0 ? [5, 6] : [4, 5]));
+    });
   });
 
   it('most questions end at home, and some do not', () => {
@@ -114,6 +123,15 @@ describe('harmonic dictation: progressions', () => {
         });
       }
   });
+
+  it('the bass never leaps a 7th, or more than an octave (PR 29 review)', () => {
+    for (const i of levels.keys())
+      for (const q of many(i, 1500)) {
+        const steps = q.data.voicings.map((v) => staffStep(v[0] as Pitch));
+        const leaps = steps.slice(1).map((s, j) => Math.abs(s - (steps[j] as number)));
+        expect(Math.max(...leaps.map((l) => (l === 7 ? 0 : l))), q.id).toBeLessThan(6);
+      }
+  }, 30_000);
 
   it('offers the level’s numerals and gives the first chord', () => {
     const q = many(3, 1)[0];

@@ -4,6 +4,20 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-19 · M10 review fixes (PR 29)
+
+Asked by the user's review; choices marked (agent) were left open by it:
+- **The given first bass note is fixed.** `StaffEntry` takes `lockedColumns`: those columns can't be selected, changed or
+  deleted, and Clear goes back to them. Before, Clear took the given note too, and the rest of the line shifted by a chord.
+  Only harmonic dictation uses it (agent): melodic dictation's given first note can still be cleared.
+- **Level 1 has five or six chords**; the others keep four or five.
+- **The bass doesn't leap a 7th** where the note's other octave is a step away (mostly IV⁶–V and ii⁶–V). An option of the
+  voicing, `smoothBass`, which only this drill turns on (agent: it also rules out leaps wider than an octave). *Alt:* change
+  the voicing everywhere, which would alter other drills.
+- **The lesson covers the plagal ending**, and how it differs from V–I.
+- **The lesson's bass-note table has vii°⁶ on 2̂**, and says the drill leaves it out. The sentence above it now says "the most
+  common chords" (agent), as iii and others are missing too.
+
 ## 2026-12-19 · M10 decisions (harmonic dictation, PLAN §7.8)
 
 Asked and decided by the user (§10b):
@@ -12,7 +26,7 @@ Asked and decided by the user (§10b):
 - **Right only when everything is**: every bass note, in any octave, and every numeral. Each wrong chord is explained, with
   which half was wrong, and logged as a weak spot. *Alt:* partial credit; the bass decides.
 - **Four levels, each adding a skill**: I, IV and V in major; ii and vi; first inversions and V⁷; minor keys. Four or five
-  chords, the first given. *Alt:* six, with the cadential six-four and chromatic chords; two.
+  chords, the first given (level 1: five or six, from the review). *Alt:* six, with the cadential six-four and chromatic chords; two.
 - **In chapter 9, with a short extra lesson** on a method (bass, chord, cadence), which isn't from the book. *Alt:* the drill
   only; chapter 26.
 
