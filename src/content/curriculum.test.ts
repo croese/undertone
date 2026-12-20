@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import { DRILLS, drillById } from '../exercises/drills';
 import {
   CHAPTERS,
@@ -10,6 +12,9 @@ import {
 } from './curriculum';
 import { LESSON_FILES, lessonPath, loadLesson } from './lessonContent';
 import { READING } from './reading';
+
+const textOf = (l: { id: string; chapter: number }) =>
+  readFileSync(`src/content/lessons/ch${String(l.chapter).padStart(2, '0')}/${l.id}.mdx`, 'utf8');
 
 describe('curriculum', () => {
   it('lists every chapter of the book once, in order', () => {
@@ -32,6 +37,29 @@ describe('curriculum', () => {
   it('has a text file for every lesson, and a lesson for every file', () => {
     expect([...LESSON_FILES].sort()).toEqual(LESSONS.map(lessonPath).sort());
     expect(loadLesson({ id: 'nope', chapter: 1 })).toBeNull();
+  });
+
+  it('lessons stand alone: none sends the reader to “the book”', () => {
+    const found = LESSONS.flatMap((l) => {
+      const text = textOf(l);
+      // Footnotes credit sources by name, and may mention one again as a book.
+      const body = text.replace(/^\[\^[^\]]+\]:.*(?:\n[ \t]+.*)*/gm, '');
+      return [...body.matchAll(/.*\bthe book(?:['’]s)?\b.*/gi)].map((m) => `${l.id}: ${m[0]}`);
+    });
+    expect(found).toEqual([]);
+  });
+
+  it('a lesson links only to Open Music Theory pages that are in the reading list, whose links were checked', () => {
+    const listed = new Set(
+      Object.values(READING).flatMap((links) => links.map((link) => link.url)),
+    );
+    const cited = LESSONS.flatMap((l) =>
+      [
+        ...textOf(l).matchAll(/https:\/\/human\.libretexts\.org\/[^\s,]*Open_Music_Theory[^\s,]*/g),
+      ].map((m) => ({ lesson: l.id, url: m[0] })),
+    );
+    expect(cited.length).toBeGreaterThan(20);
+    expect(cited.filter(({ url }) => !listed.has(url))).toEqual([]);
   });
 
   it('every try-it uses a drill that exists, in a mode and level it has', () => {

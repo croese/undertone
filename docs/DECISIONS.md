@@ -4,6 +4,30 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-20 · Fuller lessons that stand alone (after 0.11.1)
+
+Asked by the user: fill out the thin lessons, reword "the book's example", and use *Open Music Theory* where it fits. Choices
+marked (agent) were left open:
+- **Which lessons** (agent): those under about 220 words of text, and the rest of chapters 10, 26 and 29 where something was
+  missing. Lessons of 225 to 250 words that already have a reason, a method and examples stay as they were.
+- **What was added** (agent): why the idea works, a step-by-step method, and a worked or played example. Not length for its
+  own sake: a lesson on one small idea can still be short.
+- **Lesson text doesn't say "the book"** (agent). Readers may not have it. A convention is "this course's"; a real piece
+  comes with what to listen for. A test enforces it (`curriculum.test.ts`). Footnotes name a source in full.
+- **OMT's methods are adapted** (CC BY-SA), reworded, with a footnote in each lesson. Where OMT and the course differ (the
+  appoggiatura's direction, 9–8 in fourth species, balanced binary as a type), the lesson keeps the course's usage and says so.
+- **Two real melodies are quoted**, both in the public domain: the end of "The Star-Spangled Banner" and the first five notes of
+  "Für Elise". Everything else notated is original.
+- **Parts of unequal length in a bar share the longest one's length** (agent; a fault found while checking the lessons).
+  VexFlow refuses voices that don't match, so a short motive over its augmentation wasn't drawn. The layout test now fails
+  if any lesson or drill it opens has a staff that couldn't be drawn.
+- **PR 34 review:** two *Open Music Theory* footnote links were dead (hyphens missing), and four lessons had a slip: an
+  unmarked pair of parallel octaves, "White Christmas"'s words, a doubling choice, and a third-species line that reached its
+  highest note twice. All fixed; the "fix it" exercise built on that line changed with it.
+- **Every *Open Music Theory* page a lesson links to on LibreTexts must be in `reading.ts`** (PR 34 review), where links are
+  checked before they're added. `curriculum.test.ts` enforces it. Two pages cited in chapter 9 weren't listed, so they joined
+  the pop progressions' further reading (agent).
+
 ## 2026-12-20 · Finish the bar, and the header on phones (0.11.1)
 
 Asked by the user; choices marked (agent) were left open:

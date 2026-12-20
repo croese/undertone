@@ -14,6 +14,10 @@ written lesson: id, book sections, one-line summary, further-reading topic, and 
 `tier`, 5 questions). Lesson text lives elsewhere, so the course map can show every lesson without loading any.
 A drill belongs to the lesson whose `sections` include the drill's `section` (the book section in its JSON).
 
+**Standing alone.** A lesson must teach its idea without the book or any link: the idea, why it works, steps to follow, and an
+example to play. Don't write "the book" in lesson text: for a real piece, say what to listen for. `curriculum.test.ts` checks this.
+An *Open Music Theory* page linked in a footnote must also be in `reading.ts`, with the same URL; the same test checks that.
+
 **Extras** (M10). A lesson the book doesn't have has `sections: []`. It owns the drills whose `section` is just its chapter's
 number ("9"), and pages mark it as an extra. A chapter can have one.
 

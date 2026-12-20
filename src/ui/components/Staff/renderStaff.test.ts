@@ -155,6 +155,28 @@ describe('renderStaff: parts on their own staves (M7c)', () => {
     // C–B in the first beat's second half, C–G in the second beat; A♭ alone.
     expect(container.querySelectorAll('.vf-beam')).toHaveLength(2);
   });
+
+  it('draws parts that last different times in a bar (a motive over its augmentation)', () => {
+    const container = document.createElement('div');
+    const part = (name: string, duration: '16' | '8') => ({
+      clef: 'treble' as const,
+      name,
+      notes: ['C4', 'D4', 'E4', 'F4', 'G4'].map((n) => ({ pitch: parsePitch(n), duration })),
+    });
+    const draw = () =>
+      renderStaff(
+        container,
+        {
+          clef: 'treble',
+          columns: [],
+          width: 400,
+          lines: [part('Motive', '16'), part('Augmentation', '8')],
+        },
+        colours,
+      );
+    expect(draw).not.toThrow();
+    expect(container.querySelectorAll('.vf-stavenote')).toHaveLength(10);
+  });
 });
 
 describe('renderStaff: stems on a part staff go by where the notes sit (M8c)', () => {
