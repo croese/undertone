@@ -1,4 +1,7 @@
-/** Answer by writing on a staff (StaffEntry), then Check (or Enter). */
+/**
+ * Answer by writing on a staff (StaffEntry), then Check (or Enter). With one note a column (a melody, a scale), the given
+ * notes are a fixed start. With more, they're there to be built on (a chord over a bass note), so they can be edited.
+ */
 import { useRef } from 'react';
 import type { AnswerSpec } from '../../../exercises/framework/types';
 import type { Pitch } from '../../../engine/pitch';
@@ -37,6 +40,7 @@ export function StaffAnswer({
         keySignature={spec.keySignature}
         label="Your answer"
         initial={spec.given}
+        lockedColumns={spec.maxNotesPerColumn === 1 ? spec.given.length : 0}
         maxColumns={spec.maxColumns}
         maxNotesPerColumn={spec.maxNotesPerColumn}
         onChange={(v) => {

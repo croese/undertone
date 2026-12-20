@@ -6,8 +6,11 @@ import type { MidiService } from '../../../io/midi/MidiService';
 import type { CheckResult } from '../../../exercises/framework/types';
 import { summary } from '../../../test/srsFixtures';
 import { testServices } from '../../../test/renderApp';
+import dictationJson from '../../../content/drills/melodic-dictation.json';
+import { melodicDictationGenerator } from '../../../exercises/generators/melodicDictation';
+import { createRng } from '../../../exercises/framework/rng';
 import { key } from '../../../engine/key';
-import { parsePitch } from '../../../engine/pitch';
+import { parsePitch, type Pitch, staffStep } from '../../../engine/pitch';
 import { formatRhythm, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
 import { BassNumeralsAnswer } from './BassNumeralsAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
@@ -17,6 +20,7 @@ import { MelodyAnswer } from './MelodyAnswer';
 import { NumbersAnswer } from './NumbersAnswer';
 import { SatbAnswer } from './SatbAnswer';
 import { SessionSummary } from './SessionSummary';
+import { StaffAnswer } from './StaffAnswer';
 import { StepsAnswer } from './StepsAnswer';
 
 function withServices(ui: ReactNode) {
@@ -427,5 +431,98 @@ describe('timed feedback and summary', () => {
     );
     expect(screen.getByText('Typical answer time: 2.1 s (target 3 s)')).toBeInTheDocument();
     expect(screen.getByText('Right but slow (half credit): 2')).toBeInTheDocument();
+  });
+});
+
+/** A melodic dictation question whose notes can be typed as letters: no accidentals, no leap past a 4th. */
+function dictation(tier: number, rhythmOk: (text: string) => boolean = () => true) {
+  const params = melodicDictationGenerator.parse({
+    ...dictationJson.params,
+    ...dictationJson.tiers[tier]?.params,
+    keyModes: ['major'],
+  });
+  for (let seed = 0; seed < 500; seed++) {
+    const q = melodicDictationGenerator.generate(createRng(seed), params, 'hear');
+    const { pitches, rhythm } = q.data;
+    const near = pitches.every(
+      (p, i) => i === 0 || Math.abs(staffStep(p) - staffStep(pitches[i - 1] as Pitch)) <= 3,
+    );
+    if (near && (!rhythm || rhythmOk(formatRhythm(rhythm)))) return q;
+  }
+  throw new Error('no such question');
+}
+
+describe('melodic dictation: Clear keeps the given first note', () => {
+  const clear = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  };
+
+  it('notes only: Clear, then write the rest, and the answer is right', () => {
+    const q = dictation(0);
+    if (q.input.kind !== 'staff') throw new Error('wrong input');
+    const onAnswer = vi.fn();
+    withServices(<StaffAnswer spec={q.input} disabled={false} onAnswer={onAnswer} />);
+    const entry = screen.getByRole('group', { name: 'Your answer' });
+    const type = (k: string) => fireEvent.keyDown(entry, { key: k });
+    fireEvent.focus(entry);
+    for (const k of ['ArrowLeft', 'ArrowUp', 'Backspace', 'a', 'b']) type(k);
+    clear();
+    for (const p of q.data.pitches.slice(1)) type(p.letter.toLowerCase());
+    type('Enter');
+    const [columns] = onAnswer.mock.calls[0] as [Pitch[][]];
+    const result = melodicDictationGenerator.check(q, { kind: 'staff', columns });
+    expect(result.correct, result.feedback.message).toBe(true);
+  });
+
+  it('with rhythm: Clear, then write the rest, and the answer is right', () => {
+    const KEYS: Record<string, string> = { h: '6', q: '5', '8': '4' };
+    // A first note that isn't a quarter (what new notes start as), to see its own value kept.
+    const q = dictation(2, (text) => /^[h8]( [hq8])+$/.test(text));
+    if (q.input.kind !== 'melody') throw new Error('wrong input');
+    const onAnswer = vi.fn();
+    withServices(<MelodyAnswer spec={q.input} disabled={false} onAnswer={onAnswer} />);
+    const entry = screen.getByRole('group', { name: 'Your melody' });
+    const type = (k: string) => fireEvent.keyDown(entry, { key: k });
+    fireEvent.focus(entry);
+    // Neither its pitch nor its rhythm changes.
+    for (const k of ['ArrowLeft', 'ArrowUp', '.', '0', 't', 'Backspace', 'a', '4', 'b']) type(k);
+    clear();
+    q.data.pitches.slice(1).forEach((p, i) => {
+      type(p.letter.toLowerCase());
+      type(KEYS[q.data.rhythm?.[i + 1]?.duration.value ?? ''] as string);
+    });
+    type('Enter');
+    const [columns, events] = onAnswer.mock.calls[0] as [Pitch[][], never];
+    expect(formatRhythm(events)).toBe(formatRhythm(q.data.rhythm ?? []));
+    const result = melodicDictationGenerator.check(q, { kind: 'melody', columns, events });
+    expect(result.correct, result.feedback.message).toBe(true);
+  });
+});
+
+describe('StaffAnswer: given notes to build on stay editable', () => {
+  it('an interval’s given note can be deleted, as a note is added to its column', () => {
+    const onAnswer = vi.fn();
+    withServices(
+      <StaffAnswer
+        spec={{
+          kind: 'staff',
+          clef: 'treble',
+          given: [[parsePitch('C4')]],
+          maxColumns: 2,
+          maxNotesPerColumn: 2,
+        }}
+        disabled={false}
+        onAnswer={onAnswer}
+      />,
+    );
+    const entry = screen.getByRole('group', { name: 'Your answer' });
+    fireEvent.focus(entry);
+    for (const k of ['e', 'Enter']) fireEvent.keyDown(entry, { key: k });
+    expect(onAnswer).toHaveBeenLastCalledWith([[parsePitch('C4'), parsePitch('E4')]]);
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.keyDown(entry, { key: 'Enter' });
+    expect(onAnswer).toHaveBeenLastCalledWith([]);
   });
 });

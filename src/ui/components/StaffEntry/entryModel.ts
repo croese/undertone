@@ -93,7 +93,7 @@ export interface EntryContext {
   maxColumns: number;
   /** Write rhythm too (M5b). */
   rhythm?: RhythmContext;
-  /** The first columns can't be selected, changed or cleared (M10: the given start of a bass line). */
+  /** The first columns can't be selected, changed or cleared, nor can their rhythm (M10: the given start of a line). */
   lockedColumns?: number;
 }
 
@@ -301,7 +301,9 @@ export function entryReducer(
   const next = reduce(state, action, ctx);
   if (next.selected && next.selected.column < locked) return state;
   const changed = Array.from({ length: locked }, (_, i) => i).some(
-    (i) => next.columns[i] !== state.columns[i] && !sameNotes(next.columns[i], state.columns[i]),
+    (i) =>
+      next.rhythm[i] !== state.rhythm[i] ||
+      (next.columns[i] !== state.columns[i] && !sameNotes(next.columns[i], state.columns[i])),
   );
   return changed ? state : next;
 }
