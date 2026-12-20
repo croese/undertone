@@ -128,8 +128,10 @@ test('Clear leaves the given note, and the line goes on from it', async ({ page 
   await entry.getByRole('button', { name: 'Clear' }).click();
   await expect(entry.locator('.vf-notehead')).toHaveCount(1);
   await expect(entry.getByRole('button', { name: 'Clear' })).toBeDisabled();
-  // A click on the given note doesn't select it.
-  await entry.locator('.vf-notehead').click({ force: true });
+  // A click on the given note doesn't select it. The staff may be drawn again just then, which replaces the note: try again.
+  await expect(async () => {
+    await entry.locator('.vf-notehead').click({ force: true, timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await expect(entry).toContainText('Click the staff, type A–G');
   await entry.focus();
   await page.keyboard.press('g');
