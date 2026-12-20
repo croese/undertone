@@ -12,6 +12,9 @@ Asked by the user; choices marked (agent) were left open:
 - **`StaffAnswer` locks given notes when a column takes one note** (agent). That covers melodic dictation, and also scales
   and jazz scales, whose given first note had the same fault. Intervals, figured bass and jazz guide tones stay unlocked: there you
   add notes to the given column. *Alt:* a flag on each question, which says nothing more today.
+- **Unit tests have 30 s each, not Vitest's 5 s** (agent). `modulation.test.ts` passed 5 s on GitHub's runners and failed
+  `main`'s CI and the v0.11.0 release, with nothing wrong; another test had done so after M9. *Alt:* raise one test at a
+  time, which waits for the next failure.
 - **Not changed: finishing a bar of rhythm** (`RhythmAnswer`), where Clear still removes the given start.
 
 ## 2026-12-19 · M10 review fixes (PR 29)

@@ -27,6 +27,9 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // Generator tests make hundreds of questions each. GitHub's runners are several times slower than a laptop, and the
+    // default 5 s failed CI and a release on tests that were right.
+    testTimeout: 30_000,
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'html', 'json-summary'],
