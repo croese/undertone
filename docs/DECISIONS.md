@@ -4,7 +4,7 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
-## 2026-12-20 · Fuller lessons that stand alone (after 0.11.1)
+## 2026-12-20 · Fuller lessons that stand alone (0.11.2)
 
 Asked by the user: fill out the thin lessons, reword "the book's example", and use *Open Music Theory* where it fits. Choices
 marked (agent) were left open:
@@ -27,6 +27,7 @@ marked (agent) were left open:
 - **Every *Open Music Theory* page a lesson links to on LibreTexts must be in `reading.ts`** (PR 34 review), where links are
   checked before they're added. `curriculum.test.ts` enforces it. Two pages cited in chapter 9 weren't listed, so they joined
   the pop progressions' further reading (agent).
+- **Released as 0.11.2**, at the user's request, before they test the whole app.
 
 ## 2026-12-20 · Finish the bar, and the header on phones (0.11.1)
 

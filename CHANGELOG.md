@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+## [0.11.2] - Fuller lessons
+
 ### Changed
 
 - Forty-nine short lessons are fuller: they explain why each idea works, give steps to follow, and add worked examples to
