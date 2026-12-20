@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import { DRILLS, drillById } from '../exercises/drills';
 import {
   CHAPTERS,
@@ -32,6 +34,17 @@ describe('curriculum', () => {
   it('has a text file for every lesson, and a lesson for every file', () => {
     expect([...LESSON_FILES].sort()).toEqual(LESSONS.map(lessonPath).sort());
     expect(loadLesson({ id: 'nope', chapter: 1 })).toBeNull();
+  });
+
+  it('lessons stand alone: none sends the reader to “the book”', () => {
+    const found = LESSONS.flatMap((l) => {
+      const chapter = String(l.chapter).padStart(2, '0');
+      const text = readFileSync(`src/content/lessons/ch${chapter}/${l.id}.mdx`, 'utf8');
+      // Footnotes credit sources by name, and may mention one again as a book.
+      const body = text.replace(/^\[\^[^\]]+\]:.*(?:\n[ \t]+.*)*/gm, '');
+      return [...body.matchAll(/.*\bthe book(?:['’]s)?\b.*/gi)].map((m) => `${l.id}: ${m[0]}`);
+    });
+    expect(found).toEqual([]);
   });
 
   it('every try-it uses a drill that exists, in a mode and level it has', () => {

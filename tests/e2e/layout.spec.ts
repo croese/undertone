@@ -40,6 +40,8 @@ async function drawn(page: Page) {
   await expect(
     page.locator('figure[role="img"] > div[aria-hidden="true"]:not(:has(svg))'),
   ).toHaveCount(0);
+  // A staff that fails to draw leaves a message in its place.
+  await expect(page.getByText("The staff couldn't be drawn")).toHaveCount(0);
   // Labels are placed, and staves that follow their box drawn again, in the frames after.
   await page.evaluate(
     () =>

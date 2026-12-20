@@ -5,6 +5,18 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Changed
+
+- Forty-nine short lessons are fuller: they explain why each idea works, give steps to follow, and add worked examples to
+  play. They draw more on _Open Music Theory_, credited in each lesson where it was adapted.
+- Lessons no longer point to "the book's example". They name the piece and say what to listen for, so you don't need
+  the book.
+
+### Fixed
+
+- The motive transformer draws a motive over its augmentation or diminution when they last different times within a bar.
+  The first one in "Fragments" showed an error in place of the staff.
+
 ## [0.11.1] - Fixes
 
 ### Fixed

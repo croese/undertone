@@ -153,6 +153,11 @@ export function renderLines(
   const split = lines.map(splitBars);
   widths.forEach((_, b) => {
     const voices: { voice: Voice; part: number }[] = [];
+    // VexFlow wants every voice in a bar to last as long as the others, so a part that stops sooner (a motive
+    // over its augmentation) gets the longest one's length, left unfilled.
+    const beats = Math.max(
+      ...split.map((bars) => (bars[b] ?? []).reduce((sum, { note }) => sum + lineBeats(note), 0)),
+    );
     lines.forEach((line, part) => {
       const bar = split[part]?.[b] ?? [];
       if (bar.length === 0) return;
@@ -243,7 +248,6 @@ export function renderLines(
         beat += lineBeats(n);
       });
       flush();
-      const beats = bar.reduce((sum, { note: n }) => sum + lineBeats(n), 0);
       // Counted in sixteenths: a bar that stops part-way through a beat (2½ beats) is still whole ones.
       const voice = new Voice({ numBeats: beats * 4, beatValue: 16 });
       voice.setMode(Voice.Mode.SOFT);
