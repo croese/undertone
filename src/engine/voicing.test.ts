@@ -1,5 +1,13 @@
 import { allKeys, formatKey, key } from './key';
-import { formatPitch, parsePitch, parsePitchName, pitchToMidi, samePitchName } from './pitch';
+import {
+  formatPitch,
+  parsePitch,
+  parsePitchName,
+  type Pitch,
+  pitchToMidi,
+  samePitchName,
+  staffStep,
+} from './pitch';
 import { type ProgressionChord, parseProgression, voiceAnalysed } from './progression';
 import { diatonicChord } from './roman';
 import { checkVoiceLeading, type FourVoices } from './voiceLeading';
@@ -30,6 +38,21 @@ describe('voiceProgression', () => {
         expect(Math.abs(move)).toBeLessThanOrEqual(5);
       }
     }
+  });
+
+  it('smoothBass: no 7th in the bass where a step will do, and off by default (M10)', () => {
+    const parsed = parseProgression('I IV6 V I', key('C', 'major'));
+    if (!parsed.ok) throw new Error(parsed.error);
+    const leaps = (smoothBass: boolean) =>
+      ['C', 'E', 'G'].map((top) => {
+        const v = voiceAnalysed(parsed.chords, parsePitchName(top), { smoothBass });
+        return v.slice(1).map((c, i) => staffStep(c[0] as Pitch) - staffStep(v[i]?.[0] as Pitch));
+      });
+    for (const moves of leaps(true)) expect(moves[1]).toBe(-1);
+    for (const top of ['C', 'E', 'G'].map(parsePitchName))
+      expect(voiceAnalysed(parsed.chords, top, { smoothBass: false })).toEqual(
+        voiceAnalysed(parsed.chords, top),
+      );
   });
 
   it("puts the chord's bass note in the bass, and leaves it out of the upper voices for sevenths", () => {

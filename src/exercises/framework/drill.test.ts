@@ -99,7 +99,9 @@ describe('loadDrills', () => {
 
   it('compares sections numerically', () => {
     expect(compareSections('5.2', '5.10')).toBeLessThan(0);
-    expect(compareSections('5', '5.1')).toBeLessThan(0);
+    expect(compareSections('5', '5.1')).toBeGreaterThan(0); // a chapter's extras come last
+    expect(compareSections('5', '6.1')).toBeLessThan(0);
+    expect(compareSections('5', '5')).toBe(0);
     expect(compareSections('6.1', '6.1')).toBe(0);
   });
 });

@@ -83,7 +83,8 @@ export function LabelledStaff({
     const nctOf = nctsKey ? nctsKey.split(' ').map((c) => c.split('+')) : [];
     const pitched = notesKey
       ? notesKey.split(' ').map((c, i) => ({
-          notes: c.split('+').map((n, v) => {
+          // A column can be empty: a chord with no bass note written (M10).
+          notes: (c ? c.split('+') : []).map((n, v) => {
             const mark = markOf.get(`${String(i)}:${String(v)}`);
             const e = nctOf[i]?.[v];
             return {

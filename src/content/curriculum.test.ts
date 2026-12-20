@@ -51,6 +51,16 @@ describe('curriculum', () => {
     }
   });
 
+  it('an extra lesson, not in the book, has the drills numbered by its chapter alone (M10)', () => {
+    const extras = LESSONS.filter((l) => l.sections.length === 0);
+    expect(extras.map((l) => l.id)).toEqual(['harmonic-dictation']);
+    expect(lessonOfSection('9')?.id).toBe('harmonic-dictation');
+    expect(lessonOfSection('9.8')?.id).toBe('i-vii-vi-vii');
+    expect(lessonOfSection('10')).toBeUndefined();
+    const chapter9 = DRILLS.filter((d) => d.chapter === 9).map((d) => d.id);
+    expect(chapter9.at(-1)).toBe('harmony.dictation');
+  });
+
   it('finds lessons and neighbours', () => {
     const first = LESSONS[0];
     expect(first && lessonById(first.id)).toBe(first);

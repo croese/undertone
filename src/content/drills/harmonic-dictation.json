@@ -1,0 +1,31 @@
+{
+  "id": "harmony.dictation",
+  "title": "Harmonic dictation",
+  "description": "A cadence sets the key, then four to six chords play. Write the bass line and choose a Roman numeral for each chord, in any order, then check both. The first chord is given.",
+  "chapter": 9,
+  "section": "9",
+  "generator": "harmonicDictation",
+  "modes": ["hear"],
+  "params": {},
+  "tiers": [
+    { "label": "I, IV and V, in major", "params": { "length": [5, 6] } },
+    {
+      "label": "With ii and vi",
+      "params": { "chords": ["I", "ii", "IV", "V", "vi"], "features": ["ii", "vi"] }
+    },
+    {
+      "label": "With first inversions and V⁷",
+      "params": {
+        "chords": ["I", "I6", "ii", "ii6", "IV", "IV6", "V", "V6", "V7", "vi"],
+        "features": ["I6", "ii6", "IV6", "V6"]
+      }
+    },
+    {
+      "label": "Minor keys",
+      "params": {
+        "keyModes": ["minor"],
+        "chords": ["I", "I6", "ii6", "IV", "IV6", "V", "V6", "V7", "vi"]
+      }
+    }
+  ]
+}

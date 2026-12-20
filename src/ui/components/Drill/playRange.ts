@@ -12,7 +12,9 @@ export function playRange(answer: Answer): [number, number] | null {
           ? answer.columns.flat().flatMap((p) => (p ? [pitchToMidi(p)] : []))
           : answer.kind === 'counterpoint'
             ? answer.line.flatMap((p) => (p ? [pitchToMidi(p)] : []))
-            : [];
+            : answer.kind === 'bassNumerals'
+              ? answer.bass.map(pitchToMidi)
+              : [];
   if (notes.length === 0) return null;
   const low = Math.min(...notes);
   const high = Math.max(...notes);

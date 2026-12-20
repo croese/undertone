@@ -93,6 +93,8 @@ export interface EntryContext {
   maxColumns: number;
   /** Write rhythm too (M5b). */
   rhythm?: RhythmContext;
+  /** The first columns can't be selected, changed or cleared (M10: the given start of a bass line). */
+  lockedColumns?: number;
 }
 
 /** Where a rhythm-only staff's notes sit (any pitch would do: only durations count). */
@@ -283,11 +285,32 @@ function nearestWithLetter(state: EntryState, ctx: EntryContext, letter: Letter)
   return best as Pitch;
 }
 
+/** Edit the notes. Anything that would select or change a locked column does nothing; Clear leaves them. */
 export function entryReducer(
   state: EntryState,
   action: EntryAction,
   ctx: EntryContext,
 ): EntryState {
+  const locked = ctx.lockedColumns ?? 0;
+  if (locked === 0) return reduce(state, action, ctx);
+  if (action.type === 'clear') {
+    if (state.columns.length <= locked) return state;
+    const columns = state.columns.slice(0, locked);
+    return commit(state, columns, locked - 1, null, state.rhythm.slice(0, locked));
+  }
+  const next = reduce(state, action, ctx);
+  if (next.selected && next.selected.column < locked) return state;
+  const changed = Array.from({ length: locked }, (_, i) => i).some(
+    (i) => next.columns[i] !== state.columns[i] && !sameNotes(next.columns[i], state.columns[i]),
+  );
+  return changed ? state : next;
+}
+
+function sameNotes(a: readonly Pitch[] = [], b: readonly Pitch[] = []): boolean {
+  return a.length === b.length && a.every((p, i) => samePitch(p, b[i] as Pitch));
+}
+
+function reduce(state: EntryState, action: EntryAction, ctx: EntryContext): EntryState {
   switch (action.type) {
     case 'toggleAt': {
       if (ctx.rhythm?.rhythmOnly) {
@@ -295,8 +318,7 @@ export function entryReducer(
         if (action.column >= state.columns.length)
           return insertRhythmNote({ ...state, selected: null }, ctx);
         const sel = state.selected;
-        if (sel?.column === action.column)
-          return entryReducer(state, { type: 'deleteSelected' }, ctx);
+        if (sel?.column === action.column) return reduce(state, { type: 'deleteSelected' }, ctx);
         return { ...state, column: action.column, selected: { column: action.column, note: 0 } };
       }
       const pitch = pitchAtPosition(action.position, action.clef ?? ctx.clef, ctx.key);

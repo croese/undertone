@@ -2,7 +2,7 @@
  * Course progress for the course map and lesson pages (M4): each lesson's status and each drill's mastery,
  * from the lesson store (opened), the saved try-it sessions (done) and the SRS items (srs/mastery.ts).
  */
-import type { Lesson } from '../../../content/curriculum';
+import { type Lesson, lessonHasSection } from '../../../content/curriculum';
 import type { Drill } from '../../../exercises/framework/drill';
 import type { LessonRecord } from '../../../state/progressRepo';
 import type { SrsItem } from '../../../srs/items';
@@ -36,10 +36,9 @@ export const LESSON_STATUS_LABEL: Record<LessonStatus, string> = {
   done: 'Done',
 };
 
-/** The drills that belong to a lesson: those whose book section is one of the lesson's. */
+/** The drills that belong to a lesson: those whose section is one of the lesson's. */
 export function drillsOfLesson(lesson: Lesson, drills: readonly Drill[]): Drill[] {
-  const sections = new Set(lesson.sections.map((s) => s.number));
-  return drills.filter((d) => sections.has(d.section));
+  return drills.filter((d) => lessonHasSection(lesson, d.section));
 }
 
 export function drillLevels(

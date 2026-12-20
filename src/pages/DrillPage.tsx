@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { drillById } from '../exercises/drills';
-import type { Drill } from '../exercises/framework/drill';
+import { type Drill, isExtraSection } from '../exercises/framework/drill';
 import { randomSeed } from '../exercises/framework/rng';
 import { type SessionPlan, type SessionState, summarize } from '../exercises/framework/session';
 import type { Mode } from '../exercises/framework/types';
@@ -108,7 +108,8 @@ function DrillView({ drill }: { drill: Drill }) {
   return (
     <>
       <p className={styles.muted}>
-        <Link to="/drills">Drills</Link> · Chapter {drill.chapter} (book §{drill.section})
+        <Link to="/drills">Drills</Link> · Chapter {drill.chapter}{' '}
+        {isExtraSection(drill.section) ? '(an extra, not in the book)' : `(book §${drill.section})`}
       </p>
       <h1>{drill.title}</h1>
       {target && <TargetedNotice target={target} />}

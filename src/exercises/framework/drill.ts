@@ -17,7 +17,10 @@ export const drillDefinitionSchema = z.strictObject({
   title: z.string().min(1),
   description: z.string().min(1),
   chapter: z.number().int().min(1).max(35),
-  /** Book section, e.g. "5.2", for links and ordering. */
+  /**
+   * Book section, e.g. "5.2", for links and ordering. Just the chapter's number ("9") for a drill the book has no
+   * section for (M10): it belongs to the chapter's extra lesson.
+   */
   section: z.string().regex(/^\d+(\.\d+)*$/),
   /** Course order within the section (lower first); ties go by id. */
   order: z.number().int().min(0).default(0),
@@ -148,11 +151,15 @@ export function loadDrills(
   );
 }
 
+/** Is this drill's section only its chapter's number: an extra the book doesn't have (M10)? */
+export const isExtraSection = (section: string) => !section.includes('.');
+
+/** Numerically, 5.2 before 5.10; a chapter's extras ("5") after all its sections. */
 export function compareSections(a: string, b: string): number {
   const pa = a.split('.').map(Number);
   const pb = b.split('.').map(Number);
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? -1) - (pb[i] ?? -1);
+    const d = (pa[i] ?? Infinity) - (pb[i] ?? Infinity);
     if (d !== 0) return d;
   }
   return 0;

@@ -390,3 +390,56 @@ describe('StaffEntry model: rhythm (M5b)', () => {
     expect(run([{ type: 'duration', value: 'h' }]).rhythm).toEqual([]);
   });
 });
+
+describe('StaffEntry model: locked columns (M10)', () => {
+  const ctx: EntryContext = {
+    clef: 'bass',
+    maxNotesPerColumn: 1,
+    maxColumns: 3,
+    lockedColumns: 1,
+  };
+  const given = parsePitch('C3');
+  const start = initialEntry([[given]]);
+  const after = (...actions: EntryAction[]) =>
+    actions.reduce((s, a) => entryReducer(s, a, ctx), start);
+  const bass = (s: EntryState) => entryValue(s).map((c) => c.map(formatPitch).join('+'));
+  const letters: EntryAction[] = [
+    { type: 'addLetter', letter: 'F' },
+    { type: 'addLetter', letter: 'G' },
+  ];
+
+  it('nothing selects, replaces, moves, respells or deletes the given note', () => {
+    const tries: EntryAction[] = [
+      // On the bass staff's lines and spaces, C3 is -1 (D3, the middle line, is 0).
+      { type: 'toggleAt', column: 0, position: -1 },
+      { type: 'toggleAt', column: 0, position: 2 },
+      { type: 'selectColumn', delta: -5 },
+      { type: 'selectNote', delta: 1 },
+    ];
+    for (const from of [[], letters])
+      for (const t of tries) {
+        const s = after(
+          ...from,
+          t,
+          { type: 'moveStep', delta: 1 },
+          { type: 'moveOctave', delta: -1 },
+          { type: 'accidental', change: 1 },
+          { type: 'respell' },
+          { type: 'deleteSelected' },
+          { type: 'deleteSelected' },
+          { type: 'deleteSelected' },
+        );
+        expect(bass(s)[0]).toBe('C3');
+        expect(s.selected?.column).not.toBe(0);
+      }
+    expect(after({ type: 'set', columns: [] })).toBe(start);
+  });
+
+  it('Clear goes back to the given note, and can be undone', () => {
+    const cleared = after(...letters, { type: 'clear' });
+    expect(bass(cleared)).toEqual(['C3']);
+    expect(bass(entryReducer(cleared, letters[0] as EntryAction, ctx))).toEqual(['C3', 'F3']);
+    expect(bass(entryReducer(cleared, { type: 'undo' }, ctx))).toEqual(['C3', 'F3', 'G3']);
+    expect(after({ type: 'clear' })).toBe(start);
+  });
+});

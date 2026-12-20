@@ -52,6 +52,8 @@ export interface Notation {
   clef: Clef | 'grand';
   keySignature?: KeyContext;
   columns: NotatedColumn[];
+  /** Text under each column (M10): the chords' Roman numerals. Drawn in feedback. */
+  labels?: string[];
   /** Parts on their own staves, each with its own rhythm (M7c, species counterpoint): `columns` is then empty. */
   lines?: CpStaffLine[];
   /** With `lines`, a new system every this many bars (M8b: a phrase a row). */
@@ -200,6 +202,18 @@ export type AnswerSpec =
       /** The given notes can't change: only non-chord tones are added (the embellish drill, M7b). */
       notesLocked?: boolean;
     }
+  /**
+   * Harmonic dictation (M10): write the bass line on a bass staff and choose a Roman numeral for each of `length`
+   * chords, in any order, then check both at once. The first chord's bass note and numeral are given.
+   */
+  | {
+      kind: 'bassNumerals';
+      keySignature: KeyContext;
+      length: number;
+      given: { bass: Pitch; numeral: string };
+      /** The numerals to choose from: `id` as the progression parser reads it, e.g. "ii6". */
+      options: ChoiceOption[];
+    }
   /** Write a species counterpoint (M7c): one note per slot of the species' rhythm, against the c.f. */
   | { kind: 'counterpoint'; exercise: CpExercise };
 
@@ -220,6 +234,8 @@ export type Answer =
    * tones, by voice.
    */
   | { kind: 'satb'; columns: (Pitch | null)[][]; ncts?: (Embellishment | null)[][] }
+  /** The bass notes as far as they were written, and a numeral's id per chord (null: not chosen). */
+  | { kind: 'bassNumerals'; bass: Pitch[]; numerals: (string | null)[] }
   /** The counterpoint's notes, one per slot (null: not written). */
   | { kind: 'counterpoint'; line: (Pitch | null)[] };
 

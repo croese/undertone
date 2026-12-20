@@ -14,6 +14,9 @@ written lesson: id, book sections, one-line summary, further-reading topic, and 
 `tier`, 5 questions). Lesson text lives elsewhere, so the course map can show every lesson without loading any.
 A drill belongs to the lesson whose `sections` include the drill's `section` (the book section in its JSON).
 
+**Extras** (M10). A lesson the book doesn't have has `sections: []`. It owns the drills whose `section` is just its chapter's
+number ("9"), and pages mark it as an extra. A chapter can have one.
+
 **MDX.** A lesson's text is `src/content/lessons/chNN/<lesson id>.mdx`: Markdown plus JSX. At build time
 `@mdx-js/rollup` (in [`vite.config.ts`](../../vite.config.ts), `enforce: 'pre'` so it runs before the React
 plugin) compiles each file into a React component; `remark-gfm` adds tables and footnotes. Lessons don't

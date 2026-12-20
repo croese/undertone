@@ -111,8 +111,9 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       <section aria-labelledby="reading-h">
         <h2 id="reading-h">Further reading</h2>
         <p className={page.muted}>
-          Optional: this lesson covers everything in its book section. The book adds examples from
-          real music; the other books explain the same ideas in their own way.
+          {lesson.sections.length === 0
+            ? 'Optional: this lesson is an extra, not from the book. These pages explain the chords it uses.'
+            : 'Optional: this lesson covers everything in its book section. The book adds examples from real music; the other books explain the same ideas in their own way.'}
         </p>
         <ul className={styles.reading}>
           {lesson.sections.map((s) => (
