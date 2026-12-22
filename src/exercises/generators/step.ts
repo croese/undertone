@@ -296,11 +296,22 @@ function checkWritten(d: StepData, columns: readonly (readonly Pitch[])[]): Chec
       { given },
     );
   const confused = sizeOf(d.start, second);
+  // The keys may be a step apart while the letters aren't: E–G♭ skips one, C–C𝄪 keeps it.
+  const far = Math.abs(pitchToMidi(second) - pitchToMidi(d.start));
+  const misspelled =
+    far > 2
+      ? ''
+      : letters > 1
+        ? 'skips a letter'
+        : far === 2 && letters === 0
+          ? 'keeps the same letter'
+          : '';
+  const made = misspelled ? `as far as ${confused ?? ''}, but it ${misspelled}` : confused;
   return result(
     d,
     false,
-    confused
-      ? `${start} to ${formatPitch(second)} is ${confused}. ${target}`
+    made
+      ? `${start} to ${formatPitch(second)} is ${made}. ${target}`
       : `${formatPitch(second)} is the same key as ${start}. ${target}`,
     { given, ...(confused ? { confused } : {}) },
   );

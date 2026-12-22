@@ -119,6 +119,40 @@ describe('half and whole step questions', () => {
       expect(write(q, ...notes).correct).toBe(false);
   });
 
+  it("doesn't call it a step when the letters are wrong for one", () => {
+    const wrote = (start: string, end: string, size: StepData['size'], note: string) => {
+      const r = write(asked(start, end, size), start, note);
+      expect(r.correct).toBe(false);
+      return r;
+    };
+    const skipped = wrote('E4', 'F4', 'diatonic', 'Gb4');
+    expect(skipped.feedback.message).toBe(
+      'E4 to G♭4 is as far as a whole step, but it skips a letter. A half step above E4 is F4.',
+    );
+    // What's logged is still the distance.
+    expect(skipped.confusion).toEqual({
+      topic: 'step',
+      expected: 'a half step',
+      given: 'a whole step',
+    });
+    expect(wrote('B3', 'C4', 'diatonic', 'Db4').feedback.message).toBe(
+      'B3 to D♭4 is as far as a whole step, but it skips a letter. A half step above B3 is C4.',
+    );
+    expect(wrote('C4', 'Db4', 'diatonic', 'C##4').feedback.message).toBe(
+      'C4 to C𝄪4 is as far as a whole step, but it keeps the same letter. A half step above C4 is D♭4.',
+    );
+    expect(wrote('E4', 'F#4', 'whole', 'Gbb4').feedback.message).toMatch(
+      /^E4 to G𝄫4 is as far as a half step, but it skips a letter\./,
+    );
+    // The right letters, and a chromatic half step, are still plain steps.
+    expect(wrote('E4', 'F4', 'diatonic', 'F#4').feedback.message).toMatch(
+      /^E4 to F♯4 is a whole step\./,
+    );
+    expect(wrote('C4', 'D4', 'whole', 'C#4').feedback.message).toMatch(
+      /^C4 to C♯4 is a half step\./,
+    );
+  });
+
   it('counts only the keys when playing, in either order', () => {
     const q = asked('Bb4', 'Ab4', 'whole');
     expect(play(q, 'Ab4', 'Bb4').correct).toBe(true);

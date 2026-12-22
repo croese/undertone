@@ -171,7 +171,6 @@ const P = {
     '06%3A_Notes_and_Scales/6.01%3A_Octaves_and_the_Major-Minor_Tonal_System',
     'Octaves and the Major-Minor Tonal System',
   ),
-  /** Sections 6.2–6.5 have no reachable page of their own: link the chapter. */
   sjSteps: sj(
     '06%3A_Notes_and_Scales/6.02%3A_Half_Steps_and_Whole_Steps',
     'Half Steps and Whole Steps',
