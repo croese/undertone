@@ -84,6 +84,30 @@ export function displayedAccidentals(
   });
 }
 
+/**
+ * The accidentals to print in music with bar lines, column by column, by the usual rule: one lasts for its line or space
+ * until the bar ends. A sign is printed when a note differs from what's in force there: the last sign in this bar, or
+ * else the key signature. `barStarts`: the columns that begin a bar.
+ */
+export function barAccidentals(
+  columns: readonly (readonly Pitch[])[],
+  barStarts: ReadonlySet<number>,
+  key?: KeyContext,
+): (string | null)[][] {
+  const count = key ? signatureCount(key) : 0;
+  const inForce = new Map<string, number>();
+  return columns.map((pitches, i) => {
+    if (barStarts.has(i)) inForce.clear();
+    return pitches.map((p) => {
+      const place = `${p.letter}${String(p.octave)}`;
+      if (p.accidental === (inForce.get(place) ?? signatureAccidental(count, p.letter)))
+        return null;
+      inForce.set(place, p.accidental);
+      return p.accidental === 0 ? '♮' : accidentalSymbol(p.accidental);
+    });
+  });
+}
+
 /** Lowest first: by staff position, then by sound (C♮ before C♯ on the same line). */
 export function sortForStaff(pitches: readonly Pitch[]): Pitch[] {
   return [...pitches].sort(

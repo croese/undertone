@@ -1,6 +1,7 @@
 /** Text description of a staff for screen readers (the SVG itself is hidden from assistive tech). */
 import { formatKey, signatureCount } from '../../../engine/key';
 import { formatPitch } from '../../../engine/pitch';
+import { describeMarkings, parseMarkings } from '../../../engine/markings';
 import { durationName, formatTimeSignature } from '../../../engine/rhythm';
 import type { NoteMark, StaffModel } from './types';
 
@@ -37,7 +38,8 @@ function describeRhythm(model: Pick<StaffModel, 'clef' | 'columns' | 'rhythm'>):
       return `${name}${pitches}${c.tie ? ' tied to' : ''}${marks ? ` (${MARK_WORDS[marks]})` : ''}`;
     })
     .join(', ');
-  return `${head}: ${body}`;
+  const markings = model.rhythm?.markings;
+  return `${head}: ${body}${markings ? `. Markings: ${describeMarkings(parseMarkings(markings))}` : ''}`;
 }
 
 const LINE_VALUES = {

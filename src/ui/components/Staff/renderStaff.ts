@@ -23,6 +23,7 @@ import {
   type Note,
 } from 'vexflow/bravura';
 import {
+  barAccidentals,
   type Clef,
   displayedAccidentals,
   splitGrandStaff,
@@ -45,7 +46,9 @@ import type {
   StaveLayout,
   StaffNote,
 } from './types';
+import { parseMarkings } from '../../../engine/markings';
 import { renderLines } from './renderLines';
+import { addArticulations, BARLINES, barSignBefore, drawMarkings } from './renderMarkings';
 import { ACCIDENTAL_CODES, type Colours, keySpec, vexKey } from './vexCommon';
 
 const STAVE_GAP = 90;
@@ -73,6 +76,8 @@ function makeStaveNote(
   colours: Colours,
   previous: readonly Pitch[],
   duration?: { value: string; dots: number },
+  /** The signs to print, by pitch, instead of working them out from `previous`. */
+  signs?: ReadonlyMap<Pitch, string | null>,
 ): StaveNote {
   const sorted = sortForStaff(notes.map((n) => n.pitch));
   const ordered = sorted.map((p) => notes.find((n) => n.pitch === p) as StaffNote);
@@ -81,11 +86,16 @@ function makeStaveNote(
     duration: duration?.value ?? 'w',
     dots: duration?.dots ?? 0,
     clef,
+    // Stems point towards the middle of the staff, as lesson 1.1 teaches.
+    autoStem: duration !== undefined,
   });
   // VexFlow draws ledger lines grey by default, which disappears on the dark theme.
   note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
   // `previous`: the column before, so a note returning to the signature after an altered one shows ♮.
-  displayedAccidentals(sorted, model.keySignature, previous).forEach((symbol, index) => {
+  const symbols = signs
+    ? sorted.map((p) => signs.get(p) ?? null)
+    : displayedAccidentals(sorted, model.keySignature, previous);
+  symbols.forEach((symbol, index) => {
     if (symbol) note.addModifier(new Accidental(ACCIDENTAL_CODES[symbol] ?? 'n'), index);
   });
   ordered.forEach((n, index) => {
@@ -114,6 +124,7 @@ function makeRhythmNote(
   model: StaffModel,
   colours: Colours,
   previous: readonly Pitch[],
+  signs?: ReadonlyMap<Pitch, string | null>,
 ): Note {
   const d = column.duration ?? QUARTER;
   const rhythmOnly = model.rhythm?.rhythmOnly === true;
@@ -134,7 +145,7 @@ function makeRhythmNote(
     });
     if (column.mark) styleAll(note, colours.marks[column.mark]);
   } else {
-    note = makeStaveNote(notes, clef, model, colours, previous, d);
+    note = makeStaveNote(notes, clef, model, colours, previous, d, signs);
   }
   for (let i = 0; i < d.dots; i++) Dot.buildAndAttach([note], { all: true });
   return note;
@@ -252,6 +263,8 @@ export function renderStaff(
   context.setStrokeStyle(colours.ink);
 
   const spec = keySpec(model);
+  const markings =
+    model.rhythm?.markings && !grand ? parseMarkings(model.rhythm.markings) : undefined;
   const staveWidth = model.width - LEFT * 2;
   const staves = clefs.map((clef, index) => {
     const stave = new Stave(
@@ -263,11 +276,17 @@ export function renderStaff(
       stave.addClef('percussion');
       stave.setConfigForLines([0, 1, 2, 3, 4].map((line) => ({ visible: line === 2 })));
     } else {
-      stave.addClef(clef);
+      stave.addClef(clef, 'default', markings?.clef8 ? '8vb' : undefined);
       if (spec) stave.addKeySignature(spec);
     }
     const ts = model.rhythm?.timeSignature;
     if (ts && !model.rhythm?.hideTimeSignature) stave.addTimeSignature(formatTimeSignature(ts));
+    if (markings) {
+      if (barSignBefore(markings, 0) === 'repeat-start')
+        stave.setBegBarType(BARLINES['repeat-start']);
+      const end = barSignBefore(markings, model.columns.length);
+      if (end) stave.setEndBarType(BARLINES[end]);
+    }
     stave.setContext(context).draw();
     return stave;
   });
@@ -375,20 +394,32 @@ export function renderStaff(
     };
   }
 
+  /** With bar-long accidentals, each column's signs. */
+  const carried = model.rhythm?.carryAccidentals
+    ? barAccidentals(
+        columns.map((c) => (c.rest ? [] : c.notes.map((n) => n.pitch))),
+        barStarts,
+        model.keySignature,
+      ).map((signs, i) => new Map(signs.map((s, k) => [columns[i]?.notes[k]?.pitch as Pitch, s])))
+    : undefined;
+
   /** Per staff: every column's note, and the tickables with bar lines between bars. */
   const parts = clefs.map((clef) => {
     const notes = columns.map((column, i) => {
       const part = partFor(column, clef, grand);
       const previous = (columns[i - 1]?.notes ?? []).map((n) => n.pitch);
       return rhythmic
-        ? makeRhythmNote(column, part, clef, model, colours, previous)
+        ? makeRhythmNote(column, part, clef, model, colours, previous, carried?.[i])
         : makeNote(part, clef, model, colours, previous);
     });
     const tickables: Note[] = [];
     notes.forEach((n, i) => {
-      if (barStarts.has(i)) tickables.push(new BarNote());
+      const sign = markings && i > 0 ? barSignBefore(markings, i) : undefined;
+      if (sign) tickables.push(new BarNote(BARLINES[sign]));
+      else if (barStarts.has(i)) tickables.push(new BarNote());
       tickables.push(n);
     });
+    if (markings) addArticulations(notes, markings, colours);
     return { clef, notes, tickables };
   });
 
@@ -402,7 +433,8 @@ export function renderStaff(
         const members = group
           .map((i) => notes[i])
           .filter((n): n is StaveNote => n instanceof StaveNote && !n.isRest());
-        if (members.length > 1) beams.push(new Beam(members));
+        // A beamed group's stems all go one way, by where its notes sit.
+        if (members.length > 1) beams.push(new Beam(members, !model.rhythm?.rhythmOnly));
       }
       for (const g of tupletGroups(events)) {
         const members = notes.slice(g.start, g.end + 1);
@@ -445,6 +477,8 @@ export function renderStaff(
       });
     }
   }
+
+  if (markings) drawMarkings(context, first, parts[0]?.notes ?? [], markings);
 
   const columnX = (parts[0]?.notes ?? []).map((t) => t.getAbsoluteX() + 8);
   const staveLayouts: StaveLayout[] = staves.map((stave, index) => ({

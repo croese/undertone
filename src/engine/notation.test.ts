@@ -2,6 +2,7 @@ import { key } from './key';
 import {
   stemDirection,
   type Clef,
+  barAccidentals,
   clefRange,
   keySignatureLayout,
   displayedAccidentals,
@@ -39,6 +40,27 @@ describe('key signature layout', () => {
       'E',
       'A',
     ]);
+  });
+});
+
+describe('accidentals in bars', () => {
+  const signs = (notes: string, barStarts: number[], k?: ReturnType<typeof key>) =>
+    barAccidentals(
+      notes.split(' ').map((n) => [p(n)]),
+      new Set(barStarts),
+      k,
+    ).map(([s]) => s ?? '-');
+
+  it('last to the end of the bar, on their own line or space only', () => {
+    expect(signs('F#4 G4 F#4 F#5 F4', [0, 4])).toEqual(['♯', '-', '-', '♯', '-']);
+  });
+
+  it('are cancelled with a natural inside the bar', () => {
+    expect(signs('F#4 F4 F4 F#4', [0])).toEqual(['♯', '♮', '-', '♯']);
+  });
+
+  it('start from the key signature in every bar', () => {
+    expect(signs('F#4 F4 F#4', [0, 2], key('G', 'major'))).toEqual(['-', '♮', '-']);
   });
 });
 

@@ -56,6 +56,18 @@ instead of whole notes. The engine ([`rhythm.ts`](../../src/engine/rhythm.ts)) s
   note on it with its stem up.
 `columnX` still has one x per column (bar lines are left out), so StaffEntry hit-testing is unchanged.
 
+### Performance markings
+`rhythm.markings` is a line of text such as `"tempo=Allegro 0:p 0-3:cresc 3:fermata 3:repeat-end"`: `N:sign` is on column N
+(from 0), `A-B:sign` spans columns. [`markings.ts`](../../src/engine/markings.ts) parses it, describes it for screen readers, and
+`performMarkings` turns it into sound, repeats included. [`renderMarkings.ts`](../../src/ui/components/Staff/renderMarkings.ts) draws
+it: articulations as VexFlow modifiers before formatting; dynamics, hairpins, slurs, octave lines and endings after, once the
+notes have their places. Lessons use it through `<MarkedExample>`. It doesn't work on a grand staff.
+
+To add a sign: add its name to a list in `markings.ts`, say how it sounds in `performMarkings`, then draw it.
+
+`rhythm.carryAccidentals` prints accidentals as a score does, once a bar (`barAccidentals` in `notation.ts`). Without it, the
+sign is repeated on every altered note.
+
 ### Writing (StaffEntry)
 The value is a list of **columns**: each a note or a chord. All editing is a reducer,
 [`entryModel.ts`](../../src/ui/components/StaffEntry/entryModel.ts): `(state, action, context) → state`, with an undo
