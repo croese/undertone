@@ -239,6 +239,8 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 *Built (M10):*
 | Module | What it does |
 |---|---|
+| `generators/enharmonic.ts` | Another name for a note: choose it, or write it (ch. 1.5). |
+| `generators/marking.ts` | What a performance marking means, shown on four notes and played as marked (ch. 4's extra lesson). |
 | `generators/harmonicDictation.ts` | Harmonic dictation: a cadence, then a progression generated from a table of usual successors; write its bass line and numerals (the `bassNumerals` answer). |
 
 *Built (M6a):*
@@ -641,3 +643,4 @@ integration builds the static site (`vercel.json`) on its own, beside CI: previe
 | Set theory (ch. 33) (M9c) | built |
 | Serialism and minimalism (ch. 34–35) (M9d) | built |
 | Harmonic dictation, with an extra lesson in ch. 9 (M10) | built |
+| Performance markings (`engine/markings.ts`, `renderMarkings.ts`), with an extra lesson in ch. 4 | built |

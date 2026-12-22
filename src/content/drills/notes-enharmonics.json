@@ -1,0 +1,33 @@
+{
+  "id": "notes.enharmonics",
+  "title": "Enharmonic names",
+  "description": "Another name for the same key: F♯ is also G♭, and E♯ is also F.",
+  "chapter": 1,
+  "section": "1.5",
+  "order": 1,
+  "generator": "enharmonic",
+  "modes": ["read", "write"],
+  "params": {
+    "clefs": ["treble", "bass"]
+  },
+  "tiers": [
+    {
+      "label": "Black keys",
+      "params": {
+        "names": "black"
+      }
+    },
+    {
+      "label": "White keys too: E♯, F♭, B♯, C♭",
+      "params": {
+        "names": "white"
+      }
+    },
+    {
+      "label": "Double sharps and flats",
+      "params": {
+        "names": "double"
+      }
+    }
+  ]
+}

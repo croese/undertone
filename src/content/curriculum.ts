@@ -142,7 +142,7 @@ export const LESSONS: readonly Lesson[] = [
     summary: 'One key, several names: F♯ and G♭, E♯ and F, and why spelling matters.',
     sections: [section('1.5', 'Enharmonic Notes', 'EnharmonicNotes')],
     reading: 'enharmonics',
-    tryIt: tryIt('notes.accidentals', 'play', 1),
+    tryIt: tryIt('notes.enharmonics', 'read', 1),
   },
   // Chapter 2
   {
@@ -254,6 +254,16 @@ export const LESSONS: readonly Lesson[] = [
     sections: [section('4.6', 'Common Rhythmic Notation Errors', 'CommonRhythmicNotationErrors')],
     reading: 'rhythmNotation',
     tryIt: tryIt('rhythm.notation-errors', 'read'),
+  },
+  {
+    // An extra: the backbone has no section on these signs (DECISIONS 2026-12-21).
+    id: 'performance-markings',
+    chapter: 4,
+    title: 'Performance markings',
+    summary: 'Tempo words, dynamics, articulation, pauses and repeats: how to play what’s written.',
+    sections: [],
+    reading: 'performanceMarkings',
+    tryIt: tryIt('markings.meaning', 'read'),
   },
   // Chapter 5
   {

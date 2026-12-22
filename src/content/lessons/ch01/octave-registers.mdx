@@ -7,12 +7,14 @@ C below.
 The rule that makes it work: **the number goes up at C**. Every octave runs from C to the B above it, and all
 its notes share the number. So B3 is the key just below middle C, and D4 is the D just above it.
 
-<Example notes="C3 C4 C5" clef="grand" labels="C3|C4 (middle C)|C5" caption="Three Cs, an octave apart." />
+<Example notes="C3 C4 C5" clef="grand" labels="C3|C4|C5" caption="Three Cs, an octave apart. The one between the staves is C4, middle C." />
 
 <Keys highlight="B3 C4 D4" caption="B3 and C4 are neighbours, but the number changes between them." />
 
-Without a number, a letter name means every note with that name, in any octave: "C" is a **pitch class**.
-With a number it's one particular **pitch**: C4.
+With a number, a name is one particular **pitch**: C4 is one key on the piano. Without a number, "C" stands for all the Cs
+at once, in every octave. That's a **pitch class**: every note that sounds the same apart from its octave. The class goes by
+sound, so it also includes any other names for those keys. B♯ belongs to the same pitch class as C, as the lesson on
+enharmonic notes explains.
 
 A full piano runs from **A0** (its lowest key) to **C8** (its highest): 88 keys. The A that orchestras tune
 to is A4, the A above middle C.
@@ -32,12 +34,30 @@ on the bass clef's line is F3.
 
 <Example notes="G2 B2 D3 F3 A3" clef="bass" labels="G2|B2|D3|F3|A3" caption="Bass clef lines: G2 to A3. The number changes at C3." />
 
+## Signs that move the octave
+
+Many ledger lines in a row are hard to read, so written music has two shortcuts. Both change the octave you **play**, not the
+note you **read**.
+
+- **8va** over the notes, with a dashed line, means play them an **octave higher** than written. **8vb** under the notes
+  means an **octave lower**. (Some scores write *8va* below the staff, or *8va bassa*, for the same thing.) Where the dashed
+  line ends, play as written again. *Loco* ("in place") sometimes says so too.
+- **A small 8 on a clef** does the same for the whole staff. A treble clef with an 8 **below** it sounds an octave lower than
+  written. Tenor voices are written that way, and so is guitar music, which often leaves the 8 out.
+
+<MarkedExample notes="G5 A5 B5 C6" rhythm="w w w w" caption="As written: G5 to C6, climbing off the staff." />
+
+<MarkedExample notes="G4 A4 B4 C5" rhythm="w w w w" marks="0-3:8va" labels="G5|A5|B5|C6" caption="The same four notes with 8va: written an octave lower, played where the labels say." />
+
+<MarkedExample notes="C5 B4 A4 G4" rhythm="w w w w" marks="clef8" labels="C4|B3|A3|G3" caption="A treble clef with a small 8 below: the first note looks like C5, but it sounds as middle C." />
+
 ### Common mistakes
 
 - **Changing the number at A.** The letters start at A, but the octave numbers change at **C**. A3, B3,
   then **C4**.
 - **Sharps and flats across the boundary.** The number belongs to the *letter*, not to the key you press.
   B♯3 is the same key as C4 (a B, so octave 3), and C♭4 is the same key as B3 (a C, so octave 4).
+- **Missing an 8.** Check for *8va*, and for a small 8 on the clef, before you name an octave.
 - **Other numbering systems.** Some synths and music software (many DAWs among them) call middle C "C3",
   one octave lower than here. Undertone uses C4 for middle C, the usual standard in music theory.
   When a device's numbers seem off by one octave, that's why.

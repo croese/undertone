@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20, the performance-marking pages on 2026-12-21). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -289,6 +289,14 @@ const P = {
     '02%3A_Diatonic_Polyphony_and_Functional_Harmony/2.12%3A_Phrases_Cadences_and_Harmonic_Function',
     'Phrases, Cadences, and Harmonic Function',
   ),
+  omtOther: omt('1.07%3A_Other_Aspects_of_Notation', 'Other Aspects of Notation'),
+  sjTempo: sj('02%3A_Notation_-_Time/2.08%3A_Tempo', 'Tempo'),
+  sjRepeats: sj(
+    '02%3A_Notation_-_Time/2.09%3A_Repeats_and_Other_Musical_Road_Map_Signs',
+    'Repeats and Other Musical Road Map Signs',
+  ),
+  sjDynamics: sj('03%3A_Notation_-_Style/3.01%3A_Dynamics_and_Accents', 'Dynamics and Accents'),
+  sjArticulation: sj('03%3A_Notation_-_Style/3.02%3A_Articulation', 'Articulation'),
   omtRhythm: omt('1.08%3A_Notating_Rhythm', 'Notating Rhythm'),
   omtSimple: omt('1.09%3A_Simple_Meter_and_Time_Signatures', 'Simple Meter and Time Signatures'),
   omtCompound: omt(
@@ -357,6 +365,7 @@ export const READING = {
     P.mt21cRhythmNotation,
     P.mt21cMeterNotation,
   ],
+  performanceMarkings: [P.omtOther, P.sjTempo, P.sjRepeats, P.sjDynamics, P.sjArticulation],
   intervals: [P.omtIntervals, P.sjNotesScales, P.mountIntervals, P.mt21cIntervals],
   triads: [P.omtTriads, P.sjTriads, P.sjNamingTriads, P.mountTriads, P.mt21cTriads],
   chordSymbols: [P.omtTriads, P.sjBeyondTriads, P.mountTriads, P.mt21cTriads],

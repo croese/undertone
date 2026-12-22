@@ -30,6 +30,13 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (since 0.11.2)
+
+- **Performance markings** (_Course_ → Chapter 4, the last lesson): press Play on the examples and follow the signs. Then try
+  the drill.
+- **Chapter 1** (_Course_): _8va_ in "Octave registers", and accidentals inside a bar in "Accidentals".
+- **Enharmonic names** (_Drills_ → Chapter 1): choose another name for a note, or write it.
+
 ## What to try (milestone 10)
 
 - **Harmonic dictation** (_Course_ → Chapter 9, the last lesson): a three-step method for writing down chords by ear.

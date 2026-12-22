@@ -5,8 +5,21 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Added
+
+- A lesson on performance markings, at the end of chapter 4: tempo words, dynamics, articulation, pauses, repeats and
+  endings, with examples that play what's marked. A drill, "Performance markings", goes with it.
+- A drill on enharmonic names (chapter 1): give another name for a note, or write it.
+- Chapter 1 is fuller: how to read a page, ledger lines, notes in every clef, _8va_ and the octave clef, all the black keys'
+  names, and how long an accidental lasts, shown in bars.
+
+### Changed
+
+- Stems point towards the middle of the staff in every rhythm with pitches. They all pointed up.
+
 ### Fixed
 
+- "Octave registers" says what a pitch class is correctly: it goes by sound, so C and B♯ are in the same one.
 - Lesson tables have the same space above and below as before 0.11.1 (16 px, not 28).
 
 ## [0.11.2] - Fuller lessons
