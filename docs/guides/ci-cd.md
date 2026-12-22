@@ -18,7 +18,9 @@ Releases with a runnable zip. Rules: PLAN §10a. Pipeline diagram: [ARCHITECTURE
 PR branches aren't also triggered by `push`, so each commit runs CI once.
 Four parallel jobs: **quality** (lint, format, typecheck), **unit** (tests + coverage artifact), **build**
 (`dist/` artifact: download it from the run page to try any branch), and **e2e** (Playwright in Chromium; the
-browser is cached by Playwright version, and the report is uploaded when a test fails). Node comes from
+browser is cached by Playwright version, and the report is uploaded when a test fails). e2e is split across three
+runners: each `e2e shard N` job runs a third of the tests (`playwright test --shard=N/3`) and uploads its own
+`playwright-report-N`. A last job, `e2e`, passes only if every shard did; it's the required check. Node comes from
 `.nvmrc`; `npm ci` with npm caching; older runs on the same branch are cancelled.
 
 **Release** ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) on a `v*` tag: `npm run check` and the e2e tests
@@ -65,6 +67,8 @@ with checks, so nothing ships that skipped tests.
 - Never commit with `--no-verify` (PLAN §10a).
 - **Recommended:** protect `main` in GitHub → Settings → Branches: require a PR and the `quality`, `unit` and
   `build` checks, and now `e2e` too.
+- To change the number of e2e shards, edit the `shard` list in `ci.yml`; the total follows it. Leave the `e2e` job's
+  name alone, as the rule on `main` requires it.
 
 ## 6. Try it yourself
 - Add a bundle-size report: a CI step after `build` that prints `du -sh dist/assets/*` to the job summary

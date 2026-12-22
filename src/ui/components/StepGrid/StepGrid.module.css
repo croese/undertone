@@ -2,7 +2,15 @@
   /* In a column that doesn't stretch its items (a drill's prompt), it would be as wide as its table. */
   max-width: 100%;
   overflow-x: auto;
-  margin: var(--space-3) 0;
+  margin: var(--space-4) 0;
+}
+
+/*
+ * Only the box has a margin: the two would add up. `div` makes this win over a lesson's `.prose table`
+ * (LessonPage.module.css), as for `.tableWrap` in Lesson.module.css.
+ */
+div.wrap > .grid {
+  margin: 0;
 }
 
 .grid {
