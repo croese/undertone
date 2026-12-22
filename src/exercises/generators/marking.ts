@@ -172,6 +172,9 @@ const ITEMS: readonly Item[] = [
   },
 ];
 
+/** Wrong meanings for a group with too few of its own. An accent looks like a short diminuendo hairpin. */
+const FILLERS: Partial<Record<Group, readonly string[]>> = { articulation: ['cresc', 'dim'] };
+
 /** Beats a minute for the tempo words; everything else is played at 100. */
 const BPM: Record<string, number> = {
   largo: 46,
@@ -223,16 +226,13 @@ function generate(rng: Rng, params: MarkingParams, mode: Mode): Question<Marking
   const pool = ITEMS.filter((i) => params.groups.includes(i.group));
   const item = pick(rng, pool);
   const chosen = [item];
-  // Wrong meanings from the same group first, so the answer isn't given away by its subject.
+  // Wrong meanings from the same group, so the answer isn't given away by its subject.
   const others = [
     ...shuffle(
       rng,
-      pool.filter((i) => i.group === item.group),
+      ITEMS.filter((i) => i.group === item.group),
     ),
-    ...shuffle(
-      rng,
-      pool.filter((i) => i.group !== item.group),
-    ),
+    ...shuffle(rng, FILLERS[item.group] ?? []).map(itemOf),
   ];
   for (const o of others) {
     if (chosen.length === 4) break;

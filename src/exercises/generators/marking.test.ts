@@ -19,11 +19,11 @@ describe('marking questions', () => {
     expect(() => gen.parse({ groups: ['pedal'] })).toThrow();
   });
 
-  it.each(GROUPS)('offers different meanings, one of them right (%s)', (group) => {
+  it.each(GROUPS)('offers four different meanings, one of them right (%s)', (group) => {
     for (let seed = 0; seed < 200; seed++) {
       const q = ask([group], seed);
       const options = q.input.kind === 'choice' ? q.input.options : [];
-      expect(options.length, q.id).toBeGreaterThanOrEqual(3);
+      expect(options, q.id).toHaveLength(4);
       expect(new Set(options.map((o) => o.label)).size).toBe(options.length);
       expect(options.filter((o) => o.id === q.data.item)).toHaveLength(1);
       expect(gen.check(q, gen.solve(q)).correct).toBe(true);
@@ -47,6 +47,15 @@ describe('marking questions', () => {
           ids.join(),
         ).toBe(false);
     }
+  });
+
+  it('fills up the articulation questions with a hairpin, which overlaps with none of them', () => {
+    for (const groups of [['articulation'], GROUPS])
+      for (const item of ['staccato', 'slur', 'tenuto', 'accent', 'marcato']) {
+        const q = about(item, groups);
+        const ids = q.input.kind === 'choice' ? q.input.options.map((o) => o.id) : [];
+        expect(ids.filter((i) => ['cresc', 'dim'].includes(i))).toHaveLength(1);
+      }
   });
 
   it('shows the marking on the staff, and says what each sign means after a wrong answer', () => {

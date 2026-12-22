@@ -64,6 +64,40 @@ export function addArticulations(notes: readonly Note[], m: Markings, colours: C
   }
 }
 
+/**
+ * A slur: by the noteheads, away from the stems. When the stems point both ways it goes above everything instead,
+ * arched enough to clear the notes under it.
+ */
+function slur(notes: readonly Note[], from: number, to: number): Curve {
+  const under = notes
+    .slice(from, to + 1)
+    .filter((n): n is StaveNote => n instanceof StaveNote && !n.isRest());
+  const mixed = new Set(under.map((n) => n.getStemDirection())).size > 1;
+  const [first, last] = [under[0], under.at(-1)];
+  let height = 12;
+  if (mixed && first && last) {
+    const top = (n: StaveNote) => {
+      const { topY, baseY } = n.getStemExtents();
+      return Math.min(topY, baseY);
+    };
+    const [x0, x1] = [first.getTieRightX(), last.getTieLeftX()];
+    for (const n of under.slice(1, -1)) {
+      const t = (n.getStemX() - x0) / (x1 - x0);
+      const level = top(first) + (top(last) - top(first)) * t;
+      // A cubic curve rises by 3t(1 - t) of its control points' height.
+      height = Math.max(height, (level - top(n)) / (3 * t * (1 - t)));
+    }
+  }
+  return new Curve(notes[from], notes[to], {
+    cps: [
+      { x: 0, y: height },
+      { x: 0, y: height },
+    ],
+    // `auto`: each end at its stem's tip if the stem is on the slur's side, else at the notehead.
+    ...(mixed ? { openingDirection: 'down', position: 'auto', positionEnd: 'auto' } : {}),
+  });
+}
+
 export function drawMarkings(
   context: RenderContext,
   stave: Stave,
@@ -109,15 +143,7 @@ export function drawMarkings(
       const [narrow, wide] = sign === 'cresc' ? [a, b] : [b, a];
       line([wide, mid - 6], [narrow, mid], [wide, mid + 6]);
     } else if (sign === 'slur') {
-      const [first, last] = [notes[from], notes[to]];
-      new Curve(first, last, {
-        cps: [
-          { x: 0, y: 12 },
-          { x: 0, y: 12 },
-        ],
-      })
-        .setContext(context)
-        .draw();
+      slur(notes, from, to).setContext(context).draw();
     } else if (sign === '8va' || sign === '8vb') {
       const y = sign === '8va' ? top - 26 : bottom + 34;
       context.setFont('Academico', 14, 'normal', 'italic');

@@ -68,6 +68,11 @@ function makeNote(
   return makeStaveNote(notes, clef, model, colours, previous);
 }
 
+/** VexFlow draws stems black unless they have a style of their own, which disappears on the dark theme. */
+function inkStem(note: StaveNote, colours: Colours) {
+  note.setStemStyle({ fillStyle: colours.ink, strokeStyle: colours.ink });
+}
+
 /** A note or chord (at least one note), as a whole note unless a duration is given. */
 function makeStaveNote(
   notes: readonly StaffNote[],
@@ -91,6 +96,7 @@ function makeStaveNote(
   });
   // VexFlow draws ledger lines grey by default, which disappears on the dark theme.
   note.setLedgerLineStyle({ strokeStyle: colours.ink, fillStyle: colours.ink });
+  inkStem(note, colours);
   // `previous`: the column before, so a note returning to the signature after an altered one shows ♮.
   const symbols = signs
     ? sorted.map((p) => signs.get(p) ?? null)
@@ -144,6 +150,7 @@ function makeRhythmNote(
       ...(rhythmOnly ? { stemDirection: 1 } : {}),
     });
     if (column.mark) styleAll(note, colours.marks[column.mark]);
+    else inkStem(note, colours);
   } else {
     note = makeStaveNote(notes, clef, model, colours, previous, d, signs);
   }

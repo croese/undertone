@@ -22,6 +22,16 @@ enharmonic drill; choices marked (agent) were left open.
   that name".
 - **Left out** (agent): historical style periods, piano posture and how to draw clefs by hand, which *Open Music Theory* covers.
 
+From the review of PR 37:
+- **A slur over stems that point both ways goes above everything**, arched to clear the stems under it. When the stems agree it
+  stays by the noteheads.
+- **Stems are drawn in the ink colour.** They were black, so hard to see on the dark theme, and had been before this change. On a
+  marked note with a pitch, only the notehead takes the mark's colour, as before.
+- **Hairpins can share a note**: one that starts where another ends is now played.
+- **Articulation questions borrow a hairpin as their fourth option** (agent): "gradually get louder" or "gradually get quieter". It
+  overlaps with none of the five, and an accent looks like a short diminuendo. It is never the answer on that level. *Alt:* a new
+  sign such as pizzicato, which the lesson would have to teach, or a fermata, which is too close to tenuto.
+
 ## 2026-12-21 · Table spacing, and e2e in shards (issues 32 and 33)
 
 - **CI's e2e tests run on three runners** (`--shard`), as the layout tests had made the job about twice as long. The user asked

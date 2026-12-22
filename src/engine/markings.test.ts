@@ -51,13 +51,25 @@ describe('playingOrder', () => {
 });
 
 describe('performMarkings', () => {
-  const velocities = (marks: string) => perform('q q q q', marks).map((n) => n.velocity ?? 0);
+  const velocities = (marks: string, rhythm = 'q q q q') =>
+    perform(rhythm, marks).map((n) => n.velocity ?? 0);
 
   it('keeps a dynamic until the next one', () => {
     const [a, b, c, d] = velocities('0:p 2:f');
     expect(a).toBe(b);
     expect(c).toBe(d);
     expect(c).toBeGreaterThan(a as number);
+  });
+
+  it('plays a hairpin that starts where the one before it ends', () => {
+    const swell = velocities('0:p 0-3:cresc 3:f 3-6:dim 6:p', 'q q q q q q q');
+    expect(swell[0]).toBe(swell[6]);
+    for (const i of [1, 2, 3]) expect(swell[i]).toBeGreaterThan(swell[i - 1] ?? NaN);
+    for (const i of [4, 5, 6]) expect(swell[i]).toBeLessThan(swell[i - 1] ?? NaN);
+    // The same without dynamics to aim for.
+    const free = velocities('0-3:cresc 3-6:dim', 'q q q q q q q');
+    expect(free[3]).toBeGreaterThan(free[0] ?? NaN);
+    expect(free[6]).toBe(free[0]);
   });
 
   it('grows along a crescendo to the dynamic after it, and fades along a diminuendo', () => {

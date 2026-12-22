@@ -144,16 +144,17 @@ function loudness(count: number, m: Markings): number[] {
   let now = PLAIN;
   for (let i = 0; i < count; i++) {
     now = at.get(i) ?? now;
-    out.push(now);
+    out[i] = now;
     const pin = m.spans.find((s) => (s.sign === 'cresc' || s.sign === 'dim') && s.from === i);
     if (!pin || pin.to === pin.from) continue;
     const goal =
       at.get(pin.to) ?? at.get(pin.to + 1) ?? now + (pin.sign === 'cresc' ? HAIRPIN : -HAIRPIN);
     const from = now;
     for (let j = i + 1; j <= pin.to && j < count; j++)
-      out.push(from + ((goal - from) * (j - i)) / (pin.to - i));
+      out[j] = from + ((goal - from) * (j - i)) / (pin.to - i);
     now = goal;
-    i = pin.to;
+    // On to the hairpin's last column, where the next one may start.
+    i = pin.to - 1;
   }
   return out;
 }
