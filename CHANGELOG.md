@@ -5,6 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 
 ## [Unreleased]
 
+### Fixed
+
+- Lesson tables have the same space above and below as before 0.11.1 (16 px, not 28).
+
 ## [0.11.2] - Fuller lessons
 
 ### Changed

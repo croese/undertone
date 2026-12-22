@@ -4,6 +4,12 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-21 · Table spacing (issue 33)
+
+- **A boxed table's margin is on its box only** (agent): 16 px, and none on the table. It covers every table in a lesson's
+  `.tableWrap`, widgets' included. Boxes that hold a staff keep their 12 px. *Alt:* 16 px on every box, which would also
+  move the staves.
+
 ## 2026-12-20 · Fuller lessons that stand alone (0.11.2)
 
 Asked by the user: fill out the thin lessons, reword "the book's example", and use *Open Music Theory* where it fits. Choices

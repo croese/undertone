@@ -156,6 +156,18 @@
   margin: var(--space-3) 0;
 }
 
+/*
+ * Margins don't collapse through a scrolling box, so only the box has one. `div` makes the second rule win over
+ * `.prose table` (LessonPage.module.css), whichever file loads first.
+ */
+.tableWrap:has(> table) {
+  margin: var(--space-4) 0;
+}
+
+div.tableWrap > table {
+  margin: 0;
+}
+
 .compare {
   border-collapse: collapse;
   font-size: var(--text-sm);

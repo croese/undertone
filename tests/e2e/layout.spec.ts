@@ -87,6 +87,28 @@ test('a wide table in a lesson scrolls in its own box, and is still a table', as
   expect(scrolls).toBe(true);
 });
 
+/** Both kinds of boxed table: Markdown's (ProseTable), and a widget's own (ContrastExample). */
+for (const lesson of ['identifying-intervals', 'contrast-in-a-rondo'])
+  test(`a boxed table has 16 px of space above and below: ${lesson}`, async ({ page }) => {
+    await page.goto(`/course/${lesson}`);
+    const tables = page.getByRole('table');
+    await expect(tables).not.toHaveCount(0);
+    await drawn(page);
+    // Margins don't collapse through a scrolling box, so the box's and the table's add up (issue 33).
+    const space = await tables.evaluateAll((all) =>
+      all.map((t) => {
+        const box = t.parentElement;
+        if (!box) return [];
+        const [outer, inner] = [getComputedStyle(box), getComputedStyle(t)];
+        return [
+          parseFloat(outer.marginTop) + parseFloat(inner.marginTop),
+          parseFloat(outer.marginBottom) + parseFloat(inner.marginBottom),
+        ];
+      }),
+    );
+    for (const s of space) expect(s).toEqual([16, 16]);
+  });
+
 test('the header scrolls away on a phone, and stays on a wide window', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/course');
