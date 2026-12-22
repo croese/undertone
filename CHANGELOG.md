@@ -20,7 +20,7 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one min
 ### Fixed
 
 - "Octave registers" says what a pitch class is correctly: it goes by sound, so C and B♯ are in the same one.
-- Lesson tables have the same space above and below as before 0.11.1 (16 px, not 28).
+- Lesson tables have the same space above and below as before 0.11.1 (16 px, not 28), and so do step grids.
 
 ## [0.11.2] - Fuller lessons
 
