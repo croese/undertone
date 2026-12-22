@@ -8,9 +8,11 @@ import { embellishGenerator } from './generators/embellish';
 import { chordGenerator } from './generators/chord';
 import { chromaticGenerator } from './generators/chromatic';
 import { counterpointGenerator } from './generators/counterpoint';
+import { enharmonicGenerator } from './generators/enharmonic';
 import { harmonicDictationGenerator } from './generators/harmonicDictation';
 import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
+import { markingGenerator } from './generators/marking';
 import { melodicDictationGenerator } from './generators/melodicDictation';
 import { meterGenerator } from './generators/meter';
 import { modulationGenerator } from './generators/modulation';
@@ -54,6 +56,7 @@ import { voiceLeadingGenerator } from './generators/voiceLeading';
 export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Generator>(
   [
     noteGenerator,
+    enharmonicGenerator,
     keySignatureGenerator,
     scaleGenerator,
     intervalGenerator,
@@ -65,6 +68,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     meterGenerator,
     noteValueGenerator,
     rhythmErrorsGenerator,
+    markingGenerator,
     rhythmHearingGenerator,
     rhythmTapGenerator,
     rhythmWriteGenerator,

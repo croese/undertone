@@ -1,0 +1,43 @@
+{
+  "id": "markings.meaning",
+  "title": "Performance markings",
+  "description": "What the signs and words around the notes tell you to do. After each answer, hear the notes played as marked.",
+  "chapter": 4,
+  "section": "4",
+  "order": 1,
+  "generator": "marking",
+  "modes": ["read"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Dynamics",
+      "params": {
+        "groups": ["dynamics"]
+      }
+    },
+    {
+      "label": "Articulation",
+      "params": {
+        "groups": ["articulation"]
+      }
+    },
+    {
+      "label": "Tempo words",
+      "params": {
+        "groups": ["tempo"]
+      }
+    },
+    {
+      "label": "Pauses, repeats and 8va",
+      "params": {
+        "groups": ["structure"]
+      }
+    },
+    {
+      "label": "All together",
+      "params": {
+        "groups": ["dynamics", "articulation", "tempo", "structure"]
+      }
+    }
+  ]
+}

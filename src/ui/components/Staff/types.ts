@@ -54,6 +54,10 @@ export interface StaffRhythm {
   beams?: number[][];
   /** Bar and beam by the time signature without drawing it ("which time signature is this?"). */
   hideTimeSignature?: boolean;
+  /** Performance markings as text (engine/markings.ts): "0:p 0-3:cresc". Not on a grand staff. */
+  markings?: string;
+  /** Print accidentals as in a score: one lasts until the bar line, instead of being repeated on each note. */
+  carryAccidentals?: boolean;
 }
 
 /**

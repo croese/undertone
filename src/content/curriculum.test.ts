@@ -81,7 +81,8 @@ describe('curriculum', () => {
 
   it('an extra lesson, not in the book, has the drills numbered by its chapter alone (M10)', () => {
     const extras = LESSONS.filter((l) => l.sections.length === 0);
-    expect(extras.map((l) => l.id)).toEqual(['harmonic-dictation']);
+    expect(extras.map((l) => l.id)).toEqual(['performance-markings', 'harmonic-dictation']);
+    expect(lessonOfSection('4')?.id).toBe('performance-markings');
     expect(lessonOfSection('9')?.id).toBe('harmonic-dictation');
     expect(lessonOfSection('9.8')?.id).toBe('i-vii-vi-vii');
     expect(lessonOfSection('10')).toBeUndefined();

@@ -4,6 +4,34 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-21 · A fuller chapter 1, and performance markings
+
+Asked by the user: check that chapter 1 teaches all that its sources do. The user approved the fixes, the new lesson and the
+enharmonic drill; choices marked (agent) were left open.
+- **An extra lesson, "Performance markings"**, not in the book: tempo, dynamics, articulation, pauses and repeats, from *Open
+  Music Theory* 1.07 and Schmidt-Jones 2.8, 2.9, 3.1 and 3.2. It ends chapter 4, as its examples need note values and bars.
+  Like the other extra lesson, it isn't in the placement test.
+- **It has a drill of its own** (agent; not in the approved list, but every lesson ends with one): `markings.meaning`, read
+  only. Two signs whose meanings overlap (accent and marcato, Largo and Adagio) are never offered together.
+- **Markings are one line of text on `rhythm`** (agent; `engine/markings.ts`): `"0:p 0-3:cresc"`. The same text is drawn,
+  described and played. *Alt:* a field per sign on each column, which every staff and drill would have to pass on.
+- **Accidentals last until the bar line only where `carryAccidentals` is set** (agent): the new examples. Elsewhere the staff
+  still repeats the sign on each note. Changing that everywhere would alter how dictation answers look.
+- **Stems follow the notes' position** in all pitched rhythms (agent). They all pointed up, against lesson 1.1.
+- **Pitch class includes enharmonic names**, as in *Open Music Theory* and chapter 33. The lesson had said "every note with
+  that name".
+- **Left out** (agent): historical style periods, piano posture and how to draw clefs by hand, which *Open Music Theory* covers.
+
+From the review of PR 37:
+- **A slur over stems that point both ways goes above everything**, arched to clear the stems under it. When the stems agree it
+  stays by the noteheads.
+- **Stems are drawn in the ink colour.** They were black, so hard to see on the dark theme, and had been before this change. On a
+  marked note with a pitch, only the notehead takes the mark's colour, as before.
+- **Hairpins can share a note**: one that starts where another ends is now played.
+- **Articulation questions borrow a hairpin as their fourth option** (agent): "gradually get louder" or "gradually get quieter". It
+  overlaps with none of the five, and an accent looks like a short diminuendo. It is never the answer on that level. *Alt:* a new
+  sign such as pizzicato, which the lesson would have to teach, or a fermata, which is too close to tenuto.
+
 ## 2026-12-21 · Table spacing, and e2e in shards (issues 32 and 33)
 
 - **CI's e2e tests run on three runners** (`--shard`), as the layout tests had made the job about twice as long. The user asked

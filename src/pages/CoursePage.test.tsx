@@ -39,7 +39,7 @@ describe('Course page', () => {
     expect(
       within(ch1).getByRole('link', { name: '1.4 Accidentals' }).closest('li'),
     ).toHaveTextContent('Not started');
-    expect(within(ch1).getByText(/1 of 7 drills mastered/)).toBeInTheDocument();
+    expect(within(ch1).getByText(/1 of 8 drills mastered/)).toBeInTheDocument();
 
     const ch6 = screen.getByRole('region', { name: 'Chapter 6: Triads' });
     expect(within(ch6).queryByText(/coming in/)).toBeNull();

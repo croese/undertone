@@ -29,6 +29,7 @@ import { JazzScales } from './JazzScales';
 import { ChordScaleExplorer } from './ChordScaleExplorer';
 import { BebopBlocks } from './BebopBlocks';
 import { Keys } from './Keys';
+import { MarkedExample } from './MarkedExample';
 import { MelodyExample } from './MelodyExample';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { MixturePalette } from './MixturePalette';
@@ -80,6 +81,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   BebopBlocks,
   Keys,
   KeySignatureExplorer,
+  MarkedExample,
   MelodyExample,
   Metronome,
   MixturePalette,

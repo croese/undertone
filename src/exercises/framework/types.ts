@@ -65,6 +65,8 @@ export interface Notation {
     beams?: number[][];
     /** Bar and beam by the time signature without showing it. */
     hideTimeSignature?: boolean;
+    /** Performance markings (engine/markings.ts), e.g. "0:p 0-3:cresc". */
+    markings?: string;
   };
 }
 
@@ -318,7 +320,7 @@ export interface Generator<P = unknown, D = unknown> {
   focus?(params: P, confusion: Confusion): P | null;
   /**
    * False when this generator's read and hear questions are answered by tapping or writing (M5b), which
-   * the placement test leaves out: it checks knowledge, before tap latency has been calibrated.
+   * the placement test leaves out: it checks knowledge, before tap latency has been calibrated. So are the extra lessons' drills.
    */
   placement?: boolean;
 }

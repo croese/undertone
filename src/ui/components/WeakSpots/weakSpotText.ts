@@ -2,6 +2,8 @@
 import type { WeakSpot } from '../../../srs/weakSpots';
 
 const TOPICS: Record<string, string> = {
+  enharmonic: 'Enharmonic names',
+  marking: 'Performance markings',
   interval: 'Intervals',
   chordQuality: 'Chord qualities',
   chordSymbol: 'Chord symbols',

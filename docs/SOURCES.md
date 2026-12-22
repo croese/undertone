@@ -38,6 +38,10 @@ by script, so lessons don't link them individually.
   for Undertone with its own examples; the drill's progressions are generated. *Foundations of Aural Skills* (Chenette)
   would be a good link, but its site refused automated access on 2026-12-19, so its pages and license are unchecked.
 
+- **Performance markings** (`src/content/lessons/ch04/performance-markings.mdx`): an extra the book doesn't have, adapted from *Open
+  Music Theory* 2e, 1.07 (CC BY-SA 4.0) and *Understanding Basic Music Theory* 2.8, 2.9, 3.1 and 3.2 (CC BY 3.0), reworded and
+  credited in the lesson. Its examples, and those added to chapter 1, are original.
+
 - **Melodies and motives for ch. 10–11** (`src/content/motives.ts` and the lesson examples, M8a): written for
   Undertone; the drill's melodies are generated. Lesson 11.2 quotes the eight-sixteenth motive that opens Bach's
   Invention No. 1 in C major (BWV 772, public domain), the book's own example: a sixteenth rest, then C D E F D E
