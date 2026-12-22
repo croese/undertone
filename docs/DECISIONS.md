@@ -4,7 +4,7 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
-## 2026-12-21 · A fuller chapter 1, and performance markings
+## 2026-12-21 · A fuller chapter 1, and performance markings (0.12.0)
 
 Asked by the user: check that chapter 1 teaches all that its sources do. The user approved the fixes, the new lesson and the
 enharmonic drill; choices marked (agent) were left open.
@@ -31,6 +31,9 @@ From the review of PR 37:
 - **Articulation questions borrow a hairpin as their fourth option** (agent): "gradually get louder" or "gradually get quieter". It
   overlaps with none of the five, and an accent looks like a short diminuendo. It is never the answer on that level. *Alt:* a new
   sign such as pizzicato, which the lesson would have to teach, or a fermata, which is too close to tenuto.
+
+**Released as 0.12.0** (agent proposed, the user went ahead): a new lesson and two drills are features, which semver gives a minor
+version. Until now only milestones had one. *Alt:* 0.11.3, like the fuller lessons in 0.11.2, which added no lesson or drill.
 
 ## 2026-12-21 · Table spacing, and e2e in shards (issues 32 and 33)
 

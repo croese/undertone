@@ -1,9 +1,12 @@
 # Changelog
 
 All notable changes to Undertone. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: one minor version per milestone).
+and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: a minor version
+for each milestone, and for new lessons or drills between milestones).
 
 ## [Unreleased]
+
+## [0.12.0] - Performance markings and a fuller chapter 1
 
 ### Added
 
