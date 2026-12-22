@@ -4,7 +4,13 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
-## 2026-12-21 · Table spacing (issue 33)
+## 2026-12-21 · Table spacing, and e2e in shards (issues 32 and 33)
+
+- **CI's e2e tests run on three runners** (`--shard`), as the layout tests had made the job about twice as long. The user asked
+  for the split; three is the agent's choice, as each runner repeats about a minute of setup. *Alt:* fewer layout tests (they found
+  18 lessons that were too wide).
+- **A final `e2e` job stands for the shards** (agent), so the rule on `main` needs no change. It always runs, because GitHub
+  counts a skipped required check as passed. Local hooks and releases still run every test in one go.
 
 - **A boxed table's margin is on its box only** (agent): 16 px, and none on the table. It covers every table in a lesson's
   `.tableWrap`, widgets' included. Boxes that hold a staff keep their 12 px. *Alt:* 16 px on every box, which would also

@@ -70,9 +70,14 @@ jobs:
           retention-days: 14
 
   # Playwright in Chromium against the production build (`vite preview`), with Web MIDI faked.
-  e2e:
-    name: e2e
+  # Split across runners, since the layout tests open every lesson and drill (issue 32).
+  e2e-shard:
+    name: e2e shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # show every failure, not just the first shard's
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -95,13 +100,23 @@ jobs:
       - name: Install Chromium's system libraries (browser came from the cache)
         if: steps.browser-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+
+  # The required check: one name for all the shards. `always()`, because GitHub counts a skipped check as passed.
+  e2e:
+    name: e2e
+    needs: e2e-shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard passed
+        run: test "${{ needs.e2e-shard.result }}" = success
