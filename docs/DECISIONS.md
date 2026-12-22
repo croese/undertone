@@ -4,6 +4,22 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-22 · A fuller chapter 2
+
+Asked by the user: check chapter 2 against its sources, as for chapter 1. The user approved the fuller lessons, the drill and the
+four-clef signatures; choices marked (agent) were left open.
+- **"Key" is explained at the start of lesson 2.3** (agent), where it's first needed: a scale with a home note, heard in two phrase
+  endings of "Ode to Joy", then the same tune in D. *Alt:* a lesson of its own, which the book doesn't have.
+- **A drill, `steps.half-whole`, with its own generator** (`step`), in all four modes. *Alt:* the interval drill limited to 2nds, but
+  its answers and explanations use interval names from chapter 5.
+- **"Wider than a whole step" is a third answer** in read and hear (agent), so a guess isn't right half the time.
+- **A written half step can be C–C♯ or C–D♭**; a whole step must use the next letter (agent), as the lesson says. The third level
+  asks for one kind of half step. By ear both kinds are just "a half step".
+- **A newcomer's first practice session now has a block to hear** (a result of the planner's rule, which didn't change): the drill
+  is the first in chapters 1–2 with that mode.
+- **`<SignatureClefs>` and `keySig` on `<MarkedExample>`** are new for lessons.
+- **Not added** (agent): tuning systems, which *Music Theory 21c* covers here, and exercises on which keys share how many notes.
+
 ## 2026-12-21 · A fuller chapter 1, and performance markings (0.12.0)
 
 Asked by the user: check that chapter 1 teaches all that its sources do. The user approved the fixes, the new lesson and the

@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20, the performance-marking pages on 2026-12-21). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20, the performance-marking pages on 2026-12-21, the Schmidt-Jones scale and interval pages on 2026-12-22). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -172,7 +172,14 @@ const P = {
     'Octaves and the Major-Minor Tonal System',
   ),
   /** Sections 6.2–6.5 have no reachable page of their own: link the chapter. */
-  sjNotesScales: sj('06%3A_Notes_and_Scales', 'Notes and Scales (chapter)'),
+  sjSteps: sj(
+    '06%3A_Notes_and_Scales/6.02%3A_Half_Steps_and_Whole_Steps',
+    'Half Steps and Whole Steps',
+  ),
+  sjMajor: sj('06%3A_Notes_and_Scales/6.03%3A_Major_Keys_and_Scales', 'Major Keys and Scales'),
+  sjMinor: sj('06%3A_Notes_and_Scales/6.04%3A_Minor_Keys_and_Scales', 'Minor Keys and Scales'),
+  sjInterval: sj('06%3A_Notes_and_Scales/6.05%3A_Interval', 'Interval'),
+  sjCircle: sj('06%3A_Notes_and_Scales/6.07%3A_The_Circle_of_Fifths', 'The Circle of Fifths'),
   mountPitch: mount('01%3A_Fundamentals/1.05%3A_Pitch', 'Pitch'),
   mountMajor: mount('01%3A_Fundamentals/1.06%3A_Major_Scales', 'Major Scales'),
   mountMinor: mount('01%3A_Fundamentals/1.07%3A_Minor_Scales', 'Minor Scales'),
@@ -338,10 +345,18 @@ export const READING = {
   registers: [P.omtAspn, P.sjOctaves, P.mountPitch, P.mt21cNotation],
   accidentals: [P.omtSteps, P.sjAccidentals, P.mountPitch, P.mt21cNotation],
   enharmonics: [P.omtSteps, P.sjEnharmonic, P.mountPitch, P.mt21c12tet],
-  steps: [P.omtSteps, P.sjNotesScales, P.mountMajor, P.mt21c12tet],
-  majorScale: [P.omtMajor, P.sjNotesScales, P.mountMajor, P.mt21cMajor],
-  majorKeys: [P.omtMajor, P.sjKeySig, P.mountMajorKeys, P.mountCircle, P.mt21cMajor],
-  minorScales: [P.omtMinor, P.sjNotesScales, P.mountMinor, P.mt21cMinor],
+  steps: [P.omtSteps, P.sjSteps, P.mountMajor, P.mt21c12tet],
+  majorScale: [P.omtMajor, P.sjMajor, P.mountMajor, P.mt21cMajor],
+  majorKeys: [
+    P.omtMajor,
+    P.sjMajor,
+    P.sjKeySig,
+    P.sjCircle,
+    P.mountMajorKeys,
+    P.mountCircle,
+    P.mt21cMajor,
+  ],
+  minorScales: [P.omtMinor, P.sjMinor, P.mountMinor, P.mt21cMinor],
   minorKeys: [P.omtMinor, P.sjKeySig, P.mountMinorKeys, P.mountCircle, P.mt21cMinor],
   degreeNames: [P.omtMajor, P.omtMinor, P.mountMajor, P.mt21cMajor],
   timeSignatures: [P.omtSimple, P.sjTimeSig, P.mountRhythm, P.mt21cMeterNotation],
@@ -366,7 +381,7 @@ export const READING = {
     P.mt21cMeterNotation,
   ],
   performanceMarkings: [P.omtOther, P.sjTempo, P.sjRepeats, P.sjDynamics, P.sjArticulation],
-  intervals: [P.omtIntervals, P.sjNotesScales, P.mountIntervals, P.mt21cIntervals],
+  intervals: [P.omtIntervals, P.sjInterval, P.mountIntervals, P.mt21cIntervals],
   triads: [P.omtTriads, P.sjTriads, P.sjNamingTriads, P.mountTriads, P.mt21cTriads],
   chordSymbols: [P.omtTriads, P.sjBeyondTriads, P.mountTriads, P.mt21cTriads],
   inversions: [P.omtFigures, P.sjTriads, P.mountTriads, P.mt21cTriads],

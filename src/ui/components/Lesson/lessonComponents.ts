@@ -23,6 +23,7 @@ import { JazzChords } from './JazzChords';
 import { JazzVoicings } from './JazzVoicings';
 import { PitchClassSets, SetClassTable } from './PitchClassSets';
 import { PolychordBuilder } from './PolychordBuilder';
+import { SignatureClefs } from './SignatureClefs';
 import { StackBuilder } from './StackBuilder';
 import { Planing } from './Planing';
 import { JazzScales } from './JazzScales';
@@ -82,6 +83,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   Keys,
   KeySignatureExplorer,
   MarkedExample,
+  SignatureClefs,
   MelodyExample,
   Metronome,
   MixturePalette,

@@ -1,16 +1,49 @@
+## What a key is
+
+Most tunes use mainly the notes of one scale and treat one of them as home: the **tonic**, the note where the music sounds at
+rest.[^sj] When that scale is D major, the music is **in the key of D major**. The scale is the list of notes; the **key** is the
+notes together with their home.
+
+You can hear home. The first phrase of Beethoven's "Ode to Joy" ends like this, on 2̂, and it sounds as if it has to go on:
+
+<MarkedExample notes="C4 C4 D4 E4 E4 D4 D4" rhythm="q q q q q. 8 h" time="4/4" labels="1̂|1̂|2̂|3̂|3̂|2̂|2̂" caption="In C major, stopping on D: unfinished." />
+
+The second phrase is almost the same, but ends on 1̂. Now it's finished:
+
+<MarkedExample notes="C4 C4 D4 E4 D4 C4 C4" rhythm="q q q q q. 8 h" time="4/4" labels="1̂|1̂|2̂|3̂|2̂|1̂|1̂" caption="In C major, ending on the tonic C: at rest." />
+
+**To find the tonic by ear**, stop the music and sing the note it wants to end on. On the page, look at the last note of the melody
+and the lowest note at the end: usually both are the tonic.
+
+### The same tune in another key
+
+Every major scale has the same pattern of steps, so a tune can start from another tonic and still be the same tune. Moving it is
+called **transposing**. Here every note is a whole step higher. The scale degrees haven't changed, and the melody sounds the
+same, only higher:
+
+<MarkedExample notes="D4 D4 E4 F#4 E4 D4 D4" rhythm="q q q q q. 8 h" time="4/4" labels="1̂|1̂|2̂|3̂|2̂|1̂|1̂" caption="The same phrase in D major." />
+
+People change key mostly for comfort: a singer needs a tune higher or lower, or an instrument plays more easily in one key than
+another.
+
 ## A scale's accidentals, once
 
 Music in D major would need a sharp on every F and every C. Instead, the sharps are written once, at the start
 of every staff, as the **key signature**. They apply to every note with that letter, **in every octave**,
 for the whole piece (until a new key signature, or an accidental in a bar, says otherwise).
 
+Compare the same two bars in A major, first with a sharp by every note that needs one, then with a key signature:
+
+<MarkedExample notes="A4 C#5 F#5 C#5 G#4 B4 C#5 A4" rhythm="q q q q q q q q" time="4/4" caption="Without a key signature: a sharp for each new note, again in every bar." />
+
+<MarkedExample notes="A4 C#5 F#5 C#5 G#4 B4 C#5 A4" rhythm="q q q q q q q q" time="4/4" keySig="A-major" caption="With the signature of A major: the same notes, with nothing to add." />
+
 <Example notes="D4 F#4 A4 C#5 D5" keySig="D-major" caption="In D major the signature's F♯ and C♯ apply without being written by the notes." />
 
 Each major key has its own signature, with up to seven sharps or seven flats. C major has none.
 
 The signature comes right after the clef (and before a time signature, chapter 4), on **every** staff, not
-just the first. Each sharp or flat sits on the line or space of the note it changes, in a fixed zigzag pattern
-for each clef that keeps them on or near the staff; they're never put on ledger lines.
+just the first. If the piece changes key, a new signature follows a double bar line, and it replaces the old one.
 
 ## The order of sharps and flats
 
@@ -23,6 +56,26 @@ Sharps and flats always appear in the same order, and each key uses the first fe
 So a key with three sharps has F♯ C♯ G♯; a key with two flats has B♭ E♭. Never just "some" sharps: always
 the first ones in the list. (There are many versions of these sentences; any one with the right first letters
 works.)
+
+### Where they go on the staff
+
+Each sharp or flat sits on the line or space of the note it changes, in a fixed zigzag that keeps it on or near the staff.[^omt]
+These two keys have all seven, so they show every place. Other keys use the first few.
+
+<SignatureClefs keySig="C♯-major" caption="All seven sharps: F C G D A E B." />
+
+- **Treble, bass and alto**: down, up, down, then **down again** to the fifth sharp, A♯, which would otherwise need a ledger line in the treble clef.
+  Then up and down.
+- **Tenor**: F♯ and G♯ start low, so the zigzag goes up first and never breaks.
+
+<SignatureClefs keySig="C♭-major" caption="All seven flats: B E A D G C F." />
+
+- **Flats** go up, down, up, down in every clef, with no break.
+
+The bass clef has the same shape as the treble, one line lower. To write a signature, learn the treble shape and check where the
+first sharp or flat falls in the other clefs.
+
+### How many each key has
 
 | Sharps | Key | | Flats | Key |
 |---|---|---|---|---|
@@ -83,3 +136,6 @@ Past seven sharps or flats you'd need double sharps or double flats in the signa
 Those keys exist only in theory; composers write the enharmonic key instead (A♭ major, four flats).
 
 </DeeperDive>
+
+[^omt]: Adapted from *Open Music Theory* 2e, "Major Scales, Scale Degrees, and Key Signatures" by Mark Gotham et al., https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/1.12%3A_Major_Scales_Scale_Degrees_and_Key_Signatures, licensed CC BY-SA 4.0. Changes: condensed and reworded, with new examples.
+[^sj]: Adapted from *Understanding Basic Music Theory*, "Major Keys and Scales" by Catherine Schmidt-Jones, https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/06%3A_Notes_and_Scales/6.03%3A_Major_Keys_and_Scales, licensed CC BY 3.0. Changes: condensed and reworded, with new examples.

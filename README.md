@@ -30,6 +30,11 @@ progress with Settings → Backup).
 Production build: `npm run build && npm run preview`. Or download a release zip from
 [Releases](https://github.com/croese/undertone/releases) and follow its `HOW-TO-RUN.txt`.
 
+## What to try (since 0.12.0)
+
+- **Half and whole steps** (_Drills_ → Chapter 2): name, write, hear and play them.
+- **Major key signatures** (_Course_ → Chapter 2): play the two endings from "Ode to Joy" and hear which one is home.
+
 ## What to try (0.12.0)
 
 - **Performance markings** (_Course_ → Chapter 4, the last lesson): press Play on the examples and follow the signs. Then try
