@@ -87,8 +87,8 @@ test('a wide table in a lesson scrolls in its own box, and is still a table', as
   expect(scrolls).toBe(true);
 });
 
-/** Both kinds of boxed table: Markdown's (ProseTable), and a widget's own (ContrastExample). */
-for (const lesson of ['identifying-intervals', 'contrast-in-a-rondo'])
+/** Every kind of boxed table: Markdown's (ProseTable), a widget's own (ContrastExample), and a step grid (StepGrid). */
+for (const lesson of ['identifying-intervals', 'contrast-in-a-rondo', 'the-son-clave'])
   test(`a boxed table has 16 px of space above and below: ${lesson}`, async ({ page }) => {
     await page.goto(`/course/${lesson}`);
     const tables = page.getByRole('table');
