@@ -8,6 +8,7 @@ import { AugmentedSixthBuilder } from './AugmentedSixthBuilder';
 import { CadencePlayer } from './CadencePlayer';
 import { ChordExplorer } from './ChordExplorer';
 import { ChordNamer } from './ChordNamer';
+import { ConductingPatterns } from './ConductingPatterns';
 import { Counterpoint } from './Counterpoint';
 import { DeeperDive } from './DeeperDive';
 import { DiatonicChords } from './DiatonicChords';
@@ -35,6 +36,7 @@ import { MelodyExample } from './MelodyExample';
 import { KeySignatureExplorer } from './KeySignatureExplorer';
 import { MixturePalette } from './MixturePalette';
 import { MotiveTransformer } from './MotiveTransformer';
+import { MultiBarRest } from './MultiBarRest';
 import { NeapolitanExplorer } from './NeapolitanExplorer';
 import { NoteExplorer } from './NoteExplorer';
 import { PartWriting } from './PartWriting';
@@ -59,6 +61,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   CadencePlayer,
   ChordExplorer,
   ChordNamer,
+  ConductingPatterns,
   Counterpoint,
   DeeperDive,
   DiatonicChords,
@@ -88,6 +91,7 @@ export const LESSON_COMPONENTS: MDXComponents = {
   Metronome,
   MixturePalette,
   MotiveTransformer,
+  MultiBarRest,
   NeapolitanExplorer,
   NoteExplorer,
   PartWriting,

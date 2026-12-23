@@ -17,7 +17,7 @@ content/drills/*.json ──▶ exercises/ (pure) ──▶ ui/components/Drill/
 
 **Generators** ([`src/exercises/generators/`](../../src/exercises/generators/)) are the code for one question type:
 `note` (name, octave, write, play a single note), `enharmonic` (its other names), `step` (half and whole steps), `marking` (performance markings), `keySignature`, `keyRelation` (relative and parallel keys), `scale`, `interval`, `sightReading`, the
-harmony generators (`chord`, `roman`, `scaleDegree`, `cadence`) and the rhythm ones (`meter`, `noteValue`,
+harmony generators (`chord`, `roman`, `scaleDegree`, `cadence`) and the rhythm ones (`meter`, `noteValue` (names, matching rests, how many fit, beats, ties, tuplets),
 `rhythmErrors`, `rhythmHearing`, and in M5b `rhythmTap` and `rhythmWrite`; in M6b `melodicDictation`). Each
 implements the `Generator` interface ([`framework/types.ts`](../../src/exercises/framework/types.ts)):
 - `parse(params)`: validates the drill's params with a zod schema and fills defaults.

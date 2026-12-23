@@ -92,6 +92,8 @@ export function describeStaff(
   model: Pick<StaffModel, 'clef' | 'keySignature' | 'columns' | 'rhythm' | 'lines'>,
 ): string {
   if (model.lines) return describeLines(model);
+  if (model.rhythm?.restBars)
+    return `${CLEF_NAMES[model.clef]} staff: a rest of ${String(model.rhythm.restBars)} bars`;
   if (model.rhythm?.rhythmOnly || model.columns.some((c) => c.duration)) {
     return describeRhythm(model);
   }

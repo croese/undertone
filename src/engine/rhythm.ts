@@ -39,6 +39,10 @@ export interface RhythmEvent {
 export interface TimeSignature {
   beats: number;
   unit: number;
+  /** Written as a sign instead of numbers: C for 4/4 (common time), C with a line through it for 2/2 (cut time). */
+  symbol?: 'C' | 'C|';
+  /** How an uneven bar divides, in units of the bottom number: 5/8 as 3 + 2. */
+  groups?: readonly number[];
 }
 
 export const WHOLE = 3840;
@@ -64,14 +68,23 @@ export function eventsTicks(events: readonly RhythmEvent[], ts?: TimeSignature):
 
 // --- Time signatures and meter -----------------------------------------------------------------------
 
+/** "3/4"; "C" and "C|" for the common-time and cut-time signs; "5/8:3+2" for an uneven bar and its groups. */
 export function parseTimeSignature(text: string): TimeSignature {
-  const m = /^(\d+)\/(\d+)$/.exec(text.trim());
+  const t = text.trim();
+  if (t === 'C') return { beats: 4, unit: 4, symbol: 'C' };
+  if (t === 'C|') return { beats: 2, unit: 2, symbol: 'C|' };
+  const m = /^(\d+)\/(\d+)(?::(\d+(?:\+\d+)+))?$/.exec(t);
   const beats = Number(m?.[1]);
   const unit = Number(m?.[2]);
   if (!m || beats < 1 || ![1, 2, 4, 8, 16, 32].includes(unit)) {
     throw new Error(`Not a time signature: "${text}"`);
   }
-  return { beats, unit };
+  const groups = m[3]?.split('+').map(Number);
+  if (!groups) return { beats, unit };
+  if (groups.includes(0) || groups.reduce((a, b) => a + b) !== beats) {
+    throw new Error(`The groups don't fill the bar: "${text}"`);
+  }
+  return { beats, unit, groups };
 }
 
 export function formatTimeSignature(ts: TimeSignature): string {
@@ -141,6 +154,21 @@ export function barTicks(ts: TimeSignature): number {
 /** Beat length in ticks; for meters without a classification, the bottom number's value. */
 export function beatTicksOf(ts: TimeSignature): number {
   return meterOf(ts)?.beatTicks ?? valueTicks(unitValue(ts.unit));
+}
+
+/**
+ * Where each group of an uneven bar starts, in ticks from the bar line (5/8 as 3 + 2: the 1st and 4th eighths), or null
+ * without `groups`.
+ */
+export function groupStarts(ts: TimeSignature): number[] | null {
+  if (!ts.groups) return null;
+  const unit = valueTicks(unitValue(ts.unit));
+  let at = 0;
+  return ts.groups.map((n) => {
+    const start = at;
+    at += n * unit;
+    return start;
+  });
 }
 
 // --- Text format ---------------------------------------------------------------------------------------
@@ -216,12 +244,15 @@ export function tupletGroups(
       i++;
       continue;
     }
-    // A group spans `normal` of its values' plain length, e.g. a triplet of eighths spans a quarter.
+    // A group spans `normal` of its shortest value's plain length, e.g. a triplet of eighths, or of a quarter and an
+    // eighth, spans a quarter.
     const start = i;
     let ticks = 0;
-    const target = (valueTicks((events[i] as RhythmEvent).duration.value) * tuplet.normal) | 0;
+    let target = Infinity;
     while (i < events.length && sameTuplet(events[i]?.duration.tuplet, tuplet) && ticks < target) {
-      ticks += durationTicks((events[i] as RhythmEvent).duration);
+      const { duration } = events[i] as RhythmEvent;
+      target = Math.min(target, valueTicks(duration.value) * tuplet.normal);
+      ticks += durationTicks(duration);
       i++;
     }
     groups.push({ start, end: i - 1, tuplet });
@@ -297,10 +328,13 @@ export function lengthAt(e: RhythmEvent, start: number, ts?: TimeSignature): num
   return ts && isBarRest(e, start, ts) ? barTicks(ts) : durationTicks(e.duration);
 }
 
-/** Where each event starts, in ticks. Pass the time signature so bar rests fill their bars. */
-export function onsets(events: readonly RhythmEvent[], ts?: TimeSignature): number[] {
+/**
+ * Where each event starts, in ticks. Pass the time signature so bar rests fill their bars. `from`: where the first one
+ * starts, for a rhythm that begins with a pickup (`pickupStart`).
+ */
+export function onsets(events: readonly RhythmEvent[], ts?: TimeSignature, from = 0): number[] {
   const out: number[] = [];
-  let t = 0;
+  let t = from;
   for (const e of events) {
     out.push(t);
     t += lengthAt(e, t, ts);
@@ -332,11 +366,24 @@ export function soundingNotes(
   return out;
 }
 
-/** Event indices per bar. An event that crosses a bar line is put in the bar it starts in. */
-export function bars(events: readonly RhythmEvent[], ts: TimeSignature): number[][] {
+/**
+ * How far into its bar a rhythm starts, in ticks: 0, or with a pickup of `pickup` ticks, that long before the first full
+ * bar. A pickup is the end of a bar whose start isn't written.
+ */
+export function pickupStart(ts: TimeSignature, pickup = 0): number {
+  const bar = barTicks(ts);
+  if (pickup < 0 || pickup >= bar) throw new Error('A pickup is shorter than a bar');
+  return pickup === 0 ? 0 : bar - pickup;
+}
+
+/**
+ * Event indices per bar. An event that crosses a bar line is put in the bar it starts in. With a `pickup` (its length in
+ * ticks), the first "bar" is the pickup.
+ */
+export function bars(events: readonly RhythmEvent[], ts: TimeSignature, pickup = 0): number[][] {
   const bar = barTicks(ts);
   const out: number[][] = [];
-  onsets(events, ts).forEach((start, i) => {
+  onsets(events, ts, pickupStart(ts, pickup)).forEach((start, i) => {
     const n = Math.floor(start / bar);
     while (out.length <= n) out.push([]);
     (out[n] as number[]).push(i);
@@ -346,12 +393,21 @@ export function bars(events: readonly RhythmEvent[], ts: TimeSignature): number[
 
 /**
  * Beam groups (§4.6: beam to show the beat): consecutive eighths and shorter, not rests, within one beat
- * (a dotted beat in compound meters). A tuplet group is beamed on its own. Single notes aren't groups.
+ * (a dotted beat in compound meters). A tuplet group is beamed on its own. Single notes aren't groups. An uneven bar with an
+ * eighth or shorter at the bottom is beamed by its `groups`.
  */
-export function beamGroups(events: readonly RhythmEvent[], ts: TimeSignature): number[][] {
+export function beamGroups(
+  events: readonly RhythmEvent[],
+  ts: TimeSignature,
+  pickup = 0,
+): number[][] {
   const beat = beatTicksOf(ts);
   const bar = barTicks(ts);
-  const starts = onsets(events, ts);
+  const starts = onsets(events, ts, pickupStart(ts, pickup));
+  const uneven = ts.unit >= 8 ? groupStarts(ts) : null;
+  /** Which beat of its bar a moment is in, from 0. */
+  const beatAt = (inBar: number) =>
+    uneven ? uneven.filter((s) => s <= inBar).length - 1 : Math.floor(inBar / beat);
   const tuplets = tupletGroups(events);
   const groups: number[][] = [];
   let current: number[] = [];
@@ -364,11 +420,13 @@ export function beamGroups(events: readonly RhythmEvent[], ts: TimeSignature): n
   events.forEach((e, i) => {
     const start = starts[i] as number;
     const beamable = !e.rest && valueTicks(e.duration.value) <= valueTicks('8');
-    const beatIndex = Math.floor(start / bar) * 1000 + Math.floor((start % bar) / beat);
+    const beatIndex = Math.floor(start / bar) * 1000 + beatAt(start % bar);
     const tupletIndex = tuplets.findIndex((g) => i >= g.start && i <= g.end);
     const end = start + durationTicks(e.duration);
     // A beamed note must also end inside its beat (a dotted eighth across the beat isn't beamed in).
-    const endsInBeat = Math.ceil(end / beat) - 1 === Math.floor(start / beat) || end % beat === 0;
+    const endsInBeat = uneven
+      ? beatAt((end - 1) % bar) === beatAt(start % bar)
+      : Math.ceil(end / beat) - 1 === Math.floor(start / beat) || end % beat === 0;
     if (!beamable || !endsInBeat || beatIndex !== currentBeat || tupletIndex !== currentTuplet) {
       flush();
     }

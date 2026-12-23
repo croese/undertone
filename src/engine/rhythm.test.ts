@@ -272,3 +272,55 @@ describe('timing', () => {
     });
   });
 });
+
+describe('pickups, uneven bars and signs', () => {
+  it('reads the common-time and cut-time signs, and the groups of an uneven bar', () => {
+    expect(parseTimeSignature('C')).toEqual({ beats: 4, unit: 4, symbol: 'C' });
+    expect(parseTimeSignature('C|')).toEqual({ beats: 2, unit: 2, symbol: 'C|' });
+    expect(parseTimeSignature('7/8:2+2+3')).toEqual({ beats: 7, unit: 8, groups: [2, 2, 3] });
+    expect(formatTimeSignature(parseTimeSignature('7/8:2+2+3'))).toBe('7/8');
+    for (const bad of ['5/8:3+3', '5/8:5+0', '5/8:', 'c'])
+      expect(() => parseTimeSignature(bad), bad).toThrow();
+  });
+
+  it('puts a pickup in a bar of its own, and beams by the beats after it', () => {
+    const waltz = parseTimeSignature('3/4');
+    const quarter = valueTicks('q');
+    expect(bars(parseRhythm('q q q q h'), waltz, quarter)).toEqual([[0], [1, 2, 3], [4]]);
+    // Two eighths before beat 1 of 6/8 are the end of its second beat.
+    const events = parseRhythm('8 8 8 8 8 8');
+    expect(beamGroups(events, parseTimeSignature('6/8'), quarter)).toEqual([
+      [0, 1],
+      [2, 3, 4],
+    ]);
+    expect(() => bars(events, waltz, 3 * quarter)).toThrow('A pickup is shorter than a bar');
+  });
+
+  it('beams an uneven bar by its groups', () => {
+    const events = parseRhythm('8 8 8 8 8 q. q');
+    expect(beamGroups(events, parseTimeSignature('5/8:3+2'))).toEqual([
+      [0, 1, 2],
+      [3, 4],
+    ]);
+    expect(beamGroups(events, parseTimeSignature('5/8:2+3'))).toEqual([
+      [0, 1],
+      [2, 3, 4],
+    ]);
+    // In 5/4 the quarter is the beat, whatever the groups.
+    expect(beamGroups(parseRhythm('8 8 8 8 h.'), parseTimeSignature('5/4:3+2'))).toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+  });
+
+  it('keeps triplets of a quarter and an eighth apart', () => {
+    const text = '3[q 8] 3[q 8] 3[8 q] 3[8 r8 8]';
+    expect(tupletGroups(parseRhythm(text)).map((g) => [g.start, g.end])).toEqual([
+      [0, 1],
+      [2, 3],
+      [4, 5],
+      [6, 8],
+    ]);
+    expect(formatRhythm(parseRhythm(text))).toBe(text);
+  });
+});

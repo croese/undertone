@@ -1,5 +1,8 @@
 /**
  * Note values (book ch. 4.2, 4.3, 4.5), read from the staff:
+ * - `name`: what a note, or with `rests` a rest, is called;
+ * - `rest`: the rest that lasts as long as a note, chosen from four drawn ones;
+ * - `fit`: how many shorter notes last as long as a longer one;
  * - `beats`: how many beats a note lasts in a time signature (a dotted half note is 2 beats in 6/8, 3 in 3/4);
  * - `sum`: the single note as long as some tied notes (§4.7.3: a quarter tied to an eighth is a dotted quarter);
  * - `tuplet`: the plain note a triplet or duplet group lasts as long as.
@@ -11,17 +14,27 @@ import {
   durationName,
   durationTicks,
   meterOf,
+  NOTE_VALUES,
+  type NoteValue,
   parseRhythm,
   type RhythmEvent,
   singleValue,
   valueTicks,
 } from '../../engine/rhythm';
 import { pick, type Rng, shuffle } from '../framework/rng';
-import type { Answer, CheckResult, Generator, Mode, Notation, Question } from '../framework/types';
+import type {
+  Answer,
+  CheckResult,
+  ChoiceOption,
+  Generator,
+  Mode,
+  Notation,
+  Question,
+} from '../framework/types';
 import { cellEvents, rhythmNotation, signature, signaturesSchema } from './rhythmShared';
 import { capitalise, parseWith, withArticle } from './shared';
 
-const KINDS = ['beats', 'sum', 'tuplet'] as const;
+const KINDS = ['name', 'rest', 'fit', 'beats', 'sum', 'tuplet'] as const;
 type Kind = (typeof KINDS)[number];
 
 export const noteValueParamsSchema = z.strictObject({
@@ -31,6 +44,10 @@ export const noteValueParamsSchema = z.strictObject({
   maxDots: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(1),
   /** Tuplets asked about: triplets, and with this on, duplets too. */
   duplets: z.boolean().default(false),
+  /** `name`: ask about rests too. */
+  rests: z.boolean().default(false),
+  /** `name` and `rest`: the shortest value asked about. */
+  shortest: z.enum(['16', '32']).default('16'),
 });
 
 export type NoteValueParams = z.infer<typeof noteValueParamsSchema>;
@@ -43,7 +60,9 @@ export interface NoteValueData {
   signature?: string;
   /** The correct option id. */
   answer: string;
-  /** Option ids: a beat count ("1.5") or a rhythm value ("q."). */
+  /** `fit`: the shorter value counted, e.g. "8". */
+  unit?: string;
+  /** Option ids: a beat count ("1.5"), a number of notes ("4") or a rhythm value ("q.", "rq"). */
   choices: string[];
 }
 
@@ -91,7 +110,7 @@ function beatsId(n: number): string {
 
 function nameOf(text: string): string {
   const e = parseRhythm(text)[0] as RhythmEvent;
-  return durationName(e.duration);
+  return durationName(e.duration, e.rest);
 }
 
 function textOf(d: Duration): string {
@@ -118,6 +137,92 @@ function valueChoices(rng: Rng, answer: Duration, maxDots: number): string[] {
       durationTicks((parseRhythm(a)[0] as RhythmEvent).duration) -
       durationTicks((parseRhythm(b)[0] as RhythmEvent).duration),
   );
+}
+
+/** The values with up to `maxDots` dots, longest first. No dots on the shortest ones, which are never seen. */
+function valuesTo(shortest: '16' | '32', maxDots: number): Duration[] {
+  const values = NOTE_VALUES.slice(0, NOTE_VALUES.indexOf(shortest) + 1);
+  return values
+    .flatMap((value, i) =>
+      ([0, 1] as const)
+        .filter((dots) => dots <= maxDots && (dots === 0 || i < 4))
+        .map((dots) => ({ value, dots })),
+    )
+    .sort((a, b) => durationTicks(b) - durationTicks(a));
+}
+
+/** The answer and three of the values nearest to it in length, in a random order. */
+function nearValues(rng: Rng, answer: Duration, pool: readonly Duration[]): Duration[] {
+  const at = pool.findIndex((d) => durationTicks(d) === durationTicks(answer));
+  const others = pool
+    .map((d, i) => ({ d, far: Math.abs(i - at) }))
+    .filter(({ far }) => far > 0)
+    .sort((a, b) => a.far - b.far)
+    .slice(0, 4)
+    .map(({ d }) => d);
+  return shuffle(rng, [answer, ...shuffle(rng, others).slice(0, 3)]);
+}
+
+function generateName(rng: Rng, params: NoteValueParams): Omit<NoteValueData, 'kind'> {
+  const pool = valuesTo(params.shortest, params.maxDots);
+  const rest = params.rests && rng.next() < 0.5 ? 'r' : '';
+  const answer = pick(rng, pool);
+  const shown = rest + textOf(answer);
+  return {
+    shown,
+    answer: shown,
+    choices: nearValues(rng, answer, pool).map((d) => rest + textOf(d)),
+  };
+}
+
+function generateRest(rng: Rng, params: NoteValueParams): Omit<NoteValueData, 'kind'> {
+  const { answer, choices } = generateName(rng, { ...params, rests: false });
+  return { shown: answer, answer: `r${answer}`, choices: choices.map((c) => `r${c}`) };
+}
+
+/** Numbers of notes offered as answers to `fit`. */
+const COUNTS = [2, 3, 4, 6, 8, 12, 16];
+
+function generateFit(rng: Rng, params: NoteValueParams): Omit<NoteValueData, 'kind'> {
+  const pairs = valuesTo('16', params.maxDots).flatMap((long) =>
+    valuesTo('16', 0)
+      .map((unit) => ({ long, unit, n: durationTicks(long) / durationTicks(unit) }))
+      .filter(({ n }) => COUNTS.includes(n) && n <= 12),
+  );
+  const { long, unit, n } = pick(rng, pairs);
+  const near = [...COUNTS]
+    .filter((c) => c !== n)
+    .sort(
+      (a, b) =>
+        Math.abs(COUNTS.indexOf(a) - COUNTS.indexOf(n)) -
+        Math.abs(COUNTS.indexOf(b) - COUNTS.indexOf(n)),
+    )
+    .slice(0, 3);
+  return {
+    shown: textOf(long),
+    unit: textOf(unit),
+    answer: String(n),
+    choices: [n, ...near].sort((a, b) => a - b).map(String),
+  };
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+function option(kind: Kind, id: string, i: number): ChoiceOption {
+  if (kind === 'beats')
+    return { id, label: formatBeats(Number(id)), longLabel: beatWord(Number(id)) };
+  if (kind === 'fit') return { id, label: id };
+  // Drawn, with only a letter to see: the name would give a rest away. Screen readers get the name.
+  if (kind === 'rest') {
+    const label = LETTERS[i] ?? String(i + 1);
+    return {
+      id,
+      label,
+      longLabel: `${label}: ${nameOf(id)}`,
+      staff: rhythmNotation(parseRhythm(id), undefined),
+    };
+  }
+  return { id, label: capitalise(nameOf(id)) };
 }
 
 function generateBeats(rng: Rng, params: NoteValueParams): Omit<NoteValueData, 'kind'> {
@@ -161,6 +266,12 @@ function generate(rng: Rng, params: NoteValueParams, mode: Mode): Question<NoteV
   let data: NoteValueData;
   if (kind === 'beats') {
     data = { kind, ...generateBeats(rng, params) };
+  } else if (kind === 'name') {
+    data = { kind, ...generateName(rng, params) };
+  } else if (kind === 'rest') {
+    data = { kind, ...generateRest(rng, params) };
+  } else if (kind === 'fit') {
+    data = { kind, ...generateFit(rng, params) };
   } else if (kind === 'sum') {
     const shown = pick(
       rng,
@@ -184,13 +295,9 @@ function generate(rng: Rng, params: NoteValueParams, mode: Mode): Question<NoteV
     const answer = tupletSpan(shown);
     data = { kind, shown, answer: textOf(answer), choices: valueChoices(rng, answer, 1) };
   }
-  const options = data.choices.map((c) => ({
-    id: c,
-    label: kind === 'beats' ? formatBeats(Number(c)) : capitalise(nameOf(c)),
-    ...(kind === 'beats' ? { longLabel: beatWord(Number(c)) } : {}),
-  }));
+  const options = data.choices.map((c, i) => option(kind, c, i));
   return {
-    id: `${kind}-${data.signature ?? ''}-${data.shown}-${mode}`,
+    id: `${kind}-${data.signature ?? data.unit ?? ''}-${data.shown}-${mode}`,
     generator: noteValueGenerator.id,
     mode,
     prompt: { text: promptText(data), staff: notation(data) },
@@ -216,6 +323,12 @@ function tupletSpan(text: string): Duration {
 
 function promptText(d: NoteValueData): string {
   switch (d.kind) {
+    case 'name':
+      return `What is this ${d.shown.startsWith('r') ? 'rest' : 'note'} called?`;
+    case 'rest':
+      return 'Which rest lasts as long as this note?';
+    case 'fit':
+      return `How many ${nameOf(d.unit ?? 'q')}s last as long as this note?`;
     case 'beats':
       return `In ${d.signature ?? ''}, how many beats does this note last?`;
     case 'sum':
@@ -226,7 +339,11 @@ function promptText(d: NoteValueData): string {
 }
 
 function notation(d: NoteValueData, mark?: 'correct' | 'expected'): Notation {
-  const events = parseRhythm(d.shown);
+  // The answer to "which rest" is the rest, and to "how many" the short notes themselves.
+  let text = d.shown;
+  if (mark && d.kind === 'rest') text = d.answer;
+  if (mark && d.kind === 'fit') text = Array(Number(d.answer)).fill(d.unit).join(' ');
+  const events = parseRhythm(text);
   if (d.kind === 'beats') {
     return rhythmNotation(events, signature(d.signature ?? '4/4'), mark ? { mark } : {});
   }
@@ -237,10 +354,41 @@ function notation(d: NoteValueData, mark?: 'correct' | 'expected'): Notation {
   });
 }
 
+/** What each value looks like, as a note and as a rest. */
+const LOOKS: Record<NoteValue, [note: string, rest: string]> = {
+  w: ['is hollow, with no stem', 'is a block that hangs down from a line'],
+  h: ['is hollow, with a stem', 'is a block that sits on top of a line'],
+  q: ['is filled in, with a stem and no flag', 'is a zigzag'],
+  '8': ['has one flag', 'has one hook'],
+  '16': ['has two flags', 'has two hooks'],
+  '32': ['has three flags', 'has three hooks'],
+};
+
+/** "A dotted half rest is a block that sits on top of a line; the dot adds half its length." */
+function looks(text: string): string {
+  const e = parseRhythm(text)[0] as RhythmEvent;
+  const plain = durationName({ value: e.duration.value, dots: 0 }, e.rest);
+  const dot = e.duration.dots ? ' The dot beside it adds half its length.' : '';
+  return `${capitalise(withArticle(plain))} ${LOOKS[e.duration.value][e.rest ? 1 : 0]}.${dot}`;
+}
+
 function explain(d: NoteValueData): string {
   const events = parseRhythm(d.shown);
   const first = events[0] as RhythmEvent;
   switch (d.kind) {
+    case 'name':
+      return looks(d.shown);
+    case 'rest':
+      return `The note is ${withArticle(nameOf(d.shown))}, and each note has a rest of the same name. ${looks(d.answer)}`;
+    case 'fit': {
+      const unit = parseRhythm(d.unit ?? 'q')[0] as RhythmEvent;
+      const undotted = durationTicks({ value: first.duration.value, dots: 0 });
+      const n = undotted / durationTicks(unit.duration);
+      const [long, short] = [nameOf(d.shown), `${nameOf(d.unit ?? 'q')}s`];
+      return first.duration.dots
+        ? `Without its dot it would last ${String(n)}, and the dot adds half of that: ${withArticle(long)} lasts as long as ${d.answer} ${short}.`
+        : `Each value is half the one before, so ${withArticle(long)} lasts as long as ${d.answer} ${short}.`;
+    }
     case 'beats': {
       const ts = signature(d.signature ?? '4/4');
       const meter = meterOf(ts);
@@ -270,7 +418,19 @@ function explain(d: NoteValueData): string {
 }
 
 function label(d: NoteValueData, id: string): string {
-  return d.kind === 'beats' ? beatWord(Number(id)) : withArticle(nameOf(id));
+  if (d.kind === 'beats') return beatWord(Number(id));
+  return d.kind === 'fit' ? id : withArticle(nameOf(id));
+}
+
+/** The two things mixed up, for weak spots. */
+function confused(d: NoteValueData, given: string): { expected: string; given: string } {
+  if (d.kind === 'name' || d.kind === 'rest')
+    return { expected: nameOf(d.answer), given: nameOf(given) };
+  if (d.kind === 'fit') {
+    const of = `${nameOf(d.unit ?? 'q')}s in ${withArticle(nameOf(d.shown))}`;
+    return { expected: `${d.answer} ${of}`, given: `${given} ${of}` };
+  }
+  return { expected: d.kind === 'beats' ? `${d.shown} in ${d.signature ?? ''}` : d.shown, given };
 }
 
 function check(q: Question<NoteValueData>, answer: Answer): CheckResult {
@@ -294,8 +454,7 @@ function check(q: Question<NoteValueData>, answer: Answer): CheckResult {
       : {
           confusion: {
             topic: `noteValue-${d.kind}`,
-            expected: d.kind === 'beats' ? `${d.shown} in ${d.signature ?? ''}` : d.shown,
-            given: answer.id,
+            ...confused(d, answer.id),
           },
         }),
   };

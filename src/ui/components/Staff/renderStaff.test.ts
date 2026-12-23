@@ -4,9 +4,11 @@
  */
 import { key } from '../../../engine/key';
 import { parsePitch } from '../../../engine/pitch';
+import { parseRhythm, parseTimeSignature, valueTicks } from '../../../engine/rhythm';
 import type { VoiceName } from '../../../engine/voiceLeading';
+import { describeStaff } from './describeStaff';
 import { renderStaff } from './renderStaff';
-import type { StaffNote } from './types';
+import type { StaffNote, StaffRhythm } from './types';
 
 const colours = {
   ink: '#000',
@@ -349,5 +351,61 @@ describe('renderStaff: stems on a part staff go by where the notes sit (M8c)', (
         { pitch: ['G4', 'C5', 'E5'], duration: 'h' },
       ]),
     ).toEqual([false, true]);
+  });
+});
+
+describe('renderStaff: signs, pickups and long rests', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+
+  function rhythm(text: string, model: StaffRhythm) {
+    const container = document.createElement('div');
+    const columns = parseRhythm(text).map(({ duration, rest }) => ({ notes: [], duration, rest }));
+    renderStaff(container, { clef: 'treble', width: 500, columns, rhythm: model }, colours);
+    return container;
+  }
+
+  it('draws the common-time and cut-time signs', () => {
+    const sign = (time: string) =>
+      rhythm('w', { timeSignature: parseTimeSignature(time), rhythmOnly: true }).textContent;
+    expect(sign('C')).toContain('\uE08A');
+    expect(sign('C|')).toContain('\uE08B');
+    expect(sign('4/4')).not.toContain('\uE08A');
+  });
+
+  it('puts a bar line after a pickup', () => {
+    const timeSignature = parseTimeSignature('3/4');
+    // The notes drawn before the bar line inside the staff.
+    const before = (pickup?: number) => {
+      const drawn = rhythm('q q q q', {
+        timeSignature,
+        rhythmOnly: true,
+        ...(pickup ? { pickup } : {}),
+      });
+      const order = [...drawn.querySelectorAll('.vf-stavenote, .vf-stavebarline')].map((g) =>
+        g.classList.contains('vf-stavenote'),
+      );
+      // The staff's own outer lines come first.
+      const notes = order.slice(order.indexOf(true));
+      return notes.indexOf(false);
+    };
+    expect(before()).toBe(3);
+    expect(before(valueTicks('q'))).toBe(1);
+  });
+
+  it('draws several silent bars as one rest with their number', () => {
+    // This sign is as long as its glyphs are wide, so give them a width.
+    const box = { width: 10, fontBoundingBoxAscent: 5, fontBoundingBoxDescent: 5 };
+    const measured = { ...box, actualBoundingBoxAscent: 5, actualBoundingBoxDescent: 5 };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      measureText: () => ({ ...measured, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 10 }),
+    } as unknown as RenderingContext);
+    const container = document.createElement('div');
+    const model = { clef: 'treble' as const, width: 300, columns: [], rhythm: { restBars: 8 } };
+    renderStaff(container, model, colours);
+    expect(container.textContent).toContain('\uE088');
+    expect(describeStaff(model)).toBe('Treble staff: a rest of 8 bars');
   });
 });

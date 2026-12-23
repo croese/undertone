@@ -4,6 +4,26 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-23 · A fuller chapter 4
+
+Asked by the user: check chapter 4 against its sources, as for chapters 1–3. The user approved the fuller lessons, pickups and
+uneven meters in the examples, and the drill, and leaving out hypermeter; choices marked (agent) were left open.
+- **Pickups, conducting and uneven meters are part of the lesson "Meter", and swing of "Tuplets"** (agent). *Alt:* lessons of their
+  own, which the book doesn't have.
+- **A drill, `rhythm.values`, from the `noteValue` generator** with three new kinds of question: `name`, `rest` and `fit`. It comes
+  first in the chapter, and the other rhythm drills move down one place. The lesson used to end with a listening drill, which
+  didn't ask for the names it teaches.
+- **Rests to choose from are drawn and lettered A–D** (agent), because their names would give the answer away. A screen reader
+  does say the names: it has nothing else to go by.
+- **An uneven bar is written with its groups, `5/8:3+2`** (agent), which decide its beams and its louder clicks. *Alt:* guessing them
+  from the notes, which can't be done for a bar of five eighths. They're only for lessons; no drill asks about them.
+- **The tempo of an uneven bar counts the bottom number's note** (agent), as its beats differ in length.
+- **The count-in before a pickup runs on into the pickup's own bar** (agent), so the player hears "1 2 3, 1 2" and comes in on 3.
+- **Swing is played as exact triplets, 2 to 1** (agent). The lesson says that real swing varies.
+- **A beat that is held or silent has its count in brackets.** A new test reads every rhythm in the lessons, and checks that the bars
+  add up and each count is right. It found one example that had been missed.
+- **Not added**: hypermeter, which only *Open Music Theory* has here.
+
 ## 2026-12-23 · A fuller chapter 3
 
 Asked by the user: check chapter 3 against its sources, as for chapters 1 and 2. The user approved the fuller lessons, the drill

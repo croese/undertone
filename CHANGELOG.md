@@ -16,9 +16,16 @@ for each milestone, and for new lessons or drills between milestones).
 - A new last level in "Minor scale forms": the scales coming down, where melodic minor turns into natural minor.
 - Chapter 3 is fuller: a tune in major and then in minor, minor scales with their key signatures, how to tell the three forms
   apart, all fifteen signatures, how to tell a major key from its relative minor, and how each scale degree sounds and moves.
+- A drill on note and rest values (chapter 4): name a note or rest, find the rest that matches a note, and say how many short
+  notes fill a longer one. The lesson "Note and rest values" ends with it, in place of a listening drill.
+- Chapter 4 is fuller: pickups, swing, conducting patterns, 5/8, 7/8 and 5/4, the signs for common and cut time, short rests and
+  rests of several bars, double dots, 16ths in 6/8, one rhythm in three time signatures, and more ways to make syncopation. Six
+  tunes show them, from "Twinkle, Twinkle, Little Star" to "The Entertainer".
 
 ### Fixed
 
+- In four chapter 4 examples, the count under a note that is only held by a tie is now in brackets, like the others.
+- Weak spots shows names for the drills on counting beats, ties and dots, and triplets. It showed internal codes.
 - A note that returns to normal after a sharp or flat now shows its natural sign on staves without bar lines, even with other
   notes in between: the G and F of A melodic minor coming down. Four-part staves do the same, non-chord tones included. Before,
   only the very next note or chord did.

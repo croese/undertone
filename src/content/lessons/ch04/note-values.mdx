@@ -20,15 +20,31 @@ Eighth notes and shorter have **flags** when they stand alone. When several come
 joined into **beams**: one beam for eighths, two for 16ths. Beams show how the notes group into beats (the
 lesson on writing rhythms clearly says how).
 
+Here are quarters, eighths and a half note in a tune, from the end of "Frère Jacques":
+
+<RhythmExample rhythm="8 8 8 8 q q q q h" time="4/4" notes="G4 A4 G4 F4 E4 C4 C4 G3 C4" labels="1|+|2|+|3|4|1|2|3" caption="“Morning bells are ringing, ding, dang, dong”: four eighths, then quarters, then a half note." />
+
 ## Rests
 
 Every note value has a **rest** of the same length: a silence you count just like a note.
 
 <RhythmExample rhythm="rw rh rh rq rq rq rq r8 r8 r8 r8 r8 r8 r8 r8" time="4/4" play={false} caption="Whole, half, quarter and eighth rests." />
 
+The shorter rests work like flags: an eighth rest has one hook, a 16th rest two and a 32nd rest three. Each hook halves the
+length.
+
+<RhythmExample rhythm="8 r8 16 r16 16 r16 32 r32 32 r32 32 r32 32 r32 q" time="4/4" play={false} caption="Eighth, 16th and 32nd notes, each followed by a rest of the same length." />
+
 The whole and half rests are easy to mix up. Both are small blocks on the staff: the **whole rest hangs down**
 from the fourth line, and the **half rest sits** on the middle line. A whole rest is also used for a whole bar of
 silence in any time signature, even 3/4.
+
+When a part is silent for several bars, they're often written as **one long rest** with the number of bars above it.[^omt] Count
+the bars as they go by: "**1** 2 3 4, **2** 2 3 4, **3** 2 3 4…"
+
+<MultiBarRest bars="8" caption="Rest for eight bars." />
+
+A rest is only a silence in **one part**. The other players may carry on, and so may a pianist's other hand.
 
 ## Counting what's between the beats
 
@@ -64,3 +80,5 @@ staff, like the ones in this chapter, every stem goes up.
 
 Turn on "Click the divisions too" and count "1 + 2 +" with the clicks. Then try reading the examples above
 along with it.
+
+[^omt]: Adapted from *Open Music Theory* 2e, "Notating Rhythm" and "Simple Meter and Time Signatures" by Mark Gotham et al., https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/1.09%3A_Simple_Meter_and_Time_Signatures, licensed CC BY-SA 4.0. Changes: condensed and reworded, with new examples.

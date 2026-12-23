@@ -58,6 +58,10 @@ export interface StaffRhythm {
   markings?: string;
   /** Print accidentals as in a score: one lasts until the bar line, instead of being repeated on each note. */
   carryAccidentals?: boolean;
+  /** The length, in ticks, of a pickup: the notes before the first full bar. */
+  pickup?: number;
+  /** One long rest for this many silent bars, with the number above it, instead of columns. */
+  restBars?: number;
 }
 
 /**

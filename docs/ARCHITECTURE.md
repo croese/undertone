@@ -128,8 +128,8 @@ Guide: [guides/engine.md](guides/engine.md).
 | `toneRow.ts` | Tone rows (M9d, book ch. 34): `readRow`, `rowForm` (P, I, R, RI; R and RI numbered by their last note, 0 always C), `formsMatching`, `rowSteps`, `rowMatrix`, `rowSegments`, `findRowProperties` (derived rows, mirrors, combinatorial partners). All but the matrix and the properties work for a series of any length. |
 | `process.ts` | Minimalist processes (M9d, book ch. 35): `processStages` (adding, taking away, lengthening, rotating), `rotate`, `phaseSections` (hold, slide, hold … back to unison), `secondPlayerAt`, `phaseNotes` (timed notes for both players). |
 | `namer.ts` | The Live Namer's analysis: one note (scale degree), an interval, or a chord with inversion, Roman numeral and other readings; with `{ jazz: true }` (M9a) also jazz chords, when there's no ordinary reading, and 6th chords for the first inversion of m7 and ø7 (`ordinary` holds the inversion); a 7(♭5) goes by its root in the bass, and a °7 also lists the one on its bass (`byBass`). |
-| `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5). Lesson examples and rhythm questions use it. |
-| `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
+| `rhythmPlayback.ts` | A rhythm at a tempo → timed notes and metronome clicks, with a count-in bar (M5), plus an optional pickup, accents and swing. Lesson examples and rhythm questions use it. |
+| `rhythm.ts` | Rhythm and meter (M5): durations in integer ticks (dots, ties, rests, triplets, duplets), time signatures and meters (simple/compound × duple/triple/quadruple), a text format (`q. 8 3[8 8 8]`), the C and cut-time signs, uneven bars with their groups (`5/8:3+2`), pickups, bars, beaming by the beat, notation checks (book §4.6; unfinished tuplets from M5b), timing. |
 | `tapTiming.ts` | Tapped rhythms (M5b): `gradeTaps` matches taps to onsets within ⅛ of a beat (at least 35 ms), in order: the matching with the most hits, then the least total error, since neighbouring windows can overlap; `estimateLatency` is the median offset of taps from clicks, for calibration. |
 | `keyTracker.ts` | Auto-detects the key from recent notes: fading pitch-class weights + `estimateKey`, with a margin so it doesn't flicker. |
 
@@ -225,7 +225,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 |---|---|
 | `generators/rhythmShared.ts` | Random well-written bars from one-beat cells (three levels), rhythm notation on a one-line staff, the sound of a rhythm (count-in and clicks, or a low note on each downbeat). |
 | `generators/meter.ts` | Name the meter of a time signature (read, hear), or pick the time signature for two bars drawn without it. |
-| `generators/noteValue.ts` | Beats a note lasts in a time signature; the single note equal to tied notes; the plain note a triplet or duplet lasts. |
+| `generators/noteValue.ts` | Names of notes and rests, the rest that matches a note, how many short notes fill a longer one (ch. 4.2); beats a note lasts in a time signature; the single note equal to tied notes; the plain note a triplet or duplet lasts. |
 | `generators/rhythmErrors.ts` | Is the bar written correctly? Too long, too short, a beam that hides the beat (in any convention), a note hiding a beat (book §4.6), decided by the engine's `notationIssues`. |
 | `generators/rhythmHearing.ts` | A bar played after a count-in; pick it from three notated bars that differ by a beat. |
 
@@ -479,7 +479,7 @@ limited to `src/ui/styles/` (reset, tokens, base typography).
 - *Built (M5a), rhythm:* `Staff` draws durations when columns have them (`StaffColumn.duration`, `rest`, `tie`;
   `StaffModel.rhythm`: time signature, a one-line rhythm-only staff, explicit beams): stems, flags, dots, ties,
   tuplets (VexFlow `Tuplet`), beams by the beat (engine `beamGroups`) and bar lines. `Rhythm/Metronome` and
-  the lesson widget `Lesson/RhythmExample` (which plays through the engine's `rhythmPlayback`). In drills,
+  the lesson widget `Lesson/RhythmExample` (which plays through the engine's `rhythmPlayback`, and takes a `pickup`, `accents` and `swing`). In drills,
   `PromptView` and `FeedbackPanel` play a question's `timed` sound, and `ChoiceAnswer` draws an option's `staff`
   in its button ("which rhythm did you hear?").
 - *Built (M5b), tapping and writing rhythms:* `StaffEntry` gets a rhythm mode (`rhythm` prop: a palette and number

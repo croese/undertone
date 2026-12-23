@@ -2,7 +2,7 @@
  * "Further reading" links for lessons (PLAN §8 "How to write each lesson", step 3): every source's matching
  * section, whatever its license (linking is always allowed). Sources and licenses: docs/SOURCES.md.
  *
- * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20, the performance-marking pages on 2026-12-21, the Schmidt-Jones scale and interval pages on 2026-12-22). Where a source has no page of its own for a topic,
+ * Every URL here was checked to exist (December 2026; the M6a and M6b harmony pages on 2026-12-14, the M6c modulation pages on 2026-12-15, the M7 voice-leading pages on 2026-12-15, the M7b non-chord-tone pages on 2026-12-17, the M7c counterpoint pages on 2026-12-17, the M7d fugue pages on 2026-12-17, the M8a melody pages on 2026-12-17, the M8b phrase and pop-form pages on 2026-12-18, the M8c texture and contrast pages on 2026-12-18, the M8d form pages and the M9 jazz, 20th-century and set-theory pages on 2026-12-18, the M9d twelve-tone pages on 2026-12-19, the two pop-schema pages on 2026-12-20, the performance-marking pages on 2026-12-21, the Schmidt-Jones scale and interval pages on 2026-12-22, and its pickup and syncopation pages on 2026-12-23). Where a source has no page of its own for a topic,
  * the nearest chapter or section page is used. Open Music Theory and Mount are linked on LibreTexts: their
  * Pressbooks sites refuse automated checks, and the LibreTexts copies carry the same text and license.
  */
@@ -317,6 +317,11 @@ const P = {
   sjRests: sj('02%3A_Notation_-_Time/2.02%3A_Duration-_Rest_Length', 'Duration: Rest Length'),
   sjTimeSig: sj('02%3A_Notation_-_Time/2.03%3A_Time_Signature', 'Time Signature'),
   sjMeter: sj('02%3A_Notation_-_Time/2.04%3A_Meter', 'Meter'),
+  sjPickup: sj(
+    '02%3A_Notation_-_Time/2.05%3A_Pickup_Notes_and_Measures',
+    'Pickup Notes and Measures',
+  ),
+  sjSyncopation: sj('02%3A_Notation_-_Time/2.07%3A_Syncopation', 'Syncopation'),
   sjDots: sj(
     '02%3A_Notation_-_Time/2.06%3A_Dots_Ties_and_Borrowed_Divisions',
     'Dots, Ties, and Borrowed Divisions',
@@ -365,6 +370,7 @@ export const READING = {
     P.omtSimple,
     P.omtCompound,
     P.sjMeter,
+    P.sjPickup,
     P.mountDivision,
     P.mountSimple,
     P.mountCompound,
@@ -375,7 +381,7 @@ export const READING = {
   rhythmNotation: [
     P.omtRhythm,
     P.omtRhythmOther,
-    P.sjMeter,
+    P.sjSyncopation,
     P.mt21cRhythmNotation,
     P.mt21cMeterNotation,
   ],

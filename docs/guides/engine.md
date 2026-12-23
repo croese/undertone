@@ -462,6 +462,9 @@ every value down to a 32nd, double-dotted or inside a triplet, duplet or quadrup
 - `meterOf(timeSignature)` follows book §4.4: a top number of 2/3/4 is *simple* (the beat is the bottom
   number's value), 6/9/12 is *compound* (the beat is a dotted note, e.g. a dotted quarter in 6/8, and there are
   top ÷ 3 beats). 5/4 and 7/8 return null: the book doesn't classify them.
+- `parseTimeSignature` also reads `C` and `C|` (4/4 and 2/2, drawn with their signs) and an uneven bar with its groups, `5/8:3+2`.
+  `groupStarts` says where the groups begin; `beamGroups` beams by them in eighths, and by the quarter in 5/4.
+- `bars`, `beamGroups` and `onsets` can start partway into a bar, for a pickup: `pickupStart` gives the place.
 - `parseRhythm('q. 8 3[8 8 8] h~ 8 r8')`: the text format used in drill JSON, lessons and tests (`.` dots, `r`
   rests, `~` ties, `3[…]` / `2[…]` / `4[…]` tuplets).
 - `beamGroups` beams eighths and shorter within one beat ("beam to show the beat", §4.6), and each tuplet on its own.
