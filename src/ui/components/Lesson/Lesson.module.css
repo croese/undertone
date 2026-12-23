@@ -20,6 +20,12 @@
   color: var(--color-text-muted);
 }
 
+/* A lead sheet's chord symbols, over the staff: as dark as the notes. */
+.symbols {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
 .label {
   position: absolute;
   top: 0;

@@ -28,9 +28,15 @@ for each milestone, and for new lessons or drills between milestones).
 - Chapter 5 is fuller: every size on the staff, intervals wider than an octave, which intervals sound restful or tense, how to name
   an interval by ear with tunes to help, naming from the upper note, white-key 6ths and 7ths, changing the lower note, how the
   tritone resolves, and every pair of intervals that sound the same.
+- A drill on analyzing chords (chapter 6): triads spread over two staves with a note doubled, as in real music. Find the root, then
+  name the whole symbol. The lesson "Analyzing chords" ends with it.
+- "Sus chords" can be practised by ear: tell major, sus2 and sus4 apart, and minor on the last level.
+- Chapter 6 is fuller: the white-key triads, "Amazing Grace" as a lead sheet, one symbol in four voicings, finding a root by the gap
+  of a 4th, the figures 6 and 6/4, more chords to analyze, sus against add, and how to hear each kind of chord and inversion.
 
 ### Fixed
 
+- In two chapter 6 examples, the labels under the chords no longer run into each other.
 - "Augmented and diminished intervals" no longer says that a unison can be diminished.
 - In four chapter 4 examples, the count under a note that is only held by a tie is now in brackets, like the others.
 - Weak spots, its targeted drills and Practice use words for the drills on counting beats, ties and dots, and triplets: "quarter

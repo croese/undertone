@@ -2,7 +2,8 @@
  * Triads, sus chords and seventh chords (book ch. 6 and 8), outside any key. Sus chords (6.5) are
  * always in root position, as in the book:
  * - read:  a chord on the staff → its quality, its inversion, or its lead-sheet symbol (`ask`).
- * - hear:  a chord plays (together, then note by note) → its quality, or its inversion.
+ * - hear:  a chord plays (together, then note by note) → its quality, or its inversion. A sus chord's root is always the
+ *          lowest note: Csus2 and Gsus4 share their notes, so the bass tells them apart.
  * - write: "Write a D minor triad, first inversion" (or "Write Dm/F") → the notes on the staff.
  * - play:  the same, played on a keyboard (any voicing or octave; the bass note counts).
  */
@@ -180,7 +181,9 @@ function promptFor(d: ChordData, mode: Mode): Question['prompt'] {
         text:
           d.ask === 'inversion'
             ? 'Which inversion do you hear? Listen to the bass.'
-            : 'What quality do you hear?',
+            : d.choices.some((id) => id.startsWith('sus'))
+              ? 'Which chord do you hear? The root is the lowest note.'
+              : 'What quality do you hear?',
         audio: sound(d),
       };
     case 'write':

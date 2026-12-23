@@ -98,6 +98,8 @@ describe('rhythms in lessons', () => {
     if (!e.labels) return;
     const labels = e.labels.split('|');
     expect(labels).toHaveLength(events.length);
+    // Chord members (ch. 6), not counts.
+    if (labels.includes('root')) return;
     onsets(events, ts, from).forEach((tick, i) => {
       const label = labels[i] ?? '';
       if (label === '') return;

@@ -6,10 +6,12 @@
  * <RhythmExample rhythm="q. 8 3[8 8 8] q" time="4/4" labels="1|2 &|3 trip let|4" caption="…" />
  * Rhythm syntax: engine/rhythm.ts `parseRhythm`. `beams="1-2 3-4"` beams those notes (0-based) instead
  * of beaming by the beat: for showing beaming mistakes. `time` can also be the sign "C" or "C|", or an uneven bar with its
- * groups, "5/8:3+2".
+ * groups, "5/8:3+2". `chords="G|||C"` makes it a lead sheet: a symbol over each note where the chord changes, played as
+ * block chords under the tune.
  */
 import { useMemo } from 'react';
 import { useServices } from '../../../app/useServices';
+import { parseChordSymbol, voiceChord } from '../../../engine/chord';
 import { pitchToMidi } from '../../../engine/pitch';
 import {
   durationName,
@@ -19,7 +21,11 @@ import {
   parseTimeSignature,
 } from '../../../engine/rhythm';
 import { Button } from '../Button';
-import { rhythmPlayback } from '../../../engine/rhythmPlayback';
+import {
+  type RhythmPlayback,
+  rhythmPlayback,
+  type TimedNote,
+} from '../../../engine/rhythmPlayback';
 import type { StaffClef, StaffRhythm } from '../Staff/types';
 import { LabelledStaff } from './LabelledStaff';
 import { parseColumns, parseLabels } from './notesText';
@@ -32,6 +38,8 @@ export interface RhythmExampleProps {
   notes?: string;
   clef?: StaffClef;
   labels?: string;
+  /** Chord symbols, one per note ("|"-separated, empty where the chord stays). */
+  chords?: string;
   caption?: string;
   /** Beats a minute (the meter's beat; in an uneven bar, the bottom number's note). */
   bpm?: number;
@@ -54,12 +62,27 @@ function parseBeams(text: string | undefined): number[][] | undefined {
   });
 }
 
+/** Each symbol's chord, held until the next one, in the octave below middle C. */
+function leadSheetChords(p: RhythmPlayback, symbols: readonly string[]): TimedNote[] {
+  const changes = p.notes.flatMap((n, i) =>
+    symbols[i] ? [{ at: n.start, symbol: symbols[i] }] : [],
+  );
+  return changes.map(({ at, symbol }, i) => ({
+    midis: voiceChord(parseChordSymbol(symbol), 3).map(pitchToMidi),
+    start: at,
+    length: (changes[i + 1]?.at ?? p.seconds) - at,
+    // Under the tune, not over it.
+    velocity: 55,
+  }));
+}
+
 export function RhythmExample({
   rhythm,
   time,
   notes,
   clef = 'treble',
   labels,
+  chords,
   caption,
   bpm = 80,
   beams,
@@ -72,6 +95,7 @@ export function RhythmExample({
   const events = useMemo(() => parseRhythm(rhythm), [rhythm]);
   const ts = useMemo(() => parseTimeSignature(time), [time]);
   const columns = notes ? parseColumns(notes) : [];
+  const symbols = parseLabels(chords);
   const pickupTicks = pickup ? eventsTicks(parseRhythm(pickup)) : 0;
   const accented = (accents ?? '').split(/\s+/).filter(Boolean);
   const markings = [...(swing ? ['tempo=Swing'] : []), ...accented.map((i) => `${i}:accent`)].join(
@@ -97,7 +121,7 @@ export function RhythmExample({
       accents: accented.map(Number),
       swing,
     });
-    audio.playTimed(p.notes, p.clicks);
+    audio.playTimed([...p.notes, ...leadSheetChords(p, symbols)], p.clicks);
   };
 
   return (
@@ -108,6 +132,7 @@ export function RhythmExample({
         rhythm={staffRhythm}
         clef={clef}
         under={parseLabels(labels)}
+        over={symbols}
         label={caption ? `${caption} (${spoken})` : spoken}
         width={Math.max(220, 110 + events.length * 40)}
       />

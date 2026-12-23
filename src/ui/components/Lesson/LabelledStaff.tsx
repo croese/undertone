@@ -1,5 +1,5 @@
 /**
- * A staff with text under each column (`under`) or between neighbouring columns (`between`, e.g. W and H
+ * A staff with text over each column (`over`, e.g. chord symbols), under each column (`under`) or between neighbouring columns (`between`, e.g. W and H
  * steps), placed from the staff's reported layout. The labels are also given as text for screen readers.
  * A label with a line break stacks two lines (a pivot chord's two numerals, M6c).
  *
@@ -22,6 +22,8 @@ export interface LabelledStaffProps {
   clef: StaffClef;
   keySignature?: KeyContext;
   under?: readonly string[];
+  /** Over the staff, one per column: a lead sheet's chord symbols. Empty: none there. */
+  over?: readonly string[];
   between?: readonly string[];
   label: string;
   width?: number;
@@ -40,14 +42,19 @@ export interface LabelledStaffProps {
 
 /**
  * Extra width for a chord (M9c): noteheads a 2nd apart sit side by side, and each accidental after the first may need a
- * column of its own (a double flat is wider still). Without it, two clusters ran off the end of the staff.
+ * column of its own (a double flat is wider still, and a third one reaches the chord before). Without it, two clusters ran off the end of the staff.
  */
 function chordCrowding(notes: readonly Pitch[]): number {
   const steps = notes.map(staffStep).sort((a, b) => a - b);
   const displaced = steps.some((s, i) => s - (steps[i - 1] ?? -Infinity) <= 1);
   const accidentals = notes.filter((n) => n.accidental !== 0).length;
   const doubleFlats = accidentals > 1 ? notes.filter((n) => n.accidental === -2).length : 0;
-  return (displaced ? 16 : 0) + Math.max(0, accidentals - 1) * 12 + doubleFlats * 20;
+  return (
+    (displaced ? 16 : 0) +
+    Math.max(0, accidentals - 1) * 12 +
+    doubleFlats * 20 +
+    (accidentals > 2 ? 24 : 0)
+  );
 }
 
 export function LabelledStaff({
@@ -55,6 +62,7 @@ export function LabelledStaff({
   clef,
   keySignature,
   under = [],
+  over = [],
   between = [],
   label,
   width,
@@ -125,6 +133,21 @@ export function LabelledStaff({
   const spoken = (l: string) => l.trim().replace(/\n/g, ' = ');
   return (
     <div className={styles.staffWrap}>
+      {over.length > 0 && (
+        <div
+          className={`${styles.labels} ${styles.symbols}`}
+          style={{ width: w }}
+          aria-hidden="true"
+        >
+          {over.map((l, i) =>
+            !l || xs[i] === undefined ? null : (
+              <span key={`o${String(i)}`} className={styles.label} style={{ left: xs[i] }}>
+                {l}
+              </span>
+            ),
+          )}
+        </div>
+      )}
       <Staff
         clef={clef}
         keySignature={signature}
@@ -134,6 +157,9 @@ export function LabelledStaff({
         label={label}
         onLayout={onLayout}
       />
+      {over.length > 0 && (
+        <p className="visually-hidden">Chords: {over.filter(Boolean).join(', ')}.</p>
+      )}
       {hasLabels && (
         <>
           <div

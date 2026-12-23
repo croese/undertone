@@ -1,0 +1,22 @@
+{
+  "id": "triads.analysis",
+  "title": "Analyzing chords",
+  "description": "Triads as real music has them: spread over two staves, with a note doubled. Find the root by stacking the notes in 3rds, then the quality and the bass.",
+  "chapter": 6,
+  "section": "6.4",
+  "order": 1,
+  "generator": "chordAnalysis",
+  "modes": ["read"],
+  "params": {
+    "ask": "symbol",
+    "qualities": ["maj", "min"]
+  },
+  "tiers": [
+    { "label": "Find the root", "params": { "ask": "root" } },
+    { "label": "The whole symbol, major and minor", "params": {} },
+    {
+      "label": "All four qualities, any root",
+      "params": { "qualities": ["maj", "min", "dim", "aug"], "maxRootAccidental": 1 }
+    }
+  ]
+}

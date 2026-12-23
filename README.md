@@ -43,6 +43,9 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 - **Introduction to intervals** (_Course_ → Chapter 5): hear which intervals are restful and which are tense.
 - **Identifying intervals** (_Course_ → Chapter 5): name an interval by ear, with the openings of three tunes.
 - **Interval size** and **Inverting intervals** (_Drills_ → Chapter 5): count the letters, then turn intervals upside down.
+- **Lead-sheet symbols** (_Course_ → Chapter 6): play "Amazing Grace" with its chords.
+- **Analyzing chords** (_Drills_ → Chapter 6): find the root of a chord spread over two staves, then name it.
+- **Sus chords** (_Drills_ → Chapter 6), hear: tell sus2 from sus4 by the first step up.
 
 ## What to try (0.12.0)
 
