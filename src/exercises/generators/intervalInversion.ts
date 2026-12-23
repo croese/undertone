@@ -44,7 +44,7 @@ const intervalText = z.string().refine((t) => {
 }, 'a simple interval name such as "M3", "P5", "A4" (up to an octave)');
 
 export const intervalInversionParamsSchema = z.strictObject({
-  /** The intervals to invert. Their inversions, and these, are the possible answers. */
+  /** The intervals to invert. The wrong answers come from these and their inversions first. */
   intervals: z.array(intervalText).min(1),
   clefs: z.array(z.enum(CLEFS)).min(1).default(['treble']),
   /** Largest accidental on either note. */
@@ -66,7 +66,6 @@ export interface IntervalInversionData {
   choices: SpelledInterval[];
 }
 
-const CHOICE_COUNT = 4;
 const QUALITY_ORDER = ['d', 'm', 'P', 'M', 'A'];
 
 const same = (a: SpelledInterval, b: SpelledInterval) =>
@@ -77,29 +76,60 @@ function named(i: SpelledInterval): string {
   return `${i.quality === 'A' ? 'an' : 'a'} ${intervalLongName(i)}`;
 }
 
+/** The intervals everyone meets: wrong answers for the sizes a drill (or a targeted one) doesn't ask about. */
+const EVERYDAY = 'P1 m2 M2 m3 M3 P4 P5 m6 M6 m7 M7 P8'.split(' ').map(parseInterval);
+
 /**
- * The answer and up to three slips: the right size with its quality not flipped, sizes added up to 8, and the interval
- * itself; then the nearest others.
+ * The answer and three slips: the interval itself, the right size with the wrong quality (not flipped, if there is one),
+ * and wrong sizes, as when sizes are added up to 8 or 10. A wrong size falls above or below the answer by chance:
+ * always on one side, the biggest or smallest choice would give the answer away.
  */
 function choicesFor(
+  rng: Rng,
   interval: SpelledInterval,
   pool: readonly SpelledInterval[],
 ): SpelledInterval[] {
   const answer = invertInterval(interval);
-  const rank = (i: SpelledInterval) => {
-    if (same(i, answer)) return 0;
-    if (i.number === answer.number) return i.quality === interval.quality ? 1 : 2;
-    if (i.number === answer.number - 1) return i.quality === answer.quality ? 3 : 4;
-    if (same(i, interval)) return 5;
-    return 6 + Math.abs(i.number - answer.number);
-  };
-  return [...pool]
-    .sort((a, b) => rank(a) - rank(b))
-    .slice(0, CHOICE_COUNT)
-    .sort(
-      (a, b) =>
-        a.number - b.number || QUALITY_ORDER.indexOf(a.quality) - QUALITY_ORDER.indexOf(b.quality),
+  const chosen = [answer, interval];
+  /** One interval of a size, not chosen yet: from the drill if it has one, of this quality if possible. */
+  const ofSize = (size: number, quality: string): SpelledInterval | undefined => {
+    const left = (from: readonly SpelledInterval[]) =>
+      from.filter((i) => i.number === size && !chosen.some((c) => same(c, i)));
+    const drill = left(pool);
+    const options = drill.length > 0 ? drill : left(EVERYDAY);
+    return (
+      options.find((i) => i.quality === quality) ??
+      (options.length > 0 ? pick(rng, options) : undefined)
     );
+  };
+  const sameSize = ofSize(answer.number, interval.quality);
+  if (sameSize) chosen.push(sameSize);
+
+  /** The nearest wrong size on one side of the answer. */
+  const beyond = (side: number): SpelledInterval | undefined => {
+    for (let size = answer.number + side; size >= 1 && size <= 8; size += side) {
+      if (chosen.some((c) => c.number === size && !same(c, interval))) continue;
+      const found = ofSize(size, answer.quality);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  // Two wrong sizes: both below, one each side or both above, equally often. One: below or above.
+  const sides = sameSize
+    ? pick(rng, [[-1], [1]])
+    : pick(rng, [
+        [-1, -1],
+        [-1, 1],
+        [1, 1],
+      ]);
+  for (const side of sides) {
+    const wrong = beyond(side) ?? beyond(-side);
+    if (wrong) chosen.push(wrong);
+  }
+  return chosen.sort(
+    (a, b) =>
+      a.number - b.number || QUALITY_ORDER.indexOf(a.quality) - QUALITY_ORDER.indexOf(b.quality),
+  );
 }
 
 /** The two notes once `keep` stays and the other crosses over, lowest first. */
@@ -143,7 +173,7 @@ function generate(
     interval,
     clef,
     ...pick(rng, candidates),
-    choices: choicesFor(interval, pool),
+    choices: choicesFor(rng, interval, pool),
   };
   const write = mode === 'write';
   return {
@@ -157,7 +187,15 @@ function generate(
       staff: notation(clef, [data.low, data.high]),
     },
     input: write
-      ? { kind: 'staff', clef, given: [[kept(data)]], maxColumns: 2, maxNotesPerColumn: 1 }
+      ? {
+          kind: 'staff',
+          clef,
+          given: [[kept(data)]],
+          maxColumns: 2,
+          maxNotesPerColumn: 1,
+          // A keyboard can't tell D♯ from E♭, and the prompt says which one it is.
+          playedAs: [moved(data), kept(data)],
+        }
       : {
           kind: 'choice',
           options: data.choices.map((i) => ({
@@ -229,6 +267,8 @@ function checkChoice(d: IntervalInversionData, id: string): CheckResult {
   else if (chosen.number === answer.number) slip = ' The size is right, but not the quality.';
   else if (chosen.number + d.interval.number === 8)
     slip = ' Those sizes add up to 8, but the note in both intervals is counted twice.';
+  else if (chosen.number + d.interval.number === 10)
+    slip = ' Those sizes add up to 10, one too many.';
   return result(d, false, `It's ${named(answer)}, not ${named(chosen)}.${slip} ${why}`, {
     confused: id,
   });
@@ -305,7 +345,11 @@ export const intervalInversionGenerator: Generator<IntervalInversionParams, Inte
     focus: (params, c) => {
       if (c.topic !== 'intervalInversion') return null;
       const source = (name: string) =>
-        params.intervals.find((t) => formatInterval(invertInterval(parseInterval(t))) === name);
+        params.intervals.find((t) => formatInterval(invertInterval(parseInterval(t))) === name) ??
+        // A wrong answer can be an interval the drill doesn't ask about.
+        EVERYDAY.map((i) => formatInterval(invertInterval(i))).find(
+          (t) => formatInterval(invertInterval(parseInterval(t))) === name,
+        );
       const pair = confusedPair(source(c.expected), source(c.given));
       return pair ? { ...params, intervals: pair } : null;
     },

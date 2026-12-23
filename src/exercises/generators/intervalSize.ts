@@ -30,7 +30,14 @@ import { capitalise, parseWith } from './shared';
 
 export const intervalSizeParamsSchema = z.strictObject({
   /** Sizes to ask about, 1 = unison, 8 = octave, 10 = 10th; also the answer buttons. */
-  sizes: z.array(z.number().int().min(1).max(13)).min(1).default([1, 2, 3, 4, 5, 6, 7, 8]),
+  sizes: z
+    .array(z.number().int().min(1).max(13))
+    .min(1)
+    .refine(
+      (s) => !s.includes(1) || s.every((n) => n < 10),
+      'no unison with sizes from 10 up: typing 1 starts "10"',
+    )
+    .default([1, 2, 3, 4, 5, 6, 7, 8]),
   clefs: z.array(z.enum(CLEFS)).min(1).default(['treble']),
   directions: z
     .array(z.enum(['up', 'down']))
@@ -116,7 +123,12 @@ function generate(rng: Rng, params: IntervalSizeParams, mode: Mode): Question<In
         ? { kind: 'staff', clef, given: [[start]], maxColumns: 2, maxNotesPerColumn: 1 }
         : {
             kind: 'choice',
-            options: data.choices.map((n) => ({ id: String(n), label: capitalise(ordinal(n)) })),
+            // The number to type is the size itself, also when the first size isn't 1.
+            options: data.choices.map((n) => ({
+              id: String(n),
+              label: capitalise(ordinal(n)),
+              key: String(n),
+            })),
           },
     data,
   };

@@ -51,12 +51,40 @@ describe('inverting intervals (ch. 5.4)', () => {
       }
   });
 
-  it('offers the usual slips: the quality not flipped, and sizes added up to 8', () => {
-    const q = many({ intervals: ['M3', 'm3', 'P4', 'P5', 'm6', 'M6'] }, 'read').find(
+  it('offers the usual slips: the quality not flipped, and sizes added up to 8 or 10', () => {
+    const asked = many(tiers[0]?.params, 'read').filter(
       (x) => formatInterval(x.data.interval) === 'M3',
     );
-    expect(q?.data.choices.map(formatInterval)).toEqual(['M3', 'P5', 'm6', 'M6']);
-    expect(q?.prompt.text).toBe('This is a major 3rd. What does it invert to?');
+    expect(asked[0]?.prompt.text).toBe('This is a major 3rd. What does it invert to?');
+    expect(new Set(asked.map((q) => q.data.choices.map(formatInterval).join(' ')))).toEqual(
+      new Set(['M3 P5 m6 M6', 'M3 m6 M6 m7']),
+    );
+  });
+
+  it('always offers the interval itself, and four choices in a targeted drill too', () => {
+    for (const params of [...tiers.map((t) => t.params), { intervals: ['P4', 'P5'] }])
+      for (const { data } of many(params, 'read')) {
+        const names = data.choices.map(formatInterval);
+        expect(names).toContain(formatInterval(data.interval));
+        expect(new Set(names).size).toBe(4);
+      }
+  });
+
+  it("doesn't give the size away by its place among the choices", () => {
+    for (const tier of tiers) {
+      const questions = Array.from({ length: 2000 }, (_, seed) =>
+        gen.generate(createRng(seed), gen.parse(tier.params), 'read'),
+      );
+      // Leave out the interval asked about, then take the largest (or smallest) size.
+      const share = (extreme: (...sizes: number[]) => number) =>
+        questions.filter(({ data }) => {
+          const asked = formatInterval(data.interval);
+          const others = data.choices.filter((c) => formatInterval(c) !== asked);
+          return extreme(...others.map((c) => c.number)) === invertInterval(data.interval).number;
+        }).length / questions.length;
+      expect(share(Math.max), tier.label).toBeLessThan(0.54);
+      expect(share(Math.min), tier.label).toBeLessThan(0.54);
+    }
   });
 
   it('explains the two rules, and names the slip', () => {
@@ -71,6 +99,7 @@ describe('inverting intervals (ch. 5.4)', () => {
       confusion: { topic: 'intervalInversion', expected: 'm6', given: 'M6' },
     });
     expect(say(q, 'P5').feedback.message).toContain('add up to 8, but');
+    expect(say(q, 'm7').feedback.message).toContain('add up to 10, one too many.');
     expect(say(q, 'M3').feedback.message).toContain("That's the interval you started with.");
     expect(say(asked('F4', 'B4', 'high'), '°5').feedback.message).toContain(
       'an augmented 4th inverts to a diminished 5th',

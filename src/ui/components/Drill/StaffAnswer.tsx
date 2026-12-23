@@ -41,6 +41,7 @@ export function StaffAnswer({
         label="Your answer"
         initial={spec.given}
         lockedColumns={spec.maxNotesPerColumn === 1 ? spec.given.length : 0}
+        {...(spec.playedAs ? { playedAs: spec.playedAs } : {})}
         maxColumns={spec.maxColumns}
         maxNotesPerColumn={spec.maxNotesPerColumn}
         onChange={(v) => {

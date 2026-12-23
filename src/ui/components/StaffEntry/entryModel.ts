@@ -25,8 +25,10 @@ import {
   type Letter,
   midiToPitchCandidates,
   type Pitch,
+  type PitchName,
   pitchToMidi,
   samePitch,
+  samePitchName,
   staffStep,
 } from '../../../engine/pitch';
 import {
@@ -95,6 +97,18 @@ export interface EntryContext {
   rhythm?: RhythmContext;
   /** The first columns can't be changed or cleared, nor can their rhythm (M10: the given start of a line). */
   lockedColumns?: number;
+  /** Spell played notes like these when they sound the same, in any octave. */
+  playedAs?: readonly PitchName[];
+}
+
+/** The played note spelled like the first of `names` with its pitch class, if there is one. */
+function spellAs(played: Pitch, names: readonly PitchName[]): Pitch {
+  const midi = pitchToMidi(played);
+  for (const name of names) {
+    const match = midiToPitchCandidates(midi).find((c) => samePitchName(c, name));
+    if (match) return match;
+  }
+  return played;
 }
 
 /** Where a rhythm-only staff's notes sit (any pitch would do: only durations count). */
@@ -371,7 +385,9 @@ function reduce(state: EntryState, action: EntryAction, ctx: EntryContext): Entr
       const target =
         (state.columns[state.column] ?? []).length === 0 ? state.column : state.columns.length;
       if (target >= ctx.maxColumns) return state;
-      const pitches = spellNotes(action.midis, ctx.key).slice(0, ctx.maxNotesPerColumn);
+      const pitches = spellNotes(action.midis, ctx.key)
+        .slice(0, ctx.maxNotesPerColumn)
+        .map((p) => spellAs(p, ctx.playedAs ?? []));
       const columns = withColumn(state.columns, target, pitches);
       return commit(
         state,

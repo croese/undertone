@@ -55,7 +55,7 @@ course order (book section, then `order`).
 session replays exactly. After 4 right answers in a row the questions come from the next tier ("stretch"); 2 misses
 step back down. [`useDrillSession`](../../src/ui/components/Drill/useDrillSession.ts) wraps this in React, times
 answers and plays hear-mode sounds; [`DrillRunner`](../../src/ui/components/Drill/DrillRunner.tsx) picks the input
-component for the question's kind: `ChoiceAnswer` (buttons; number keys, or an option's own letter key),
+component for the question's kind: `ChoiceAnswer` (buttons; number keys, or an option's own key: a letter, or a number of one or two digits),
 `StaffAnswer` (StaffEntry + Check/Enter), `PlayAnswer` (collects notes from MidiService `chord` events until it
 has enough), `StepsAnswer` (a played sequence, one step per key press or per chord) or `KeySignatureAnswer`
 (KeySignatureEntry + Check/Enter).

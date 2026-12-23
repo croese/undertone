@@ -30,7 +30,13 @@ import {
 } from 'react';
 import type { KeyContext } from '../../../engine/key';
 import type { Clef } from '../../../engine/notation';
-import { formatPitch, formatPitchName, type Pitch, samePitch } from '../../../engine/pitch';
+import {
+  formatPitch,
+  formatPitchName,
+  type Pitch,
+  type PitchName,
+  samePitch,
+} from '../../../engine/pitch';
 import {
   meterOf,
   type NoteValue,
@@ -85,6 +91,8 @@ export interface StaffEntryProps {
   initial?: Pitch[][];
   /** How many of the `initial` columns stay as they are: they can't be edited, and Clear leaves them (M10). */
   lockedColumns?: number;
+  /** Spell played notes like these when they sound the same, in any octave. */
+  playedAs?: readonly PitchName[];
   onChange?: (columns: Pitch[][]) => void;
   rhythm?: StaffEntryRhythm;
   /** Rhythm-only staff: the notes and rests it starts with. */
@@ -104,6 +112,7 @@ export function StaffEntry({
   maxColumns = 8,
   initial,
   lockedColumns = 0,
+  playedAs,
   onChange,
   rhythm,
   initialRhythm,
@@ -125,9 +134,19 @@ export function StaffEntry({
       maxNotesPerColumn: rhythmOnly ? 1 : maxNotesPerColumn,
       maxColumns,
       lockedColumns,
+      ...(playedAs ? { playedAs } : {}),
       ...(timeSignature ? { rhythm: { timeSignature, rhythmOnly } } : {}),
     }),
-    [clef, keySignature, maxNotesPerColumn, maxColumns, lockedColumns, timeSignature, rhythmOnly],
+    [
+      clef,
+      keySignature,
+      maxNotesPerColumn,
+      maxColumns,
+      lockedColumns,
+      playedAs,
+      timeSignature,
+      rhythmOnly,
+    ],
   );
   const [state, dispatchRaw] = useReducer(
     (s: ReturnType<typeof initialEntry>, a: EntryAction) => entryReducer(s, a, ctx),

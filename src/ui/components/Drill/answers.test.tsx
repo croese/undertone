@@ -8,11 +8,13 @@ import { summary } from '../../../test/srsFixtures';
 import { testServices } from '../../../test/renderApp';
 import completeJson from '../../../content/drills/rhythm-complete.json';
 import dictationJson from '../../../content/drills/melodic-dictation.json';
+import { intervalInversionGenerator } from '../../../exercises/generators/intervalInversion';
+import { intervalSizeGenerator } from '../../../exercises/generators/intervalSize';
 import { melodicDictationGenerator } from '../../../exercises/generators/melodicDictation';
 import { rhythmWriteGenerator } from '../../../exercises/generators/rhythmWrite';
 import { createRng } from '../../../exercises/framework/rng';
 import { key } from '../../../engine/key';
-import { parsePitch, type Pitch, staffStep } from '../../../engine/pitch';
+import { formatPitch, parsePitch, type Pitch, staffStep } from '../../../engine/pitch';
 import { formatRhythm, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
 import { BassNumeralsAnswer } from './BassNumeralsAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
@@ -63,6 +65,71 @@ describe('ChoiceAnswer', () => {
     expect(onAnswer).toHaveBeenLastCalledWith('E');
     expect(screen.getByRole('button', { name: 'C' })).toHaveTextContent(/^C$/);
     detach();
+  });
+
+  it('picks a size by its number, waiting for the second digit of 10 to 13', () => {
+    const onAnswer = vi.fn();
+    const q = intervalSizeGenerator.generate(
+      createRng(1),
+      intervalSizeGenerator.parse({ sizes: [8, 9, 10, 11, 12, 13] }),
+      'read',
+    );
+    if (q.input.kind !== 'choice') throw new Error('expected choices');
+    withServices(<ChoiceAnswer options={q.input.options} disabled={false} onAnswer={onAnswer} />);
+    const type = (...keys: string[]) => {
+      onAnswer.mockClear();
+      for (const k of keys) fireEvent.keyDown(document.body, { key: k });
+      return onAnswer.mock.calls.map(([id]) => String(id));
+    };
+    expect(screen.getByRole('button', { name: '10th' })).toHaveTextContent('1010th');
+    expect(type('1')).toEqual([]);
+    expect(type('0')).toEqual(['10']);
+    expect(type('1', '3')).toEqual(['13']);
+    expect(type('1', '1')).toEqual(['11']);
+    expect(type('8')).toEqual(['8']);
+    expect(type('1', '9')).toEqual(['9']);
+    // Not the 3rd button, and any other key forgets the 1.
+    expect(type('3')).toEqual([]);
+    expect(type('1', 'x', '0')).toEqual([]);
+  });
+});
+
+describe('StaffAnswer', () => {
+  it('takes a played note in the spelling the prompt names, but not a typed one', () => {
+    const onAnswer = vi.fn();
+    // Invert D♯4–F♯4 around F♯4: D♯5. The keyboard's own guess would be E♭5.
+    const q = Array.from({ length: 2000 }, (_, seed) =>
+      intervalInversionGenerator.generate(
+        createRng(seed),
+        intervalInversionGenerator.parse({ intervals: ['m3'] }),
+        'write',
+      ),
+    ).find((x) => x.id === 'D♯4-F♯4-treble-write-high');
+    if (q?.input.kind !== 'staff') throw new Error('no such question');
+    const { midi } = withServices(
+      <StaffAnswer spec={q.input} disabled={false} onAnswer={onAnswer} />,
+    );
+    const staff = screen.getByRole('group', { name: 'Your answer' });
+    const last = () => {
+      fireEvent.keyDown(staff, { key: 'Enter' });
+      const columns = onAnswer.mock.lastCall?.[0] as Pitch[][];
+      return {
+        written: columns.flat().map(formatPitch),
+        correct: intervalInversionGenerator.check(q, { kind: 'staff', columns }).correct,
+      };
+    };
+    act(() => {
+      staff.focus();
+    });
+    tap(midi, 75);
+    expect(last()).toEqual({ written: ['F♯4', 'D♯5'], correct: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.keyDown(staff, { key: 'e' });
+    fireEvent.keyDown(staff, { key: 'ArrowUp', shiftKey: true });
+    fireEvent.keyDown(staff, { key: '-' });
+    const typed = last();
+    expect(typed.written[1]).toMatch(/^E♭/);
+    expect(typed.correct).toBe(false);
   });
 });
 

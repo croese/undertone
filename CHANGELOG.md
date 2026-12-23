@@ -22,7 +22,7 @@ for each milestone, and for new lessons or drills between milestones).
   rests of several bars, double dots, 16ths in 6/8, one rhythm in three time signatures, and more ways to make syncopation. Six
   tunes show them, from "Twinkle, Twinkle, Little Star" to "The Entertainer".
 - A drill on interval size (chapter 5): count the letters to name a size, or write a note at a given size. The last level goes past
-  the octave. The lesson "Introduction to intervals" ends with it.
+  the octave. Type the number to answer, such as 10 for a 10th. The lesson "Introduction to intervals" ends with it.
 - A drill on inverting intervals (chapter 5): say what an interval inverts to, or write it. The lesson "Inverting intervals" ends
   with it.
 - Chapter 5 is fuller: every size on the staff, intervals wider than an octave, which intervals sound restful or tense, how to name
