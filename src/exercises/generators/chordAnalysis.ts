@@ -13,6 +13,7 @@ import {
   MEMBER_NAMES,
   voiceChord,
 } from '../../engine/chord';
+import { splitGrandStaff } from '../../engine/notation';
 import {
   formatPitchName,
   LETTERS,
@@ -100,7 +101,10 @@ function spreads(chord: ChordId): Pitch[][] {
       const last = pitchToMidi(voices.at(-1) as Pitch);
       if (voices.length === 4) {
         const whole = chord.tones.every((t) => voices.some((v) => samePitchName(v, t)));
-        if (whole && last >= 64 && last - pitchToMidi(bass) > 12) out.push(voices);
+        // By how the notes are written, not how they sound: C♭4 sounds as B3 but goes on the upper staff.
+        const staves = splitGrandStaff(voices);
+        const both = staves.bass.includes(bass) && staves.treble.length > 0;
+        if (whole && both && last >= 64 && last - pitchToMidi(bass) > 12) out.push(voices);
         return;
       }
       for (const next of pitches(last + 1, Math.min(last + 12, TOP), chord.tones))

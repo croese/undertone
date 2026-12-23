@@ -16,6 +16,8 @@ listening for sus chords, and leaving out the topics below; choices marked (agen
   quality or another bass. Each root and each quality comes up equally often, so the choices alone give nothing away, and one always
   takes the bass for the root. Tests check that the lowest, highest and doubled notes aren't good guesses. Some symbols are ones
   nobody would write, such as F/D.
+- **The bass is always written on the lower staff, and at least one note on the upper** (PR 43 review), judged by `splitGrandStaff`, as
+  the staff is. By sound, C♭4 counted as below middle C, but it's written on the upper staff, which left the lower one empty.
 - **A wrong root is logged by its place in the chord** (agent), "root answered as 3rd", as the note names say nothing about the slip.
 - **"Sus chords" has a hear mode** (approved by the user). The earlier decision was that it couldn't, as Csus2 and Gsus4 share
   their notes. The root is always the lowest note in the drill, and the question says so.

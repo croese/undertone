@@ -1,4 +1,5 @@
 import { identifyChord } from '../../engine/chord';
+import { splitGrandStaff } from '../../engine/notation';
 import { formatPitchName, pitchToMidi, samePitchName } from '../../engine/pitch';
 import { drillById } from '../drills';
 import { createRng } from '../framework/rng';
@@ -33,12 +34,26 @@ describe('analyzing chords (ch. 6.4)', () => {
         expect(voicing).toHaveLength(4);
         expect([...midis].sort((a, b) => a - b)).toEqual(midis);
         expect((midis[3] ?? 0) - (midis[0] ?? 0)).toBeGreaterThan(12);
-        expect(midis[0]).toBeLessThan(60);
-        expect(midis[3]).toBeGreaterThanOrEqual(60);
         expect(new Set(voicing.map(formatPitchName)).size).toBe(3);
         expect(identifyChord(voicing).map((c) => c.symbol)).toContain(chord.symbol);
         expect(say(q, right(q)).correct, q.id).toBe(true);
       }
+  });
+
+  it('draws the bass on the lower staff and something on the upper one, C♭ in the bass included', () => {
+    for (const [t, tier] of tiers.entries()) {
+      // C♭4 sounds below middle C but is written on the upper staff. Only level 3 has C♭, and seldom in the bass.
+      const qs = many(tier.params, t === 2 ? 3000 : 300);
+      if (t === 2)
+        expect(
+          qs.filter((q) => formatPitchName(q.data.chord.bass) === 'C♭').length,
+        ).toBeGreaterThan(20);
+      for (const { id, data } of qs) {
+        const { treble, bass } = splitGrandStaff(data.voicing);
+        expect(bass, id).toContainEqual(data.voicing[0]);
+        expect(treble.length, id).toBeGreaterThan(0);
+      }
+    }
   });
 
   it("offers the chord's three notes as roots, or six symbols with three different roots", () => {
