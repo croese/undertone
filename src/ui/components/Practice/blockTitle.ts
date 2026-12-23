@@ -10,7 +10,7 @@ export function blockTitle(b: Pick<PracticeBlock, 'drillId' | 'tier' | 'mode' | 
   const tier = drill?.tiers[b.tier];
   const confusion = b.focus ? parseWeakSpotKey(b.focus) : null;
   const weak = confusion
-    ? `Weak spot ${pairLabel({ pair: [confusion.expected, confusion.given] })}: `
+    ? `Weak spot ${pairLabel({ topic: confusion.topic, pair: [confusion.expected, confusion.given] })}: `
     : '';
   return `${weak}${drill?.title ?? b.drillId} · ${MODE_INFO[b.mode].name}${tier ? ` · level ${String(b.tier + 1)}` : ''}`;
 }

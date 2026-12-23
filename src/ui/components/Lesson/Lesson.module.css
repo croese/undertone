@@ -221,3 +221,20 @@ div.tableWrap > table {
 .polychord > span + span {
   border-top: 2px solid currentcolor;
 }
+
+.conducting {
+  width: 130px;
+  text-align: center;
+}
+
+.conducting svg {
+  display: block;
+  width: 100%;
+  color: var(--color-text);
+}
+
+.beatNumber {
+  fill: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+}

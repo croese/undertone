@@ -5,12 +5,19 @@
  *
  * <RhythmExample rhythm="q. 8 3[8 8 8] q" time="4/4" labels="1|2 &|3 trip let|4" caption="…" />
  * Rhythm syntax: engine/rhythm.ts `parseRhythm`. `beams="1-2 3-4"` beams those notes (0-based) instead
- * of beaming by the beat: for showing beaming mistakes.
+ * of beaming by the beat: for showing beaming mistakes. `time` can also be the sign "C" or "C|", or an uneven bar with its
+ * groups, "5/8:3+2".
  */
 import { useMemo } from 'react';
 import { useServices } from '../../../app/useServices';
 import { pitchToMidi } from '../../../engine/pitch';
-import { durationName, parseRhythm, parseTimeSignature } from '../../../engine/rhythm';
+import {
+  durationName,
+  eventsTicks,
+  formatTimeSignature,
+  parseRhythm,
+  parseTimeSignature,
+} from '../../../engine/rhythm';
 import { Button } from '../Button';
 import { rhythmPlayback } from '../../../engine/rhythmPlayback';
 import type { StaffClef, StaffRhythm } from '../Staff/types';
@@ -26,11 +33,17 @@ export interface RhythmExampleProps {
   clef?: StaffClef;
   labels?: string;
   caption?: string;
-  /** Beats a minute (the meter's beat). */
+  /** Beats a minute (the meter's beat; in an uneven bar, the bottom number's note). */
   bpm?: number;
   beams?: string;
   /** Hide the play button (for rhythms written wrongly on purpose). */
   play?: boolean;
+  /** The pickup's length, as a rhythm: "q" when the first quarter note comes before the first full bar. */
+  pickup?: string;
+  /** Notes to accent, as 0-based indices: "1 3". Drawn, and played louder than the rest. */
+  accents?: string;
+  /** Write "Swing" over the staff, and play the eighths long–short. */
+  swing?: boolean;
 }
 
 function parseBeams(text: string | undefined): number[][] | undefined {
@@ -51,20 +64,39 @@ export function RhythmExample({
   bpm = 80,
   beams,
   play = true,
+  pickup,
+  accents,
+  swing = false,
 }: RhythmExampleProps) {
   const { audio } = useServices();
   const events = useMemo(() => parseRhythm(rhythm), [rhythm]);
   const ts = useMemo(() => parseTimeSignature(time), [time]);
   const columns = notes ? parseColumns(notes) : [];
-  const staffRhythm = useMemo<StaffRhythm>(
-    () => ({ timeSignature: ts, rhythmOnly: !notes, beams: parseBeams(beams) }),
-    [ts, notes, beams],
+  const pickupTicks = pickup ? eventsTicks(parseRhythm(pickup)) : 0;
+  const accented = (accents ?? '').split(/\s+/).filter(Boolean);
+  const markings = [...(swing ? ['tempo=Swing'] : []), ...accented.map((i) => `${i}:accent`)].join(
+    ' ',
   );
-  const spoken = `${time}: ${events.map((e) => durationName(e.duration, e.rest)).join(', ')}`;
+  const staffRhythm = useMemo<StaffRhythm>(
+    () => ({
+      timeSignature: ts,
+      rhythmOnly: !notes,
+      beams: parseBeams(beams),
+      ...(pickupTicks ? { pickup: pickupTicks } : {}),
+      ...(markings ? { markings } : {}),
+    }),
+    [ts, notes, beams, pickupTicks, markings],
+  );
+  const spoken = `${formatTimeSignature(ts)}: ${events.map((e) => durationName(e.duration, e.rest)).join(', ')}`;
 
   const onPlay = () => {
     const pitches = columns.map((c) => c.map(pitchToMidi));
-    const p = rhythmPlayback(events, ts, bpm, { pitches });
+    const p = rhythmPlayback(events, ts, bpm, {
+      pitches,
+      pickup: pickupTicks,
+      accents: accented.map(Number),
+      swing,
+    });
     audio.playTimed(p.notes, p.clicks);
   };
 

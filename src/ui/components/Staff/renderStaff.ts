@@ -13,6 +13,7 @@ import {
   Dot,
   Formatter,
   GhostNote,
+  MultiMeasureRest,
   Renderer,
   Stave,
   StaveConnector,
@@ -310,7 +311,8 @@ export function renderStaff(
       if (spec) stave.addKeySignature(spec);
     }
     const ts = model.rhythm?.timeSignature;
-    if (ts && !model.rhythm?.hideTimeSignature) stave.addTimeSignature(formatTimeSignature(ts));
+    if (ts && !model.rhythm?.hideTimeSignature)
+      stave.addTimeSignature(ts.symbol ?? formatTimeSignature(ts));
     if (markings) {
       if (barSignBefore(markings, 0) === 'repeat-start')
         stave.setBegBarType(BARLINES['repeat-start']);
@@ -327,6 +329,11 @@ export function renderStaff(
     }
   }
 
+  if (model.rhythm?.restBars) {
+    const n = model.rhythm.restBars;
+    new MultiMeasureRest(n, { numberOfMeasures: n }).setStave(first).setContext(context).draw();
+  }
+
   const rhythmic = model.columns.some((c) => c.duration);
   const columns = model.columns.length > 0 ? model.columns : [{ notes: [] }];
   const events: RhythmEvent[] = columns.map((c) => ({
@@ -337,7 +344,7 @@ export function renderStaff(
   const ts = model.rhythm?.timeSignature;
   const barStarts = new Set(
     rhythmic && ts
-      ? bars(events, ts)
+      ? bars(events, ts, model.rhythm?.pickup)
           .slice(1)
           .map((b) => b[0] ?? -1)
       : [],
@@ -460,7 +467,7 @@ export function renderStaff(
   const beams: Beam[] = [];
   const tuplets: Tuplet[] = [];
   if (rhythmic) {
-    const groups = model.rhythm?.beams ?? (ts ? beamGroups(events, ts) : []);
+    const groups = model.rhythm?.beams ?? (ts ? beamGroups(events, ts, model.rhythm?.pickup) : []);
     for (const { notes } of parts) {
       for (const group of groups) {
         const members = group

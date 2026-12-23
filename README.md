@@ -37,6 +37,9 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 - **Minor scales** (_Course_ → Chapter 3): play "Frère Jacques" in major, then in minor.
 - **Relative and parallel keys** (_Drills_ → Chapter 3): name the other key, or write its signature.
 - **Minor scale forms** (_Drills_ → Chapter 3), the last level: the scales coming down.
+- **Meter** (_Course_ → Chapter 4): conduct along, then play "My Bonnie" with its pickup, and hear 5/8 and 7/8.
+- **Tuplets** (_Course_ → Chapter 4): the same eighths, straight and then swung.
+- **Note and rest values** (_Drills_ → Chapter 4): name them on sight, and match each note with its rest.
 
 ## What to try (0.12.0)
 

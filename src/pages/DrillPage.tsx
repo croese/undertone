@@ -44,8 +44,8 @@ export function DrillPage() {
 }
 
 function TargetedNotice({ target }: { target: TargetedDrill }) {
-  const { expected, given } = target.confusion;
-  const pair = pairLabel({ pair: [expected, given].sort() as [string, string] });
+  const { topic, expected, given } = target.confusion;
+  const pair = pairLabel({ topic, pair: [expected, given].sort() as [string, string] });
   return (
     <p className={styles.notice} data-testid="targeted">
       <strong>Weak spot: {pair}.</strong>{' '}

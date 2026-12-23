@@ -67,7 +67,8 @@ export function ChoiceAnswer({
                 columns={o.staff.columns}
                 lines={o.staff.lines}
                 rhythm={o.staff.rhythm}
-                width={340}
+                // One rest or note needs less room than a whole rhythm.
+                width={o.staff.columns.length === 1 ? 110 : 340}
                 label={o.label}
               />
               <span>{o.label}</span>

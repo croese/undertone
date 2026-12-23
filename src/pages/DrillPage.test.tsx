@@ -87,6 +87,14 @@ describe('Drill page', () => {
     expect(useProgressStore.getState().focusSessions).toHaveLength(1);
   });
 
+  it('targeted drill: names the note values mixed up in words', () => {
+    const key = weakSpotKey('noteValue-sum', 'q~ q', 'q');
+    renderApp(`/drills/rhythm.values?mode=read&tier=0&focus=${encodeURIComponent(key)}`);
+    expect(screen.getByTestId('targeted')).toHaveTextContent(
+      'Weak spot: quarter note / quarter tied to quarter.',
+    );
+  });
+
   it('says so for an unknown drill', () => {
     renderApp('/drills/nope');
     expect(screen.getByRole('heading', { name: 'Drill not found' })).toBeInTheDocument();

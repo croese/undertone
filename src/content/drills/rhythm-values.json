@@ -1,0 +1,38 @@
+{
+  "id": "rhythm.values",
+  "title": "Note and rest values",
+  "description": "Name notes and rests on sight, match each note with its rest, and count how many short notes fill a longer one.",
+  "chapter": 4,
+  "section": "4.2",
+  "order": 1,
+  "generator": "noteValue",
+  "modes": ["read"],
+  "params": {
+    "kinds": ["name"],
+    "maxDots": 0
+  },
+  "tiers": [
+    {
+      "label": "Notes and rests, whole to 16th",
+      "params": {
+        "rests": true
+      }
+    },
+    {
+      "label": "Matching rests, and how many fit",
+      "params": {
+        "kinds": ["name", "rest", "fit"],
+        "rests": true
+      }
+    },
+    {
+      "label": "Dots and 32nds too",
+      "params": {
+        "kinds": ["name", "rest", "fit"],
+        "rests": true,
+        "maxDots": 1,
+        "shortest": "32"
+      }
+    }
+  ]
+}

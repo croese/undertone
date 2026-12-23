@@ -50,6 +50,12 @@ by script, so lessons don't link them individually.
   1.13 (CC BY-SA 4.0), and *Understanding Basic Music Theory* 6.4 (CC BY 3.0), reworded and credited in each lesson. Lesson 3.1
   plays the opening of "Frère Jacques" (traditional, public domain) in C major and C minor. The other examples are original.
 
+- **Chapter 4**: the additions to its lessons are adapted from *Open Music Theory* 2e, 1.09 (CC BY-SA 4.0), and *Understanding Basic
+  Music Theory* 2.5–2.7 (CC BY 3.0), reworded and credited in each lesson. The conducting patterns are drawn for Undertone. The
+  lessons play short openings of "Twinkle, Twinkle, Little Star", "Frère Jacques", "London Bridge", "Row, Row, Row Your Boat" and
+  "My Bonnie Lies over the Ocean" (traditional, public domain) and Scott Joplin's "The Entertainer" (1902, public domain), whose
+  second bar is made simpler. The other examples are original.
+
 - **Melodies and motives for ch. 10–11** (`src/content/motives.ts` and the lesson examples, M8a): written for
   Undertone; the drill's melodies are generated. Lesson 11.2 quotes the eight-sixteenth motive that opens Bach's
   Invention No. 1 in C major (BWV 772, public domain), the book's own example: a sixteenth rest, then C D E F D E

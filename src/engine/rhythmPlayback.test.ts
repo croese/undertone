@@ -1,4 +1,4 @@
-import { parseRhythm, parseTimeSignature } from './rhythm';
+import { parseRhythm, parseTimeSignature, WHOLE } from './rhythm';
 import { RHYTHM_MIDI, rhythmPlayback } from './rhythmPlayback';
 
 describe('rhythmPlayback', () => {
@@ -38,5 +38,51 @@ describe('rhythmPlayback', () => {
       clicks: false,
     });
     expect(counted.clicks.map((c) => c.at)).toEqual([0, 1]);
+  });
+
+  it('counts on into the pickup’s bar, so the first full bar starts on a bar click', () => {
+    const p = rhythmPlayback(parseRhythm('q q q q h'), parseTimeSignature('3/4'), 60, {
+      pickup: WHOLE / 4,
+    });
+    expect(p.offset).toBe(5);
+    expect(p.notes.map((n) => n.start)).toEqual([5, 6, 7, 8, 9]);
+    expect(p.clicks.filter((c) => c.level === 'bar').map((c) => c.at)).toEqual([0, 3, 6, 9]);
+    const silent = rhythmPlayback(parseRhythm('q h.'), parseTimeSignature('3/4'), 60, {
+      pickup: WHOLE / 4,
+      clicks: false,
+    });
+    expect(silent.clicks).toHaveLength(5);
+  });
+
+  it('clicks the groups of an uneven bar', () => {
+    const p = rhythmPlayback(parseRhythm('q. q'), parseTimeSignature('5/8:3+2'), 60, {
+      countIn: false,
+    });
+    expect(p.clicks.map((c) => c.level)).toEqual([
+      'bar',
+      'division',
+      'division',
+      'beat',
+      'division',
+    ]);
+  });
+
+  it('accents some notes, and softens the rest', () => {
+    const p = rhythmPlayback(parseRhythm('q q q'), parseTimeSignature('3/4'), 60, { accents: [1] });
+    const [a = 0, b = 0, c = 0] = p.notes.map((n) => n.velocity);
+    expect(b).toBeGreaterThan(a);
+    expect(a).toBe(c);
+  });
+
+  it('swings the eighths, and leaves the beats alone', () => {
+    const p = rhythmPlayback(parseRhythm('8 8 q 8 8'), parseTimeSignature('4/4'), 60, {
+      countIn: false,
+      swing: true,
+    });
+    const starts = [0, 2 / 3, 1, 2, 2 + 2 / 3];
+    p.notes.forEach((n, i) => {
+      expect(n.start).toBeCloseTo(starts[i] ?? NaN);
+      expect(n.start + n.length).toBeCloseTo([...starts, 3][i + 1] ?? NaN);
+    });
   });
 });
