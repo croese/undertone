@@ -1,0 +1,25 @@
+{
+  "id": "keys.relative-parallel",
+  "title": "Relative and parallel keys",
+  "description": "Relative keys share a signature; parallel keys share a tonic. Name the other key, or write its signature.",
+  "chapter": 3,
+  "section": "3.2",
+  "order": 2,
+  "generator": "keyRelation",
+  "modes": ["read", "write"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "Relative keys, up to 3 sharps or flats",
+      "params": { "relations": ["relative"], "maxAccidentals": 3 }
+    },
+    {
+      "label": "Relative and parallel, up to 4",
+      "params": { "maxAccidentals": 4 }
+    },
+    {
+      "label": "All keys, treble and bass",
+      "params": { "maxAccidentals": 7, "clefs": ["treble", "bass"] }
+    }
+  ]
+}

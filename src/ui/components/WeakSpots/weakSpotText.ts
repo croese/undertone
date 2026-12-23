@@ -12,6 +12,7 @@ const TOPICS: Record<string, string> = {
   cadence: 'Cadences',
   scale: 'Scales',
   keySignature: 'Key signatures',
+  keyRelation: 'Relative and parallel keys',
   'roman:major': 'Roman numerals in major keys',
   'roman:minor': 'Roman numerals in minor keys',
   'degree:major': 'Scale degrees in major keys',

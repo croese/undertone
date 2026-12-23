@@ -10,7 +10,7 @@ const ps = (text: string): Pitch[] => text.split(' ').map(parsePitch);
 const D_HARMONIC = 'D4 E4 F4 G4 A4 Bb4 C#5 D5';
 const A_MELODIC = 'A3 B3 C4 D4 E4 F#4 G#4 A4';
 
-function q(mode: Mode, type: ScaleData['type'], notes: string): Question<ScaleData> {
+function q(mode: Mode, type: ScaleData['type'], notes: string, down = false): Question<ScaleData> {
   return {
     id: 'x',
     generator: 'scale',
@@ -21,6 +21,7 @@ function q(mode: Mode, type: ScaleData['type'], notes: string): Question<ScaleDa
       type,
       clef: 'treble',
       notes: ps(notes),
+      down,
       choices: ['naturalMinor', 'harmonicMinor', 'melodicMinor'],
     },
   };
@@ -36,6 +37,7 @@ describe('scale params', () => {
       types: ['major'],
       maxAccidentals: 4,
       clefs: ['treble'],
+      direction: 'up',
     });
     expect(() => params({ types: [] })).toThrow();
     expect(() => params({ types: ['dorian'] })).toThrow();
@@ -129,6 +131,73 @@ describe('scale steps', () => {
   it('labels whole, half and augmented-2nd steps', () => {
     expect(stepsOf(ps('C4 D4 E4 F4 G4 A4 B4 C5'))).toBe('W W H W W W H');
     expect(stepsOf(ps(D_HARMONIC))).toBe('W H W W H W+H H');
+  });
+});
+
+describe('scales coming down', () => {
+  const down = { types: ['melodicMinor'], direction: 'down' };
+  const generate = (mode: Mode, types = down.types) =>
+    gen.generate(createRng(5), params({ ...down, types }), mode);
+
+  it('shows and plays the scale up and down, as only then the forms differ', () => {
+    for (const mode of ['read', 'hear'] as const) {
+      const { data } = generate(mode);
+      expect(data.notes).toHaveLength(15);
+      expect(stepsOf(data.notes.slice(0, 8))).toBe('W H W W W W H');
+      expect(stepsOf(data.notes.slice(7))).toBe('W W H W W H W');
+      expect(data.notes[14]).toEqual(data.notes[0]);
+    }
+    expect(stepsOf(generate('read', ['harmonicMinor']).data.notes.slice(7))).toBe(
+      'H W+H H W W H W',
+    );
+  });
+
+  it('asks for the eight notes from the top, and solves them', () => {
+    for (const mode of gen.modes)
+      for (let seed = 0; seed < 60; seed++) {
+        const p = params({
+          types: ['naturalMinor', 'harmonicMinor', 'melodicMinor'],
+          direction: 'down',
+        });
+        const question = gen.generate(createRng(seed), p, mode);
+        expect(check(question, gen.solve(question)).correct, question.id).toBe(true);
+      }
+    const write = generate('write');
+    expect(write.prompt.text).toMatch(
+      /^Write the \S+ melodic minor scale going down from \S+\d\.$/,
+    );
+    expect(write.data.notes).toHaveLength(8);
+    expect(write.input).toMatchObject({ given: [[write.data.notes[0]]], maxColumns: 8 });
+  });
+
+  it('explains the first wrong note', () => {
+    const melodic = q('write', 'melodicMinor', 'D5 C5 Bb4 A4 G4 F4 E4 D4', true);
+    expect(check(melodic, staff('D5 C5 Bb4 A4 G4 F4 E4 D4')).feedback.message).toBe(
+      "Yes: the D melodic minor scale. The key signature of d minor has B♭; melodic minor raises the 6th and 7th only going up, so coming down it's the natural minor.",
+    );
+    expect(check(melodic, staff('D5 C#5 B4 A4 G4 F4 E4 D4')).feedback.message).toBe(
+      "Note 2 (the 7th of the scale) should be C♮, not C♯5: melodic minor raises the 7th only going up; coming down it's the natural minor.",
+    );
+    expect(check(melodic, staff('D5 C5 Bb4 A4 G4 F#4 E4 D4')).feedback.message).toBe(
+      'Note 6 (the 3rd of the scale) should be F♮, not F♯4: the key signature of d minor has B♭.',
+    );
+    expect(check(melodic, staff('D5 E5')).feedback.message).toBe(
+      'Note 2 (the 7th of the scale) should be C5: a scale uses each letter once, in order (after D comes C).',
+    );
+    expect(check(melodic, staff('D5 C5 Bb4 A4 G4 F4 E4 D5')).feedback.message).toBe(
+      'The last note should be D4, not D5: keep going down.',
+    );
+    const harmonic = q('write', 'harmonicMinor', 'D5 C#5 Bb4 A4 G4 F4 E4 D4', true);
+    expect(check(harmonic, staff('D5 C5 Bb4 A4 G4 F4 E4 D4')).feedback.message).toBe(
+      'Note 2 (the 7th of the scale) should be C♯, not C5: harmonic minor raises the 7th note.',
+    );
+  });
+
+  it('gives the steps both ways when naming the scale', () => {
+    const both = q('hear', 'melodicMinor', `${A_MELODIC} G4 F4 E4 D4 C4 B3 A3`, true);
+    expect(check(both, { kind: 'choice', id: 'naturalMinor' }).feedback.message).toBe(
+      "It's melodic minor, not natural minor. Its steps: W H W W W W H going up, W W H W W H W coming down. Melodic minor starts minor (minor 3rd) and ends like major (raised 6th and 7th), then comes down as the natural minor.",
+    );
   });
 });
 
