@@ -55,6 +55,10 @@ by script, so lessons don't link them individually.
   lessons play short openings of "Twinkle, Twinkle, Little Star", "Frère Jacques", "London Bridge", "Row, Row, Row Your Boat" and
   "My Bonnie Lies over the Ocean" (traditional, public domain) and Scott Joplin's "The Entertainer" (1902, public domain), whose
   second bar is made simpler. The other examples are original.
+- **Chapter 5**: the additions to its lessons are adapted from *Open Music Theory* 2e, 1.15 (CC BY-SA 4.0), and *Understanding Basic
+  Music Theory* 6.5 (CC BY 3.0), reworded and credited in each lesson. The method for naming an interval by ear is Undertone's own.
+  The lessons play short openings of "Twinkle, Twinkle, Little Star", "Auld Lang Syne", "My Bonnie Lies over the Ocean" and "This
+  Old Man" (traditional, public domain), and name a few other tunes without playing them. The other examples are original.
 
 - **Melodies and motives for ch. 10–11** (`src/content/motives.ts` and the lesson examples, M8a): written for
   Undertone; the drill's melodies are generated. Lesson 11.2 quotes the eight-sixteenth motive that opens Bach's

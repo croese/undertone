@@ -212,6 +212,8 @@ Pure TypeScript (no React): questions are data, the UI draws them (DECISIONS.md,
 *Built (M3a):*
 | Module | What it does |
 |---|---|
+| `generators/intervalSize.ts` | The size of an interval by counting letters (ch. 5.1): name it, or write a note at a given size with any accidental; up to a 13th. |
+| `generators/intervalInversion.ts` | What an interval inverts to (ch. 5.4): choose it among the usual slips, or keep one note and write the other an octave away. |
 | `generators/harmony.ts` | Random keys, the key-setting cadence, Roman numeral labels (V⁶₅), placing a chord on a staff, checking a written or played chord. |
 | `generators/chord.ts` | Triads and sevenths: quality, inversion or lead-sheet symbol; read, hear, write, play. |
 | `generators/roman.ts` | Diatonic chords in a key by Roman numeral; hear mode is functional ear training (cadence first). |
@@ -300,7 +302,7 @@ instead of `audio` steps; notation columns carry `duration`, `rest`, `tie`, and 
 signature, a rhythm-only staff, explicit beams or a hidden time signature. A choice option can carry a `staff`.
 
 *Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
-(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, noteValue for names and rests, in M6a secondary, in M6b chromatic; not the M5b
+(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, noteValue for names and rests, intervalSize, intervalInversion, in M6a secondary, in M6b chromatic; not the M5b
 tapping and writing generators, nor the M6a function, progression, figured bass and six-four ones); `framework/drill.ts` `focusDrill` builds the targeted drill
 (that tier, narrowed, no harder tiers).
 

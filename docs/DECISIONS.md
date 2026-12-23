@@ -4,6 +4,25 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-23 · A fuller chapter 5
+
+Asked by the user: check chapter 5 against its sources, as for chapters 1–4. The user approved the fuller lessons, both drills, and
+leaving out the two topics below; choices marked (agent) were left open.
+- **Two drills, `intervals.size` and `intervals.inversion`, each with its own generator** (agent), in read and write. *Alt:* new tasks
+  in the `interval` generator, but its answers are size and quality together, and its weak spots are pairs of full names.
+- **Lesson 5.1 ends with the size drill**, as it teaches size only. It used to end with a drill that also asked for qualities. **5.2
+  ends with seconds and thirds** (agent), whose qualities it teaches, and **5.4 with inversion** instead of sixths and sevenths.
+- **When writing a size, any accidental is right** (agent): sharps and flats don't change the size, and the question says so.
+- **Intervals wider than an octave are asked only in the size drill's last level** (agent). The other drills stay within an octave.
+- **The wrong choices for an inversion are the usual slips** (agent): the interval itself, the quality not flipped, and sizes that add
+  up to 8. In write, one note stays and the other moves an octave. Unisons and octaves are only asked in read.
+- **Consonance and wide intervals are in the main text of 5.1**, with sound.
+- **Naming by ear is part of lesson 5.2** (agent): restful or tense, narrow or wide, then the major scale. Tunes are only a check, and
+  the lesson says so.
+- **A new test reads every labelled interval in the chapter's examples**, and the table of intervals that sound the same, and works out
+  each name with the engine.
+- **Not added**: triply augmented intervals, and the physics of why perfect intervals blend.
+
 ## 2026-12-23 · A fuller chapter 4
 
 Asked by the user: check chapter 4 against its sources, as for chapters 1–3. The user approved the fuller lessons, pickups and

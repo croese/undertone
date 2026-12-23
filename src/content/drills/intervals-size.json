@@ -1,0 +1,27 @@
+{
+  "id": "intervals.size",
+  "title": "Interval size",
+  "description": "Count the letters from one note to the other, both ends included: a 3rd, a 6th, an octave.",
+  "chapter": 5,
+  "section": "5.1",
+  "order": 1,
+  "generator": "intervalSize",
+  "modes": ["read", "write"],
+  "params": {},
+  "tiers": [
+    { "label": "Unison to octave, treble clef, going up", "params": {} },
+    {
+      "label": "Treble and bass, up and down, with sharps and flats",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"], "accidentals": true }
+    },
+    {
+      "label": "Wide intervals, octave to 13th",
+      "params": {
+        "sizes": [8, 9, 10, 11, 12, 13],
+        "clefs": ["treble", "bass"],
+        "directions": ["up", "down"],
+        "accidentals": true
+      }
+    }
+  ]
+}

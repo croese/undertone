@@ -1,0 +1,46 @@
+{
+  "id": "intervals.inversion",
+  "title": "Inverting intervals",
+  "description": "Turn an interval upside down: the sizes add up to 9, and major and minor swap.",
+  "chapter": 5,
+  "section": "5.4",
+  "order": 1,
+  "generator": "intervalInversion",
+  "modes": ["read", "write"],
+  "params": {
+    "intervals": ["m2", "M2", "m3", "M3", "P4", "P5", "m6", "M6", "m7", "M7"]
+  },
+  "tiers": [
+    { "label": "Major, minor and perfect, treble clef", "params": {} },
+    {
+      "label": "With octaves and the tritone, treble and bass",
+      "params": {
+        "intervals": [
+          "P1",
+          "m2",
+          "M2",
+          "m3",
+          "M3",
+          "P4",
+          "A4",
+          "d5",
+          "P5",
+          "m6",
+          "M6",
+          "m7",
+          "M7",
+          "P8"
+        ],
+        "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Augmented and diminished, all four clefs",
+      "params": {
+        "intervals": ["A2", "d3", "d4", "A4", "d5", "A5", "A6", "d7", "m3", "M6"],
+        "clefs": ["treble", "bass", "alto", "tenor"],
+        "maxAccidental": 2
+      }
+    }
+  ]
+}

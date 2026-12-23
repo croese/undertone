@@ -14,6 +14,8 @@ Count the letter names from the lower note to the upper one, **counting both**:
 - C to G: C D E F G: a **5th**.
 - Same letter and octave: a **unison** (1). Same letter an octave apart: an **octave** (8).
 
+<Example notes="C4+D4 C4+E4 C4+F4 C4+G4 C4+A4 C4+B4 C4+C5" labels="2nd|3rd|4th|5th|6th|7th|octave" caption="Every size from C, up to the octave. Play them: each one sounds wider than the last." />
+
 Sharps and flats don't change the size: C–E♭, C–E and C–E♯ are all 3rds, because they're all C to some kind of
 E. That's the point: the size is about letters, so it's about how the interval is **written**.
 
@@ -21,6 +23,11 @@ On the staff there's a quick check. **Odd** sizes (3rd, 5th, 7th) go from a line
 space. **Even** sizes (2nd, 4th, 6th, octave) go from a line to a space or a space to a line.
 
 <Example notes="E4+G4 E4+B4 E4+F4 E4+A4" labels="3rd|5th|2nd|4th" caption="Line to line: 3rd and 5th. Line to space: 2nd and 4th (seconds are written side by side)." />
+
+A melody is a chain of intervals. Here is the start of "Twinkle, Twinkle, Little Star", with the size of each
+move. Going up or down, you count the same way:
+
+<Example notes="C4 C4 G4 G4 A4 A4 G4" steps="1|5|1|2|1|2" caption="“Twinkle, twinkle, little star”: a leap of a 5th, then 2nds up and down." />
 
 ## Quality: two families
 
@@ -40,28 +47,62 @@ mixing them up.
 
 The next lesson shows how to find the quality quickly.
 
+## Wider than an octave
+
+Intervals up to an octave are **simple**; wider ones are **compound**.[^omt] Take away an octave (subtract 7 from the
+size) to find the simple interval inside:
+
+- a **9th** is an octave plus a 2nd (9 − 7 = 2);
+- a **10th** is an octave plus a 3rd;
+- an **11th** is an octave plus a 4th, a **12th** plus a 5th, and a **13th** plus a 6th.
+
+The quality doesn't change: C4 up to E4 is a major 3rd, so C4 up to E5 is a **major 10th**. The two sound alike,
+and a 10th is often just called a 3rd.
+
+<Example notes="C4+E4 C4+E5 C4+D4 C4+D5" labels="M3|M10|M2|M9" caption="A 3rd and a 10th, then a 2nd and a 9th: the same letters, an octave wider." />
+
+It's 7, not 8, because the note in the middle would be counted twice.
+
+## Restful or tense
+
+Intervals also differ in how they sound. **Consonant** intervals are stable and restful; **dissonant** ones are
+tense, and seem to want to move on.
+
+| Sound | Intervals |
+|---|---|
+| **consonant**, open and pure | perfect unison, 5th and octave |
+| **consonant**, warm and full | major and minor 3rds and 6ths |
+| **dissonant** | 2nds, 7ths, and all augmented and diminished intervals |
+
+<Example notes="C4+G4 C4+C5 C4+E4 C4+A4" labels="P5|P8|M3|M6" caption="Consonant: first the open sound of a 5th and an octave, then the warmer 3rd and 6th." />
+
+<Example notes="C4+Db4 C4+D4 C4+Bb4 C4+B4" labels="m2|M2|m7|M7" caption="Dissonant: 2nds and 7ths. The minor 2nd and the major 7th are the sharpest." />
+
+The **perfect 4th** is the odd one. Between upper voices it's consonant, but above the bass classical harmony treats
+it as a dissonance.
+
+These are habits of listening, not laws. What counts as consonant has changed over the centuries and differs
+between styles: jazz treats 7ths and 9ths as colour, not as tension to resolve.
+
 ### Common mistakes
 
 - **Counting from zero.** C to E is a 3rd, not a 2nd: count the starting letter too.
 - **Counting keys instead of letters.** C to E♭ is three keys up from C, but it's still a 3rd: size comes from
   letters, never from keys.
 - **Mixing up M and m.** Capital M is major.
+- **Adding 8 for a compound interval.** Add 7: a 3rd and an octave make a 10th.
 
-<DeeperDive title="intervals bigger than an octave, and how intervals sound">
+<DeeperDive title="why some intervals are called perfect">
 
-Intervals bigger than an octave are **compound** intervals. Take away an octave (subtract 7 from the size) to
-get the **simple** interval inside it: a 9th is an octave plus a 2nd, a 10th an octave plus a 3rd. They keep the
-same quality: C4 up to E5 is a major 10th, a "compound major 3rd".
-
-Intervals also have a sound character, traditionally sorted into **consonant** (stable, restful) and
-**dissonant** (tense, wanting to move). In classical harmony: the **perfect** unison, octave and 5th are perfect
-consonances; **3rds and 6ths** are imperfect consonances (some books call them "imperfect" intervals for that
-reason); **2nds, 7ths** and the augmented and diminished intervals are dissonant. The perfect 4th is the odd one:
-consonant between upper voices, but treated as a dissonance above the bass. What counts as consonant has changed
-over the centuries and differs between styles: jazz treats 7ths and 9ths as colour, not tension to resolve.
+The name is old, and comes from the sound: the notes of a perfect interval blend so well that medieval writers set
+them apart. Some books call 3rds and 6ths **imperfect** consonances for the same reason, and use "imperfect" for
+every size that can be major or minor.
 
 </DeeperDive>
 
-<IntervalExplorer intervals="P1|m2|M2|m3|M3|P4|P5|m6|M6|m7|M7|P8" />
+<IntervalExplorer intervals="P1|m2|M2|m3|M3|P4|P5|m6|M6|m7|M7|P8|m9|M9|m10|M10" />
 
-Pick a lower note and try each size. Count the letters in the "Size" line, and listen to how each one sounds.
+Pick a lower note and try each size. Count the letters in the "Size" line, and listen to how each one
+sounds: restful or tense?
+
+[^omt]: Adapted from *Open Music Theory* 2e, "Intervals" by Mark Gotham et al., https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/1.15%3A_Intervals, licensed CC BY-SA 4.0. Changes: condensed and reworded, with new examples.
