@@ -152,7 +152,7 @@ export const LESSONS: readonly Lesson[] = [
     summary: 'The two smallest distances in Western music, on the keyboard and the staff.',
     sections: [section('2.1', 'Half Steps and Whole Steps', 'HalfStepsAndWholeSteps')],
     reading: 'steps',
-    tryIt: tryIt('intervals.seconds-thirds', 'hear'),
+    tryIt: tryIt('steps.half-whole', 'read'),
   },
   {
     id: 'the-major-scale',

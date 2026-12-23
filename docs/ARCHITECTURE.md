@@ -240,6 +240,7 @@ Prompts and feedback can carry a `context` (the cadence that sets up the key), p
 | Module | What it does |
 |---|---|
 | `generators/enharmonic.ts` | Another name for a note: choose it, or write it (ch. 1.5). |
+| `generators/step.ts` | Half and whole steps, before intervals have names (ch. 2.1). |
 | `generators/marking.ts` | What a performance marking means, shown on four notes and played as marked (ch. 4's extra lesson). |
 | `generators/harmonicDictation.ts` | Harmonic dictation: a cadence, then a progression generated from a table of usual successors; write its bass line and numerals (the `bassNumerals` answer). |
 

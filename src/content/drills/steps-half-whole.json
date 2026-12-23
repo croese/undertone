@@ -1,0 +1,30 @@
+{
+  "id": "steps.half-whole",
+  "title": "Half and whole steps",
+  "description": "Tell half steps from whole steps, and find them from any key. No key between two notes: a half step. One key: a whole step.",
+  "chapter": 2,
+  "section": "2.1",
+  "order": 1,
+  "generator": "step",
+  "modes": ["read", "write", "hear", "play"],
+  "params": {},
+  "tiers": [
+    {
+      "label": "From white keys, going up",
+      "params": {}
+    },
+    {
+      "label": "From any key, up and down, treble and bass",
+      "params": { "clefs": ["treble", "bass"], "directions": ["up", "down"], "blackKeys": true }
+    },
+    {
+      "label": "Diatonic and chromatic half steps, all four clefs",
+      "params": {
+        "clefs": ["treble", "bass", "alto", "tenor"],
+        "directions": ["up", "down"],
+        "blackKeys": true,
+        "kinds": true
+      }
+    }
+  ]
+}

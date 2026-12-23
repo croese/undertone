@@ -6,6 +6,19 @@ for each milestone, and for new lessons or drills between milestones).
 
 ## [Unreleased]
 
+### Added
+
+- A drill on half and whole steps (chapter 2): name them, write them, hear them and play them, from any key. Lesson 2.1 ends with
+  it, in place of a chapter 5 drill. It also gives a first practice session something to listen to.
+- Chapter 2 is fuller: what a key is and how to hear its home note, the same tune in two keys, steps from black keys and going
+  down, the chromatic scale, a flat-key scale in the bass clef, and every sharp and flat of a key signature in all four clefs.
+
+### Fixed
+
+- A tip in "The major scale" contradicted the one before it about which note to change.
+- _Understanding Basic Music Theory_ links under the lessons on steps, scales and intervals open the right page. They led to a
+  nearly empty chapter page.
+
 ## [0.12.0] - Performance markings and a fuller chapter 1
 
 ### Added

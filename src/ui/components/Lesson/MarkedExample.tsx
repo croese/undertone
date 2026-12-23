@@ -8,6 +8,7 @@
 import { useMemo } from 'react';
 import { useServices } from '../../../app/useServices';
 import type { Clef } from '../../../engine/notation';
+import { parseKeyId } from '../../../engine/key';
 import { parseMarkings, performMarkings } from '../../../engine/markings';
 import { pitchToMidi } from '../../../engine/pitch';
 import { parseRhythm, parseTimeSignature, valueTicks } from '../../../engine/rhythm';
@@ -23,6 +24,8 @@ export interface MarkedExampleProps {
   time?: string;
   marks?: string;
   clef?: Clef;
+  /** A key id, e.g. "D-major": shows its key signature, and leaves its sharps or flats off the notes. */
+  keySig?: string;
   labels?: string;
   caption: string;
   /** Quarter notes a minute. */
@@ -35,6 +38,7 @@ export function MarkedExample({
   time,
   marks = '',
   clef = 'treble',
+  keySig,
   labels,
   caption,
   bpm = 100,
@@ -67,9 +71,10 @@ export function MarkedExample({
         durations={events}
         rhythm={staffRhythm}
         clef={clef}
+        keySignature={keySig ? parseKeyId(keySig) : undefined}
         under={parseLabels(labels)}
         label={caption}
-        width={Math.max(240, 120 + events.length * 46)}
+        width={Math.max(240, 120 + events.length * 46 + (keySig ? 40 : 0))}
       />
       <figcaption className={styles.caption}>
         <Button onClick={onPlay} aria-label={`Play: ${caption}`}>

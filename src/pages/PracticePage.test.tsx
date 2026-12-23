@@ -67,7 +67,8 @@ describe('Practice page', () => {
     expect(useProgressStore.getState().items.has('notes.treble/0/read')).toBe(true);
     // Saving a block doesn't change the plan that's running.
     await user.click(screen.getByRole('button', { name: 'Next block' }));
-    expect(screen.getByText(/Block 2 of 4: Treble clef notes · Write/)).toBeInTheDocument();
+    // Modes take turns: the earliest drill to hear is in chapter 2.
+    expect(screen.getByText(/Block 2 of 4: Half and whole steps · Hear/)).toBeInTheDocument();
     await answerBlock(user);
     await user.click(screen.getByRole('button', { name: 'Stop here' }));
     expect(screen.getByRole('heading', { name: 'Practice today: done' })).toBeInTheDocument();

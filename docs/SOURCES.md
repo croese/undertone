@@ -42,6 +42,10 @@ by script, so lessons don't link them individually.
   Music Theory* 2e, 1.07 (CC BY-SA 4.0) and *Understanding Basic Music Theory* 2.8, 2.9, 3.1 and 3.2 (CC BY 3.0), reworded and
   credited in the lesson. Its examples, and those added to chapter 1, are original.
 
+- **Chapter 2**: the additions to its three lessons are adapted from *Open Music Theory* 2e, 1.05 and 1.12 (CC BY-SA 4.0), and
+  *Understanding Basic Music Theory* 6.2 and 6.3 (CC BY 3.0), reworded and credited in each lesson. Lesson 2.3 plays the ends of
+  the first two phrases of the "Ode to Joy" theme (Beethoven, Symphony No. 9, 1824, public domain), moved to C major.
+
 - **Melodies and motives for ch. 10–11** (`src/content/motives.ts` and the lesson examples, M8a): written for
   Undertone; the drill's melodies are generated. Lesson 11.2 quotes the eight-sixteenth motive that opens Bach's
   Invention No. 1 in C major (BWV 772, public domain), the book's own example: a sixteenth rest, then C D E F D E
