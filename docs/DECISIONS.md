@@ -20,6 +20,10 @@ and the level for melodic minor coming down; choices marked (agent) were left op
   taught. *Alt:* a lesson of its own, which the book doesn't have.
 - **On a staff without bar lines, a changed accidental is cancelled however far back it was** (agent). The M6c rule looked only one
   note back, so A melodic minor came down with an F that read as F♯. This applies to every such staff, not just chapter 3.
+- **Four-part staves follow the same rule** (PR 40 review), and non-chord tones count in the order they sound: on the beat the
+  non-chord tone comes first, otherwise the chord tone does. A second eighth is read against the earlier chords too.
+- **"Naming a degree by ear" always tries the note below first** (PR 40 review). "The nearest resting note" was wrong for 2̂ in minor,
+  which is only a half step below 3̂.
 - **The scale builder shows step labels only with degree numbers** (agent): the names left no room, and the caption
   lists the steps. The names take two rows, as they also ran into each other.
 - **Not added** (agent): modes, which come in chapter 31.

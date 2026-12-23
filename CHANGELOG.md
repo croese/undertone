@@ -20,7 +20,8 @@ for each milestone, and for new lessons or drills between milestones).
 ### Fixed
 
 - A note that returns to normal after a sharp or flat now shows its natural sign on staves without bar lines, even with other
-  notes in between: the G and F of A melodic minor coming down. Before, only the very next note did.
+  notes in between: the G and F of A melodic minor coming down. Four-part staves do the same, non-chord tones included. Before,
+  only the very next note or chord did.
 - In "Scale-degree names", the names under the scale no longer run into the step labels or each other.
 - A tip in "The major scale" contradicted the one before it about which note to change.
 - _Understanding Basic Music Theory_ links under the lessons on steps, scales and intervals open the right page. They led to a
