@@ -28,15 +28,15 @@ import {
 } from '../framework/types';
 import { capitalise, parseWith } from './shared';
 
+/** Sizes are answered by typing them, and a unison's 1 is also how 10 to 13 start: they can't be offered together. */
+const typeable = (sizes: readonly number[]) => !sizes.includes(1) || sizes.every((n) => n < 10);
+
 export const intervalSizeParamsSchema = z.strictObject({
   /** Sizes to ask about, 1 = unison, 8 = octave, 10 = 10th; also the answer buttons. */
   sizes: z
     .array(z.number().int().min(1).max(13))
     .min(1)
-    .refine(
-      (s) => !s.includes(1) || s.every((n) => n < 10),
-      'no unison with sizes from 10 up: typing 1 starts "10"',
-    )
+    .refine(typeable, 'no unison with sizes from 10 up: typing 1 starts "10"')
     .default([1, 2, 3, 4, 5, 6, 7, 8]),
   clefs: z.array(z.enum(CLEFS)).min(1).default(['treble']),
   directions: z
@@ -265,7 +265,7 @@ export const intervalSizeGenerator: Generator<IntervalSizeParams, IntervalSizeDa
     const size = (name: string) =>
       Array.from({ length: 13 }, (_, i) => i + 1).find((n) => ordinal(n) === name);
     const pair = confusedPair(size(c.expected), size(c.given));
-    return pair ? { ...params, sizes: pair } : null;
+    return pair && typeable(pair) ? { ...params, sizes: pair } : null;
   },
   generate,
   check,

@@ -57,7 +57,8 @@ describe('inverting intervals (ch. 5.4)', () => {
     );
     expect(asked[0]?.prompt.text).toBe('This is a major 3rd. What does it invert to?');
     expect(new Set(asked.map((q) => q.data.choices.map(formatInterval).join(' ')))).toEqual(
-      new Set(['M3 P5 m6 M6', 'M3 m6 M6 m7']),
+      // The last two: a wrong size in both qualities, so that the size offered twice isn't always right.
+      new Set(['M3 P5 m6 M6', 'M3 m6 M6 m7', 'M3 m6 m7 M7', 'm2 M2 M3 m6']),
     );
   });
 
@@ -84,6 +85,25 @@ describe('inverting intervals (ch. 5.4)', () => {
         }).length / questions.length;
       expect(share(Math.max), tier.label).toBeLessThan(0.54);
       expect(share(Math.min), tier.label).toBeLessThan(0.54);
+    }
+  });
+
+  it("doesn't give the size away by offering it in two qualities", () => {
+    for (const tier of tiers) {
+      const pairs = Array.from({ length: 2000 }, (_, seed) =>
+        gen.generate(createRng(seed), gen.parse(tier.params), 'read'),
+      ).flatMap(({ data }) => {
+        // Leave out the interval asked about, then take the only size offered twice, if there is one.
+        const asked = formatInterval(data.interval);
+        const sizes = data.choices.filter((c) => formatInterval(c) !== asked).map((c) => c.number);
+        const twice = sizes.filter((n, i) => sizes.indexOf(n) !== i);
+        return twice.length === 1 ? [twice[0] === invertInterval(data.interval).number] : [];
+      });
+      // Of the questions that have such a size, so it's no better a guess when it's there.
+      expect(pairs.length, tier.label).toBeGreaterThan(1000);
+      const right = pairs.filter(Boolean).length / pairs.length;
+      expect(right, tier.label).toBeLessThan(0.55);
+      expect(right, tier.label).toBeGreaterThan(0.45);
     }
   });
 

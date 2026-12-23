@@ -82,7 +82,8 @@ const EVERYDAY = 'P1 m2 M2 m3 M3 P4 P5 m6 M6 m7 M7 P8'.split(' ').map(parseInter
 /**
  * The answer and three slips: the interval itself, the right size with the wrong quality (not flipped, if there is one),
  * and wrong sizes, as when sizes are added up to 8 or 10. A wrong size falls above or below the answer by chance:
- * always on one side, the biggest or smallest choice would give the answer away.
+ * always on one side, the biggest or smallest choice would give the answer away. And half the time it's a wrong size that
+ * comes in two qualities, or the size offered twice would always be the right one.
  */
 function choicesFor(
   rng: Rng,
@@ -92,9 +93,14 @@ function choicesFor(
   const answer = invertInterval(interval);
   const chosen = [answer, interval];
   /** One interval of a size, not chosen yet: from the drill if it has one, of this quality if possible. */
-  const ofSize = (size: number, quality: string): SpelledInterval | undefined => {
+  const ofSize = (
+    size: number,
+    quality: string,
+    besides?: SpelledInterval,
+  ): SpelledInterval | undefined => {
+    const taken = besides ? [...chosen, besides] : chosen;
     const left = (from: readonly SpelledInterval[]) =>
-      from.filter((i) => i.number === size && !chosen.some((c) => same(c, i)));
+      from.filter((i) => i.number === size && !taken.some((c) => same(c, i)));
     const drill = left(pool);
     const options = drill.length > 0 ? drill : left(EVERYDAY);
     return (
@@ -102,7 +108,30 @@ function choicesFor(
       (options.length > 0 ? pick(rng, options) : undefined)
     );
   };
+  const inOrder = () =>
+    chosen.sort(
+      (a, b) =>
+        a.number - b.number || QUALITY_ORDER.indexOf(a.quality) - QUALITY_ORDER.indexOf(b.quality),
+    );
+
+  /** The nearest wrong size on one side of the answer that has two qualities to offer, as the right size would. */
+  const pairBeyond = (side: number): SpelledInterval[] | undefined => {
+    for (let size = answer.number + side; size >= 1 && size <= 8; size += side) {
+      const first = ofSize(size, answer.quality);
+      const second = first && ofSize(size, interval.quality, first);
+      if (second) return [first, second];
+    }
+    return undefined;
+  };
   const sameSize = ofSize(answer.number, interval.quality);
+  if (sameSize && pick(rng, [true, false])) {
+    const side = pick(rng, [-1, 1]);
+    const pair = pairBeyond(side) ?? pairBeyond(-side);
+    if (pair) {
+      chosen.push(...pair);
+      return inOrder();
+    }
+  }
   if (sameSize) chosen.push(sameSize);
 
   /** The nearest wrong size on one side of the answer. */
@@ -126,10 +155,7 @@ function choicesFor(
     const wrong = beyond(side) ?? beyond(-side);
     if (wrong) chosen.push(wrong);
   }
-  return chosen.sort(
-    (a, b) =>
-      a.number - b.number || QUALITY_ORDER.indexOf(a.quality) - QUALITY_ORDER.indexOf(b.quality),
-  );
+  return inOrder();
 }
 
 /** The two notes once `keep` stays and the other crosses over, lowest first. */
