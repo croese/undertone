@@ -25,7 +25,8 @@ for each milestone, and for new lessons or drills between milestones).
 ### Fixed
 
 - In four chapter 4 examples, the count under a note that is only held by a tie is now in brackets, like the others.
-- Weak spots shows names for the drills on counting beats, ties and dots, and triplets. It showed internal codes.
+- Weak spots, its targeted drills and Practice use words for the drills on counting beats, ties and dots, and triplets: "quarter
+  tied to quarter answered as quarter note". They showed internal codes. Mistakes you've already made are fixed too.
 - A note that returns to normal after a sharp or flat now shows its natural sign on staves without bar lines, even with other
   notes in between: the G and F of A melodic minor coming down. Four-part staves do the same, non-chord tones included. Before,
   only the very next note or chord did.

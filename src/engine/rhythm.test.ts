@@ -323,4 +323,61 @@ describe('pickups, uneven bars and signs', () => {
     ]);
     expect(formatRhythm(parseRhythm(text))).toBe(text);
   });
+
+  const groupsOf = (text: string) => tupletGroups(parseRhythm(text)).map((g) => [g.start, g.end]);
+
+  it.each([
+    ['3[q q 8 8]', [[0, 3]]],
+    ['3[8 8 q q]', [[0, 3]]],
+    ['3[8. 16 8]', [[0, 2]]],
+    ['3[q. 8 q]', [[0, 2]]],
+    ['2[q 8 8]', [[0, 2]]],
+    ['4[8 16 16 8 8]', [[0, 4]]],
+    [
+      '3[q q 8 8] 3[q 8]',
+      [
+        [0, 3],
+        [4, 5],
+      ],
+    ],
+    [
+      '3[q 8] 3[q 8]',
+      [
+        [0, 1],
+        [2, 3],
+      ],
+    ],
+    [
+      '3[q 8] 3[8 q]',
+      [
+        [0, 1],
+        [2, 3],
+      ],
+    ],
+  ])('reads %s as whole groups', (text, groups) => {
+    expect(groupsOf(text)).toEqual(groups);
+    expect(formatRhythm(parseRhythm(text))).toBe(text);
+    const kinds = notationIssues(parseRhythm(text), ts('4/4')).map((i) => i.kind);
+    expect(kinds).not.toContain('incompleteTuplet');
+  });
+
+  it('reads a run that could be one group or two as two', () => {
+    // The same events as 3[q 8] 3[8 q].
+    expect(groupsOf('3[q 8 8 q]')).toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+  });
+
+  it('keeps the whole groups at the start of an unfinished run', () => {
+    expect(groupsOf('3[8 8 8] 3[8 8]')).toEqual([
+      [0, 2],
+      [3, 4],
+    ]);
+    expect(groupsOf('3[q q 8]')).toEqual([[0, 2]]);
+    const issues = notationIssues(parseRhythm('3[8 8 8] 3[8 8]'), ts('4/4'));
+    expect(issues.filter((i) => i.kind === 'incompleteTuplet')).toEqual([
+      { kind: 'incompleteTuplet', start: 3, end: 4 },
+    ]);
+  });
 });

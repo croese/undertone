@@ -284,7 +284,7 @@ A **targeted drill** is the weak spot's latest drill, tier and mode, narrowed by
 `focus(params, confusion)`: `interval` sets `intervals` to the pair, `cadence` and `scale` their `types`, `chord`
 its `qualities` (from quality names, symbols, or what was written or played), `roman` and `scaleDegree` their
 `degrees` and key mode (one degree when it was the right chord in the wrong inversion), `meter` its time
-signatures, `rhythmErrors` its errors (leaving out "Written correctly" when two errors were confused). `focus` reads the labels the
+signatures, `rhythmErrors` its errors (leaving out "Written correctly" when two errors were confused), `noteValue` the two names or rests mixed up (`only`; still four choices). `focus` reads the labels the
 generator logged, so it also works for mistakes saved before it existed; when it can't narrow (key signatures,
 note names, a played note), the targeted drill is the same tier as it is. `focusDrill` (in
 [`drill.ts`](../../src/exercises/framework/drill.ts)) also drops the harder tiers so the session can't stretch.

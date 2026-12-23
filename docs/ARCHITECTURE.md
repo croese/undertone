@@ -300,7 +300,7 @@ instead of `audio` steps; notation columns carry `duration`, `rest`, `tie`, and 
 signature, a rhythm-only staff, explicit beams or a hidden time signature. A choice option can carry a `staff`.
 
 *Built (M3b):* generators may have `focus(params, confusion)`, which narrows a drill's params to a confused pair
-(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, in M6a secondary, in M6b chromatic; not the M5b
+(interval, chord, cadence, scale, roman, scaleDegree, in M5 meter and rhythmErrors, noteValue for names and rests, in M6a secondary, in M6b chromatic; not the M5b
 tapping and writing generators, nor the M6a function, progression, figured bass and six-four ones); `framework/drill.ts` `focusDrill` builds the targeted drill
 (that tier, narrowed, no harder tiers).
 

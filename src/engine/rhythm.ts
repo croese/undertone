@@ -232,30 +232,54 @@ function sameTuplet(a: Tuplet | undefined, b: Tuplet): boolean {
   return a?.actual === b.actual && a.normal === b.normal;
 }
 
-/** Consecutive events in the same kind of tuplet, split into complete groups (3 triplet eighths each…). */
+/**
+ * Whether tuplet events make one whole group: together they last `normal` of some note value, no shorter than their
+ * shortest (a triplet of eighths, or of a quarter and an eighth, lasts two eighths). A lone event isn't a group.
+ */
+function isWholeTuplet(group: readonly RhythmEvent[], tuplet: Tuplet): boolean {
+  if (group.length < 2) return false;
+  const span = eventsTicks(group);
+  const shortest = Math.min(...group.map((e) => valueTicks(e.duration.value)));
+  return NOTE_VALUES.some(
+    (v) => valueTicks(v) >= shortest && valueTicks(v) * tuplet.normal === span,
+  );
+}
+
+/**
+ * Consecutive events in the same kind of tuplet, split into whole groups (3 triplet eighths each…). The events don't say
+ * where a group ends, so some runs can be read two ways: a quarter, two eighths and a quarter are one quarter-note
+ * triplet, or two triplets of a quarter and an eighth. Each group is then the shortest that leaves whole groups after it
+ * (here, two). A run that can't be split into whole groups gives the whole ones at its start, then the rest as one
+ * unfinished group.
+ */
 export function tupletGroups(
   events: readonly RhythmEvent[],
 ): { start: number; end: number; tuplet: Tuplet }[] {
   const groups: { start: number; end: number; tuplet: Tuplet }[] = [];
-  let i = 0;
-  while (i < events.length) {
-    const tuplet = events[i]?.duration.tuplet;
+  let from = 0;
+  while (from < events.length) {
+    const tuplet = events[from]?.duration.tuplet;
     if (!tuplet) {
-      i++;
+      from++;
       continue;
     }
-    // A group spans `normal` of its shortest value's plain length, e.g. a triplet of eighths, or of a quarter and an
-    // eighth, spans a quarter.
-    const start = i;
-    let ticks = 0;
-    let target = Infinity;
-    while (i < events.length && sameTuplet(events[i]?.duration.tuplet, tuplet) && ticks < target) {
-      const { duration } = events[i] as RhythmEvent;
-      target = Math.min(target, valueTicks(duration.value) * tuplet.normal);
-      ticks += durationTicks(duration);
-      i++;
+    let to = from + 1;
+    while (to < events.length && sameTuplet(events[to]?.duration.tuplet, tuplet)) to++;
+    /** The ends (exclusive) of the whole groups that can start at `start`, shortest first. */
+    const ends = (start: number) =>
+      Array.from({ length: to - start }, (_, k) => start + k + 1).filter((end) =>
+        isWholeTuplet(events.slice(start, end), tuplet),
+      );
+    // From the end of the run back: the places from which the rest splits into whole groups.
+    const splits = new Set([to]);
+    for (let i = to - 1; i >= from; i--) if (ends(i).some((end) => splits.has(end))) splits.add(i);
+    for (let start = from; start < to;) {
+      const whole = ends(start);
+      const end = whole.find((e) => splits.has(e)) ?? whole[0] ?? to;
+      groups.push({ start, end: end - 1, tuplet });
+      start = end;
     }
-    groups.push({ start, end: i - 1, tuplet });
+    from = to;
   }
   return groups;
 }
@@ -571,12 +595,7 @@ export function notationIssues(
     }
   });
   for (const g of tupletGroups(events)) {
-    // A whole group lasts `normal` of its shortest value: a triplet of eighths (or of a quarter and an
-    // eighth) lasts two eighths.
-    const group = events.slice(g.start, g.end + 1);
-    const span = eventsTicks(group);
-    const shortest = Math.min(...group.map((e) => valueTicks(e.duration.value)));
-    if (span !== shortest * g.tuplet.normal) {
+    if (!isWholeTuplet(events.slice(g.start, g.end + 1), g.tuplet)) {
       issues.push({ kind: 'incompleteTuplet', start: g.start, end: g.end });
     }
   }

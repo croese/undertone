@@ -14,7 +14,16 @@ uneven meters in the examples, and the drill, and leaving out hypermeter; choice
   first in the chapter, and the other rhythm drills move down one place. The lesson used to end with a listening drill, which
   didn't ask for the names it teaches.
 - **Rests to choose from are drawn and lettered A–D** (agent), because their names would give the answer away. A screen reader
-  does say the names: it has nothing else to go by.
+  does say the names: it has nothing else to go by. In the `name` questions too, the staff's description says what the note or
+  rest is called, so with a screen reader both kinds give the answer (PR 41 review).
+- **Weak spots puts note values into words where it shows them** (PR 41 review), not where they're logged: "quarter tied to quarter
+  answered as quarter note", not "q~ q answered as q". Mistakes saved earlier read well too, and no weak-spot key changes.
+- **A weak spot on two names or two rests asks only about those two** (PR 41 review). There are still four choices, and both of the
+  two are always among them (agent).
+- **A run of tuplet notes that can be read as one group or two is read as two** (PR 41 review; rule by the agent): each group is the
+  shortest that leaves whole groups after it. The notes don't say where a group ends, so `3[q 8 8 q]`, a quarter-note triplet with
+  its middle note split, is the same as `3[q 8] 3[8 q]`. `3[q q 8 8]` has only one reading, and is one group again. *Alt:* storing
+  where each group ends, which every rhythm editor and drill would have to keep up to date.
 - **An uneven bar is written with its groups, `5/8:3+2`** (agent), which decide its beams and its louder clicks. *Alt:* guessing them
   from the notes, which can't be done for a bar of five eighths. They're only for lessons; no drill asks about them.
 - **The tempo of an uneven bar counts the bottom number's note** (agent), as its beats differ in length.

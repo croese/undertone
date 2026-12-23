@@ -19,6 +19,10 @@ const NOT_NARROWED = new Set([
   'zRelation',
   'rowNumber',
   'phaseShift',
+  'noteValue-fit',
+  'noteValue-beats',
+  'noteValue-sum',
+  'noteValue-tuplet',
 ]);
 
 /**
@@ -64,6 +68,7 @@ describe('targeted drills: focus on a confusion', () => {
         'chromatic',
         'interval',
         'meter',
+        'noteValue',
         'rhythmErrors',
         'roman',
         'scale',

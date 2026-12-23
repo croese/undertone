@@ -79,3 +79,33 @@ describe('names, rests and how many fit (ch. 4.2)', () => {
     );
   });
 });
+
+describe('a targeted drill on two values mixed up', () => {
+  const params = gen.parse({ kinds: ['name', 'rest', 'fit'], rests: true, maxDots: 1 });
+  const focused = (topic: string, expected: string, given: string) =>
+    gen.focus?.(params, { topic, expected, given }) ?? null;
+
+  it.each([
+    ['name', 'half rest', 'whole rest', ['rh', 'rw']],
+    ['name', 'quarter note', 'dotted half note', ['q', 'h.']],
+    ['rest', 'half rest', 'whole rest', ['rh', 'rw']],
+  ])('%s: %s / %s', (kind, expected, given, pair) => {
+    const narrowed = focused(`noteValue-${kind}`, expected, given);
+    expect(narrowed).toMatchObject({ kinds: [kind], only: pair });
+    const questions = many(narrowed ?? {});
+    expect(new Set(questions.map((q) => q.data.answer))).toEqual(new Set(pair));
+    for (const q of questions) {
+      expect(q.data.kind).toBe(kind);
+      expect(new Set(q.data.choices).size).toBe(4);
+      expect(q.data.choices).toEqual(expect.arrayContaining(pair));
+    }
+  });
+
+  it("isn't narrowed for other kinds, or values the level doesn't ask about", () => {
+    expect(
+      focused('noteValue-fit', '2 quarter notes in a half note', '4 quarter notes in a half note'),
+    ).toBeNull();
+    expect(focused('noteValue-sum', 'q~ q', 'q')).toBeNull();
+    expect(focused('noteValue-name', '32nd note', '16th note')).toBeNull();
+  });
+});

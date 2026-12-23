@@ -26,11 +26,13 @@ import type {
   Answer,
   CheckResult,
   ChoiceOption,
+  Confusion,
   Generator,
   Mode,
   Notation,
   Question,
 } from '../framework/types';
+import { confusedPair } from '../framework/types';
 import { cellEvents, rhythmNotation, signature, signaturesSchema } from './rhythmShared';
 import { capitalise, parseWith, withArticle } from './shared';
 
@@ -48,6 +50,8 @@ export const noteValueParamsSchema = z.strictObject({
   rests: z.boolean().default(false),
   /** `name` and `rest`: the shortest value asked about. */
   shortest: z.enum(['16', '32']).default('16'),
+  /** `name` and `rest`: only these answers ("h", "rq."), for a targeted drill. */
+  only: z.array(z.string()).min(1).optional(),
 });
 
 export type NoteValueParams = z.infer<typeof noteValueParamsSchema>;
@@ -151,8 +155,13 @@ function valuesTo(shortest: '16' | '32', maxDots: number): Duration[] {
     .sort((a, b) => durationTicks(b) - durationTicks(a));
 }
 
-/** The answer and three of the values nearest to it in length, in a random order. */
-function nearValues(rng: Rng, answer: Duration, pool: readonly Duration[]): Duration[] {
+/** The answer, the values in `keep`, and up to four in all of the values nearest in length, in a random order. */
+function nearValues(
+  rng: Rng,
+  answer: Duration,
+  pool: readonly Duration[],
+  keep: readonly Duration[] = [],
+): Duration[] {
   const at = pool.findIndex((d) => durationTicks(d) === durationTicks(answer));
   const others = pool
     .map((d, i) => ({ d, far: Math.abs(i - at) }))
@@ -160,23 +169,30 @@ function nearValues(rng: Rng, answer: Duration, pool: readonly Duration[]): Dura
     .sort((a, b) => a.far - b.far)
     .slice(0, 4)
     .map(({ d }) => d);
-  return shuffle(rng, [answer, ...shuffle(rng, others).slice(0, 3)]);
+  const kept = keep.filter((d) => d !== answer);
+  const rest = shuffle(rng, others).filter((d) => !kept.includes(d));
+  return shuffle(rng, [answer, ...[...kept, ...rest].slice(0, 3)]);
 }
 
 function generateName(rng: Rng, params: NoteValueParams): Omit<NoteValueData, 'kind'> {
   const pool = valuesTo(params.shortest, params.maxDots);
-  const rest = params.rests && rng.next() < 0.5 ? 'r' : '';
-  const answer = pick(rng, pool);
+  const { only } = params;
+  const asRest = only ? only.every((id) => id.startsWith('r')) : params.rests && rng.next() < 0.5;
+  const rest = asRest ? 'r' : '';
+  // In a targeted drill, both values mixed up are among the choices every time.
+  const targets = only ? pool.filter((d) => only.includes(rest + textOf(d))) : [];
+  const answer = pick(rng, only ? targets : pool);
   const shown = rest + textOf(answer);
   return {
     shown,
     answer: shown,
-    choices: nearValues(rng, answer, pool).map((d) => rest + textOf(d)),
+    choices: nearValues(rng, answer, pool, targets).map((d) => rest + textOf(d)),
   };
 }
 
 function generateRest(rng: Rng, params: NoteValueParams): Omit<NoteValueData, 'kind'> {
-  const { answer, choices } = generateName(rng, { ...params, rests: false });
+  const only = params.only?.map((id) => id.replace(/^r/, ''));
+  const { answer, choices } = generateName(rng, { ...params, rests: false, only });
   return { shown: answer, answer: `r${answer}`, choices: choices.map((c) => `r${c}`) };
 }
 
@@ -433,6 +449,21 @@ function confused(d: NoteValueData, given: string): { expected: string; given: s
   return { expected: d.kind === 'beats' ? `${d.shown} in ${d.signature ?? ''}` : d.shown, given };
 }
 
+/** Only the two values mixed up, for `name` and `rest`: the names logged by `confused` say which. */
+function focus(params: NoteValueParams, c: Confusion): NoteValueParams | null {
+  const kind = (['name', 'rest'] as const).find((k) => c.topic === `noteValue-${k}`);
+  if (!kind || !params.kinds.includes(kind)) return null;
+  const values = valuesTo(params.shortest, params.maxDots).map(textOf);
+  // The answers to `rest` are always rests; `name` asks about both only with `rests`.
+  const pools = kind === 'rest' ? ['r'] : params.rests ? ['', 'r'] : [''];
+  for (const r of pools) {
+    const id = (name: string) => values.map((v) => r + v).find((v) => nameOf(v) === name);
+    const pair = confusedPair(id(c.expected), id(c.given));
+    if (pair) return { ...params, kinds: [kind], only: pair };
+  }
+  return null;
+}
+
 function check(q: Question<NoteValueData>, answer: Answer): CheckResult {
   if (answer.kind !== 'choice') {
     throw new Error(`Note value questions don't take ${answer.kind} answers`);
@@ -468,6 +499,7 @@ export const noteValueGenerator: Generator<NoteValueParams, NoteValueData> = {
   id: 'noteValue',
   modes: ['read'],
   parse: (params) => parseWith(noteValueParamsSchema, params),
+  focus,
   generate,
   check,
   solve,

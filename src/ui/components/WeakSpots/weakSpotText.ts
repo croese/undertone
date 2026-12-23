@@ -1,4 +1,6 @@
 /** Words for weak spots: topic names, the confused pair, which way round (Weak Spots page, Practice). */
+import { durationName, parseRhythm } from '../../../engine/rhythm';
+import { beatWord } from '../../../exercises/generators/noteValue';
 import type { WeakSpot } from '../../../srs/weakSpots';
 
 const TOPICS: Record<string, string> = {
@@ -88,16 +90,44 @@ export function topicLabel(topic: string): string {
   return topic;
 }
 
-export function pairLabel(spot: Pick<WeakSpot, 'pair'>): string {
-  return `${spot.pair[0]} / ${spot.pair[1]}`;
+/** Note values written in the rhythm text format: "q~ 8" → "quarter tied to eighth", "3[8 8 8]" → "eighth-note triplet". */
+function rhythmWords(text: string): string {
+  const events = parseRhythm(text);
+  const names = events.map((e) => durationName({ ...e.duration, tuplet: undefined }, e.rest));
+  const [first = text] = names;
+  const actual = events[0]?.duration.tuplet?.actual;
+  if (actual) return `${first.replace(' note', '-note')} ${actual === 3 ? 'triplet' : 'duplet'}`;
+  return names.length > 1 ? names.map((n) => n.replace(' note', '')).join(' tied to ') : first;
 }
 
-/** "m6 taken for M6 ×3, M6 for m6 ×1". */
-export function directionsText(spot: Pick<WeakSpot, 'directions'>): string {
+/**
+ * One side of a weak spot, in words. Most topics log words already; three `noteValue` ones log rhythm text and numbers.
+ * They're put into words here, not when they're logged, so that mistakes saved earlier read well and keep their keys.
+ */
+function answerLabel(topic: string, answer: string): string {
+  try {
+    if (topic === 'noteValue-sum' || topic === 'noteValue-tuplet') return rhythmWords(answer);
+    if (topic === 'noteValue-beats') {
+      const [note = '', signature] = answer.split(' in ');
+      return signature ? `${rhythmWords(note)} in ${signature}` : beatWord(Number(answer));
+    }
+  } catch {
+    // Not in the format expected (a weak-spot key from an edited URL): show it as it is.
+  }
+  return answer;
+}
+
+/** "M3 / m3", "quarter tied to quarter / quarter note". */
+export function pairLabel(spot: Pick<WeakSpot, 'topic' | 'pair'>): string {
+  return spot.pair.map((answer) => answerLabel(spot.topic, answer)).join(' / ');
+}
+
+/** "m6 answered as M6 ×3, M6 as m6". */
+export function directionsText(spot: Pick<WeakSpot, 'topic' | 'directions'>): string {
   return spot.directions
     .map(
       (d, i) =>
-        `${d.expected} ${i === 0 ? 'answered as' : 'as'} ${d.given}${d.count > 1 ? ` ×${String(d.count)}` : ''}`,
+        `${answerLabel(spot.topic, d.expected)} ${i === 0 ? 'answered as' : 'as'} ${answerLabel(spot.topic, d.given)}${d.count > 1 ? ` ×${String(d.count)}` : ''}`,
     )
     .join(', ');
 }
