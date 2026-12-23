@@ -121,7 +121,7 @@ export function LabelledStaff({
   const w = width ?? Math.max(180, 70 + count * perColumn + crowding + (keySignature ? 60 : 0));
   const hasLabels = under.length > 0 || between.length > 0;
   const lines = Math.max(1, ...[...under, ...between].map((l) => l.split('\n').length));
-  const spoken = (l: string) => l.replace(/\n/g, ' = ');
+  const spoken = (l: string) => l.trim().replace(/\n/g, ' = ');
   return (
     <div className={styles.staffWrap}>
       <Staff

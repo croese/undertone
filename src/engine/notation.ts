@@ -68,6 +68,7 @@ export function clefRange(clef: Clef): [Pitch, Pitch] {
  * key signature for its letter (a natural sign if the key would alter it). One chord = one moment, so
  * each note is judged on its own, with one courtesy rule (M6c): when the chord before (`previous`) had
  * the same line or space with another accidental, the note shows its own, so G♯2 then G2 prints G♮2.
+ * On a staff without bar lines, `previous` is `latestPitches` of every column before.
  */
 export function displayedAccidentals(
   pitches: readonly Pitch[],
@@ -82,6 +83,17 @@ export function displayedAccidentals(
     if (p.accidental === signatureAccidental(count, p.letter) && !altered) return null;
     return p.accidental === 0 ? '♮' : accidentalSymbol(p.accidental);
   });
+}
+
+/** The last pitches heard on each line and space, for `displayedAccidentals` on a staff without bar lines. */
+export function latestPitches(columns: readonly (readonly Pitch[])[]): Pitch[] {
+  const latest = new Map<number, Pitch[]>();
+  for (const pitches of columns) {
+    const byStep = new Map<number, Pitch[]>();
+    for (const p of pitches) byStep.set(staffStep(p), [...(byStep.get(staffStep(p)) ?? []), p]);
+    for (const [step, ps] of byStep) latest.set(step, ps);
+  }
+  return [...latest.values()].flat();
 }
 
 /**

@@ -26,6 +26,7 @@ import {
   barAccidentals,
   type Clef,
   displayedAccidentals,
+  latestPitches,
   splitGrandStaff,
   sortForStaff,
 } from '../../../engine/notation';
@@ -414,7 +415,11 @@ export function renderStaff(
   const parts = clefs.map((clef) => {
     const notes = columns.map((column, i) => {
       const part = partFor(column, clef, grand);
-      const previous = (columns[i - 1]?.notes ?? []).map((n) => n.pitch);
+      // With bar lines, the column before. Without them nothing cancels a sign, so every earlier line and space counts:
+      // the F after F♯ G♯ A G needs its ♮.
+      const previous = rhythmic
+        ? (columns[i - 1]?.notes ?? []).map((n) => n.pitch)
+        : latestPitches(columns.slice(0, i).map((c) => c.notes.map((n) => n.pitch)));
       return rhythmic
         ? makeRhythmNote(column, part, clef, model, colours, previous, carried?.[i])
         : makeNote(part, clef, model, colours, previous);
