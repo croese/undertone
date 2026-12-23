@@ -270,16 +270,18 @@ export const LESSONS: readonly Lesson[] = [
     id: 'introduction-to-intervals',
     chapter: 5,
     title: 'Introduction to intervals',
-    summary: 'An interval’s size (by letter names) and quality (perfect, major, minor).',
+    summary:
+      'An interval’s size (by letter names) and quality, wide intervals, and which ones sound restful.',
     sections: [section('5.1', 'Introduction to Intervals', 'IntervalsIntroduction')],
     reading: 'intervals',
-    tryIt: tryIt('intervals.seconds-thirds', 'read'),
+    tryIt: tryIt('intervals.size', 'read'),
   },
   {
     id: 'identifying-intervals',
     chapter: 5,
     title: 'Identifying intervals',
-    summary: 'Naming perfect, major and minor intervals with the major-scale method.',
+    summary:
+      'Naming perfect, major and minor intervals: the major-scale method, shortcuts, and by ear.',
     sections: [
       section(
         '5.2',
@@ -288,7 +290,7 @@ export const LESSONS: readonly Lesson[] = [
       ),
     ],
     reading: 'intervals',
-    tryIt: tryIt('intervals.perfect', 'read'),
+    tryIt: tryIt('intervals.seconds-thirds', 'read'),
   },
   {
     id: 'writing-intervals',
@@ -309,7 +311,7 @@ export const LESSONS: readonly Lesson[] = [
       'Flip an interval: the numbers add to 9 and major ↔ minor. A shortcut for big intervals.',
     sections: [section('5.4', 'Inversion of Intervals Explained', 'InversionOfIntervals')],
     reading: 'intervals',
-    tryIt: tryIt('intervals.sixths-sevenths', 'read'),
+    tryIt: tryIt('intervals.inversion', 'read'),
   },
   {
     id: 'augmented-and-diminished-intervals',

@@ -16,7 +16,7 @@ content/drills/*.json ──▶ exercises/ (pure) ──▶ ui/components/Drill/
 ```
 
 **Generators** ([`src/exercises/generators/`](../../src/exercises/generators/)) are the code for one question type:
-`note` (name, octave, write, play a single note), `enharmonic` (its other names), `step` (half and whole steps), `marking` (performance markings), `keySignature`, `keyRelation` (relative and parallel keys), `scale`, `interval`, `sightReading`, the
+`note` (name, octave, write, play a single note), `enharmonic` (its other names), `step` (half and whole steps), `marking` (performance markings), `keySignature`, `keyRelation` (relative and parallel keys), `scale`, `interval`, `intervalSize`, `intervalInversion`, `sightReading`, the
 harmony generators (`chord`, `roman`, `scaleDegree`, `cadence`) and the rhythm ones (`meter`, `noteValue` (names, matching rests, how many fit, beats, ties, tuplets),
 `rhythmErrors`, `rhythmHearing`, and in M5b `rhythmTap` and `rhythmWrite`; in M6b `melodicDictation`). Each
 implements the `Generator` interface ([`framework/types.ts`](../../src/exercises/framework/types.ts)):
@@ -55,7 +55,7 @@ course order (book section, then `order`).
 session replays exactly. After 4 right answers in a row the questions come from the next tier ("stretch"); 2 misses
 step back down. [`useDrillSession`](../../src/ui/components/Drill/useDrillSession.ts) wraps this in React, times
 answers and plays hear-mode sounds; [`DrillRunner`](../../src/ui/components/Drill/DrillRunner.tsx) picks the input
-component for the question's kind: `ChoiceAnswer` (buttons; number keys, or an option's own letter key),
+component for the question's kind: `ChoiceAnswer` (buttons; number keys, or an option's own key: a letter, or a number of one or two digits),
 `StaffAnswer` (StaffEntry + Check/Enter), `PlayAnswer` (collects notes from MidiService `chord` events until it
 has enough), `StepsAnswer` (a played sequence, one step per key press or per chord) or `KeySignatureAnswer`
 (KeySignatureEntry + Check/Enter).
@@ -284,7 +284,7 @@ A **targeted drill** is the weak spot's latest drill, tier and mode, narrowed by
 `focus(params, confusion)`: `interval` sets `intervals` to the pair, `cadence` and `scale` their `types`, `chord`
 its `qualities` (from quality names, symbols, or what was written or played), `roman` and `scaleDegree` their
 `degrees` and key mode (one degree when it was the right chord in the wrong inversion), `meter` its time
-signatures, `rhythmErrors` its errors (leaving out "Written correctly" when two errors were confused), `noteValue` the two names or rests mixed up (`only`; still four choices). `focus` reads the labels the
+signatures, `rhythmErrors` its errors (leaving out "Written correctly" when two errors were confused), `noteValue` the two names or rests mixed up (`only`; still four choices), `intervalSize` its `sizes`, `intervalInversion` the intervals whose inversions were mixed up. `focus` reads the labels the
 generator logged, so it also works for mistakes saved before it existed; when it can't narrow (key signatures,
 note names, a played note), the targeted drill is the same tier as it is. `focusDrill` (in
 [`drill.ts`](../../src/exercises/framework/drill.ts)) also drops the harder tiers so the session can't stretch.

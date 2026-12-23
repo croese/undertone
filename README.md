@@ -40,6 +40,9 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 - **Meter** (_Course_ → Chapter 4): conduct along, then play "My Bonnie" with its pickup, and hear 5/8 and 7/8.
 - **Tuplets** (_Course_ → Chapter 4): the same eighths, straight and then swung.
 - **Note and rest values** (_Drills_ → Chapter 4): name them on sight, and match each note with its rest.
+- **Introduction to intervals** (_Course_ → Chapter 5): hear which intervals are restful and which are tense.
+- **Identifying intervals** (_Course_ → Chapter 5): name an interval by ear, with the openings of three tunes.
+- **Interval size** and **Inverting intervals** (_Drills_ → Chapter 5): count the letters, then turn intervals upside down.
 
 ## What to try (0.12.0)
 

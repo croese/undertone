@@ -40,13 +40,14 @@ export interface LabelledStaffProps {
 
 /**
  * Extra width for a chord (M9c): noteheads a 2nd apart sit side by side, and each accidental after the first may need a
- * column of its own. Without it, two clusters ran off the end of the staff.
+ * column of its own (a double flat is wider still). Without it, two clusters ran off the end of the staff.
  */
 function chordCrowding(notes: readonly Pitch[]): number {
   const steps = notes.map(staffStep).sort((a, b) => a - b);
   const displaced = steps.some((s, i) => s - (steps[i - 1] ?? -Infinity) <= 1);
   const accidentals = notes.filter((n) => n.accidental !== 0).length;
-  return (displaced ? 16 : 0) + Math.max(0, accidentals - 1) * 12;
+  const doubleFlats = accidentals > 1 ? notes.filter((n) => n.accidental === -2).length : 0;
+  return (displaced ? 16 : 0) + Math.max(0, accidentals - 1) * 12 + doubleFlats * 20;
 }
 
 export function LabelledStaff({

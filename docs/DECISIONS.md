@@ -4,6 +4,38 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-23 · A fuller chapter 5
+
+Asked by the user: check chapter 5 against its sources, as for chapters 1–4. The user approved the fuller lessons, both drills, and
+leaving out the two topics below; choices marked (agent) were left open.
+- **Two drills, `intervals.size` and `intervals.inversion`, each with its own generator** (agent), in read and write. *Alt:* new tasks
+  in the `interval` generator, but its answers are size and quality together, and its weak spots are pairs of full names.
+- **Lesson 5.1 ends with the size drill**, as it teaches size only. It used to end with a drill that also asked for qualities. **5.2
+  ends with seconds and thirds** (agent), whose qualities it teaches, and **5.4 with inversion** instead of sixths and sevenths.
+- **When writing a size, any accidental is right** (agent): sharps and flats don't change the size, and the question says so.
+- **Intervals wider than an octave are asked only in the size drill's last level** (agent). The other drills stay within an octave.
+- **The wrong choices for an inversion are the usual slips** (agent): the interval itself, always; the right size with the wrong
+  quality; and sizes that add up to 8 or 10. In write, one note stays and the other moves an octave. Unisons and
+  octaves are only asked in read.
+- **A wrong size falls below or above the right one by chance** (PR 42 review). They were nearly always below, so the largest choice
+  was usually right. A test checks that taking the largest or smallest size finds the right one about half the time. Sizes the drill
+  doesn't ask about come from the everyday intervals (agent), so a targeted drill has four choices too.
+- **Half the time, a wrong size is offered in two qualities, not the right one** (PR 42 review). Otherwise the only size offered twice
+  was always the right one. The other two choices are then the answer and the interval itself. The pair is the nearest size with two
+  qualities (agent), so it can be further away than sizes that add up to 8 or 10: a 5th has only one everyday quality.
+- **When inverting, a played note is spelled like the note the prompt names** (PR 42 review): a keyboard can't tell D♯ from E♭. Typed
+  and clicked notes stay as written. Not in the size drill (agent), where the letter is the answer: there, R respells a played note.
+- **Interval sizes are picked by typing the size** (PR 42 review), "10" for a 10th, on every level (agent). The first 1 waits for the
+  second digit, so a drill can't offer a unison together with sizes from 10 up. A weak spot
+  that mixes those up opens the whole level instead, still as a targeted session (PR 42 review).
+- **Chords with a double flat and another accidental get more room in lessons** (PR 42 review).
+- **Consonance and wide intervals are in the main text of 5.1**, with sound.
+- **Naming by ear is part of lesson 5.2** (agent): restful or tense, narrow or wide, then the major scale. Tunes are only a check, and
+  the lesson says so.
+- **A new test reads every labelled interval in the chapter's examples**, and the table of intervals that sound the same, and works out
+  each name with the engine.
+- **Not added**: triply augmented intervals, and the physics of why perfect intervals blend.
+
 ## 2026-12-23 · A fuller chapter 4
 
 Asked by the user: check chapter 4 against its sources, as for chapters 1–3. The user approved the fuller lessons, pickups and

@@ -67,6 +67,8 @@ describe('targeted drills: focus on a confusion', () => {
         'chord',
         'chromatic',
         'interval',
+        'intervalInversion',
+        'intervalSize',
         'meter',
         'noteValue',
         'rhythmErrors',

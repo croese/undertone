@@ -59,7 +59,11 @@ enter notes. See [notation.md](notation.md).
 **Playing an answer in a drill** (M2). [`PlayAnswer`](../../src/ui/components/Drill/PlayAnswer.tsx) subscribes to
 `chord` events and adds up their notes until it has as many as the question needs, so an interval can be played as
 two notes together (one chord event) or one after the other (two). With chord capture "on release", each event
-comes when you let go of the keys. Number keys 1–9 pick multiple-choice answers; they aren't piano keys.
+comes when you let go of the keys. Number keys 1–9 pick multiple-choice answers; they aren't piano keys. For interval
+sizes you type the size, two digits from 10 up.
+
+**Writing an answer by playing.** A played note on a staff is spelled by context. When the prompt names the note, the
+answer's `playedAs` gives that spelling instead (inverting intervals: D♯, not E♭). Typed and clicked notes aren't changed.
 
 **Playing a sequence** (M2b: scales, sight-reading). [`StepsAnswer`](../../src/ui/components/Drill/StepsAnswer.tsx)
 needs to know where one step ends. For single notes it counts each `noteOn` as a step, so legato playing (holding one

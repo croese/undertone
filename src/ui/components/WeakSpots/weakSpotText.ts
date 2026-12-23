@@ -8,6 +8,8 @@ const TOPICS: Record<string, string> = {
   marking: 'Performance markings',
   step: 'Half and whole steps',
   interval: 'Intervals',
+  intervalSize: 'Interval sizes',
+  intervalInversion: 'Inverting intervals',
   chordQuality: 'Chord qualities',
   chordSymbol: 'Chord symbols',
   inversion: 'Inversions',

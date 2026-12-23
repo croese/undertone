@@ -10,7 +10,7 @@ import type { CpExercise, CpStaffLine } from '../../engine/counterpoint';
 import type { Embellishment } from '../../engine/embellishment';
 import type { KeyContext } from '../../engine/key';
 import type { Clef } from '../../engine/notation';
-import type { Pitch } from '../../engine/pitch';
+import type { Pitch, PitchName } from '../../engine/pitch';
 import type { Duration, RhythmEvent, TimeSignature } from '../../engine/rhythm';
 import type { VoiceName } from '../../engine/voiceLeading';
 import type { Timeline } from '../../engine/timeline';
@@ -106,7 +106,8 @@ export interface ChoiceOption {
   longLabel?: string;
   /**
    * A letter key that picks this option (note names: "c" picks C). While answer buttons with letter keys
-   * are on screen, those letters don't play the computer-keyboard piano.
+   * are on screen, those letters don't play the computer-keyboard piano. Or a number of one or two digits ("10" for a
+   * 10th): then numbers pick options only by these keys, not by their place.
    */
   key?: string;
   /** Drawn in the button (M5: "which rhythm did you hear?"). */
@@ -133,6 +134,11 @@ export type AnswerSpec =
       given: Pitch[][];
       maxColumns: number;
       maxNotesPerColumn: number;
+      /**
+       * Notes the prompt names: a played note that sounds like one of them, in any octave, is spelled like it. Only for
+       * played notes; typed and clicked ones stay as written.
+       */
+      playedAs?: PitchName[];
     }
   /** Play `count` notes on a keyboard (together or one after another; either is accepted). */
   | { kind: 'notes'; count: number }

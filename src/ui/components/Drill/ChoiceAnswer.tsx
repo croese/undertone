@@ -1,9 +1,10 @@
 /**
  * Multiple-choice answer buttons. Number keys 1–9 pick an option (when not typing on a staff), and so
- * does an option's own `key` (letters for note names). Those are caught in the capture phase and
+ * does an option's own `key`: a letter for note names, or a number for interval sizes. When the keys are numbers they
+ * replace the options' places, and two digits are typed one after the other ("1", "0" for a 10th). Keys are caught in the capture phase and
  * stopped, so the computer-keyboard piano doesn't also play a note for the same key.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ChoiceOption } from '../../../exercises/framework/types';
 import { isTextEntryTarget } from '../../../io/midi/qwerty';
 import { Button } from '../Button';
@@ -21,15 +22,31 @@ export function ChoiceAnswer({
   chosen?: string;
   onAnswer: (id: string) => void;
 }) {
+  // The first digit of a two-digit key, waiting for the second. A new question starts afresh.
+  const typed = useRef('');
+  useEffect(() => {
+    typed.current = '';
+  }, [options]);
+
   useEffect(() => {
     if (disabled) return;
+    const numbered = options.some((o) => /^\d+$/.test(o.key ?? ''));
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isTextEntryTarget(e.target)) return;
-      const n = Number(e.key);
+      const pressed = e.key.toLowerCase();
+      const n = Number(pressed);
+      const byKey = (k: string) => options.find((o) => o.key === k);
       const option =
-        options.find((o) => o.key !== undefined && o.key === e.key.toLowerCase()) ??
-        (Number.isInteger(n) && n >= 1 ? options[n - 1] : undefined);
-      if (option) {
+        (typed.current ? byKey(typed.current + pressed) : undefined) ??
+        byKey(pressed) ??
+        (!numbered && Number.isInteger(n) && n >= 1 ? options[n - 1] : undefined);
+      const starts =
+        !option && /^\d$/.test(pressed) && options.some((o) => o.key?.startsWith(pressed));
+      typed.current = starts ? pressed : '';
+      if (starts) {
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (option) {
         e.preventDefault();
         e.stopPropagation();
         onAnswer(option.id);

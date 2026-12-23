@@ -141,6 +141,21 @@ describe('StaffEntry model', () => {
     expect(names(s)).toEqual(['D♯4 F𝄪4 A♯4', 'G♯4']);
   });
 
+  it('spells a played note like one the prompt names, in any octave, and leaves typed notes alone', () => {
+    const ctx = { ...treble, playedAs: [parsePitch('D#4'), parsePitch('B#4')] };
+    expect(names(run([{ type: 'addMidi', midis: [75] }], ctx))).toEqual(['D♯5']);
+    expect(names(run([{ type: 'addMidi', midis: [60] }], ctx))).toEqual(['B♯3']);
+    expect(names(run([{ type: 'addMidi', midis: [70] }], ctx))).toEqual(['B♭4']);
+    const typed = run(
+      [
+        { type: 'addLetter', letter: 'E' },
+        { type: 'accidental', change: -1 },
+      ],
+      ctx,
+    );
+    expect(names(typed)).toEqual(['E♭5']);
+  });
+
   it('moves between columns and notes, and adds columns', () => {
     let s = run([
       { type: 'addLetter', letter: 'C' },
