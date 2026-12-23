@@ -153,6 +153,26 @@ describe('half and whole step questions', () => {
     );
   });
 
+  it('says when a note that skips a letter is the same key as the start', () => {
+    const same = write(asked('Db5', 'Eb5', 'whole'), 'Db5', 'B##4');
+    expect(same.correct).toBe(false);
+    expect(same.feedback.message).toBe(
+      'B𝄪4 is the same key as D♭5. A whole step above D♭5 is E♭5.',
+    );
+    expect(same.confusion).toBeUndefined();
+    expect(write(asked('A#2', 'B2', 'diatonic'), 'A#2', 'Cbb3').feedback.message).toBe(
+      'C𝄫3 is the same key as A♯2. A half step above A♯2 is B2.',
+    );
+  });
+
+  it('gives both ways to write a half step when either is accepted', () => {
+    const r = write(asked('D4', 'D#4', 'chromatic'), 'D4', 'Fbb4');
+    expect(r.correct).toBe(false);
+    expect(r.feedback.message).toBe(
+      'Right key, wrong name: a half step keeps the letter or goes to the next one, so write D♯4, not F𝄫4.',
+    );
+  });
+
   it('counts only the keys when playing, in either order', () => {
     const q = asked('Bb4', 'Ab4', 'whole');
     expect(play(q, 'Ab4', 'Bb4').correct).toBe(true);

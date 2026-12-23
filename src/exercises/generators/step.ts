@@ -277,7 +277,9 @@ function checkWritten(d: StepData, columns: readonly (readonly Pitch[])[]): Chec
     const why =
       d.size === 'chromatic' && d.kinds
         ? 'a chromatic half step keeps the letter'
-        : `${label(d.size, d.kinds)} goes to the next letter`;
+        : d.size !== 'whole' && !d.kinds
+          ? 'a half step keeps the letter or goes to the next one'
+          : `${label(d.size, d.kinds)} goes to the next letter`;
     return result(
       d,
       false,
@@ -299,7 +301,7 @@ function checkWritten(d: StepData, columns: readonly (readonly Pitch[])[]): Chec
   // The keys may be a step apart while the letters aren't: E–G♭ skips one, C–C𝄪 keeps it.
   const far = Math.abs(pitchToMidi(second) - pitchToMidi(d.start));
   const misspelled =
-    far > 2
+    far === 0 || far > 2
       ? ''
       : letters > 1
         ? 'skips a letter'

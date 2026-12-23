@@ -20,6 +20,7 @@ four-clef signatures; choices marked (agent) were left open.
 - **`<SignatureClefs>` and `keySig` on `<MarkedExample>`** are new for lessons.
 - **A wrong note a step away by key, but not by letter, isn't called a step** (PR 39 review): E–G♭ is "as far as a whole step, but it
   skips a letter", and C–C𝄪 keeps the same letter. The confusion logged for weak spots is still the distance.
+  A note on the start's own key is called that, however it's spelled, and where either half step is accepted the reason names both.
 - **Not added** (agent): tuning systems, which *Music Theory 21c* covers here, and exercises on which keys share how many notes.
 
 ## 2026-12-21 · A fuller chapter 1, and performance markings (0.12.0)
