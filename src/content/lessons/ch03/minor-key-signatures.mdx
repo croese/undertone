@@ -10,16 +10,29 @@ Every major key has a relative minor, and you can find it two ways:
 - **Go down three half steps** (a minor 3rd) from the major tonic, using three letters: C–B–A. From E♭: E♭–D–C,
   so C minor shares E♭ major's three flats.
 
-<Example notes="C4 E4 G4 A3 C4 E4" keySig="C-major" caption="C major and A minor: same signature, different tonic." />
+<Example notes="C4 E4 G4 A3 C4 E4" keySig="C-major" labels="C major||| A minor||" caption="C major and A minor: same signature, different tonic." />
 
 A minor key's signature is its **natural** minor scale. The raised 6̂ and 7̂ of harmonic and melodic minor are
 never in the signature: they're written as accidentals in the music. That's why a piece in A minor is full of
 G♯s even though its signature is empty.
 
+The sharps and flats of a minor signature go in the same order, on the same lines and spaces, as those of its relative
+major. There is nothing new to learn about writing one: write the major signature you already know.
+
+<SignatureClefs keySig="C-minor" caption="The signature of C minor, and of E♭ major, in the four clefs." />
+
 ## Naming a minor key from its signature
 
 1. Name the **major** key the signature stands for (last sharp, up a half step; second-to-last flat).
 2. Go **down three half steps**, three letters: that's the relative minor.
+
+For example, with four sharps the last sharp is D♯, so the major key is E. Three letters and three half steps down, E–D♯–C♯:
+**C♯ minor**.
+
+To write the signature of a minor key, go the other way: **up** three half steps to the relative major. For F minor, F–G–A♭:
+write A♭ major's four flats.
+
+There are fifteen signatures, each with one major and one minor key:
 
 | Signature | Major | Minor |
 |---|---|---|
@@ -28,14 +41,35 @@ G♯s even though its signature is empty.
 | 2♯ | D | B |
 | 3♯ | A | F♯ |
 | 4♯ | E | C♯ |
+| 5♯ | B | G♯ |
+| 6♯ | F♯ | D♯ |
+| 7♯ | C♯ | A♯ |
 | 1♭ | F | D |
 | 2♭ | B♭ | G |
 | 3♭ | E♭ | C |
 | 4♭ | A♭ | F |
+| 5♭ | D♭ | B♭ |
+| 6♭ | G♭ | E♭ |
+| 7♭ | C♭ | A♭ |
+
+## Major or relative minor?
 
 How do you tell whether a piece is in the major key or its relative minor? The signature alone can't say. Look
-at the music: the first and especially the last bass note, the chords at the ends of phrases, and accidentals.
-Raised 7̂s (G♯ with no sharps in the signature) point to the minor key.
+at the music:[^sj]
+
+- **The last note**, above all in the bass. Pieces nearly always end on their tonic. The first note is a weaker clue.
+- **Accidentals.** A raised 7̂ that keeps coming back (G♯ with no sharps in the signature) points to the minor key.
+- **The sound.** Which note feels like home?
+
+Try it. These two lines have the same signature, two flats, so each could be in B♭ major or G minor:
+
+<MarkedExample notes="D4 G4 A4 Bb4 A4 F#4 G4" rhythm="q q q q q q h" time="4/4" keySig="G-minor" caption="Line 1: which key?" />
+
+<MarkedExample notes="F4 Bb4 C5 D5 C5 A4 Bb4" rhythm="q q q q q q h" time="4/4" keySig="Bb-major" caption="Line 2: which key?" />
+
+**Line 1 is in G minor.** It ends on G, and the F♯ just before, which isn't in the signature, is the raised 7̂ of G minor.
+**Line 2 is in B♭ major.** It ends on B♭, with nothing raised: A, its 7̂, is already a half step below the tonic. Both lines
+use the same scale degrees, 5̂ 1̂ 2̂ 3̂ 2̂ 7̂ 1̂, so what you hear is the difference between the two modes.
 
 ## Parallel keys share a tonic
 
@@ -46,12 +80,25 @@ Raised 7̂s (G♯ with no sharps in the signature) point to the minor key.
 - D major (2 sharps) → D minor (1 flat)
 - A major (3 sharps) → A minor (none)
 
-That matches what the last lesson said: natural minor lowers 3̂, 6̂ and 7̂, three notes.
+That matches what the last lesson said: natural minor lowers 3̂, 6̂ and 7̂, three notes. Lowering a note either adds a flat
+or takes a sharp away. In D major, F♯ and C♯ lose their sharps and B becomes B♭: two sharps gone and one flat added.
+
+<Example notes="D4 F#4 A4 D4 F4 A4" labels="D major||| D minor||" caption="Parallel keys: the same tonic, D, and a different 3̂." />
+
+| | Relative keys | Parallel keys |
+|---|---|---|
+| Same | key signature | tonic |
+| Different | tonic | key signature |
+| C major's minor | A minor | C minor |
+| C minor's major | E♭ major | C major |
 
 <KeySignatureExplorer start="A" mode="minor" />
 
-The inner ring of the circle holds the minor keys, each inside its relative major. Click one and compare its
-relative and parallel keys.
+The inner ring of the circle holds the minor keys, each inside its relative major. They're written in **lower case**, a
+common shorthand: **a** is A minor and **A** is A major. The drills do the same, so "e♭ minor" is the key of E♭ minor. Click a
+key and compare its relative and parallel keys. A parallel pair always sits three places apart on the circle.
+
+The drill "Relative and parallel keys", listed under Practise below, asks for both.
 
 ### Common mistakes
 
@@ -64,9 +111,8 @@ relative and parallel keys.
 
 <DeeperDive title="writing minor keys, and keys that don't exist">
 
-Many books write minor keys with a lowercase letter: **a** for A minor, **C** for C major. In Roman numeral
-analysis (chapter 7) you'll see "a:" or "C:" before the numerals to say which key you're in. Undertone writes
-out "A minor" in prose.
+In Roman numeral analysis (chapter 7) you'll see "a:" or "C:" before the numerals to say which key you're in: lower case for
+A minor, upper case for C major. The lessons write "A minor" with a capital in ordinary sentences.
 
 Signatures stop at seven sharps or seven flats, so there are fifteen usable minor keys, from A♭ minor (seven flats)
 to A♯ minor (seven sharps). Follow the "three more flats" rule past that and you get **theoretical** (or
@@ -79,3 +125,5 @@ bars. The composer then keeps the D♭ major signature and writes the extra flat
 Even real keys can need double accidentals in their raised forms: the leading tone of A♯ minor is **G𝄪**.
 
 </DeeperDive>
+
+[^sj]: Adapted from *Understanding Basic Music Theory*, "Minor Keys and Scales" by Catherine Schmidt-Jones, https://human.libretexts.org/Bookshelves/Music/Music_Theory/Understanding_Basic_Music_Theory_(Schmidt-Jones)/06%3A_Notes_and_Scales/6.04%3A_Minor_Keys_and_Scales, licensed CC BY 3.0. Changes: condensed and reworded, with new examples.

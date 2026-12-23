@@ -12,9 +12,17 @@ for each milestone, and for new lessons or drills between milestones).
   it, in place of a chapter 5 drill. It also gives a first practice session something to listen to.
 - Chapter 2 is fuller: what a key is and how to hear its home note, the same tune in two keys, steps from black keys and going
   down, the chromatic scale, a flat-key scale in the bass clef, and every sharp and flat of a key signature in all four clefs.
+- A drill on relative and parallel keys (chapter 3): name the other key, or write its signature.
+- A new last level in "Minor scale forms": the scales coming down, where melodic minor turns into natural minor.
+- Chapter 3 is fuller: a tune in major and then in minor, minor scales with their key signatures, how to tell the three forms
+  apart, all fifteen signatures, how to tell a major key from its relative minor, and how each scale degree sounds and moves.
 
 ### Fixed
 
+- A note that returns to normal after a sharp or flat now shows its natural sign on staves without bar lines, even with other
+  notes in between: the G and F of A melodic minor coming down. Four-part staves do the same, non-chord tones included. Before,
+  only the very next note or chord did.
+- In "Scale-degree names", the names under the scale no longer run into the step labels or each other.
 - A tip in "The major scale" contradicted the one before it about which note to change.
 - _Understanding Basic Music Theory_ links under the lessons on steps, scales and intervals open the right page. They led to a
   nearly empty chapter page.

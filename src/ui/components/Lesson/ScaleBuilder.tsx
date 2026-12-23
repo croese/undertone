@@ -49,8 +49,11 @@ export function ScaleBuilder({ types = 'major', names = false, tonic = 'C' }: Sc
   const top: Pitch = { ...tonicPitch, octave: tonicPitch.octave + 1 };
   const columns = [...notes, top].map((p) => [p]);
   const raisedSeventh = type !== 'naturalMinor';
+  // The names are wider than the notes' spacing, so every other one goes on a second row.
   const under = names
-    ? [...notes.map((_, i) => degreeName(i + 1, mode === 'minor' && !raisedSeventh)), 'tonic']
+    ? [...notes.map((_, i) => degreeName(i + 1, mode === 'minor' && !raisedSeventh)), 'tonic'].map(
+        (name, i) => (i % 2 === 0 ? name : `\n${name}`),
+      )
     : CARETS;
   const typeName = TYPES[type]?.name ?? type;
 
@@ -103,7 +106,8 @@ export function ScaleBuilder({ types = 'major', names = false, tonic = 'C' }: Sc
         clef="treble"
         columns={columns}
         under={under}
-        between={stepLabels(notes)}
+        // No room between names; the steps are in the caption below.
+        between={names ? [] : stepLabels(notes)}
         width={names ? 560 : 440}
         label={`${current} ${typeName.toLowerCase()} scale: ${[...notes, top].map(formatPitch).join(', ')}`}
       />

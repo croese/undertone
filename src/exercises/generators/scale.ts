@@ -4,7 +4,9 @@
  * - hear:  a scale plays → which type.
  * - write: "Write the D harmonic minor scale going up from D4" → the other seven notes on the staff.
  * - play:  play the scale going up from the given tonic, one note at a time.
- * Melodic minor is the ascending form; going down it's the natural minor (explained in feedback).
+ * Melodic minor is the ascending form; going down it's the natural minor (explained in feedback). With `direction: 'down'`,
+ * read and hear give the scale up and then down, as coming down alone melodic and natural minor are the same, and write
+ * and play ask for the eight notes from the top.
  */
 import { z } from 'zod';
 import { intervalBetween } from '../../engine/interval';
@@ -21,7 +23,7 @@ import {
   samePitch,
   staffStep,
 } from '../../engine/pitch';
-import { scale } from '../../engine/scale';
+import { melodicMinorDescending, scale } from '../../engine/scale';
 import { pick, type Rng } from '../framework/rng';
 import type {
   Answer,
@@ -50,6 +52,8 @@ export const scaleParamsSchema = z.strictObject({
   /** Largest key signature of the scale's key (major or minor), e.g. 2 = up to two sharps or flats. */
   maxAccidentals: z.number().int().min(0).max(7).default(4),
   clefs: z.array(z.enum(CLEFS)).min(1).default(['treble']),
+  /** `down`: up and then down (read, hear), or only down (write, play). */
+  direction: z.enum(['up', 'down']).default('up'),
 });
 
 export type ScaleParams = z.infer<typeof scaleParamsSchema>;
@@ -57,8 +61,10 @@ export type ScaleParams = z.infer<typeof scaleParamsSchema>;
 export interface ScaleData {
   type: BasicScale;
   clef: Clef;
-  /** Eight notes, tonic to tonic. */
+  /** Eight notes, tonic to tonic; or fifteen, up and down again (`direction: 'down'` in read and hear). */
   notes: Pitch[];
+  /** The scale comes down: `notes` ends (write and play: starts) with the way down. */
+  down: boolean;
   /** The scale types offered as answers (read and hear). */
   choices: BasicScale[];
 }
@@ -85,11 +91,19 @@ function generate(rng: Rng, params: ScaleParams, mode: Mode): Question<ScaleData
     return step >= staffStep(low) && step + 7 <= staffStep(high);
   });
   const start: Pitch = { ...tonic, octave: pick(rng, octaves) };
-  const notes = [...scale(start, type), { ...start, octave: start.octave + 1 }];
-  const data: ScaleData = { type, clef, notes, choices: params.types };
+  const top: Pitch = { ...start, octave: start.octave + 1 };
+  const up = [...scale(start, type), top];
+  const down = params.direction === 'down';
+  let notes = up;
+  if (down) {
+    const descent =
+      type === 'melodicMinor' ? melodicMinorDescending(start) : scale(start, type).reverse();
+    notes = mode === 'read' || mode === 'hear' ? [...up, ...descent] : [top, ...descent];
+  }
+  const data: ScaleData = { type, clef, notes, down, choices: params.types };
   const name = `${formatPitchName(tonic)} ${TYPE_NAMES[type]}`;
   return {
-    id: `${name}-${formatPitch(start)}-${clef}-${mode}`,
+    id: `${name}-${formatPitch(start)}-${clef}-${mode}${down ? '-down' : ''}`,
     generator: scaleGenerator.id,
     mode,
     prompt: promptFor(data, mode, name),
@@ -111,16 +125,17 @@ function audio(d: ScaleData): number[][] {
 
 function promptFor(d: ScaleData, mode: Mode, name: string): Question['prompt'] {
   const start = formatPitch(d.notes[0] as Pitch);
+  const way = d.down ? 'down' : 'up';
   switch (mode) {
     case 'read':
       return { text: 'Which scale is this?', staff: notation(d) };
     case 'hear':
       return { text: 'Which scale do you hear?', audio: audio(d) };
     case 'write':
-      return { text: `Write the ${name} scale going up from ${start}.` };
+      return { text: `Write the ${name} scale going ${way} from ${start}.` };
     case 'play':
       return {
-        text: `Play the ${name} scale going up from ${start}, one note at a time.`,
+        text: `Play the ${name} scale going ${way} from ${start}, one note at a time.`,
         staff: { clef: d.clef, columns: [{ notes: [{ pitch: d.notes[0] as Pitch }] }] },
       };
   }
@@ -177,8 +192,10 @@ function explainType(d: ScaleData): string {
     case 'naturalMinor':
       return `${sigText}.`;
     case 'harmonicMinor':
-      return `${sigText}; harmonic minor raises the 7th note (the leading tone).`;
+      return `${sigText}; harmonic minor raises the 7th note (the leading tone)${d.down ? ', going down as well as up' : ''}.`;
     case 'melodicMinor':
+      if (d.down)
+        return `${sigText}; melodic minor raises the 6th and 7th only going up, so coming down it's the natural minor.`;
       return `${sigText}; melodic minor raises the 6th and 7th going up (and is the natural minor coming down).`;
   }
 }
@@ -203,19 +220,21 @@ function result(
 }
 
 function checkChoice(d: ScaleData, id: string): CheckResult {
-  const pattern = `Its steps: ${stepsOf(d.notes)}.`;
+  const pattern = d.down
+    ? `Its steps: ${stepsOf(d.notes.slice(0, 8))} going up, ${stepsOf(d.notes.slice(7))} coming down.`
+    : `Its steps: ${stepsOf(d.notes)}.`;
   if (id === d.type) return result(d, true, `Yes: ${TYPE_NAMES[d.type]}. ${pattern}`);
   const guess = id in TYPE_NAMES ? TYPE_NAMES[id as BasicScale] : id;
   return result(
     d,
     false,
-    `It's ${TYPE_NAMES[d.type]}, not ${guess}. ${pattern} ${hearingTip(d.type)}`,
+    `It's ${TYPE_NAMES[d.type]}, not ${guess}. ${pattern} ${hearingTip(d.type, d.down)}`,
     {},
     { topic: 'scale', expected: TYPE_NAMES[d.type], given: guess },
   );
 }
 
-function hearingTip(type: BasicScale): string {
+function hearingTip(type: BasicScale, down: boolean): string {
   switch (type) {
     case 'major':
       return 'Major has a major 3rd above the tonic (bright).';
@@ -224,30 +243,35 @@ function hearingTip(type: BasicScale): string {
     case 'harmonicMinor':
       return 'Harmonic minor has the wide step (W+H) between the 6th and 7th notes.';
     case 'melodicMinor':
-      return 'Melodic minor starts minor (minor 3rd) and ends like major (raised 6th and 7th).';
+      return `Melodic minor starts minor (minor 3rd) and ends like major (raised 6th and 7th)${down ? ', then comes down as the natural minor' : ''}.`;
   }
 }
+
+const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
 
 /** Explain the first note that differs from the expected one. */
 function explainNote(d: ScaleData, i: number, got: Pitch): string {
   const want = d.notes[i] as Pitch;
-  const which = i === 7 ? 'The top note' : `Note ${i + 1}`;
+  const degree = i === 0 || i === 7 ? 1 : d.down ? 8 - i : i + 1;
+  let which = `Note ${i + 1}`;
+  if (i === 7) which = d.down ? 'The last note' : 'The top note';
+  // Counting from the top, the 2nd note written is the scale's 7th: say both.
+  else if (d.down && i > 0) which += ` (the ${ORDINAL[degree] ?? ''} of the scale)`;
   const wantName = formatPitch(want);
   if (got.letter !== want.letter) {
     const prev = d.notes[i - 1];
     return `${which} should be ${wantName}: a scale uses each letter once, in order${prev ? ` (after ${prev.letter} comes ${want.letter})` : ''}.`;
   }
   if (got.accidental !== want.accidental) {
-    const degree = i === 7 ? 1 : i + 1;
-    const raised =
-      (d.type === 'harmonicMinor' && degree === 7) ||
-      (d.type === 'melodicMinor' && (degree === 6 || degree === 7));
-    const reason = raised
-      ? `${TYPE_NAMES[d.type]} raises the ${degree === 6 ? '6th' : '7th'} note`
-      : signatureText(d).replace(/^The/, 'the');
+    const melodicDegree = d.type === 'melodicMinor' && (degree === 6 || degree === 7);
+    const raised = (d.type === 'harmonicMinor' && degree === 7) || (melodicDegree && !d.down);
+    let reason = signatureText(d).replace(/^The/, 'the');
+    if (raised) reason = `${TYPE_NAMES[d.type]} raises the ${ORDINAL[degree] ?? ''} note`;
+    else if (melodicDegree && got.accidental > want.accidental)
+      reason = `melodic minor raises the ${ORDINAL[degree] ?? ''} only going up; coming down it's the natural minor`;
     return `${which} should be ${want.letter}${accidentalSymbol(want.accidental) || '♮'}, not ${formatPitch(got)}: ${reason}.`;
   }
-  return `${which} should be ${wantName}, not ${formatPitch(got)}: keep going up.`;
+  return `${which} should be ${wantName}, not ${formatPitch(got)}: keep going ${d.down ? 'down' : 'up'}.`;
 }
 
 function checkSequence(d: ScaleData, got: readonly Pitch[], mode: Mode): CheckResult {

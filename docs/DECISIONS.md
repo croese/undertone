@@ -4,6 +4,30 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-23 · A fuller chapter 3
+
+Asked by the user: check chapter 3 against its sources, as for chapters 1 and 2. The user approved the fuller lessons, the drill
+and the level for melodic minor coming down; choices marked (agent) were left open.
+- **A drill, `keys.relative-parallel`, with its own generator** (`keyRelation`), in read and write. *Alt:* the "related keys" task
+  of the modulation drill, but it works with closely related keys and Roman numerals from chapter 22.
+- **The other relation's key is always among the choices** when it exists (agent), as mixing up relative and parallel is the usual
+  mistake. The choices are shuffled: in order of signature, the answer's place would give it away.
+- **Only keys with up to seven sharps or flats** (agent): D♭ major is never asked for its parallel minor.
+- **Coming down is a new last level of `scales.minor`**, so progress saved on the other levels keeps its meaning.
+- **That level shows and plays the scale up and down** (agent) in read and hear, as coming down alone melodic and natural minor
+  are the same. Write and play ask only for the way down.
+- **What each degree does is part of lesson 3.3** (agent), with a method for the "Hearing scale degrees" drill, which no lesson
+  taught. *Alt:* a lesson of its own, which the book doesn't have.
+- **On a staff without bar lines, a changed accidental is cancelled however far back it was** (agent). The M6c rule looked only one
+  note back, so A melodic minor came down with an F that read as F♯. This applies to every such staff, not just chapter 3.
+- **Four-part staves follow the same rule** (PR 40 review), and non-chord tones count in the order they sound: on the beat the
+  non-chord tone comes first, otherwise the chord tone does. A second eighth is read against the earlier chords too.
+- **"Naming a degree by ear" always tries the note below first** (PR 40 review). "The nearest resting note" was wrong for 2̂ in minor,
+  which is only a half step below 3̂.
+- **The scale builder shows step labels only with degree numbers** (agent): the names left no room, and the caption
+  lists the steps. The names take two rows, as they also ran into each other.
+- **Not added** (agent): modes, which come in chapter 31.
+
 ## 2026-12-22 · A fuller chapter 2
 
 Asked by the user: check chapter 2 against its sources, as for chapter 1. The user approved the fuller lessons, the drill and the

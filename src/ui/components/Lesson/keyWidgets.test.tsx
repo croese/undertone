@@ -6,6 +6,7 @@ import { key } from '../../../engine/key';
 import { renderedModels } from '../../../test/fakeStaffRenderer';
 import { testServices } from '../../../test/renderApp';
 import { MarkedExample } from './MarkedExample';
+import { ScaleBuilder } from './ScaleBuilder';
 import { SignatureClefs } from './SignatureClefs';
 
 const withServices = (ui: ReactNode) =>
@@ -19,6 +20,18 @@ async function drawn(label: RegExp) {
   });
   return renderedModels.get(canvas);
 }
+
+describe('the scale builder', () => {
+  it('marks the steps between numbers, but not between names, which fill the row', async () => {
+    const { unmount } = withServices(<ScaleBuilder />);
+    expect(await screen.findByText(/Steps: W, W, H/)).toBeInTheDocument();
+    unmount();
+    withServices(<ScaleBuilder names />);
+    const labels = await screen.findByText(/^Labels: tonic, supertonic/);
+    expect(labels).not.toHaveTextContent('Steps:');
+    expect(screen.getByRole('status')).toHaveTextContent('C major: W W H W W W H');
+  });
+});
 
 describe('key signatures in lessons', () => {
   it('shows one signature in all four clefs', async () => {

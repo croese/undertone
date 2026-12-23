@@ -75,6 +75,17 @@ describe('renderStaff with performance markings', () => {
     expect(sharps(true)).toBe(2);
   });
 
+  it('cancels an earlier accidental on a staff without bar lines, however far back', () => {
+    const container = document.createElement('div');
+    const columns = 'E4 F#4 G#4 A4 G4 F4 E4 F4'
+      .split(' ')
+      .map((n) => ({ notes: [{ pitch: parsePitch(n) }] }));
+    renderStaff(container, { clef: 'treble', width: 500, columns }, colours);
+    // One ♮ each for G and F; the second F needs none.
+    expect(container.textContent.match(/\uE261/g)).toHaveLength(2);
+    expect(container.textContent.match(/\uE262/g)).toHaveLength(2);
+  });
+
   it('points stems towards the middle of the staff', () => {
     const [low, high] = [...draw('E4 E5', 'q q', {}).querySelectorAll('.vf-stem path')].map(
       (path) => {

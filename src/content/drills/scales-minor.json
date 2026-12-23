@@ -1,7 +1,7 @@
 {
   "id": "scales.minor",
   "title": "Minor scale forms",
-  "description": "Natural, harmonic and melodic minor. Harmonic minor raises the 7th; melodic minor raises the 6th and 7th going up.",
+  "description": "Natural, harmonic and melodic minor. Harmonic minor raises the 7th; melodic minor raises the 6th and 7th going up, and comes down as the natural minor.",
   "chapter": 3,
   "section": "3.1",
   "order": 1,
@@ -30,6 +30,14 @@
         "types": ["major", "naturalMinor", "harmonicMinor", "melodicMinor"],
         "maxAccidentals": 5,
         "clefs": ["treble", "bass"]
+      }
+    },
+    {
+      "label": "Minor forms coming down",
+      "params": {
+        "maxAccidentals": 4,
+        "clefs": ["treble", "bass"],
+        "direction": "down"
       }
     }
   ]

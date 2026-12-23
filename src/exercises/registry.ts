@@ -12,6 +12,7 @@ import { enharmonicGenerator } from './generators/enharmonic';
 import { harmonicDictationGenerator } from './generators/harmonicDictation';
 import { intervalGenerator } from './generators/interval';
 import { keySignatureGenerator } from './generators/keySignature';
+import { keyRelationGenerator } from './generators/keyRelation';
 import { markingGenerator } from './generators/marking';
 import { stepGenerator } from './generators/step';
 import { melodicDictationGenerator } from './generators/melodicDictation';
@@ -60,6 +61,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     enharmonicGenerator,
     stepGenerator,
     keySignatureGenerator,
+    keyRelationGenerator,
     scaleGenerator,
     intervalGenerator,
     sightReadingGenerator,

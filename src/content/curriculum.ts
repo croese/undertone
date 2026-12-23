@@ -195,7 +195,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'scale-degree-names',
     chapter: 3,
     title: 'Scale-degree names',
-    summary: 'Tonic, supertonic, mediant… what each degree is called, and why.',
+    summary: 'Tonic, supertonic, mediant… what each degree is called, and what it does in a key.',
     sections: [section('3.3', 'Scale Degree Names', 'ScaleDegreeNames')],
     reading: 'degreeNames',
     tryIt: tryIt('scale-degrees.names', 'read'),

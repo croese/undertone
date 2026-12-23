@@ -26,6 +26,7 @@ import {
   barAccidentals,
   type Clef,
   displayedAccidentals,
+  latestPitches,
   splitGrandStaff,
   sortForStaff,
 } from '../../../engine/notation';
@@ -164,6 +165,30 @@ const SATB_VOICES: Record<'treble' | 'bass', readonly [VoiceName, VoiceName]> = 
   bass: ['tenor', 'bass'],
 };
 
+/** A four-part voice's note as it sounds: its pitch, or its non-chord tone and chord tone in the order they come. */
+function inOrder({ pitch, nct }: StaffNote): [Pitch, Pitch?] {
+  if (!nct) return [pitch];
+  return nct.onBeat ? [nct.pitch, pitch] : [pitch, nct.pitch];
+}
+
+/**
+ * What each four-part column's notes read their accidentals against: these staves have no bar lines, so every earlier
+ * line and space counts. A voice's second eighth also follows this column's first notes, and sounds with the other
+ * second eighths.
+ */
+function satbPrevious(columns: readonly StaffColumn[]): { first: Pitch[]; second: Pitch[] }[] {
+  const sounded: Pitch[][] = [];
+  return columns.map((column) => {
+    const order = column.notes.map(inOrder);
+    const second = order.flatMap(([, p]) => (p ? [p] : []));
+    const before = latestPitches(sounded);
+    sounded.push(order.map(([p]) => p));
+    const previous = { first: before, second: [...latestPitches(sounded), ...second] };
+    sounded.push(second);
+    return previous;
+  });
+}
+
 /**
  * One voice of a four-part column: a quarter note, or two eighths when it has a non-chord tone (M7b), its
  * stems up or down; a ghost note keeps the space when the voice has no note yet.
@@ -175,7 +200,7 @@ function makeSatbNotes(
   clef: Clef,
   model: StaffModel,
   colours: Colours,
-  previous: readonly Pitch[],
+  previous: { first: readonly Pitch[]; second: readonly Pitch[] },
 ): { notes: Note[]; eighths: StaveNote[] | null } {
   const n = column.notes.find((x) => x.voice === voice);
   if (!n) return { notes: [new GhostNote({ duration: 'q' })], eighths: null };
@@ -197,15 +222,13 @@ function makeSatbNotes(
     styleAll(note, mark ? colours.marks[mark] : colours.ink);
     return note;
   };
-  if (!n.nct) return { notes: [make(n.pitch, 'q', n.mark, previous)], eighths: null };
+  if (!n.nct) return { notes: [make(n.pitch, 'q', n.mark, previous.first)], eighths: null };
   const nct = { pitch: n.nct.pitch, mark: n.nct.mark ?? n.mark };
   const chord = { pitch: n.pitch, mark: n.mark };
   const [first, second] = n.nct.onBeat ? [nct, chord] : [chord, nct];
-  // The second eighth reads its accidental against the first one and the chord it sounds with.
-  const here = column.notes.map((x) => x.pitch);
   const eighths = [
-    make(first.pitch, '8', first.mark, previous),
-    make(second.pitch, '8', second.mark, [...here, first.pitch]),
+    make(first.pitch, '8', first.mark, previous.first),
+    make(second.pitch, '8', second.mark, previous.second),
   ];
   return { notes: eighths, eighths };
 }
@@ -323,6 +346,7 @@ export function renderStaff(
   // Four-part writing (M7): two voices per staff, each its own VexFlow voice.
   const satb = grand && columns.some((c) => c.notes.some((n) => n.voice));
   if (satb) {
+    const previous = satbPrevious(columns);
     const beams: Beam[] = [];
     const ties: StaveTie[] = [];
     // The alto's and tenor's eighths in each column: their beams point at each other (review of M7b).
@@ -337,9 +361,7 @@ export function renderStaff(
             clef,
             model,
             colours,
-            (columns[i - 1]?.notes ?? []).flatMap((n) =>
-              n.nct ? [n.pitch, n.nct.pitch] : [n.pitch],
-            ),
+            previous[i] ?? { first: [], second: [] },
           ),
         );
         perColumn.forEach(({ notes: group, eighths }, i) => {
@@ -414,7 +436,11 @@ export function renderStaff(
   const parts = clefs.map((clef) => {
     const notes = columns.map((column, i) => {
       const part = partFor(column, clef, grand);
-      const previous = (columns[i - 1]?.notes ?? []).map((n) => n.pitch);
+      // With bar lines, the column before. Without them nothing cancels a sign, so every earlier line and space counts:
+      // the F after F♯ G♯ A G needs its ♮.
+      const previous = rhythmic
+        ? (columns[i - 1]?.notes ?? []).map((n) => n.pitch)
+        : latestPitches(columns.slice(0, i).map((c) => c.notes.map((n) => n.pitch)));
       return rhythmic
         ? makeRhythmNote(column, part, clef, model, colours, previous, carried?.[i])
         : makeNote(part, clef, model, colours, previous);

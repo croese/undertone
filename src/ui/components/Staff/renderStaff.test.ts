@@ -2,6 +2,7 @@
  * The real VexFlow renderer, drawn into jsdom. jsdom has no text metrics, so widths and x positions are off,
  * but heights come from the staff lines and are right: enough to check where beams go.
  */
+import { key } from '../../../engine/key';
 import { parsePitch } from '../../../engine/pitch';
 import type { VoiceName } from '../../../engine/voiceLeading';
 import { renderStaff } from './renderStaff';
@@ -75,6 +76,81 @@ describe('renderStaff: four parts with non-chord tones', () => {
     expect(alto.down).toBe(true);
     // A usual stem is 3½ spaces (35px); a shortened one stops near the notehead.
     expect(alto.bottom - Math.max(...alto.heads)).toBeGreaterThan(25);
+  });
+});
+
+describe('renderStaff: accidentals in four parts', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+
+  const NAMES: Record<string, string> = { '\uE260': '♭', '\uE261': '♮', '\uE262': '♯' };
+
+  /**
+   * The sign on every note, chord by chord, bass to soprano, a dot for none; a split beat's two signs together. A note is
+   * written as in lessons: `G4>F#4` is a chord tone, then its non-chord tone, and `F#4<F4` one on the beat.
+   */
+  function signs(chords: string, tonic?: string): string[] {
+    const container = document.createElement('div');
+    const voices: VoiceName[] = ['bass', 'tenor', 'alto', 'soprano'];
+    const columns = chords.split(' | ').map((chord) => ({
+      notes: chord.split(' ').map((text, v): StaffNote => {
+        const voice = voices[v] as VoiceName;
+        const [a = '', b] = text.split(/[<>]/);
+        if (!b) return { pitch: parsePitch(a), voice };
+        const onBeat = text.includes('<');
+        const [nct, chordTone] = onBeat ? [a, b] : [b, a];
+        return { pitch: parsePitch(chordTone), voice, nct: { pitch: parsePitch(nct), onBeat } };
+      }),
+    }));
+    const keySignature = tonic ? key(tonic, 'major') : undefined;
+    renderStaff(container, { clef: 'grand', width: 600, columns, keySignature }, colours);
+    const drawn = [...container.querySelectorAll('.vf-stavenote')].map((n) => {
+      const sign = Object.keys(NAMES).find((glyph) => n.textContent.includes(glyph));
+      return sign ? (NAMES[sign] as string) : '.';
+    });
+    // Drawn voice by voice: soprano, alto, tenor, bass.
+    const byVoice = new Map<number, string[]>(
+      ([3, 2, 1, 0] as const).map((v) => [
+        v,
+        columns.map((c) => drawn.splice(0, c.notes[v]?.nct ? 2 : 1).join('')),
+      ]),
+    );
+    return columns.map((_, i) => [0, 1, 2, 3].map((v) => byVoice.get(v)?.[i]).join(' '));
+  }
+
+  it('cancels an accidental from any earlier chord (PR 40 review)', () => {
+    expect(signs('Eb3 G3 Eb4 Bb4 | A2 Gb3 Eb4 C5 | Bb2 F3 D4 Bb4 | Eb3 G3 Eb4 Bb4', 'E♭')).toEqual([
+      '. . . .',
+      '♮ ♭ . .',
+      '. . . .',
+      '. ♮ . .',
+    ]);
+  });
+
+  it('cancels one from an earlier non-chord tone, and on a second eighth', () => {
+    expect(signs('C3 E3 C4 G4>F#4 | C3 E3 C4 G4 | C3 E3 C4 G4>F4 | C3 E3 C4 F4')).toEqual([
+      '. . . .♯',
+      '. . . .',
+      '. . . .♮',
+      '. . . .',
+    ]);
+  });
+
+  it('takes a split beat in the order it sounds', () => {
+    // On the beat, F♯ comes first and F cancels it at once: the later F needs nothing.
+    expect(signs('F3 A3 C4 F#4<F4 | C3 G3 C4 E4 | F3 A3 C4 F4')).toEqual([
+      '. . . ♯♮',
+      '. . . .',
+      '. . . .',
+    ]);
+    // Off the beat, F♯ comes last, so the later F does.
+    expect(signs('F3 A3 C4 F4>F#4 | C3 G3 C4 E4 | F3 A3 C4 F4')).toEqual([
+      '. . . .♯',
+      '. . . .',
+      '. . . ♮',
+    ]);
   });
 });
 

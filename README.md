@@ -34,6 +34,9 @@ Production build: `npm run build && npm run preview`. Or download a release zip 
 
 - **Half and whole steps** (_Drills_ → Chapter 2): name, write, hear and play them.
 - **Major key signatures** (_Course_ → Chapter 2): play the two endings from "Ode to Joy" and hear which one is home.
+- **Minor scales** (_Course_ → Chapter 3): play "Frère Jacques" in major, then in minor.
+- **Relative and parallel keys** (_Drills_ → Chapter 3): name the other key, or write its signature.
+- **Minor scale forms** (_Drills_ → Chapter 3), the last level: the scales coming down.
 
 ## What to try (0.12.0)
 
