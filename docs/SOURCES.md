@@ -59,6 +59,11 @@ by script, so lessons don't link them individually.
   Music Theory* 6.5 (CC BY 3.0), reworded and credited in each lesson. The method for naming an interval by ear is Undertone's own.
   The lessons play short openings of "Twinkle, Twinkle, Little Star", "Auld Lang Syne", "My Bonnie Lies over the Ocean" and "This
   Old Man" (traditional, public domain), and name a few other tunes without playing them. The other examples are original.
+- **Chapter 6**: the additions to its lessons are adapted from *Open Music Theory* 2e, 1.16 and 1.18 (CC BY-SA 4.0), and
+  *Understanding Basic Music Theory* 7.4 (CC BY 3.0), reworded and credited in each lesson. The methods for hearing chords and
+  inversions are Undertone's own. The lessons play the openings of "The Star-Spangled Banner" (tune by John Stafford Smith, about 1775)
+  and "Amazing Grace" ("New Britain", 1829; words by John Newton, 1779), both in the public domain; the chords are Undertone's. The
+  other examples are original.
 
 - **Melodies and motives for ch. 10–11** (`src/content/motives.ts` and the lesson examples, M8a): written for
   Undertone; the drill's melodies are generated. Lesson 11.2 quotes the eight-sixteenth motive that opens Bach's

@@ -6,6 +6,7 @@ import type { Generator } from './framework/types';
 import { cadenceGenerator } from './generators/cadence';
 import { embellishGenerator } from './generators/embellish';
 import { chordGenerator } from './generators/chord';
+import { chordAnalysisGenerator } from './generators/chordAnalysis';
 import { chromaticGenerator } from './generators/chromatic';
 import { counterpointGenerator } from './generators/counterpoint';
 import { enharmonicGenerator } from './generators/enharmonic';
@@ -71,6 +72,7 @@ export const GENERATORS: ReadonlyMap<string, Generator> = new Map<string, Genera
     sightReadingGenerator,
     scaleDegreeGenerator,
     chordGenerator,
+    chordAnalysisGenerator,
     romanGenerator,
     cadenceGenerator,
     meterGenerator,

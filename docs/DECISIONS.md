@@ -4,6 +4,28 @@ Non-trivial decisions, newest first. Format: date · decision · alternatives co
 
 ---
 
+## 2026-12-23 · A fuller chapter 6
+
+Asked by the user: check chapter 6 against its sources, as for chapters 1–5. The user approved the fuller lessons, the drill and
+listening for sus chords, and leaving out the topics below; choices marked (agent) were left open.
+- **A drill, `triads.analysis`, with its own generator** (`chordAnalysis`), read only (agent). Lesson 6.4 ended with "Lead-sheet
+  symbols", whose chords are close together with nothing doubled, and whose choices all have the same root. *Alt:* a voicing setting
+  in the `chord` generator, but its choices and feedback are about quality and inversion, not finding a root.
+- **The first level asks for the root, the others for the whole symbol** (agent). The feedback shows the chord next to its stack.
+- **The six symbols are a triad on each of the chord's three notes, twice** (agent): over the bass that's drawn, then with another
+  quality or another bass. Each root and each quality comes up equally often, so the choices alone give nothing away, and one always
+  takes the bass for the root. Tests check that the lowest, highest and doubled notes aren't good guesses. Some symbols are ones
+  nobody would write, such as F/D.
+- **The bass is always written on the lower staff, and at least one note on the upper** (PR 43 review), judged by `splitGrandStaff`, as
+  the staff is. By sound, C♭4 counted as below middle C, but it's written on the upper staff, which left the lower one empty.
+- **A wrong root is logged by its place in the chord** (agent), "root answered as 3rd", as the note names say nothing about the slip.
+- **"Sus chords" has a hear mode** (approved by the user). The earlier decision was that it couldn't, as Csus2 and Gsus4 share
+  their notes. The root is always the lowest note in the drill, and the question says so.
+- **A lead sheet is a `RhythmExample` with `chords`** (agent): symbols over the staff, played as quiet block chords under the tune.
+  *Alt:* `MelodyExample`, but it only has bars of four quarters, and its chords are Roman numerals from chapter 7.
+- **The figures 6 and 6/4 moved from a deeper dive to the main text of 6.3**, as chapter 7 uses them.
+- **Not added**: altered chords and added notes beyond add4 and add9, full figured bass (chapter 16) and Roman numerals (chapter 7).
+
 ## 2026-12-23 · A fuller chapter 5
 
 Asked by the user: check chapter 5 against its sources, as for chapters 1–4. The user approved the fuller lessons, both drills, and
@@ -1688,7 +1710,8 @@ Added for chapters 6–8 (M4b):
 - **Sus chords** (6.5): sus4 = root, P4, P5, and plain "sus" also means sus4; sus2 = root, M2, P5 (also
   written "sus9"). Always in root position, as in the book, so the chord drill's new `sus2` and `sus4`
   qualities never invert. The `triads.sus` drill covers read, write and play. It has no hear mode, because
-  Csus2 and Gsus4 share their notes.
+  Csus2 and Gsus4 share their notes. (It got
+  one later: see "A fuller chapter 6".)
 - **IV/5̂** (8.2) is explained by its contents over the bass (the 7th, 9th and sus4 of V). G9sus4 and G11 are
   named as jazz spellings.
 

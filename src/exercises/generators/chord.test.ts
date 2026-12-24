@@ -49,6 +49,21 @@ describe('sus chords (book 6.5)', () => {
     }
   });
 
+  it('are told apart by ear from the lowest note, which is the root', () => {
+    const p = params({ qualities: ['maj', 'sus2', 'sus4'] });
+    for (let seed = 0; seed < 60; seed++) {
+      const question = gen.generate(createRng(seed), p, 'hear');
+      const { audio, text } = question.prompt;
+      const [chord = [], ...broken] = audio ?? [];
+      const { quality } = question.data.chord;
+      const first = (broken[1]?.[0] ?? 0) - (broken[0]?.[0] ?? 0);
+      expect(first).toBe({ maj: 4, sus2: 2, sus4: 5 }[quality as 'maj' | 'sus2' | 'sus4']);
+      expect(Math.min(...chord)).toBe(broken[0]?.[0]);
+      expect(text).toBe('Which chord do you hear? The root is the lowest note.');
+      expect(check(question, gen.solve(question)).correct).toBe(true);
+    }
+  });
+
   it('offer no slash-chord symbols for a sus chord', () => {
     const p = params({ qualities: ['maj', 'sus4'], ask: 'symbol', maxInversion: 2 });
     for (let seed = 1; seed <= 40; seed++) {

@@ -6,7 +6,7 @@
   "section": "6.5",
   "order": 1,
   "generator": "chord",
-  "modes": ["read", "write", "play"],
+  "modes": ["read", "write", "hear", "play"],
   "params": {
     "qualities": ["maj", "sus2", "sus4"],
     "maxRootAccidental": 0

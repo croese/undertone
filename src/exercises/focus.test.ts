@@ -12,6 +12,7 @@ import type { Answer, Question } from './framework/types';
 /** Topics a generator logs that can't be narrowed to a pair of params (by design). */
 const NOT_NARROWED = new Set([
   'inversion',
+  'chordRoot',
   'parallelsByEar',
   'openClosed',
   'tritoneSubstitute',
@@ -35,6 +36,7 @@ function answerKey(q: Question, a: Answer): string {
   if (q.generator === 'rowForm') return a.id.replace(/\d+/, '');
   if (q.generator === 'scaleDegree') return a.id.replace('s', '');
   if (q.generator === 'secondary') return a.id.split('|').slice(0, 2).join('|');
+  if (q.generator === 'chordAnalysis') return a.id.replace(/^[A-G][♯♭]?|\/.*$/g, '');
   if (q.generator === 'chord') {
     try {
       return parseChordSymbol(a.id).quality;
@@ -65,6 +67,7 @@ describe('targeted drills: focus on a confusion', () => {
       [
         'cadence',
         'chord',
+        'chordAnalysis',
         'chromatic',
         'interval',
         'intervalInversion',

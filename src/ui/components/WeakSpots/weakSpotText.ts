@@ -11,6 +11,7 @@ const TOPICS: Record<string, string> = {
   intervalSize: 'Interval sizes',
   intervalInversion: 'Inverting intervals',
   chordQuality: 'Chord qualities',
+  chordRoot: 'Finding the root',
   chordSymbol: 'Chord symbols',
   inversion: 'Inversions',
   cadence: 'Cadences',

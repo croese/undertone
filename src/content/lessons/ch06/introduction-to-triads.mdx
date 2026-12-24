@@ -8,10 +8,15 @@ in the stack, not by scale degree:
 - the **3rd**, a 3rd above the root;
 - the **5th**, a 5th above the root.
 
-<Example notes="C4+E4+G4 D4+F4+A4 E4+G4+B4" labels="C|D|E" caption="Three triads built on white keys: line–line–line or space–space–space." play="columns" />
+<Example notes="C4+E4+G4 D4+F4+A4 E4+G4+B4" labels="on C|on D|on E" caption="Three triads built on white keys: line–line–line or space–space–space." play="columns" />
 
 "Chord" and "harmony" are used for the same thing. Any three notes can be a chord, but in tonal music
 "triad" means this stack of 3rds.
+
+A tune can spell out a triad one note at a time. "The Star-Spangled Banner" starts by falling through a C major
+triad, then climbs back up it to the C above:
+
+<RhythmExample rhythm="8. 16 q q q h" time="3/4" pickup="q" notes="G4 E4 C4 E4 G4 C5" labels="5th|3rd|root|3rd|5th|root" caption="“O say, can you see”: every note belongs to the C major triad C E G." bpm={84} />
 
 ## Four qualities
 
@@ -24,10 +29,13 @@ The two 3rds in the stack can each be **major** or **minor**, which gives four k
 | **diminished** | m3 | m3 | °5 | C E♭ G♭ | tense, unstable |
 | **augmented** | M3 | M3 | +5 | C E G♯ | blurred, unstable |
 
-<Example notes="C4+E4+G4 C4+Eb4+G4 C4+Eb4+Gb4 C4+E4+G#4" labels="major|minor|diminished|augmented" caption="The four qualities on C." />
+<Example notes="C4+E4+G4 C4+Eb4+G4 C4+Eb4+Gb4 C4+E4+G#4" labels="major|minor|dim.|aug." caption="The four qualities on C: major, minor, diminished, augmented." />
 
 Major and minor triads are everywhere. Diminished triads are less common, and augmented triads are rare:
 they need an accidental in any major or natural minor key.
+
+Two are named after their **3rd**: major has a major 3rd, minor a minor 3rd, and both have a perfect 5th. Two are
+named after their **5th**: diminished has a diminished 5th, augmented an augmented one.[^omt]
 
 ## Spelling a triad quickly
 
@@ -41,8 +49,44 @@ they need an accidental in any major or natural minor key.
 So E♭ major is E♭ G B♭ (E♭ major has B♭). E♭ minor is E♭ G♭ B♭. E♭ diminished is E♭ G♭ B𝄫: the double flat
 is right, because the 5th must be some kind of B.
 
+Here is **A♭ minor**, one step at a time. Write the root and stack two 3rds on it. Add the accidentals of A♭ major
+(E♭). Then lower the 3rd:
+
+<Example notes="Ab4 Ab4+C5+E5 Ab4+C5+Eb5 Ab4+Cb5+Eb5" labels="root|stack|major|minor" caption="A♭ minor: root, letters, major triad, then C lowered to C♭." />
+
 **By letters first.** Every triad uses every other letter: C E G, D F A, B D F. Write the letters, then
 choose the accidentals. That stops a G♯ from turning into an A♭.
+
+**From the white keys.** Learn the seven triads that use only white keys, and every other triad is a small change
+away:
+
+| Quality | White-key triads |
+|---|---|
+| **major** | C E G, F A C, G B D |
+| **minor** | D F A, E G B, A C E |
+| **diminished** | B D F |
+
+<Example notes="C4+E4+G4 D4+F4+A4 E4+G4+B4 F4+A4+C5 G4+B4+D5 A4+C5+E5 B4+D5+F5" labels="C|Dm|Em|F|G|Am|B°" caption="The seven white-key triads: three major, three minor, one diminished. (The next lesson explains the symbols.)" />
+
+- **Change one note.** E G B is minor, so E G♯ B is major. G B D is major, so G B♭ D is minor. B D F is
+  diminished, so B D F♯ is minor.
+- **Move all three notes the same way**, and the quality stays. A C E is minor, so A♭ C♭ E♭ is too.
+
+Try these before you read on: **D major**, **F minor**, **B major**.
+
+<Example notes="D4+F#4+A4 F4+Ab4+C5 B3+D#4+F#4" labels="D|Fm|B" caption="D F♯ A (raise the 3rd of D F A), F A♭ C (lower the 3rd of F A C), B D♯ F♯ (raise the 3rd and the 5th of B D F)." />
+
+## Telling them apart by ear
+
+1. **Settled or not?** Major and minor sound at rest, because of their perfect 5th. Diminished and augmented don't.
+2. **If it's settled, listen to the 3rd.** Sing from the lowest note to the middle one. A major 3rd starts "When the
+   Saints Go Marching In"; a minor 3rd starts "Greensleeves".
+3. **If it isn't, compare the outer notes.** Diminished is narrow and tight: its two minor 3rds make a tritone.
+   Augmented is wide and floating: two major 3rds, with no note that sounds like the home note.
+
+<Example notes="C4+E4+G4 C4 E4 G4 C4+Eb4+G4 C4 Eb4 G4" labels="major||||minor|||" caption="Major, then minor. Only the middle note changes: listen for it when the notes come one by one." />
+
+<Example notes="C4+Eb4+Gb4 C4 Eb4 Gb4 C4+E4+G#4 C4 E4 G#4" labels="diminished||||augmented|||" caption="Diminished, then augmented: narrow and tight, then wide and floating." />
 
 ### Common mistakes
 
@@ -68,3 +112,5 @@ equal major 3rds, so each one can be spelled from any of its notes.
 
 Choose a root, then step through the four qualities. Watch the two 3rds change in "Built from", and listen
 to how each one sounds.
+
+[^omt]: Adapted from *Open Music Theory* 2e, "Triads" by Mark Gotham et al., https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/01%3A_Fundamentals/1.16%3A_Triads, licensed CC BY-SA 4.0. Changes: condensed and reworded, with new examples.
